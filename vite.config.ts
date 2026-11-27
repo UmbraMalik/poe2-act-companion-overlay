@@ -28,8 +28,7 @@ export default defineConfig({
         support: resolve(__dirname, 'support.html'),
         report: resolve(__dirname, 'report.html'),
         'close-confirm': resolve(__dirname, 'close-confirm.html'),
-        update: resolve(__dirname, 'update.html'),
-        'zone-layout': resolve(__dirname, 'zone-layout.html')
+        update: resolve(__dirname, 'update.html')
       }
     }
   }

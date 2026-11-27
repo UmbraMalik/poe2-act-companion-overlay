@@ -15,14 +15,6 @@ import type {
 const timerDiagnosticsEnabled = process.env.POE2_TIMER_DIAGNOSTICS === '1';
 
 const api: ElectronApi = {
-  getZoneLayout: () => ipcRenderer.invoke('app:get-zone-layout'),
-  toggleZoneLayout: () => ipcRenderer.invoke('app:toggle-zone-layout'),
-  setZoneLayoutOpacity: (value) => ipcRenderer.invoke('app:set-zone-layout-opacity', value),
-  onZoneLayoutChanged: (callback) => {
-    const listener = (_event: Electron.IpcRendererEvent, snapshot: import('../shared/zone-layout').ZoneLayoutSnapshot) => callback(snapshot);
-    ipcRenderer.on('app:zone-layout-changed', listener);
-    return () => { ipcRenderer.removeListener('app:zone-layout-changed', listener); };
-  },
   getSnapshot: () => ipcRenderer.invoke('app:get-snapshot'),
   getOverlaySnapshot: () => ipcRenderer.invoke('app:get-overlay-snapshot'),
   getUiPreferencesSnapshot: () => ipcRenderer.invoke('app:get-ui-preferences-snapshot'),

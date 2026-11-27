@@ -160,8 +160,7 @@ test('electron renderer html entrypoints define CSP without unsafe-eval', () => 
     'support.html',
     'report.html',
     'close-confirm.html',
-    'update.html',
-    'zone-layout.html'
+    'update.html'
   ];
 
   for (const file of rendererHtmlFiles) {
