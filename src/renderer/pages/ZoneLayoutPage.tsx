@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { findZoneLayout, layoutImageUrl, ZONE_LAYOUTS, type ZoneLayout } from '../zone-layout-data';
 import { resolveLayoutZoneId, type ZoneLayoutSnapshot } from '../../shared/zone-layout';
 import './zone-layout.css';
@@ -8,13 +8,69 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
   const [zoom, setZoom] = useState(100);
   const [retry, setRetry] = useState(0);
   const [result, setResult] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const viewport = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
+  const zoomAnchor = useRef<{ x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const count = layout.images.length;
+  const canPan = zoom > 100 && result === 'loaded';
+  const finishDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (drag.current?.id !== event.pointerId) return;
+    drag.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!canPan || event.button !== 0 || !event.isPrimary || drag.current) return;
+    const el = event.currentTarget;
+    if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight) return;
+    event.preventDefault();
+    el.setPointerCapture(event.pointerId);
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: el.scrollLeft, top: el.scrollTop };
+    setDragging(true);
+  };
+  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    const el = event.currentTarget;
+    if ((event.buttons & 1) === 0) { finishDrag(event); return; }
+    el.scrollLeft = start.left + start.x - event.clientX;
+    el.scrollTop = start.top + start.y - event.clientY;
+  };
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    if (drag.current) {
+      const id = drag.current.id;
+      drag.current = null;
+      setDragging(false);
+      if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+    }
+    const anchor = zoomAnchor.current ?? { x: .5, y: .5 };
+    zoomAnchor.current = null;
+    el.scrollLeft = zoom === 100 ? 0 : anchor.x * el.scrollWidth - el.clientWidth / 2;
+    el.scrollTop = zoom === 100 ? 0 : anchor.y * el.scrollHeight - el.clientHeight / 2;
+  }, [zoom, index, result]);
   const move = (step: number) => {
     if (count < 2) return;
+    zoomAnchor.current = null;
     setIndex(i => (i + step + count) % count);
     setResult('loading');
   };
-  const changeZoom = (step: number) => setZoom(z => Math.max(100, Math.min(300, z + step)));
+  const changeZoom = (next: number) => {
+    const value = Math.max(100, Math.min(300, next));
+    if (value === zoom) return;
+    const el = viewport.current;
+    if (el && result === 'loaded') {
+      zoomAnchor.current = {
+        x: (el.scrollLeft + el.clientWidth / 2) / Math.max(1, el.scrollWidth),
+        y: (el.scrollTop + el.clientHeight / 2) / Math.max(1, el.scrollHeight)
+      };
+    }
+    setZoom(value);
+  };
   const filename = layout.images[index];
   return <>
     <div className="zl-toolbar">
@@ -22,11 +78,13 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
       <span>{index + 1} / {count}</span>
       <button disabled={count < 2} onClick={() => move(1)} aria-label={lang ? 'Next image' : 'Следующая карта'}>›</button>
       <span className="zl-spacer" />
-      <button disabled={zoom === 100} onClick={() => changeZoom(-25)} aria-label={lang ? 'Zoom out' : 'Уменьшить'}>−</button>
-      <button onClick={() => setZoom(100)} title={lang ? 'Fit image' : 'Вместить карту'}>{zoom}%</button>
-      <button disabled={zoom === 300} onClick={() => changeZoom(25)} aria-label={lang ? 'Zoom in' : 'Увеличить'}>+</button>
+      <button disabled={zoom === 100} onClick={() => changeZoom(zoom - 25)} aria-label={lang ? 'Zoom out' : 'Уменьшить'}>−</button>
+      <button onClick={() => changeZoom(100)} title={lang ? 'Fit image' : 'Вместить карту'}>{zoom}%</button>
+      <button disabled={zoom === 300} onClick={() => changeZoom(zoom + 25)} aria-label={lang ? 'Zoom in' : 'Увеличить'}>+</button>
     </div>
-    <div className="zl-viewport" aria-busy={result === 'loading'}>
+    <div ref={viewport} className={`zl-viewport${canPan ? ' zl-pannable' : ''}${dragging ? ' zl-panning' : ''}`}
+      aria-busy={result === 'loading'} onPointerDown={startDrag} onPointerMove={moveDrag}
+      onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}>
       {result === 'error' ? <div className="zl-empty" role="alert">
         <span>{lang ? 'Could not load image' : 'Не удалось загрузить карту'}</span>
         <button onClick={() => { setResult('loading'); setRetry(r => r + 1); }}>{lang ? 'Retry' : 'Повторить'}</button>

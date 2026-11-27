@@ -153,3 +153,22 @@ test('zone layout uses the main overlay z-order and raises itself without focus'
   assert.match(source, /focusable:\s*false/);
   assert.doesNotMatch(source, /win\.focus\(|win\.show\(|win\.setFocusable\(true\)/);
 });
+
+
+test('zoomed layout hides both scrollbars and supports captured mouse panning without window drag', () => {
+  const page = readText('src/renderer/pages/ZoneLayoutPage.tsx');
+  const css = readText('src/renderer/pages/zone-layout.css');
+  assert.match(css, /\.zl-viewport \{[^}]*overflow:hidden;[^}]*-webkit-app-region:no-drag/);
+  assert.match(css, /\.zl-viewport\.zl-pannable \{[^}]*cursor:grab/);
+  assert.match(css, /\.zl-viewport\.zl-panning \{[^}]*cursor:grabbing/);
+  assert.match(page, /zoom > 100 && result === 'loaded'/);
+  assert.match(page, /event.button !== 0/);
+  assert.match(page, /el.setPointerCapture\(event.pointerId\)/);
+  assert.match(page, /el.scrollLeft = start.left \+ start.x - event.clientX/);
+  assert.match(page, /el.scrollTop = start.top \+ start.y - event.clientY/);
+  assert.match(page, /onPointerUp=\{finishDrag\} onPointerCancel=\{finishDrag\} onLostPointerCapture=\{finishDrag\}/);
+  assert.match(page, /releasePointerCapture/);
+  assert.match(page, /zoom === 100 \? 0 : anchor.x/);
+  assert.match(page, /zoom === 100 \? 0 : anchor.y/);
+  assert.match(page, /draggable=\{false\}/);
+});
