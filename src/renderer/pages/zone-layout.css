@@ -27,5 +27,29 @@
 .zl-sources summary { cursor:pointer; color:var(--zl-accent); }
 .zl-sources p { font-size:11px; user-select:text; }
 .zl-legend { display:flex; flex-wrap:wrap; gap:6px 12px; color:var(--zl-accent); font-size:11px; }
-.zl-legend-entry { color:#8dc8a0; }
-.zl-legend-boss { color:#dc9b90; }
+/* CG-L02: semantic paths and POI legend; no continuously animated layers. */
+.zl-edge-search { color:var(--zl-accent); }
+.zl-edge-optional { color:#b2a8bd; }
+.zl-edge-connection { color:#929ca2; }
+.zl-edge .zl-path,.zl-arrow { stroke:currentColor; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.zl-edge-optional .zl-path { stroke-dasharray:3 6; }
+.zl-edge-connection .zl-path { stroke-dasharray:2 5; stroke-width:1.5; }
+.zl-arrow { stroke-width:2.5; }
+.zl-key { display:inline-flex; align-items:center; gap:5px; }
+.zl-key-symbol { display:inline-grid; place-items:center; border:1px solid currentColor; width:19px; height:19px; flex:none; border-radius:50%; font-size:12px; line-height:1; color:var(--zl-accent); }
+.zl-key-symbol.zl-start,.zl-key-symbol.zl-exit { color:#8dc8a0; }
+.zl-key-symbol.zl-boss { color:#dc9b90; }
+.zl-key-symbol.zl-reward { color:#edc56e; }
+.zl-key-symbol.zl-waypoint { color:#8ec7e7; }
+.zl-key-symbol.zl-transition { color:#b9a1e7; }
+.zl-key-symbol.zl-optional { color:#b2a8bd; }
+.zl-reward circle { fill:#453921; stroke:#edc56e; }
+.zl-waypoint circle { fill:#213744; stroke:#8ec7e7; }
+.zl-transition circle { fill:#332b46; stroke:#b9a1e7; }
+.zl-optional circle { fill:#303039; stroke:#b2a8bd; stroke-dasharray:3 2; }
+.zl-fallback { width:100%; cursor:pointer; margin-top:4px; }
+.zl-landmarks { display:grid; gap:7px; }
+.zl-landmark-card { border:1px solid var(--zl-border); background:var(--zl-panel); padding:8px; border-radius:6px; }
+.zl-landmark-pair { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; overflow-wrap:anywhere; }
+.zl-landmark-pair strong { display:flex; gap:5px; align-items:center; min-width:0; }
+.zl-landmark-card .zl-note { margin:4px 0 0; }
