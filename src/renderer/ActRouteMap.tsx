@@ -188,10 +188,13 @@ export function ActRouteMap({ language, act, interludeChapter, zones, currentGui
     if (byId.has('a1_clearfell') && byId.has('a1_mud_burrow')) {
       edges.push({ from: 'a1_clearfell', to: 'a1_mud_burrow', kind: 'side' });
     }
-    // The guide marks Lightless Passage as a side diversion; show the
-    // main-route bypass without marking this optional area as completed.
-    if (act === 2 && byId.has('a2_mastodon_badlands') && byId.has('a2_bone_pits')) {
-      edges.push({ from: 'a2_mastodon_badlands', to: 'a2_bone_pits', kind: 'route' });
+    // The main guide points directly to the Bone Pits. Retain the optional
+    // Lightless Passage detour on the atlas without making it the next step.
+    if (act === 2 && byId.has('a2_mastodon_badlands') && byId.has('a2_lightless_passage')) {
+      const key = 'a2_mastodon_badlands:a2_lightless_passage';
+      if (!uniqueEdges.has(key)) {
+        edges.push({ from: 'a2_mastodon_badlands', to: 'a2_lightless_passage', kind: 'side' });
+      }
     }
     // Optional Temple of Chaos: expose its detour from Chimera Wetlands,
     // without asserting that it is required for the main campaign path.
