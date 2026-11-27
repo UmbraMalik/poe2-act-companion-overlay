@@ -1144,11 +1144,11 @@ export function CompanionPage() {
     [routeActs, routeZones, selectedRouteAct, nowAct]
   );
   const reminderFlasks = useMemo(
-    () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'flasks') ?? [],
+    () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'flasks' || entry.type === 'vendor_power_spike') ?? [],
     [snapshot?.vendorCheckpoints]
   );
   const reminderBases = useMemo(
-    () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'weapon_armor_bases') ?? [],
+    () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'weapon_armor_bases' || entry.type === 'vendor_power_spike') ?? [],
     [snapshot?.vendorCheckpoints]
   );
   const filteredPowerSpikes = useMemo(
