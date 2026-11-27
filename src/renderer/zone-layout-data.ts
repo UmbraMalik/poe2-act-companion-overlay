@@ -1,5 +1,6 @@
 // Original schematic topology, not minimap coordinates. Research: CG-L01, target 0.5.5.
 import { mirrorVariant, validateLayout, type LayoutNode, type LayoutVariant, type ZoneLayout } from './zone-layout-engine';
+import { ACT1_ADDITIONAL_LAYOUTS } from './zone-layout-act1';
 export type { LayoutNode, LayoutVariant, ZoneLayout } from './zone-layout-engine';
 const fallback = ['Если форма не совпадает, проверь другие ветки.', 'If the layout differs, explore other branches.'] as const;
 const rampartsLeft: LayoutVariant = { id: 'left', verification: 'hypothesis', name: ['Обход слева', 'Left loop'], hint: ['Гипотеза: начальный проход уходит влево; при несовпадении вернись к ориентирам.', 'Hypothesis: the initial passage heads left; fall back to clues if it differs.'], nodes: [
@@ -9,7 +10,7 @@ const n = (x: number, y: number, kind: LayoutNode['kind'], ru: string, en: strin
 const start = () => n(160, 210, 'start', 'Вход', 'Entrance');
 const codex = 'https://mobalytics.gg/poe-2/guides/campaign-layout-act-1';
 const guide = 'https://domistae.github.io/poe2-leveling/poe2_act1_guide.html';
-export const ZONE_LAYOUTS: ZoneLayout[] = [
+const PILOT_ZONE_LAYOUTS: ZoneLayout[] = [
   { id: 'a1_grelwood', gameVersion:'0.5.5', mode:'landmarks', verification:'source-supported', fallback, title: ['Грельвуд', 'Grelwood'], sources: [guide, 'https://www.youtube.com/watch?v=miL0Ms-VwGI'], hints: [
     ['Река: против течения к Красной Долине.', 'River: follow upstream towards the Red Vale.'],
     ['Светящиеся корни ведут к Древу душ.', 'Glowing roots lead to the Tree of Souls.'],
@@ -50,6 +51,29 @@ export const ZONE_LAYOUTS: ZoneLayout[] = [
     { id: 'alternate', verification: 'hypothesis', name: ['Другая сторона','Other side'], hint: ['Если первый поиск не удался, проверь другую дальнюю сторону.', 'If the first search fails, check the other far side.'], nodes: [n(65,210,'start','Вход','Entrance'),n(160,120,'landmark','Комната-колесо','Wheel room'),n(65,30,'boss','Искать Дрейвена','Find Draven')], edges:[[0,1],[1,2]] }
   ] }
 ];
+// Only direct on-foot connections established in CG-L01; no teleport or recommended next goal.
+const exits: Record<string, string[]> = {
+  a0_riverbank_miller: ['a1_clearfell_encampment'],
+  a1_clearfell_encampment: ['a1_clearfell'],
+  a1_clearfell: ['a1_clearfell_encampment','a1_mud_burrow','a1_grelwood'],
+  a1_mud_burrow: ['a1_clearfell'],
+  a1_grelwood: ['a1_clearfell','a1_red_vale','a1_grim_tangle'],
+  a1_red_vale: ['a1_grelwood'],
+  a1_grim_tangle: ['a1_grelwood','a1_cemetery'],
+  a1_cemetery: ['a1_grim_tangle','a1_tomb_of_the_consort','a1_mausoleum','a1_hunting_grounds'],
+  a1_tomb_of_the_consort: ['a1_cemetery'], a1_mausoleum: ['a1_cemetery'],
+  a1_hunting_grounds: ['a1_cemetery','a1_freythorn','a1_ogham_farmlands'],
+  a1_freythorn: ['a1_hunting_grounds'],
+  a1_ogham_farmlands: ['a1_hunting_grounds','a1_ogham_village'],
+  a1_ogham_village: ['a1_ogham_farmlands','a1_manor_ramparts'],
+  a1_manor_ramparts: ['a1_ogham_village','a1_ogham_manor'],
+  a1_ogham_manor: ['a1_manor_ramparts']
+};
+const records = new Map([...PILOT_ZONE_LAYOUTS, ...ACT1_ADDITIONAL_LAYOUTS].map(z => [z.id,z]));
+export const ZONE_LAYOUTS: ZoneLayout[] = Object.entries(exits).map(([id, targets]) => {
+  const layout = records.get(id)!;
+  return { ...layout, physicalExits: targets.map(zoneId => ({zoneId,label:records.get(zoneId)!.title})) };
+});
 // Invalid authored data is excluded rather than crashing the layout window.
 const validLayouts = new Map(ZONE_LAYOUTS.filter(layout => !validateLayout(layout).length).map(layout => [layout.id, layout]));
 export const AVAILABLE_ZONE_LAYOUTS = [...validLayouts.values()];

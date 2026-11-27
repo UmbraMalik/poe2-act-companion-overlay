@@ -7,14 +7,14 @@ const pilot = findZoneLayout('a1_mausoleum')!;
 const base = pilot.variants[0];
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
-test('CG-L02: all five authored pilot layouts validate, six hypotheses remain unverified', () => {
-  assert.equal(AVAILABLE_ZONE_LAYOUTS.length, 5);
-  assert.equal(ZONE_LAYOUTS.flatMap(z => z.variants).length, 6);
+test('CG-L02: all Act 1 layouts validate, schematic hypotheses remain unverified', () => {
+  assert.equal(AVAILABLE_ZONE_LAYOUTS.length, 16);
+  assert.equal(ZONE_LAYOUTS.flatMap(z => [...z.variants,...(z.pages ?? []).flatMap(p => p.variants)]).length, 19);
   for (const z of ZONE_LAYOUTS) {
     assert.deepEqual(validateLayout(z), [], z.id);
     assert.equal(z.gameVersion,'0.5.5');
     assert.notEqual(z.verification,'game-verified');
-    for (const v of z.variants) assert.equal(v.verification,'hypothesis');
+    for (const v of [...z.variants,...(z.pages ?? []).flatMap(p => p.variants)]) assert.equal(v.verification,'hypothesis');
   }
   for (const k of NODE_KINDS) assert.ok(NODE_META[k].label.every(Boolean) && NODE_META[k].symbol);
 });
@@ -64,8 +64,8 @@ test('CG-L02: mirrored ramparts preserve topology and do not mutate original coo
   mirrored.nodes[0].x = 3; mirrored.edges[0][0] = 2;
   assert.deepEqual(left,before);
 });
-test('CG-L02: every pilot label wraps within SVG bounds in both languages', () => {
-  for (const z of ZONE_LAYOUTS) for (const v of z.variants) for (const n of v.nodes) for (const lang of [0,1] as const) {
+test('CG-L02: every Act 1 label wraps within SVG bounds in both languages', () => {
+  for (const z of ZONE_LAYOUTS) for (const v of [...z.variants,...(z.pages ?? []).flatMap(p => p.variants)]) for (const n of v.nodes) for (const lang of [0,1] as const) {
     const l = layoutLabel(n,lang);
     assert.ok(l.lines.length && l.lines.every(s => s.length <= 18));
     assert.ok(l.y >= 5 && l.y+(l.lines.length-1)*12 <= LAYOUT_HEIGHT-5);

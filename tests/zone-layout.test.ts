@@ -8,10 +8,10 @@ import { installElectronMock, mockIpcEvent, invokeIpcHandlerWithEvent, resetElec
 import { createTestAppInstance } from './helpers/zoneTestUtils';
 installElectronMock();
 
-test('layout has five existing zone IDs and valid schematic edges with bilingual labels', () => {
+test('layout has all Act 1 zone IDs and valid schematic edges with bilingual labels', () => {
   const guide = readJson<{ zones: GuideEntry[] }>('src/data/guide.json');
-  assert.equal(ZONE_LAYOUTS.length, 5);
-  assert.equal(new Set(ZONE_LAYOUTS.map(z => z.id)).size, 5);
+  assert.deepEqual(ZONE_LAYOUTS.map(z => z.id), guide.zones.filter(g => g.act === 1).map(g => g.id));
+  assert.equal(new Set(ZONE_LAYOUTS.map(z => z.id)).size, ZONE_LAYOUTS.length);
   for (const z of ZONE_LAYOUTS) {
     assert.ok(guide.zones.some(g => g.id === z.id), z.id);
     assert.ok(z.hints.length && z.sources.length);

@@ -26,8 +26,8 @@ function LayoutContent({ layout, lang, legacyProfile }: { layout: ZoneLayout; la
     {layout.steps?.length ? <><h2>{lang ? 'Action sequence (not geometry)' : 'Порядок действий (не геометрия)'}</h2><ol className="zl-clues">{layout.steps.map((step,i) => <li key={i}>{step[lang]}</li>)}</ol></> : null}
     <h2>{lang ? 'Navigation clues' : 'Ориентиры'}</h2>
     {layout.landmarks?.length ? <><p className="zl-note">{lang ? 'Clue → target, not spatial positions.' : 'Ориентир → цель, без привязки к координатам.'}</p><ZoneLandmarks landmarks={layout.landmarks} lang={lang}/></> : null}
-    {(!layout.landmarks?.length || page) && <ol className="zl-clues">{hints.map((hint,i) => <li key={i}>{hint[lang]}</li>)}</ol>}
-    {layout.physicalExits?.length ? <><h2>{lang ? 'Physical exits' : 'Физические выходы'}</h2><ul className="zl-clues">{layout.physicalExits.map(exit => <li key={exit.zoneId}>{exit.label[lang]}</li>)}</ul></> : null}
+    {(!layout.landmarks?.length || page || layout.mode === 'pattern' || layout.steps?.length) && <ol className="zl-clues">{hints.map((hint,i) => <li key={i}>{hint[lang]}</li>)}</ol>}
+    {layout.physicalExits?.length ? <><h2>{lang ? 'Known direct connections' : 'Известные прямые переходы'}</h2><ul className="zl-clues">{layout.physicalExits.map(exit => <li key={exit.zoneId}>{exit.label[lang]}</li>)}</ul><p className="zl-note">{lang ? 'Some passages require quest progress; this is not the next recommended goal.' : 'Некоторые проходы открываются по сюжету; это не список следующих целей.'}</p></> : null}
     <p className="zl-note">{layout.fallback[lang]} {lang ? 'No player position is tracked.' : 'Позиция персонажа не отслеживается.'}</p>
     <details className="zl-sources"><summary>{lang ? 'Research sources' : 'Источники исследования'}</summary>{layout.sources.map(url => <p key={url}>{url}</p>)}</details>
   </>;
