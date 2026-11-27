@@ -11,7 +11,8 @@ type RendererPage =
   | 'info'
   | 'report'
   | 'community'
-  | 'support';
+  | 'support'
+  | 'zone-layout';
 
 type PageLoader = () => Promise<ComponentType>;
 
@@ -30,7 +31,8 @@ const pageLoaders: Record<RendererPage, PageLoader> = {
   info: async () => (await import('./pages/InfoPage')).InfoPage,
   report: async () => (await import('./pages/ReportIssuePage')).ReportIssuePage,
   community: async () => (await import('./pages/CommunityPage')).CommunityPage,
-  support: async () => (await import('./pages/SupportPage')).SupportPage
+  support: async () => (await import('./pages/SupportPage')).SupportPage,
+  'zone-layout': async () => (await import('./pages/ZoneLayoutPage')).ZoneLayoutPage
 };
 
 const CLICK_FEEDBACK_SCOPE_SELECTOR = [

@@ -1,3 +1,4 @@
+import { broadcastZoneLayout } from './zone-layout-window';
 import { isCampaignBonusInProfile } from '../shared/campaign-profile';
 import { buildChecklistDefinition, buildChecklistViewItems } from '../shared/checklist';
 import type { ChecklistItemProgress, RuntimeState, GuideEntry, AppConfig, GuideZoneProgress } from '../shared/types';
@@ -232,6 +233,7 @@ export function runClearBroadcastTimer(this: any) {
 
 export function runFlushBroadcastState(this: any) {
         this.broadcastTimer = null;
+        broadcastZoneLayout(this);
         const targetWindows = [
             this.overlayWindow,
             this.settingsWindow,
