@@ -96,14 +96,14 @@ function collectReachableSources(entryRelativePaths, sourceFiles) {
 
 function checkReachability() {
   const sourceFiles = new Set(walkSourceFiles(rendererDir));
-  const reachable = collectReachableSources(['src/renderer/main.tsx'], sourceFiles);
+  const reachable = collectReachableSources(['src/renderer/main.tsx', 'src/renderer/zone-layout-entry.tsx'], sourceFiles);
   const unreachable = [...sourceFiles]
     .map(toRelativePath)
     .filter((relativePath) => !reachable.has(path.join(root, relativePath)) && !allowedUnreachableSources.has(relativePath))
     .sort();
 
   for (const relativePath of unreachable) {
-    problems.push(`${relativePath} is not reachable from src/renderer/main.tsx`);
+    problems.push(`${relativePath} is not reachable from src/renderer/main.tsx or src/renderer/zone-layout-entry.tsx`);
   }
 
   const leftoverFiles = [...sourceFiles]

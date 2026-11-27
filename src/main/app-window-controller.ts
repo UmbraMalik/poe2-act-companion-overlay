@@ -1,3 +1,5 @@
+import { toggleZoneLayout } from './zone-layout-window';
+import { ZONE_LAYOUT_SHORTCUT } from '../shared/zone-layout';
 import { appendFile } from 'node:fs/promises';
 import {
   app,
@@ -206,6 +208,16 @@ export function runRegisterGlobalHotkeys(this: any) {
                 continue;
             }
             this.registeredGlobalHotkeys.add(normalized);
+        }
+        // Register after configured shortcuts so the optional layout shortcut never wins a conflict.
+        const layoutAccelerator = normalizeHotkeyAccelerator(ZONE_LAYOUT_SHORTCUT);
+        if (layoutAccelerator && !usedAccelerators.has(layoutAccelerator)) {
+            try {
+                if (!globalShortcut.register(layoutAccelerator, () => toggleZoneLayout(this))) {
+                    console.warn('[ZoneLayout] Shortcut unavailable; use the tray menu.');
+                }
+            }
+            catch (error) { console.warn('[ZoneLayout] Shortcut unavailable', error); }
         }
         this.globalHotkeysRegistered = this.registeredGlobalHotkeys.size > 0;
         this.refreshTrayMenu();
@@ -572,6 +584,10 @@ export function runRefreshTrayMenu(this: any) {
             {
                 label: this.t('main.trayOpenCompanion'),
                 click: () => this.openCompanionWindow()
+            },
+            {
+                label: this.config.appLanguage === 'ru' ? 'Схема локации' : 'Zone Layout',
+                click: () => toggleZoneLayout(this)
             },
             {
                 label: this.t('main.traySettings'),

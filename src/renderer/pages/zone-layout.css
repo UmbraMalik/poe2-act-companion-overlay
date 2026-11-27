@@ -1,0 +1,23 @@
+html, body, #root { width:100%; height:100%; margin:0; overflow:hidden; }
+.zl-page { box-sizing:border-box; }
+.zl-page { --zl-accent:#d5b47b; --zl-border:#67563c; --zl-panel:#1b2022; color:#eee5d6; background:#15191b; height:100%; min-height:0; display:flex; flex-direction:column; gap:8px; padding:10px; overflow:hidden; font:13px/1.4 var(--font-ui,system-ui,sans-serif); }
+.zl-page.zl-fantasy { --zl-accent:#c6a7ea; --zl-border:#66507c; --zl-panel:#201b29; background:#15111d; }
+.zl-page * { box-sizing:border-box; }
+.zl-header,.zl-toolbar,.zl-footer { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.zl-header h1 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; font-size:16px; color:#f0e5d0; }
+.zl-page button,.zl-page select { color:#eee5d6; background:var(--zl-panel); border:1px solid var(--zl-border); border-radius:6px; padding:4px 8px; font:inherit; }
+.zl-page button { min-height:28px; cursor:pointer; }
+.zl-page button:disabled { opacity:.45; cursor:default; }
+.zl-page button:focus-visible,.zl-page select:focus-visible { outline:2px solid var(--zl-accent); outline-offset:1px; }
+.zl-zone { width:100%; flex-shrink:0; }
+.zl-spacer { flex:1; }
+.zl-toolbar { color:var(--zl-accent); font-variant-numeric:tabular-nums; }
+.zl-opacity { display:grid; gap:4px; flex-shrink:0; }
+.zl-opacity input { width:100%; accent-color:var(--zl-accent); }
+.zl-viewport { position:relative; flex:1 1 0; min-height:0; min-width:0; overflow:auto; background:#080808; border:1px solid var(--zl-border); border-radius:7px; }
+.zl-image-frame { position:relative; display:grid; place-items:center; min-width:100%; min-height:100%; }
+.zl-image-frame img { display:block; width:100%; height:100%; min-height:0; min-width:0; object-fit:contain; user-select:none; }
+.zl-loading { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; color:#e2d6bf; background:#080808; }
+.zl-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:0; height:100%; text-align:center; color:#b6b3bc; }
+.zl-footer { justify-content:space-between; flex-wrap:wrap; color:#b6b3bc; font-size:10px; }
+.zl-status { color:var(--zl-accent); font-size:11px; }

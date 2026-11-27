@@ -19,6 +19,7 @@ interface CompanionHeaderProps {
     close: string;
     more: string;
     themeToggle: string;
+    zoneLayout: string;
   };
   onInfo: () => void;
   onCommunity: () => void;
@@ -138,6 +139,7 @@ export function CompanionHeader({
             <UiIcon name="more" />
           </summary>
           <div className="companion-utility-popover" role="menu">
+            <button type="button" role="menuitem" disabled={busy} onClick={() => runMenuAction(() => { void window.poe2Overlay?.toggleZoneLayout(); })}>{labels.zoneLayout}</button>
             <button type="button" role="menuitem" disabled={busy} onClick={() => runMenuAction(onInfo)}>{labels.info}</button>
             <button type="button" role="menuitem" disabled={busy} onClick={() => runMenuAction(onCommunity)}>{labels.community}</button>
             <button type="button" role="menuitem" disabled={busy} onClick={() => runMenuAction(onSupport)}>{labels.support}</button>
