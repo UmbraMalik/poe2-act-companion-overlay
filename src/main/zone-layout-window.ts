@@ -64,7 +64,9 @@ export function toggleZoneLayout(host: LayoutHost): void {
   const bounds = normalizeLayoutBounds(preferences.bounds, area, preferences.boundsVersion !== ZONE_LAYOUT_BOUNDS_VERSION);
   const win = new BrowserWindow({ ...bounds, minWidth: Math.min(ZONE_LAYOUT_MIN_SIZE.width, area.width), minHeight: Math.min(ZONE_LAYOUT_MIN_SIZE.height, area.height),
     icon: createAppIcon(), title: 'POE2 — Zone Layout', frame: false, resizable: true, maximizable: false,
-    minimizable: false, show: false, alwaysOnTop: true, skipTaskbar: true, autoHideMenuBar: true,
+    // Do not activate this overlay on mouse clicks: keep the game in the foreground.
+    // Mouse input remains enabled; showInactive alone only prevents activation on opening.
+    minimizable: false, show: false, focusable: false, alwaysOnTop: true, skipTaskbar: true, autoHideMenuBar: true,
     backgroundColor: '#151719', webPreferences: getSecureWebPreferences() });
   host.zoneLayoutWindow = win;
   const opacity = normalizeLayoutOpacity(preferences.opacity) ?? 1;

@@ -133,3 +133,13 @@ test('compact defaults and one-time legacy migration preserve intentional later 
   assert.deepEqual(normalizeLayoutBounds(small, area, true), small);
   assert.deepEqual(normalizeLayoutBounds(undefined, {x:0,y:0,width:200,height:240}), {x:0,y:0,width:200,height:240});
 });
+
+test('zone layout is non-activating from creation and still accepts mouse input', () => {
+  const source = readText('src/main/zone-layout-window.ts');
+  const constructor = source.slice(source.indexOf('const win = new BrowserWindow('), source.indexOf('host.zoneLayoutWindow = win;'));
+  assert.match(constructor, /\bfocusable:\s*false\b/);
+  assert.match(constructor, /\balwaysOnTop:\s*true\b/);
+  assert.match(constructor, /\bshow:\s*false\b/);
+  assert.match(source, /win\.showInactive\(\)/);
+  assert.doesNotMatch(source, /\.focus\(|\.show\(|\.setFocusable\(true\)|\.setIgnoreMouseEvents\(/);
+});
