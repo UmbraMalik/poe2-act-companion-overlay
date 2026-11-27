@@ -143,3 +143,13 @@ test('zone layout is non-activating from creation and still accepts mouse input'
   assert.match(source, /win\.showInactive\(\)/);
   assert.doesNotMatch(source, /\.focus\(|\.show\(|\.setFocusable\(true\)|\.setIgnoreMouseEvents\(/);
 });
+
+
+test('zone layout uses the main overlay z-order and raises itself without focus', () => {
+  const source = readText('src/main/zone-layout-window.ts');
+  const overlay = readText('src/main/app-window-controller.ts');
+  assert.match(overlay, /setAlwaysOnTop\(true, 'screen-saver'\)/);
+  assert.match(source, /win\.setAlwaysOnTop\(true, 'screen-saver'\);\s*win\.showInactive\(\);\s*win\.moveTop\(\);/);
+  assert.match(source, /focusable:\s*false/);
+  assert.doesNotMatch(source, /win\.focus\(|win\.show\(|win\.setFocusable\(true\)/);
+});

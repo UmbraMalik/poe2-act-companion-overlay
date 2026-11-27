@@ -73,10 +73,17 @@ export function toggleZoneLayout(host: LayoutHost): void {
   opacityByWindow.set(win, opacity);
   win.setOpacity(opacity);
   win.setMenuBarVisibility(false);
+  // Match the main overlay's elevated z-order, without activating the window.
+  win.setAlwaysOnTop(true, 'screen-saver');
   attachWindowNavigationGuards(win);
   win.on('close', event => { event.preventDefault(); if (host.zoneLayoutWindow === win) closeZoneLayout(host); });
   win.on('closed', () => { if (host.zoneLayoutWindow === win) host.zoneLayoutWindow = null; });
   void host.loadWindowPage(win, 'zone-layout').then(() => {
-    if (!win.isDestroyed() && host.zoneLayoutWindow === win && !host.isQuitting) { win.showInactive(); broadcastZoneLayout(host); }
+    if (!win.isDestroyed() && host.zoneLayoutWindow === win && !host.isQuitting) {
+      win.setAlwaysOnTop(true, 'screen-saver');
+      win.showInactive();
+      win.moveTop();
+      broadcastZoneLayout(host);
+    }
   }).catch(error => { console.warn('[ZoneLayout] Could not load window', error); if (host.zoneLayoutWindow === win) closeZoneLayout(host); });
 }
