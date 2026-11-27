@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAppIcon } from './app-icons';
 import { attachWindowNavigationGuards, getSecureWebPreferences } from './window-security';
-import { buildZoneLayoutSnapshot, normalizeLayoutBounds, normalizeLayoutOpacity, type ZoneLayoutSnapshot } from '../shared/zone-layout';
+import { buildZoneLayoutSnapshot, normalizeLayoutBounds, normalizeLayoutOpacity, ZONE_LAYOUT_BOUNDS_VERSION, ZONE_LAYOUT_MIN_SIZE, type ZoneLayoutSnapshot } from '../shared/zone-layout';
 import type { AppConfig, CurrentZoneState } from '../shared/types';
 
 interface LayoutHost {
@@ -16,7 +16,7 @@ interface LayoutHost {
 const lastSent = new WeakMap<BrowserWindow, string>();
 const opacityByWindow = new WeakMap<BrowserWindow, number>();
 const preferencePath = () => join(app.getPath('userData'), 'zone-layout-window.json');
-function readPreferences(): { bounds?: unknown; opacity?: unknown } {
+function readPreferences(): { bounds?: unknown; opacity?: unknown; boundsVersion?: unknown } {
   try { return JSON.parse(readFileSync(preferencePath(), 'utf8')) ?? {}; } catch { return {}; }
 }
 export function getZoneLayoutSnapshot(host: LayoutHost): ZoneLayoutSnapshot {
@@ -47,7 +47,7 @@ export function closeZoneLayout(host: LayoutHost): void {
   if (!win || win.isDestroyed()) return;
   try {
     const path = preferencePath();
-    writeFileSync(`${path}.tmp`, JSON.stringify({ bounds: win.getNormalBounds(), opacity: opacityByWindow.get(win) ?? 1 }), 'utf8');
+    writeFileSync(`${path}.tmp`, JSON.stringify({ boundsVersion: ZONE_LAYOUT_BOUNDS_VERSION, bounds: win.getNormalBounds(), opacity: opacityByWindow.get(win) ?? 1 }), 'utf8');
     renameSync(`${path}.tmp`, path);
   } catch (error) { console.warn('[ZoneLayout] Could not save window preferences', error); }
   win.destroy();
@@ -61,9 +61,9 @@ export function toggleZoneLayout(host: LayoutHost): void {
   const raw = preferences.bounds as Partial<Electron.Rectangle> | undefined;
   const area = raw && [raw.x, raw.y, raw.width, raw.height].every(v => typeof v === 'number' && Number.isSafeInteger(v) && Math.abs(v) <= 1000000)
     ? screen.getDisplayMatching({ x: raw.x!, y: raw.y!, width: Math.max(1, raw.width!), height: Math.max(1, raw.height!) }).workArea : primary;
-  const bounds = normalizeLayoutBounds(preferences.bounds, area);
-  const win = new BrowserWindow({ ...bounds, minWidth: Math.min(300, area.width), minHeight: Math.min(320, area.height),
-    icon: createAppIcon(), title: 'POE2 — Zone Layout', frame: true, resizable: true, maximizable: false,
+  const bounds = normalizeLayoutBounds(preferences.bounds, area, preferences.boundsVersion !== ZONE_LAYOUT_BOUNDS_VERSION);
+  const win = new BrowserWindow({ ...bounds, minWidth: Math.min(ZONE_LAYOUT_MIN_SIZE.width, area.width), minHeight: Math.min(ZONE_LAYOUT_MIN_SIZE.height, area.height),
+    icon: createAppIcon(), title: 'POE2 — Zone Layout', frame: false, resizable: true, maximizable: false,
     minimizable: false, show: false, alwaysOnTop: true, skipTaskbar: true, autoHideMenuBar: true,
     backgroundColor: '#151719', webPreferences: getSecureWebPreferences() });
   host.zoneLayoutWindow = win;

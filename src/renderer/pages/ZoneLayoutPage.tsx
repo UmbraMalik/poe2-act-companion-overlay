@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { findZoneLayout, layoutImageUrl, ZONE_LAYOUTS, type ZoneLayout } from '../zone-layout-data';
-import type { ZoneLayoutSnapshot } from '../../shared/zone-layout';
+import { resolveLayoutZoneId, type ZoneLayoutSnapshot } from '../../shared/zone-layout';
 import './zone-layout.css';
 
 function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
@@ -49,30 +49,33 @@ export function ZoneLayoutPage() {
     let active = true; let received = false;
     const api = window.poe2Overlay;
     if (!api) { setFailed(true); return; }
-    const apply = (s: ZoneLayoutSnapshot) => { if (active) { setSnapshot(s); setOpacity(s.opacity); setFailed(false); } };
+    const apply = (s: ZoneLayoutSnapshot) => { if (active) { setSnapshot(s); setOpacity(s.opacity); setFailed(false); if (!s.debugEnabled) setPreview(''); } };
     const unsubscribe = api.onZoneLayoutChanged(s => { received = true; apply(s); });
     void api.getZoneLayout().then(s => { if (!received) apply(s); }).catch(() => { if (active && !received) setFailed(true); });
     return () => { active = false; unsubscribe(); };
   }, []);
   const lang = snapshot?.language === 'en' ? 1 : 0;
-  const layout = findZoneLayout(preview || snapshot?.zoneId || null);
-  const title = layout?.title[lang] ?? snapshot?.zoneName ?? (lang ? 'Zone Layout' : 'Карта локации');
+  const debugEnabled = snapshot?.debugEnabled === true;
+  const manualPreview = debugEnabled && Boolean(preview);
+  const layout = findZoneLayout(resolveLayoutZoneId(snapshot, preview));
+  const title = layout?.title[lang] ?? snapshot?.zoneName ?? '';
   const saveOpacity = (value: number) => { void window.poe2Overlay.setZoneLayoutOpacity(value).catch(() => setFailed(true)); };
   return <main className={`zl-page ${snapshot?.theme === 'dark_fantasy' ? 'zl-fantasy' : ''}`}>
     <header className="zl-header">
       <h1 title={title}>{title}</h1>
+      {manualPreview && <span className="zl-preview-mark" title={lang ? 'Manual preview' : 'Ручной просмотр'}>DEV</span>}
       <button onClick={() => setSettings(s => !s)} aria-expanded={settings} aria-label={lang ? 'Settings' : 'Настройки'}>⚙</button>
       <button onClick={() => window.close()} aria-label={lang ? 'Close' : 'Закрыть'}>×</button>
     </header>
-    <select className="zl-zone" aria-label={lang ? 'Zone preview' : 'Просмотр локации'} value={preview} onChange={e => setPreview(e.target.value)}>
+    {settings && debugEnabled && <select className="zl-zone" aria-label={lang ? 'Zone preview' : 'Просмотр локации'} value={preview} onChange={e => setPreview(e.target.value)}>
       <option value="">{lang ? 'Current zone (auto)' : 'Текущая зона (авто)'}</option>
       {ZONE_LAYOUTS.map(z => <option key={z.id} value={z.id}>{z.title[lang]}</option>)}
-    </select>
+    </select>}
     {settings && <label className="zl-opacity">{lang ? 'Opacity' : 'Непрозрачность'} · {Math.round(opacity*100)}%
       <input type="range" min="45" max="100" value={Math.round(opacity*100)} disabled={!snapshot} onChange={e => setOpacity(Number(e.target.value)/100)} onPointerUp={e => saveOpacity(Number(e.currentTarget.value)/100)} onKeyUp={e => saveOpacity(Number(e.currentTarget.value)/100)} onBlur={e => saveOpacity(Number(e.currentTarget.value)/100)}/></label>}
     {failed && <div role="alert" className="zl-status">{lang ? 'Connection to the app failed' : 'Нет связи с приложением'}</div>}
-    {layout ? <LayoutGallery key={`${preview ? 'preview' : 'live'}:${layout.id}:${snapshot?.profile}`} layout={layout} lang={lang}/>
+    {layout ? <LayoutGallery key={`${manualPreview ? 'preview' : 'live'}:${layout.id}:${snapshot?.profile}`} layout={layout} lang={lang}/>
       : <div className="zl-viewport zl-empty">{!snapshot && !failed ? '…' : lang ? 'No map available' : 'Карта пока недоступна'}</div>}
-    <footer className="zl-footer"><span>{lang ? 'Example layouts · version unverified' : 'Примеры карт · версия не проверена'}</span><span title="https://github.com/Lailloken/Exile-UI">Exile-UI · MIT</span></footer>
+    <footer className="zl-footer"><span>{lang ? 'Example · unverified' : 'Пример · версия не проверена'}</span><span title="https://github.com/Lailloken/Exile-UI">Exile-UI · MIT</span></footer>
   </main>;
 }

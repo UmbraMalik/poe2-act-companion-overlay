@@ -2,7 +2,7 @@
 
 Base: CG-04 Diamond Act 1, after the rollback of the previous layout engine. This patch does not change guide.json, translations of guide content, timer, rewards, or progress.
 
-Open via Ctrl+Shift+F10, tray, or Companion → More → Zone Layout. The separate resizable always-on-top window remembers position, size and opacity. Automatic mode follows the recognized gameplay zone. Manual preview works without the game. Use previous/next to browse images and +/- to zoom; click the zoom percentage to fit. No textual guide or synthetic map is rendered. Unsupported zones show an empty state.
+Open via Ctrl+Shift+F10, tray, or Companion → More → Zone Layout. The separate resizable always-on-top window remembers position, size and opacity. Automatic mode follows the recognized gameplay zone. Manual preview works without the game when Settings → Developer → Show diagnostics panel is enabled; open the gear menu in the map window to select a zone. Disabling diagnostics immediately returns to automatic mode. The frameless compact window defaults to 360 × 460; previously saved large bounds are reduced once, then intentional resizing is preserved. Use previous/next to browse images and +/- to zoom; click the zoom percentage to fit. No textual guide or synthetic map is rendered. Unsupported zones show an empty state.
 
 ## Image source
 
