@@ -2155,7 +2155,6 @@ export function CompanionPage() {
           reportIssue: t('common.reportIssue'),
           close: t('common.close'),
           more: t('companion.moreActions'),
-          zoneLayout: language === 'ru' ? 'Схема локации' : 'Zone Layout',
           themeToggle: t('companion.switchTheme', {
             theme: config.theme === 'dark_fantasy'
               ? t('appTheme.classic')

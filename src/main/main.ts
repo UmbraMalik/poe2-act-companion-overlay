@@ -7,7 +7,6 @@ import {
   Tray
 } from 'electron';
 
-import { closeZoneLayout } from './zone-layout-window';
 import { ConfigStore } from './services/config-store';
 import { GuideService } from './services/guide-service';
 import { ZoneMatchExtractor } from './services/zone-match-extractor';
@@ -230,7 +229,6 @@ export class PoeOverlayApp {
     private overlayWindow: BrowserWindow | null;
     private settingsWindow: BrowserWindow | null;
     private companionWindow: BrowserWindow | null;
-    private zoneLayoutWindow: BrowserWindow | null = null;
     private infoWindow: BrowserWindow | null;
     private communityWindow: BrowserWindow | null;
     private supportWindow: BrowserWindow | null;
@@ -479,7 +477,6 @@ export class PoeOverlayApp {
             return;
         }
         this.isQuitting = true;
-        closeZoneLayout(this as unknown as Parameters<typeof closeZoneLayout>[0]);
         this.stopTimerVisualHeartbeat();
         this.clearPerformancePriorityTimers();
         if (this.closeConfirmWindow && !this.closeConfirmWindow.isDestroyed()) {

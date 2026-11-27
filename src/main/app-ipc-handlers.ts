@@ -1,5 +1,4 @@
 import { isCampaignBonusInProfile } from '../shared/campaign-profile';
-import { getZoneLayoutSnapshot, setZoneLayoutLocked, setZoneLayoutOpacity, toggleZoneLayout } from './zone-layout-window';
 import { getCampaignBonusChoiceOptions, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { appendFile, writeFile } from 'node:fs/promises';
 import {
@@ -232,10 +231,6 @@ export function runRegisterIpc(this: any) {
                 });
             }
         };
-        ipcMain.handle('app:get-zone-layout', async () => getZoneLayoutSnapshot(this));
-        ipcMain.handle('app:toggle-zone-layout', async () => { toggleZoneLayout(this); return true; });
-        ipcMain.handle('app:set-zone-layout-opacity', async (_event, opacity) => setZoneLayoutOpacity(this, opacity));
-        ipcMain.handle('app:set-zone-layout-locked', async (_event, locked) => setZoneLayoutLocked(this, locked));
         ipcMain.handle('app:get-snapshot', async () => this.getSnapshot());
         ipcMain.handle('app:get-overlay-snapshot', async () => this.getOverlaySnapshot());
         ipcMain.handle('app:get-ui-preferences-snapshot', async () => this.getUiPreferencesSnapshot());

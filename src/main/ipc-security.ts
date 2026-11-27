@@ -24,11 +24,8 @@ allow(['close-confirm'], ['close-confirm:stay', 'close-confirm:close-and-save'])
 allow(utility, ['app:resize-settings-window']);
 allow(['companion', 'community', 'support', 'report'], ['app:open-external']);
 
-allow(['zone-layout'], ['app:get-zone-layout', 'app:set-zone-layout-opacity', 'app:set-zone-layout-locked']);
-allow(['companion'], ['app:toggle-zone-layout']);
-
 const roleWindowKeys: Record<string, string> = {
-  'zone-layout': 'zoneLayoutWindow', overlay: 'overlayWindow', settings: 'settingsWindow', companion: 'companionWindow',
+  overlay: 'overlayWindow', settings: 'settingsWindow', companion: 'companionWindow',
   info: 'infoWindow', community: 'communityWindow', support: 'supportWindow',
   report: 'reportWindow', update: 'updateWindow', 'close-confirm': 'closeConfirmWindow'
 };
