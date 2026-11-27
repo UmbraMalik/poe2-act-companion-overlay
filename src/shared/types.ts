@@ -699,6 +699,7 @@ export interface ElectronApi {
   getZoneLayout: () => Promise<import('./zone-layout').ZoneLayoutSnapshot>;
   toggleZoneLayout: () => Promise<boolean>;
   setZoneLayoutOpacity: (value: number) => Promise<boolean>;
+  setZoneLayoutLocked: (value: boolean) => Promise<boolean>;
   onZoneLayoutChanged: (callback: (snapshot: import('./zone-layout').ZoneLayoutSnapshot) => void) => () => void;
   getSnapshot: () => Promise<AppSnapshot>;
   getOverlaySnapshot: () => Promise<OverlaySnapshot>;

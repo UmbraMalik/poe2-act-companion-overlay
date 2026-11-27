@@ -15,12 +15,14 @@ interface LayoutHost {
 }
 const lastSent = new WeakMap<BrowserWindow, string>();
 const opacityByWindow = new WeakMap<BrowserWindow, number>();
+const lockedByWindow = new WeakMap<BrowserWindow, boolean>();
 const preferencePath = () => join(app.getPath('userData'), 'zone-layout-window.json');
-function readPreferences(): { bounds?: unknown; opacity?: unknown; boundsVersion?: unknown } {
+function readPreferences(): { bounds?: unknown; opacity?: unknown; boundsVersion?: unknown; locked?: unknown } {
   try { return JSON.parse(readFileSync(preferencePath(), 'utf8')) ?? {}; } catch { return {}; }
 }
 export function getZoneLayoutSnapshot(host: LayoutHost): ZoneLayoutSnapshot {
-  return buildZoneLayoutSnapshot(host.config, host.currentZone, host.zoneLayoutWindow ? opacityByWindow.get(host.zoneLayoutWindow) ?? 1 : 1);
+  return buildZoneLayoutSnapshot(host.config, host.currentZone, host.zoneLayoutWindow ? opacityByWindow.get(host.zoneLayoutWindow) ?? 1 : 1,
+    host.zoneLayoutWindow ? lockedByWindow.get(host.zoneLayoutWindow) === true : false);
 }
 export function broadcastZoneLayout(host: LayoutHost): void {
   const win = host.zoneLayoutWindow;
@@ -42,12 +44,24 @@ export function setZoneLayoutOpacity(host: LayoutHost, value: unknown): boolean 
   broadcastZoneLayout(host);
   return true;
 }
+function applyLayoutLock(win: BrowserWindow, locked: boolean): void {
+  win.setMovable(!locked);
+  win.setResizable(!locked);
+  lockedByWindow.set(win, locked);
+}
+export function setZoneLayoutLocked(host: LayoutHost, value: unknown): boolean {
+  const win = host.zoneLayoutWindow;
+  if (!win || win.isDestroyed() || typeof value !== 'boolean') return false;
+  applyLayoutLock(win, value);
+  broadcastZoneLayout(host);
+  return true;
+}
 export function closeZoneLayout(host: LayoutHost): void {
   const win = host.zoneLayoutWindow;
   if (!win || win.isDestroyed()) return;
   try {
     const path = preferencePath();
-    writeFileSync(`${path}.tmp`, JSON.stringify({ boundsVersion: ZONE_LAYOUT_BOUNDS_VERSION, bounds: win.getNormalBounds(), opacity: opacityByWindow.get(win) ?? 1 }), 'utf8');
+    writeFileSync(`${path}.tmp`, JSON.stringify({ boundsVersion: ZONE_LAYOUT_BOUNDS_VERSION, bounds: win.getNormalBounds(), opacity: opacityByWindow.get(win) ?? 1, locked: lockedByWindow.get(win) === true }), 'utf8');
     renameSync(`${path}.tmp`, path);
   } catch (error) { console.warn('[ZoneLayout] Could not save window preferences', error); }
   win.destroy();
@@ -72,6 +86,7 @@ export function toggleZoneLayout(host: LayoutHost): void {
   const opacity = normalizeLayoutOpacity(preferences.opacity) ?? 1;
   opacityByWindow.set(win, opacity);
   win.setOpacity(opacity);
+  applyLayoutLock(win, preferences.locked === true);
   win.setMenuBarVisibility(false);
   // Match the main overlay's elevated z-order, without activating the window.
   win.setAlwaysOnTop(true, 'screen-saver');

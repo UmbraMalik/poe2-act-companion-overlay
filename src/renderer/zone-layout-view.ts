@@ -6,11 +6,12 @@ export function rotateLayoutAngle(angle: LayoutRotation, step: -90 | 90): Layout
 
 // Fit into the frame after rotation, not into its unrotated aspect ratio.
 // Container units refer to the zoomed frame, so panning bounds stay unchanged.
-export function getLayoutImageTransform(angle: LayoutRotation) {
+export function getLayoutImageTransform(angle: LayoutRotation, mirrored = false) {
   const sideways = angle === 90 || angle === 270;
   return {
     width: sideways ? '100cqh' : '100%',
     height: sideways ? '100cqw' : '100%',
-    transform: `translate(-50%, -50%) rotate(${angle}deg)`
+    // Reflect along the visible horizontal axis, regardless of the rotation.
+    transform: `translate(-50%, -50%)${mirrored ? ' scaleX(-1)' : ''} rotate(${angle}deg)`
   };
 }

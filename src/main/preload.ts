@@ -18,6 +18,7 @@ const api: ElectronApi = {
   getZoneLayout: () => ipcRenderer.invoke('app:get-zone-layout'),
   toggleZoneLayout: () => ipcRenderer.invoke('app:toggle-zone-layout'),
   setZoneLayoutOpacity: (value) => ipcRenderer.invoke('app:set-zone-layout-opacity', value),
+  setZoneLayoutLocked: (value) => ipcRenderer.invoke('app:set-zone-layout-locked', value),
   onZoneLayoutChanged: (callback) => {
     const listener = (_event: Electron.IpcRendererEvent, snapshot: import('../shared/zone-layout').ZoneLayoutSnapshot) => callback(snapshot);
     ipcRenderer.on('app:zone-layout-changed', listener);

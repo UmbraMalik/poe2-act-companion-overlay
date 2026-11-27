@@ -5,11 +5,13 @@ html, body, #root { width:100%; height:100%; margin:0; overflow:hidden; }
 .zl-page * { box-sizing:border-box; }
 .zl-header,.zl-toolbar,.zl-footer { display:flex; align-items:center; gap:4px; flex-shrink:0; }
 .zl-header { -webkit-app-region:drag; min-height:24px; }
+.zl-header.zl-locked { -webkit-app-region:no-drag; }
 .zl-header button { -webkit-app-region:no-drag; min-width:24px; min-height:24px; padding:0 5px; }
 .zl-preview-mark { color:var(--zl-accent); font-size:9px; }
 .zl-header h1 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; font-size:13px; color:#f0e5d0; }
 .zl-page button,.zl-page select { color:#eee5d6; background:var(--zl-panel); border:1px solid var(--zl-border); border-radius:6px; padding:2px 6px; font:inherit; }
 .zl-page button { min-height:24px; cursor:pointer; }
+.zl-page button[aria-pressed="true"] { color:var(--zl-accent); border-color:var(--zl-accent); background:color-mix(in srgb, var(--zl-panel) 80%, var(--zl-accent)); }
 .zl-page button:disabled { opacity:.45; cursor:default; }
 .zl-page button:focus-visible,.zl-page select:focus-visible { outline:2px solid var(--zl-accent); outline-offset:1px; }
 .zl-zone { width:100%; flex-shrink:0; }

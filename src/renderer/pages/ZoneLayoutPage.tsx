@@ -8,6 +8,7 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
   const [rotation, setRotation] = useState<LayoutRotation>(0);
+  const [mirrored, setMirrored] = useState(false);
   const [retry, setRetry] = useState(0);
   const [result, setResult] = useState<'loading' | 'loaded' | 'error'>('loading');
   const viewport = useRef<HTMLDivElement>(null);
@@ -54,11 +55,12 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
     zoomAnchor.current = null;
     el.scrollLeft = zoom === 100 ? 0 : anchor.x * el.scrollWidth - el.clientWidth / 2;
     el.scrollTop = zoom === 100 ? 0 : anchor.y * el.scrollHeight - el.clientHeight / 2;
-  }, [zoom, rotation, index, result]);
+  }, [zoom, rotation, mirrored, index, result]);
   const move = (step: number) => {
     if (count < 2) return;
     zoomAnchor.current = null;
     setRotation(0);
+    setMirrored(false);
     setIndex(i => (i + step + count) % count);
     setResult('loading');
   };
@@ -78,9 +80,21 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
     zoomAnchor.current = null;
     setRotation(angle => rotateLayoutAngle(angle, step));
   };
+  const flip = () => {
+    const el = viewport.current;
+    if (el && result === 'loaded') {
+      // Keep the same part of the image in view after reflecting it.
+      zoomAnchor.current = {
+        x: 1 - (el.scrollLeft + el.clientWidth / 2) / Math.max(1, el.scrollWidth),
+        y: (el.scrollTop + el.clientHeight / 2) / Math.max(1, el.scrollHeight)
+      };
+    }
+    setMirrored(value => !value);
+  };
   const resetView = () => {
     zoomAnchor.current = null;
     setRotation(0);
+    setMirrored(false);
     setZoom(100);
     if (viewport.current) {
       viewport.current.scrollLeft = 0;
@@ -90,6 +104,7 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
   const rotateLeftLabel = lang ? 'Rotate left 90°' : 'Повернуть влево на 90°';
   const rotateRightLabel = lang ? 'Rotate right 90°' : 'Повернуть вправо на 90°';
   const resetLabel = lang ? 'Reset view' : 'Сбросить вид';
+  const mirrorLabel = lang ? 'Mirror horizontally' : 'Отразить по горизонтали';
   const filename = layout.images[index];
   return <>
     <div className="zl-toolbar">
@@ -105,6 +120,9 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
         </button>
         <button className="zl-icon-button" disabled={result !== 'loaded'} onClick={() => rotate(90)} title={rotateRightLabel} aria-label={rotateRightLabel}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 1 0-3 8M21 4v7h-7"/></svg>
+        </button>
+        <button className="zl-icon-button" disabled={result !== 'loaded'} onClick={flip} aria-pressed={mirrored} title={mirrorLabel} aria-label={mirrorLabel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 6l6 6-6 6zM21 6l-6 6 6 6z"/></svg>
         </button>
         <button className="zl-icon-button" onClick={resetView} title={resetLabel} aria-label={resetLabel}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="2"/></svg>
@@ -125,7 +143,7 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
       </div> : <div className="zl-image-frame" style={{ width: `${zoom}%`, height: `${zoom}%` }}>
         {result === 'loading' && <div className="zl-loading" role="status">{lang ? 'Loading…' : 'Загрузка…'}</div>}
         <img key={`${filename}:${retry}`} src={layoutImageUrl(filename)} alt={layout.title[lang]} draggable={false} referrerPolicy="no-referrer"
-          style={getLayoutImageTransform(rotation)}
+          style={getLayoutImageTransform(rotation, mirrored)}
           onLoad={() => setResult('loaded')} onError={() => setResult('error')} />
       </div>}
     </div>
@@ -138,6 +156,7 @@ export function ZoneLayoutPage() {
   const [preview,setPreview] = useState('');
   const [opacity,setOpacity] = useState(1);
   const [settings,setSettings] = useState(false);
+  const [lockPending, setLockPending] = useState(false);
   useEffect(() => {
     let active = true; let received = false;
     const api = window.poe2Overlay;
@@ -153,10 +172,22 @@ export function ZoneLayoutPage() {
   const layout = findZoneLayout(resolveLayoutZoneId(snapshot, preview));
   const title = layout?.title[lang] ?? snapshot?.zoneName ?? '';
   const saveOpacity = (value: number) => { void window.poe2Overlay.setZoneLayoutOpacity(value).catch(() => setFailed(true)); };
+  const locked = snapshot?.locked === true;
+  const lockLabel = locked ? (lang ? 'Unlock window' : 'Открепить окно') : (lang ? 'Lock window' : 'Закрепить окно');
+  const toggleLock = async () => {
+    if (!snapshot || lockPending) return;
+    setLockPending(true);
+    try {
+      if (!await window.poe2Overlay.setZoneLayoutLocked(!locked)) setFailed(true);
+    } catch { setFailed(true); } finally { setLockPending(false); }
+  };
   return <main className={`zl-page ${snapshot?.theme === 'dark_fantasy' ? 'zl-fantasy' : ''}`}>
-    <header className="zl-header">
+    <header className={`zl-header${locked ? ' zl-locked' : ''}`}>
       <h1 title={title}>{title}</h1>
       {manualPreview && <span className="zl-preview-mark" title={lang ? 'Manual preview' : 'Ручной просмотр'}>DEV</span>}
+      <button className="zl-icon-button" disabled={!snapshot || lockPending} onClick={() => void toggleLock()} aria-pressed={locked} title={lockLabel} aria-label={lockLabel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h-8v5l-3 5v2h14v-2zM12 16v5"/></svg>
+      </button>
       <button onClick={() => setSettings(s => !s)} aria-expanded={settings} aria-label={lang ? 'Settings' : 'Настройки'}>⚙</button>
       <button onClick={() => window.close()} aria-label={lang ? 'Close' : 'Закрыть'}>×</button>
     </header>

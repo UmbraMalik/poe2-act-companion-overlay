@@ -11,12 +11,13 @@ export interface ZoneLayoutSnapshot {
   zoneId: string | null;
   zoneName: string | null;
   opacity: number;
+  locked: boolean;
   debugEnabled: boolean;
 }
-export function buildZoneLayoutSnapshot(config: Pick<AppConfig, 'appLanguage' | 'theme' | 'campaignProfile' | 'devPanelEnabled'>, zone: CurrentZoneState, opacity: number): ZoneLayoutSnapshot {
+export function buildZoneLayoutSnapshot(config: Pick<AppConfig, 'appLanguage' | 'theme' | 'campaignProfile' | 'devPanelEnabled'>, zone: CurrentZoneState, opacity: number, locked = false): ZoneLayoutSnapshot {
   const guide = zone.sceneKind === 'gameplay' ? zone.guide : null;
   return { language: config.appLanguage, theme: config.theme, profile: config.campaignProfile,
-    zoneId: guide?.id ?? null, zoneName: guide ? (config.appLanguage === 'en' ? guide.zone_en : guide.zone_ru) : null, opacity, debugEnabled: config.devPanelEnabled === true };
+    zoneId: guide?.id ?? null, zoneName: guide ? (config.appLanguage === 'en' ? guide.zone_en : guide.zone_ru) : null, opacity, locked, debugEnabled: config.devPanelEnabled === true };
 }
 export function normalizeLayoutOpacity(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(.45, Math.min(1, value)) : null;

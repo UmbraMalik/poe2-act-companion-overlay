@@ -41,7 +41,7 @@ test('Act 1 gallery uses upstream filenames and existing guide and internal-area
 test('layout snapshot contains only current gameplay zone and UI preferences', () => {
   const config: Pick<AppConfig, 'appLanguage' | 'theme' | 'campaignProfile' | 'devPanelEnabled'> = { appLanguage: 'en', theme: 'classic', campaignProfile: 'legacy-0.5', devPanelEnabled: false };
   const zone: CurrentZoneState = { rawZoneName: 'Grelwood', guide: { id: 'a1_grelwood', zone_en: 'Grelwood', zone_ru: 'Грельвуд' } as GuideEntry, sceneKind: 'gameplay', actHint: 1 };
-  assert.deepEqual(buildZoneLayoutSnapshot(config, zone, .8), { language:'en', theme:'classic', profile:'legacy-0.5', zoneId:'a1_grelwood', zoneName:'Grelwood', opacity:.8, debugEnabled:false });
+  assert.deepEqual(buildZoneLayoutSnapshot(config, zone, .8), { language:'en', theme:'classic', profile:'legacy-0.5', zoneId:'a1_grelwood', zoneName:'Grelwood', opacity:.8, locked:false, debugEnabled:false });
   assert.equal(buildZoneLayoutSnapshot({...config,appLanguage:'ru'}, zone, 1).zoneName, 'Грельвуд');
   for (const sceneKind of ['town','login','inactive','unknown'] as const) assert.equal(buildZoneLayoutSnapshot(config, {...zone,sceneKind}, 1).zoneId,null);
 });
@@ -218,7 +218,65 @@ test('view reset restores zoom, angle and pan without changing selected map', ()
   assert.match(page, /onClick=\{resetView\}/);
   assert.match(page, /onClick=\{\(\) => rotate\(-90\)\}/);
   assert.match(page, /onClick=\{\(\) => rotate\(90\)\}/);
-  assert.match(page, /\[zoom, rotation, index, result\]/);
-  assert.match(page, /style=\{getLayoutImageTransform\(rotation\)\}/);
+  assert.match(page, /\[zoom, rotation, mirrored, index, result\]/);
+  assert.match(page, /style=\{getLayoutImageTransform\(rotation, mirrored\)\}/);
   assert.match(page, /const move =[^]*?setRotation\(0\);[^]*?setIndex/);
+});
+
+
+test('horizontal mirror follows the visible screen axis at every rotation without changing image fit', () => {
+  for (const angle of [0, 90, 180, 270] as const) {
+    const plain = getLayoutImageTransform(angle);
+    const mirrored = getLayoutImageTransform(angle, true);
+    assert.equal(mirrored.width, plain.width);
+    assert.equal(mirrored.height, plain.height);
+    assert.equal(mirrored.transform, `translate(-50%, -50%) scaleX(-1) rotate(${angle}deg)`);
+    assert.deepEqual(getLayoutImageTransform(angle, false), plain);
+  }
+});
+
+test('mirror button reflects the panning anchor and resets on image change or view reset', () => {
+  const page = readText('src/renderer/pages/ZoneLayoutPage.tsx');
+  const reset = page.slice(page.indexOf('const resetView ='), page.indexOf('const rotateLeftLabel ='));
+  assert.match(reset, /setMirrored\(false\)/);
+  assert.match(page, /const move =[^]*?setMirrored\(false\);[^]*?setIndex/);
+  assert.match(page, /setMirrored\(value => !value\)/);
+  assert.match(page, /x: 1 - \(el.scrollLeft \+ el.clientWidth \/ 2\)/);
+  assert.match(page, /onClick=\{flip\} aria-pressed=\{mirrored\}/);
+});
+
+test('only layout renderer can lock or unlock its window with a boolean', async () => {
+  resetElectronMockState();
+  const instance = createTestAppInstance() as any;
+  const { BrowserWindow } = require('electron');
+  const win = new BrowserWindow();
+  const calls: Array<[string, boolean]> = [];
+  win.setMovable = (value: boolean) => calls.push(['move', value]);
+  win.setResizable = (value: boolean) => calls.push(['resize', value]);
+  instance.zoneLayoutWindow = win;
+  instance.companionWindow = new BrowserWindow();
+  instance.registerIpc();
+  const event = mockIpcEvent(win, 'zone-layout');
+  const other = mockIpcEvent(instance.companionWindow, 'companion');
+  await assert.rejects(invokeIpcHandlerWithEvent('app:set-zone-layout-locked', other, true), /IPC request denied/);
+  for (const value of ['true', null, 1, {}]) assert.equal(await invokeIpcHandlerWithEvent('app:set-zone-layout-locked', event, value), false);
+  assert.deepEqual(calls, []);
+  assert.equal(await invokeIpcHandlerWithEvent('app:set-zone-layout-locked', event, true), true);
+  assert.equal((await invokeIpcHandlerWithEvent('app:get-zone-layout', event) as {locked:boolean}).locked, true);
+  assert.equal(await invokeIpcHandlerWithEvent('app:set-zone-layout-locked', event, false), true);
+  assert.equal((await invokeIpcHandlerWithEvent('app:get-zone-layout', event) as {locked:boolean}).locked, false);
+  assert.deepEqual(calls, [['move',false],['resize',false],['move',true],['resize',true]]);
+});
+
+test('layout window lock is saved and restored independently from image transformations', () => {
+  const main = readText('src/main/zone-layout-window.ts');
+  const page = readText('src/renderer/pages/ZoneLayoutPage.tsx');
+  const css = readText('src/renderer/pages/zone-layout.css');
+  assert.match(main, /locked: lockedByWindow.get\(win\) === true/);
+  assert.match(main, /applyLayoutLock\(win, preferences.locked === true\)/);
+  assert.match(page, /aria-pressed=\{locked\}/);
+  assert.match(page, /locked \? ' zl-locked' : ''/);
+  assert.match(css, /\.zl-header\.zl-locked \{ -webkit-app-region:no-drag; \}/);
+  assert.match(css, /button\[aria-pressed="true"\]/);
+  assert.doesNotMatch(main, /setIgnoreMouseEvents/);
 });
