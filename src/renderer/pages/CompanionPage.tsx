@@ -47,6 +47,7 @@ import {
 import {
   getCampaignBonusView,
   getGuideView,
+  getGuideZoneName,
   translateDataText
 } from '../../i18n/data';
 import {
@@ -847,7 +848,7 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
     const guide = guides.find((entry) => entry.id === zoneId);
     const item = guide ? buildChecklistDefinition(guide).find((entry) => entry.id === itemId) : null;
     if (!guide || !item) return translateDataText(value, language); // Legacy summaries.
-    return `${language === 'en' ? guide.zone_en : guide.zone_ru}: ${translateDataText(item.text, language)}`;
+    return `${getGuideZoneName(guide, language)}: ${translateDataText(item.text, language)}`;
   };
 
   return (

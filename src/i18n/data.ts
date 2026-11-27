@@ -193,6 +193,29 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
 };
 
 const REVERSE_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
+  "Riverbank": "Берег реки",
+  "Grelwood": "Грельвуд",
+  "Grim Tangle": "Мрачные заросли",
+  "Manor Ramparts": "Стены замка",
+  "Ardura Caravan": "Караван Ардура",
+  "Halani Gates": "Ворота Халани",
+  "Bone Pits": "Костяные ямы",
+  "Lost City": "Затерянный город",
+  "Titan Grotto": "Грот Титанов",
+  "Spires of Deshar": "Шпили Дешара",
+  "Dreadnought": "Дредноут",
+  "Venom Crypts": "Ядовитые крипты",
+  "Chimera Wetlands": "Топи химеридов",
+  "Matlan Waterways": "Водные пути Матлана",
+  "Azak Bog": "Болото Азак",
+  "Drowned City": "Затопленный город",
+  "Molten Vault": "Расплавленные залы",
+  "Black Chambers": "Чёрные палаты",
+  "Journey’s End": "Конец странствия",
+  "Journey's End": "Конец странствия",
+  "Solitary Chambers": "Одиночные камеры",
+  "Isle of Screams": "Остров криков",
+  "Excavation": "Раскопки",
   'Support gem': 'Камень поддержки',
   'Support Gem': 'Камень поддержки',
   'Ancient Treasures': 'Древние сокровища',
@@ -354,6 +377,16 @@ export interface LocalizedGuideEntryView {
   details: GuideDetails | string[] | null | undefined;
 }
 
+/** Localized display names must not change the locked zone matcher identities. */
+export function getGuideZoneName(guide: Pick<GuideEntry, 'act' | 'zone_en' | 'zone_ru'>, language: AppLanguage): string {
+  if (language === 'ru') return guide.zone_ru;
+  if (typeof guide.act === 'number' && guide.act >= 1 && guide.act <= 4) {
+    const localized = translateDataText(guide.zone_ru, 'en');
+    if (localized && localized !== guide.zone_ru) return localized;
+  }
+  return guide.zone_en;
+}
+
 export function getGuideView(
   guide: GuideEntry | null | undefined,
   language: AppLanguage
@@ -363,7 +396,7 @@ export function getGuideView(
   }
 
   return {
-    zoneName: language === 'en' ? guide.zone_en : guide.zone_ru,
+    zoneName: getGuideZoneName(guide, language),
     nextZoneName: translateDataText(guide.next_zone_ru, language),
     recommendedLevelLabel: translateDataText(guide.recommended_level_label, language),
     checklist: (guide.checklist ?? []).map((item) => ({
