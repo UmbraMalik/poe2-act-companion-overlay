@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { findZoneLayout, layoutImageUrl, ZONE_LAYOUTS, type ZoneLayout } from '../zone-layout-data';
 import { resolveLayoutZoneId, type ZoneLayoutSnapshot } from '../../shared/zone-layout';
+import { rotateLayoutAngle, getLayoutImageTransform, type LayoutRotation } from '../zone-layout-view';
 import './zone-layout.css';
 
 function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
+  const [rotation, setRotation] = useState<LayoutRotation>(0);
   const [retry, setRetry] = useState(0);
   const [result, setResult] = useState<'loading' | 'loaded' | 'error'>('loading');
   const viewport = useRef<HTMLDivElement>(null);
@@ -52,10 +54,11 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
     zoomAnchor.current = null;
     el.scrollLeft = zoom === 100 ? 0 : anchor.x * el.scrollWidth - el.clientWidth / 2;
     el.scrollTop = zoom === 100 ? 0 : anchor.y * el.scrollHeight - el.clientHeight / 2;
-  }, [zoom, index, result]);
+  }, [zoom, rotation, index, result]);
   const move = (step: number) => {
     if (count < 2) return;
     zoomAnchor.current = null;
+    setRotation(0);
     setIndex(i => (i + step + count) % count);
     setResult('loading');
   };
@@ -71,16 +74,47 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
     }
     setZoom(value);
   };
+  const rotate = (step: -90 | 90) => {
+    zoomAnchor.current = null;
+    setRotation(angle => rotateLayoutAngle(angle, step));
+  };
+  const resetView = () => {
+    zoomAnchor.current = null;
+    setRotation(0);
+    setZoom(100);
+    if (viewport.current) {
+      viewport.current.scrollLeft = 0;
+      viewport.current.scrollTop = 0;
+    }
+  };
+  const rotateLeftLabel = lang ? 'Rotate left 90°' : 'Повернуть влево на 90°';
+  const rotateRightLabel = lang ? 'Rotate right 90°' : 'Повернуть вправо на 90°';
+  const resetLabel = lang ? 'Reset view' : 'Сбросить вид';
   const filename = layout.images[index];
   return <>
     <div className="zl-toolbar">
-      <button disabled={count < 2} onClick={() => move(-1)} aria-label={lang ? 'Previous image' : 'Предыдущая карта'}>‹</button>
-      <span>{index + 1} / {count}</span>
-      <button disabled={count < 2} onClick={() => move(1)} aria-label={lang ? 'Next image' : 'Следующая карта'}>›</button>
+      <div className="zl-toolbar-group">
+        <button disabled={count < 2} onClick={() => move(-1)} aria-label={lang ? 'Previous image' : 'Предыдущая карта'}>‹</button>
+        <span>{index + 1} / {count}</span>
+        <button disabled={count < 2} onClick={() => move(1)} aria-label={lang ? 'Next image' : 'Следующая карта'}>›</button>
+      </div>
       <span className="zl-spacer" />
-      <button disabled={zoom === 100} onClick={() => changeZoom(zoom - 25)} aria-label={lang ? 'Zoom out' : 'Уменьшить'}>−</button>
-      <button onClick={() => changeZoom(100)} title={lang ? 'Fit image' : 'Вместить карту'}>{zoom}%</button>
-      <button disabled={zoom === 300} onClick={() => changeZoom(zoom + 25)} aria-label={lang ? 'Zoom in' : 'Увеличить'}>+</button>
+      <div className="zl-toolbar-group">
+        <button className="zl-icon-button" disabled={result !== 'loaded'} onClick={() => rotate(-90)} title={rotateLeftLabel} aria-label={rotateLeftLabel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>
+        </button>
+        <button className="zl-icon-button" disabled={result !== 'loaded'} onClick={() => rotate(90)} title={rotateRightLabel} aria-label={rotateRightLabel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 1 0-3 8M21 4v7h-7"/></svg>
+        </button>
+        <button className="zl-icon-button" onClick={resetView} title={resetLabel} aria-label={resetLabel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="2"/></svg>
+        </button>
+      </div>
+      <div className="zl-toolbar-group">
+        <button disabled={zoom === 100} onClick={() => changeZoom(zoom - 25)} aria-label={lang ? 'Zoom out' : 'Уменьшить'}>−</button>
+        <button onClick={() => changeZoom(100)} title={lang ? 'Fit image' : 'Вместить карту'}>{zoom}%</button>
+        <button disabled={zoom === 300} onClick={() => changeZoom(zoom + 25)} aria-label={lang ? 'Zoom in' : 'Увеличить'}>+</button>
+      </div>
     </div>
     <div ref={viewport} className={`zl-viewport${canPan ? ' zl-pannable' : ''}${dragging ? ' zl-panning' : ''}`}
       aria-busy={result === 'loading'} onPointerDown={startDrag} onPointerMove={moveDrag}
@@ -91,6 +125,7 @@ function LayoutGallery({ layout, lang }: { layout: ZoneLayout; lang: 0 | 1 }) {
       </div> : <div className="zl-image-frame" style={{ width: `${zoom}%`, height: `${zoom}%` }}>
         {result === 'loading' && <div className="zl-loading" role="status">{lang ? 'Loading…' : 'Загрузка…'}</div>}
         <img key={`${filename}:${retry}`} src={layoutImageUrl(filename)} alt={layout.title[lang]} draggable={false} referrerPolicy="no-referrer"
+          style={getLayoutImageTransform(rotation)}
           onLoad={() => setResult('loaded')} onError={() => setResult('error')} />
       </div>}
     </div>

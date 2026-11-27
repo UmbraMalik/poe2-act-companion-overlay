@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildZoneLayoutSnapshot, normalizeLayoutBounds, normalizeLayoutOpacity, resolveLayoutZoneId } from '../src/shared/zone-layout';
 import { findZoneLayout, layoutImageUrl, LAYOUT_IMAGE_ROOT, ZONE_LAYOUTS } from '../src/renderer/zone-layout-data';
+import { rotateLayoutAngle, getLayoutImageTransform, type LayoutRotation } from '../src/renderer/zone-layout-view';
 import { readJson, readText } from './helpers/loadJson';
 import type { AppConfig, CurrentZoneState, GuideEntry } from '../src/shared/types';
 import { installElectronMock, mockIpcEvent, invokeIpcHandlerWithEvent, resetElectronMockState } from './helpers/electron-mock';
@@ -78,7 +79,11 @@ test('zone layout is a separate renderer entrypoint and uses event snapshots, no
   assert.doesNotMatch(source, /setInterval|onTimerVisualTick|getSnapshot\(/);
   assert.match(source, /<img key=/);
   assert.match(source, /layoutImageUrl\(filename\)/);
-  assert.doesNotMatch(source, /<svg|<ol|layout\.hints|layout\.sources/);
+  assert.doesNotMatch(source, /<ol|layout\.hints|layout\.sources/);
+  // SVG toolbar icons are permitted, but the map itself must remain an image.
+  const viewportMarkup = source.slice(source.indexOf('<div ref={viewport}'), source.indexOf('export function ZoneLayoutPage'));
+  assert.ok(viewportMarkup.includes('<img '));
+  assert.doesNotMatch(viewportMarkup, /<svg/);
   const html = readText('zone-layout.html');
   assert.match(html, /src="\/src\/renderer\/zone-layout-entry\.tsx"/);
   assert.match(readText('src/renderer/zone-layout-entry.tsx'), /createRoot\(root\)\.render/);
@@ -171,4 +176,49 @@ test('zoomed layout hides both scrollbars and supports captured mouse panning wi
   assert.match(page, /zoom === 100 \? 0 : anchor.x/);
   assert.match(page, /zoom === 100 \? 0 : anchor.y/);
   assert.match(page, /draggable=\{false\}/);
+});
+
+
+test('layout rotates in both directions and wraps after a complete turn', () => {
+  let angle: LayoutRotation = 0;
+  for (const expected of [90, 180, 270, 0]) {
+    angle = rotateLayoutAngle(angle, 90);
+    assert.equal(angle, expected);
+  }
+  for (const expected of [270, 180, 90, 0]) {
+    angle = rotateLayoutAngle(angle, -90);
+    assert.equal(angle, expected);
+  }
+  assert.equal(rotateLayoutAngle(rotateLayoutAngle(0, 90), -90), 0);
+});
+
+test('quarter-turn image fit swaps frame axes and keeps the image centered', () => {
+  for (const angle of [0, 90, 180, 270] as const) {
+    const style = getLayoutImageTransform(angle);
+    const sideways = angle === 90 || angle === 270;
+    assert.equal(style.width, sideways ? '100cqh' : '100%');
+    assert.equal(style.height, sideways ? '100cqw' : '100%');
+    assert.equal(style.transform, `translate(-50%, -50%) rotate(${angle}deg)`);
+  }
+  const css = readText('src/renderer/pages/zone-layout.css');
+  assert.match(css, /\.zl-image-frame \{[^}]*container-type:size;[^}]*overflow:clip/);
+  assert.match(css, /\.zl-image-frame img \{[^}]*top:50%; left:50%/);
+  assert.match(css, /\.zl-toolbar \{[^}]*flex-wrap:wrap/);
+});
+
+test('view reset restores zoom, angle and pan without changing selected map', () => {
+  const page = readText('src/renderer/pages/ZoneLayoutPage.tsx');
+  const reset = page.slice(page.indexOf('const resetView ='), page.indexOf('const rotateLeftLabel ='));
+  assert.match(reset, /zoomAnchor\.current = null/);
+  assert.match(reset, /setRotation\(0\)/);
+  assert.match(reset, /setZoom\(100\)/);
+  assert.match(reset, /scrollLeft = 0/);
+  assert.match(reset, /scrollTop = 0/);
+  assert.doesNotMatch(reset, /setIndex|setRetry|setResult/);
+  assert.match(page, /onClick=\{resetView\}/);
+  assert.match(page, /onClick=\{\(\) => rotate\(-90\)\}/);
+  assert.match(page, /onClick=\{\(\) => rotate\(90\)\}/);
+  assert.match(page, /\[zoom, rotation, index, result\]/);
+  assert.match(page, /style=\{getLayoutImageTransform\(rotation\)\}/);
+  assert.match(page, /const move =[^]*?setRotation\(0\);[^]*?setIndex/);
 });
