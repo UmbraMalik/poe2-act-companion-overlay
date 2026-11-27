@@ -1,5 +1,5 @@
 import { isCampaignBonusInProfile } from '../shared/campaign-profile';
-import { QIMAH_BONUS_ID } from '../shared/campaign-bonus-choice';
+import { QIMAH_BONUS_ID, getLoggedCampaignBonusChoice, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import {
   normalizeText,
   parsePermanentReward
@@ -100,14 +100,15 @@ export function runSetCampaignBonusDone(
             delete nextProgress[bonusId];
         }
         else {
+            const selectedChoice = isCampaignBonusChoice(bonusId, existing?.selectedChoice)
+                ? existing.selectedChoice
+                : detectedBy === 'log' && line ? getLoggedCampaignBonusChoice(bonusId, parsePermanentReward(line)) : undefined;
             nextProgress[bonusId] = {
                 state: 'done',
                 timestamp: new Date().toISOString(),
                 detectedBy,
                 ...(line ? { logLine: line } : {}),
-                ...(bonusId === QIMAH_BONUS_ID && line && /\+5/.test(line) && /сопротивлен|resistan/i.test(line)
-                  ? { selectedChoice: 'resistances' }
-                  : existing?.selectedChoice ? { selectedChoice: existing.selectedChoice } : {})
+                ...(selectedChoice ? { selectedChoice } : {})
             };
         }
         app.config = app.configStore.update({
@@ -371,7 +372,11 @@ export function runFindCampaignBonusFromParsedReward(this: any, line: any, parse
         if (!best) {
             return null;
         }
-        if (best.score < this.getCampaignBonusRewardFallbackMinScore(reward)) {
+        // A choice cannot be inferred from the act number alone. Require the reward zone.
+        const minScore = getLoggedCampaignBonusChoice(best.bonus.id, reward)
+            ? Math.max(60, this.getCampaignBonusRewardFallbackMinScore(reward))
+            : this.getCampaignBonusRewardFallbackMinScore(reward);
+        if (best.score < minScore) {
             return null;
         }
         return best.bonus;

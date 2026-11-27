@@ -1,5 +1,6 @@
+import { isCampaignBonusInProfile } from '../shared/campaign-profile';
 import { getZoneLayoutSnapshot, setZoneLayoutLocked, setZoneLayoutOpacity, toggleZoneLayout } from './zone-layout-window';
-import { QIMAH_BONUS_ID, isQimahChoice } from '../shared/campaign-bonus-choice';
+import { getCampaignBonusChoiceOptions, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { appendFile, writeFile } from 'node:fs/promises';
 import {
   app,
@@ -15,7 +16,7 @@ import {
   shouldIgnoreOverlayAutoHeight
 } from './overlay-window-bounds';
 import { isTimerDiagnosticsEnabled } from './timer-diagnostics-log';
-import type { OverlayMode, SettingsPatch, SettingsWindowBoundsPatch, TimerDiagnosticsPayload } from '../shared/types';
+import type { CampaignBonusDefinition, OverlayMode, SettingsPatch, SettingsWindowBoundsPatch, TimerDiagnosticsPayload } from '../shared/types';
 import {
   resolveSettingsWindowResizeBounds,
   SETTINGS_WINDOW_MINIMUM_SIZE,
@@ -481,17 +482,22 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:set-campaign-bonus-choice', async (_event: any, bonusId: any, choice: any) => {
-            if (bonusId !== QIMAH_BONUS_ID || !isQimahChoice(choice)) {
+            if (typeof bonusId !== 'string' || !getCampaignBonusChoiceOptions(bonusId).length ||
+                (choice !== '' && !isCampaignBonusChoice(bonusId, choice)) ||
+                !this.campaignBonuses.some((bonus: CampaignBonusDefinition) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, this.config.campaignProfile))) {
                 throw new Error('Invalid permanent bonus choice');
             }
             const existing = this.config.campaignBonusProgress[bonusId];
             if (!existing) {
                 throw new Error('Mark the permanent bonus as completed before selecting a boon');
             }
+            const next = { ...existing };
+            if (choice === '') delete next.selectedChoice;
+            else next.selectedChoice = choice;
             this.config = this.configStore.update({
                 campaignBonusProgress: {
                     ...this.config.campaignBonusProgress,
-                    [bonusId]: { ...existing, selectedChoice: choice }
+                    [bonusId]: next
                 }
             });
             this.broadcastState();

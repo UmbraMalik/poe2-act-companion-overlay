@@ -1,4 +1,4 @@
-import { isQimahChoice } from '../../shared/campaign-bonus-choice';
+import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { normalizeCampaignProfile } from '../../shared/campaign-profile';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
@@ -332,7 +332,7 @@ function normalizeChecklistItemStates(value: unknown): Record<string, ChecklistI
   );
 }
 
-function normalizeCampaignBonusProgressEntry(value: unknown): CampaignBonusProgress | null {
+function normalizeCampaignBonusProgressEntry(bonusId: string, value: unknown): CampaignBonusProgress | null {
   if (!isRecord(value) || value.state !== 'done') {
     return null;
   }
@@ -357,7 +357,7 @@ function normalizeCampaignBonusProgressEntry(value: unknown): CampaignBonusProgr
     timestamp,
     detectedBy,
     ...(typeof value.logLine === 'string' ? { logLine: value.logLine } : {}),
-    ...(isQimahChoice(value.selectedChoice) ? { selectedChoice: value.selectedChoice } : {})
+    ...(isCampaignBonusChoice(bonusId, value.selectedChoice) ? { selectedChoice: value.selectedChoice } : {})
   };
 }
 
@@ -368,7 +368,7 @@ function normalizeCampaignBonusProgress(value: unknown): Record<string, Campaign
 
   return Object.fromEntries(
     Object.entries(value).flatMap(([bonusId, progress]) => {
-      const normalized = normalizeCampaignBonusProgressEntry(progress);
+      const normalized = normalizeCampaignBonusProgressEntry(bonusId, progress);
       return normalized ? [[bonusId, normalized]] : [];
     })
   );

@@ -2,9 +2,9 @@ import {
   isCampaignBonusInProfile
 } from '../../shared/campaign-profile';
 import {
-  QIMAH_BONUS_ID,
-  QIMAH_CHOICE_OPTIONS,
-  getQimahResistanceContribution
+  getCampaignBonusChoiceOptions,
+  getSelectedCampaignBonusChoice,
+  getCampaignBonusTotals
 } from '../../shared/campaign-bonus-choice';
 import {
   useCallback,
@@ -702,91 +702,6 @@ function getBonusCategoryLabel(
     default:
       return translate(language, 'companion.bonusCategories.default');
   }
-}
-
-function isBonusDone(
-  bonus: CampaignBonusDefinition,
-  progress: Record<string, CampaignBonusProgress>
-): boolean {
-  return Boolean(progress[bonus.id]);
-}
-
-function getCampaignBonusTotals(
-  bonuses: CampaignBonusDefinition[],
-  progress: Record<string, CampaignBonusProgress>
-) {
-  const totals = {
-    weaponSetPassivePoints: 0,
-    coldResistance: 0,
-    fireResistance: 0,
-    lightningResistance: 0,
-    spirit: 0,
-    flatLife: 0,
-    increasedLife: 0,
-    increasedMana: 0,
-    choiceDone: 0,
-    choiceTotal: 0,
-    done: 0,
-    total: bonuses.length
-  };
-
-  for (const bonus of bonuses) {
-    const done = isBonusDone(bonus, progress);
-
-    if (bonus.category === 'choice') {
-      totals.choiceTotal += 1;
-      if (done) totals.choiceDone += 1;
-    }
-
-    if (!done) {
-      continue;
-    }
-
-    totals.done += 1;
-    // A marked choice does not imply that the player selected resistances.
-    // Only count Qimah resistances if that specific permanent boon was recorded.
-    if (bonus.id === QIMAH_BONUS_ID) {
-      const chosenResistance = getQimahResistanceContribution(progress[bonus.id]);
-      totals.coldResistance += chosenResistance;
-      totals.fireResistance += chosenResistance;
-      totals.lightningResistance += chosenResistance;
-    }
-    const value = Number(bonus.reward.value) || 0;
-
-    switch (bonus.reward.type) {
-      case 'weapon_set_passive_points':
-        totals.weaponSetPassivePoints += value;
-        break;
-      case 'cold_resistance':
-        totals.coldResistance += value;
-        break;
-      case 'fire_resistance':
-        totals.fireResistance += value;
-        break;
-      case 'lightning_resistance':
-        totals.lightningResistance += value;
-        break;
-      case 'all_elemental_resistance':
-        totals.coldResistance += value;
-        totals.fireResistance += value;
-        totals.lightningResistance += value;
-        break;
-      case 'spirit':
-        totals.spirit += value;
-        break;
-      case 'flat_life':
-        totals.flatLife += value;
-        break;
-      case 'increased_life':
-        totals.increasedLife += value;
-        break;
-      case 'increased_mana':
-        totals.increasedMana += value;
-        break;
-    }
-  }
-
-  return totals;
 }
 
 function renderSummaryStat(label: string, value: string, hint?: string, className?: string) {
@@ -1935,6 +1850,8 @@ export function CompanionPage() {
           </div>
         </dl>
         <p className="helper-text">{t('companion.bonusSummaryHelp')}</p>
+        <p className="helper-text">{t('companion.bonusAttributeTotals', { strength: campaignBonusTotals.strength, intelligence: campaignBonusTotals.intelligence, dexterity: campaignBonusTotals.dexterity })}</p>
+        {campaignBonusTotals.choiceUnknown > 0 && <p className="helper-text">{t('companion.bonusChoicesPending', { count: campaignBonusTotals.choiceUnknown })}</p>}
         <div className="button-row">
           <button
             type="button"
@@ -1970,6 +1887,7 @@ export function CompanionPage() {
                       const bonusSource = bonusView?.displaySource ?? bonus.source;
                       const bonusDetails = bonusView?.displayDetails ?? bonus.details;
                       const provenance = getCampaignBonusProvenanceView(progress, language);
+                      const choiceOptions = getCampaignBonusChoiceOptions(bonus.id);
 
                       return (
                         <article
@@ -1982,7 +1900,7 @@ export function CompanionPage() {
                           <div className="bonus-main">
                             <div className="bonus-title-line">
                               <strong>{bonusTitle}</strong>
-                              <span className="bonus-category-pill">{getBonusCategoryLabel(bonus.category, language)}</span>
+                              <span className="bonus-category-pill">{getBonusCategoryLabel(choiceOptions.length > 0 ? 'choice' : bonus.category, language)}</span>
                               {bonus.needsVerification && <span className="bonus-verify-pill">{t('companion.verify')}</span>}
                             </div>
                             <p className="bonus-meta">{bonusZoneName} · {bonusSource}</p>
@@ -1992,11 +1910,11 @@ export function CompanionPage() {
                                   <li key={`${bonus.id}-${detail}`}>{detail}</li>))}
                               </ul>
                             )}
-                            {done && bonus.id === QIMAH_BONUS_ID && (
+                            {done && choiceOptions.length > 0 && (
                               <label className="bonus-choice-control">
-                                <span>{t('companion.qimahChoiceLabel')}</span>
+                                <span>{t('companion.bonusChoiceLabel')}</span>
                                 <select
-                                  value={progress?.selectedChoice ?? ''}
+                                  value={getSelectedCampaignBonusChoice(bonus.id, progress)?.value ?? ''}
                                   disabled={busy !== null}
                                   onChange={(event) => {
                                     const choice = event.currentTarget.value;
@@ -2005,8 +1923,8 @@ export function CompanionPage() {
                                     });
                                   }}
                                 >
-                                  <option value="" disabled>{t('companion.qimahChoiceUnknown')}</option>
-                                  {QIMAH_CHOICE_OPTIONS.map((option) => (
+                                  <option value="">{t('companion.bonusChoiceUnknown')}</option>
+                                  {choiceOptions.map((option) => (
                                     <option key={option.value} value={option.value}>
                                       {language === 'ru' ? option.ru : option.en}
                                     </option>
