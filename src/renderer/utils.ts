@@ -1,6 +1,7 @@
-import type { AppLanguage, AppSnapshot, GuideEntry } from '../shared/types';
+import type { AppLanguage, AppSnapshot, CampaignProfile, GuideEntry } from '../shared/types';
 import { getGuideView, translateDataText } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { formatCampaignActLabel } from '../i18n/campaign-labels';
 
 export { formatDuration } from '../shared/timers';
 
@@ -52,19 +53,10 @@ export function getLevelState(snapshot: LevelStateSnapshot | null): {
   };
 }
 
-export function formatZoneOption(entry: GuideEntry, language: AppLanguage): string {
+export function formatZoneOption(entry: GuideEntry, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
   const guideView = getGuideView(entry, language);
   const zoneName = guideView?.zoneName ?? entry.zone_ru;
-  return `${formatActLabel(entry, language)} · ${zoneName}`;
-}
-
-function formatActLabel(
-  entry: Pick<GuideEntry, 'act'>,
-  language: AppLanguage = 'ru'
-): string {
-  return entry.act === 'interlude'
-    ? translate(language, 'route.interludes')
-    : translate(language, 'route.act', { act: entry.act });
+  return `${formatCampaignActLabel(entry.act, language, profile)} · ${zoneName}`;
 }
 
 export function formatFileSize(size: number | null): string {

@@ -1,5 +1,5 @@
 import {
-  isCampaignBonusInProfile
+  isCampaignBonusInProfile, isLegacyInterludeAct
 } from '../../shared/campaign-profile';
 import {
   getCampaignBonusChoiceOptions,
@@ -56,6 +56,7 @@ import {
 import {
   translate
 } from '../../i18n/translations';
+import { formatCampaignActLabel, getCampaignBonusGroupKey } from '../../i18n/campaign-labels';
 import {
   getCampaignActCount
 } from '../../shared/campaign-profile';
@@ -257,14 +258,16 @@ function getAverageActElapsedMs(rows: ActTimeRow[], profile: CampaignProfile = '
 }
 
 function formatActLabel(act: number, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
-  return isEndgameT15Act(act, profile)
-    ? translate(language, 'route.endgameToT15')
-    : translate(language, 'route.act', { act });
+  return formatCampaignActLabel(act, language, profile);
 }
 
 function formatCurrentSegmentMetric(row: ActTimeRow | null, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
   if (!row) {
     return translate(language, 'companion.noCurrentAct');
+  }
+
+  if (isLegacyInterludeAct(row.act, profile)) {
+    return translate(language, 'companion.currentInterludeMetric');
   }
 
   return isEndgameT15Act(row.act, profile)
@@ -674,12 +677,6 @@ function renderPowerSpikeTimeline(
   );
 }
 
-function formatBonusAct(act: ZoneAct, language: AppLanguage): string {
-  return act === 'interlude'
-    ? translate(language, 'companion.interludes')
-    : translate(language, 'route.act', { act });
-}
-
 function getBonusCategoryLabel(
   category: CampaignBonusDefinition['category'],
   language: AppLanguage
@@ -1083,7 +1080,7 @@ export function CompanionPage() {
     () => (snapshot?.campaignBonuses ?? []).reduce<Record<string, CampaignBonusDefinition[]>>(
       (groups, bonus) => {
         if (!isCampaignBonusInProfile(bonus, campaignProfile)) return groups;
-        const key = bonus.act === 'interlude' ? 'interlude' : String(bonus.act);
+        const key = getCampaignBonusGroupKey(bonus.act, campaignProfile);
         groups[key] = [...(groups[key] ?? []), bonus];
         return groups;
       },
@@ -1144,7 +1141,7 @@ export function CompanionPage() {
     }
 
     if (previous.act !== null && splitSnapshotAct !== null && previous.act !== splitSnapshotAct) {
-      const splitText = translate(language, 'companion.actSplitFeedback', {
+      const splitText = translate(language, isLegacyInterludeAct(previous.act, campaignProfile) ? 'companion.interludeSplitFeedback' : 'companion.actSplitFeedback', {
         act: formatActTitle(previous.act, language, campaignProfile),
         time: previous.elapsedMs === null ? translate(language, 'common.notAvailable') : formatDuration(previous.elapsedMs)
       });
@@ -1873,7 +1870,7 @@ export function CompanionPage() {
           <div key={`bonus-column-${columnIndex}`} className="bonuses-act-column">
             {column.map((groupKey) => {
               const bonuses = bonusGroups[groupKey] ?? [];
-              const title = groupKey === 'interlude' ? t('companion.interludes') : t('route.act', { act: groupKey });
+              const title = formatCampaignActLabel(groupKey === 'interlude' ? 'interlude' : Number(groupKey), language, campaignProfile);
 
               return (
                 <section key={groupKey} className="companion-block bonuses-act-card">

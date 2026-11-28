@@ -190,7 +190,7 @@ test('settings page memoizes repeated snapshot-derived option lists', () => {
 
   assert.match(settingsPage, /import\s*\{\s*useEffect,\s*useMemo,\s*useState/);
   assert.match(settingsPage, /const zoneOptions = useMemo\(/);
-  assert.match(settingsPage, /\[snapshot\?\.guideEntries, language\]/);
+  assert.match(settingsPage, /\[snapshot\?\.guideEntries, snapshot\?\.config\.campaignProfile, language\]/);
   assert.match(settingsPage, /const settingsQuickLinks = useMemo\(/);
   assert.doesNotMatch(settingsPage, /const zoneOptions = snapshot\.guideEntries\.map/);
   assert.doesNotMatch(settingsPage, /const settingsQuickLinks = SETTINGS_QUICK_LINKS\.filter/);

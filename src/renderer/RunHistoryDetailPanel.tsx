@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { translateDataText } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { formatCampaignActLabel } from '../i18n/campaign-labels';
 import { getCampaignActCount } from '../shared/campaign-profile';
 import { isEndgameT15Act } from '../shared/timers';
 import type { AppLanguage, SavedRunHistoryEntry } from '../shared/types';
@@ -46,9 +47,7 @@ function formatNullableDate(timestamp: number | null, language: AppLanguage): st
 }
 
 function formatActLabel(act: number, language: AppLanguage, profile: SavedRunHistoryEntry['campaignProfile']): string {
-  return isEndgameT15Act(act, profile)
-    ? translate(language, 'route.endgameToT15')
-    : translate(language, 'route.act', { act });
+  return formatCampaignActLabel(act, language, profile);
 }
 
 function getCompletedActCount(entry: SavedRunHistoryEntry): number {

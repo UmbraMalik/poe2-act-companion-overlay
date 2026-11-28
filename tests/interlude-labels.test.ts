@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { formatCampaignActLabel, getCampaignBonusGroupKey } from '../src/i18n/campaign-labels';
+import { translate } from '../src/i18n/translations';
+import { formatZoneOption } from '../src/renderer/utils';
+import { isCampaignBonusInProfile, isGuideInCampaign } from '../src/shared/campaign-profile';
+import type { GuideEntry, CampaignBonusDefinition } from '../src/shared/types';
+import { readJson } from './helpers/loadJson';
+
+const guides = readJson<{ zones: GuideEntry[] }>('src/data/guide.json').zones;
+const bonuses = readJson<{ bonuses: CampaignBonusDefinition[] }>('src/data/campaign-bonuses.json').bonuses;
+
+test('legacy split 5 is displayed as Interludes in both languages without changing release act numbers', () => {
+  for (const language of ['ru', 'en'] as const) {
+    const label = language === 'ru' ? 'Интерлюдии' : 'Interludes';
+    assert.equal(formatCampaignActLabel(5, language, 'legacy-0.5'), label);
+    assert.equal(formatCampaignActLabel('interlude', language, 'legacy-0.5'), label);
+    assert.equal(formatCampaignActLabel(5, language, 'release-1.0'), translate(language, 'route.act', { act: 5 }));
+    assert.equal(formatCampaignActLabel(6, language, 'release-1.0'), translate(language, 'route.act', { act: 6 }));
+    assert.equal(formatCampaignActLabel(6, language, 'legacy-0.5'), translate(language, 'route.endgameToT15'));
+    assert.equal(formatCampaignActLabel(7, language, 'release-1.0'), translate(language, 'route.endgameToT15'));
+    assert.equal(formatCampaignActLabel(4, language, 'legacy-0.5'), translate(language, 'route.act', { act: 4 }));
+  }
+});
+
+test('legacy reward groups share the Interludes label and are excluded from release Act 5', () => {
+  const legacyBonuses = bonuses.filter(b => b.act === 5 || b.act === 'interlude');
+  assert.ok(legacyBonuses.length > 0);
+  for (const bonus of legacyBonuses) {
+    assert.equal(getCampaignBonusGroupKey(bonus.act, 'legacy-0.5'), 'interlude');
+    assert.equal(isCampaignBonusInProfile(bonus, 'release-1.0'), false);
+  }
+  assert.equal(getCampaignBonusGroupKey(5, 'release-1.0'), '5');
+  assert.equal(getCampaignBonusGroupKey(4, 'legacy-0.5'), '4');
+  assert.equal(isCampaignBonusInProfile({ act: 5, campaignProfiles: ['release-1.0'] }, 'release-1.0'), true);
+});
+
+test('manual zone selection uses the campaign profile for every legacy Interlude zone', () => {
+  const legacyGuides = guides.filter(g => g.act === 5 || g.act === 'interlude');
+  assert.ok(legacyGuides.length > 0);
+  for (const guide of legacyGuides) {
+    assert.equal(isGuideInCampaign(guide, 'release-1.0'), false);
+    assert.match(formatZoneOption(guide, 'ru', 'legacy-0.5'), /^Интерлюдии · /);
+    assert.match(formatZoneOption(guide, 'en', 'legacy-0.5'), /^Interludes · /);
+  }
+  const future = { ...legacyGuides[0], act: 5, campaignProfiles: ['release-1.0'] } as GuideEntry;
+  assert.match(formatZoneOption(future, 'ru', 'release-1.0'), /^Акт 5 · /);
+  assert.match(formatZoneOption(future, 'en', 'release-1.0'), /^Act 5 · /);
+});

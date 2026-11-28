@@ -13,6 +13,7 @@ import {
   buildReportTemplateBody,
   PROJECT_FEEDBACK_URL,
   getReportTemplateLabels,
+  getReportZoneLabel,
   type ReportTemplate
 } from '../src/shared/report-issue';
 import type { AppSnapshot } from '../src/shared/types';
@@ -226,4 +227,13 @@ test('debug bundle limits copied log tail to the last safe lines', () => {
   assert.doesNotMatch(bundle.text, /line-0\b/);
   assert.match(bundle.text, new RegExp(`line-${DEBUG_BUNDLE_LOG_LINE_LIMIT + 4}\\b`));
   assert.doesNotMatch(bundle.text, /UmbraMalik/);
+});
+
+test('report zone labels distinguish legacy Interludes and future Act 5', () => {
+  const snapshot = makeSnapshot();
+  assert.match(getReportZoneLabel(snapshot, 'ru'), /\(интерлюдии\)$/);
+  assert.match(getReportZoneLabel(snapshot, 'en'), /\(interludes\)$/);
+  snapshot.config.campaignProfile = 'release-1.0';
+  assert.match(getReportZoneLabel(snapshot, 'ru'), /\(акт 5\)$/);
+  assert.match(getReportZoneLabel(snapshot, 'en'), /\(act 5\)$/);
 });

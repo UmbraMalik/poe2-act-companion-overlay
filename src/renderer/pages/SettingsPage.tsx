@@ -4,6 +4,7 @@ import {
   useState,
   type ReactNode
 } from 'react';
+import { isGuideInCampaign } from '../../shared/campaign-profile';
 import {
   useAppSnapshot,
   useLiveNow,
@@ -257,11 +258,11 @@ export function SettingsPage() {
   }, [snapshot?.config.runTimerSettings.targetRunTimeMs]);
 
   const zoneOptions = useMemo(
-    () => (snapshot?.guideEntries ?? []).map((entry) => ({
+    () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'legacy-0.5')).map((entry) => ({
       value: entry.id,
-      label: formatZoneOption(entry, language)
+      label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'legacy-0.5')
     })),
-    [snapshot?.guideEntries, language]
+    [snapshot?.guideEntries, snapshot?.config.campaignProfile, language]
   );
   const settingsSearch = useMemo(
     () => getSettingsSearchResult(settingsSearchQuery, SHOW_DEVELOPER_SETTINGS),

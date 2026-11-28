@@ -172,7 +172,7 @@ export function getRouteCardModels(
     const searchText = [
       entry.guide.id, entry.guide.zone_ru, entry.guide.zone_en, ...(entry.guide.aliases ?? []),
       ...(entry.guide.aliases_en ?? []), ...(entry.guide.zone_aliases ?? []),
-      formatActTitle(entry.guide.act, 'ru'), formatActTitle(entry.guide.act, 'en'), routeCardTitle,
+      formatActTitle(entry.guide.act, 'ru', snapshot.config.campaignProfile), formatActTitle(entry.guide.act, 'en', snapshot.config.campaignProfile), routeCardTitle,
       recommendedLevelLabel, ...routeLabels, ...missedItemTexts,
       ...entry.guide.priority, ...entry.guide.rewards, ...entry.guide.important,
       ...entry.guide.boss_tips ?? [], ...detailValues(entry.guide.details),
