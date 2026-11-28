@@ -1421,7 +1421,7 @@ export function SettingsPage() {
           <InfoGrid
             items={[
               { label: t('settings.currentScene'), value: sceneName },
-              { label: t('settings.currentRoute'), value: formatGuideLabel(currentGuide, appLanguage) },
+              { label: t('settings.currentRoute'), value: formatGuideLabel(currentGuide, appLanguage, config.campaignProfile) },
               { label: t('settings.totalTime'), value: formatDuration(displayElapsedMs) }
             ]}
           />

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatCampaignActLabel, getCampaignBonusGroupKey } from '../src/i18n/campaign-labels';
 import { translate } from '../src/i18n/translations';
-import { formatZoneOption } from '../src/renderer/utils';
+import { formatGuideLabel, formatZoneOption } from '../src/renderer/utils';
 import { isCampaignBonusInProfile, isGuideInCampaign } from '../src/shared/campaign-profile';
 import type { GuideEntry, CampaignBonusDefinition } from '../src/shared/types';
 import { readJson } from './helpers/loadJson';
@@ -46,4 +46,18 @@ test('manual zone selection uses the campaign profile for every legacy Interlude
   const future = { ...legacyGuides[0], act: 5, campaignProfiles: ['release-1.0'] } as GuideEntry;
   assert.match(formatZoneOption(future, 'ru', 'release-1.0'), /^Акт 5 · /);
   assert.match(formatZoneOption(future, 'en', 'release-1.0'), /^Act 5 · /);
+});
+
+test('settings current-route label renders for every guide and both campaign profiles', () => {
+  for (const language of ['ru', 'en'] as const) {
+    for (const profile of ['legacy-0.5', 'release-1.0'] as const) {
+      assert.equal(formatGuideLabel(null, language, profile), translate(language, 'common.notAvailable'));
+      assert.equal(formatGuideLabel(undefined, language, profile), translate(language, 'common.notAvailable'));
+      for (const guide of guides.filter(g => isGuideInCampaign(g, profile))) {
+        assert.equal(formatGuideLabel(guide, language, profile), formatZoneOption(guide, language, profile));
+      }
+    }
+    const future = { ...guides[0], act: 5, campaignProfiles: ['release-1.0'] } as GuideEntry;
+    assert.match(formatGuideLabel(future, language, 'release-1.0'), language === 'ru' ? /^Акт 5 / : /^Act 5 /);
+  }
 });

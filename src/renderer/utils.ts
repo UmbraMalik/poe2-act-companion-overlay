@@ -150,14 +150,14 @@ export function getReleaseNoteItems(body: unknown): ReleaseNoteItem[] {
 
 export function formatGuideLabel(
   guide: GuideEntry | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  profile: CampaignProfile = 'legacy-0.5'
 ): string {
   if (!guide) {
     return translate(language, 'common.notAvailable');
   }
 
-  const guideView = getGuideView(guide, language);
-  return `${formatActLabel(guide, language)} · ${guideView?.zoneName ?? guide.zone_ru}`;
+  return formatZoneOption(guide, language, profile);
 }
 
 export function formatRecommendedLevelLabel(
