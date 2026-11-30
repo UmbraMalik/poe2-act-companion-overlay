@@ -52,6 +52,7 @@ test('normal display intent hides speedrun copy without changing block positions
   assert.equal(plan.visibleSections.zoneInfo, true);
   assert.equal(plan.visibleSections.next, true);
   assert.equal(plan.visibleSections.speedrun, false);
+  assert.equal(plan.visibleSections.league, true);
   assertPresetDoesNotReorderOverlayContent(plan);
   assert.equal(plan.maxChecklistItems, null);
 });
@@ -66,7 +67,7 @@ test('speedrun display intent keeps existing speedrun sections without changing 
   assert.equal(plan.visibleSections.speedrun, true);
   assert.equal(plan.visibleSections.skip, true);
   assert.equal(plan.visibleSections.nearby, false);
-  assert.equal(plan.visibleSections.league, false);
+  assert.equal(plan.visibleSections.league, true);
   assertPresetDoesNotReorderOverlayContent(plan);
   assert.equal(plan.maxChecklistItems, 4);
 });
@@ -144,4 +145,12 @@ test('custom overlay layout order changes grouped blocks without reordering indi
   assert.equal(plan.blockOrder.zoneInfo, 30);
   assert.equal(plan.blockOrder.next, 40);
   assert.equal(plan.blockOrder.zoneBonuses, 40);
+});
+
+
+test('league rewards are enabled by default and respect a manual opt-out', () => {
+  assert.equal(DEFAULT_CONFIG.overlayVisibleSections.league, true);
+  const config = applyPatchToConfig(buildOverlayPresetPatch('speedrun'));
+  config.overlayVisibleSections.league = false;
+  assert.equal(buildOverlayContentPlan({ config, runtimeOverlayMode: 'full' }).visibleSections.league, false);
 });

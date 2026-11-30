@@ -146,8 +146,7 @@ function applyPresetIntentVisibility(
   if (intent === 'speedrun') {
     return {
       ...sections,
-      nearby: false,
-      league: false
+      nearby: false
     };
   }
 
