@@ -8,6 +8,7 @@ export type UiIconName =
   | 'chart'
   | 'compass'
   | 'flag'
+  | 'chest'
   | 'gift'
   | 'map'
   | 'panel-collapse'
@@ -52,6 +53,8 @@ function getIconShape(name: UiIconName): ReactNode {
       return <><circle cx="12" cy="12" r="9" /><path d="m15.7 8.3-2.4 5-5 2.4 2.4-5 5-2.4Z" /></>;
     case 'flag':
       return <><path d="M5 21V4" /><path d="M5 5c4-3 7 3 12 0v11c-5 3-8-3-12 0" /></>;
+    case 'chest':
+      return <><path d="M3 10V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3" /><rect x="3" y="10" width="18" height="10" rx="2" /><path d="M9 3v7m6-7v7M3 14h7m4 0h7" /><rect x="10" y="10" width="4" height="6" rx="1" /></>;
     case 'gift':
       return <><rect x="3" y="10" width="18" height="11" rx="2" /><path d="M3 14h18M12 10v11M3 10V7h18v3" /><path d="M12 7C9 7 6 6 6 4.5A2 2 0 0 1 8 2.5c2 0 4 4.5 4 4.5Zm0 0c3 0 6-1 6-2.5A2 2 0 0 0 16 2.5C14 2.5 12 7 12 7Z" /></>;
     case 'map':

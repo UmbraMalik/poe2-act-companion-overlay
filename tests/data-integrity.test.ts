@@ -399,8 +399,11 @@ test('league-only reward data is excluded while permanent campaign bonuses remai
   assert.equal(qimah?.reward.type, 'choice', 'Qimah completion alone cannot award resistances');
 });
 
-test('legacy Runes of Aldur reward data is not shipped or embedded in the active guide', () => {
-  assert.equal(existsSync('src/data/league-mechanic-rewards.json'), false);
+test('legacy seasonal reward data is isolated from the active guide', () => {
+  assert.equal(existsSync('src/data/league-mechanic-rewards.json'), true);
+  const seasonal = readJson<{ campaigns: Array<{ profile: string; rewards: unknown[] }> }>('src/data/league-mechanic-rewards.json');
+  assert.deepEqual(seasonal.campaigns.map((campaign) => campaign.profile), ['legacy-0.5']);
+  assert.equal(seasonal.campaigns[0].rewards.length, 76);
 
   const guideText = JSON.stringify(getGuideData());
   assert.doesNotMatch(guideText, /Runes of Aldur|Runestone|cem_league_regal/i);

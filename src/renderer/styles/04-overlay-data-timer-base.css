@@ -353,3 +353,8 @@
   }
 }
 
+
+/* Restored archive reward card: icon in heading survives compact HUD styling. */
+.league-reward-section h2 .ui-icon { vertical-align: -0.15em; color: #f6c36a; }
+.league-reward-section .league-reward-text-only { grid-template-columns: minmax(0, 1fr); }
+.companion-page .zone-command-panel.league-reward-section { grid-column: 1 / -1; }

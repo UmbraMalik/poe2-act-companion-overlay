@@ -23,6 +23,8 @@ import { getZoneRecognitionView } from './log-health';
 import { formatSignedPaceDuration, getRunPaceSnapshot } from './run-pace';
 import { formatDuration } from './utils';
 import { UiIcon } from './UiIcon';
+import { getLeagueReward } from '../shared/league-rewards';
+import { LeagueRewardCard } from './LeagueRewardCard';
 
 type RenderableGuideDetails = GuideEntry['details'] | LocalizedGuideEntryView['details'];
 
@@ -307,6 +309,7 @@ export function CurrentRunHub({
 }: CurrentRunHubProps) {
   const [zoneDetailsOpen, setZoneDetailsOpen] = useState(false);
   const guide = snapshot.currentGuideEntry;
+  const leagueReward = getLeagueReward(snapshot.config.campaignProfile, snapshot.config.overlayVisibleSections.league, guide, snapshot.currentZone, language);
   const guideChecklist = guideView?.checklist ?? [];
   const currentActRouteZones = useMemo(
     () => routeActs.find((entry) => entry.act === nowAct)?.zones ?? [],
@@ -648,6 +651,11 @@ export function CurrentRunHub({
                 : translate(language, 'companion.zoneHubNoReminder')}
             </small>
           </article>
+          {leagueReward && (
+            <article className="zone-command-panel league-reward-section">
+              <LeagueRewardCard reward={leagueReward} language={language} />
+            </article>
+          )}
         </div>
 
         <div className="zone-command-quick-status" aria-label={translate(language, 'companion.zoneHubStatusTitle')}>

@@ -7,9 +7,9 @@ import { QIMAH_CHOICE_OPTIONS, QIMAH_BONUS_ID, isQimahChoice, getQimahResistance
 
 const zones = new Map(getGuideZones().map((zone) => [zone.id, zone]));
 
-test('campaign routing excludes seasonal loot resources while keeping permanent rewards', () => {
+test('campaign routing keeps seasonal loot separate from permanent rewards', () => {
   assert.equal(existsSync('src/data/campaign-bonus-rewards.json'), false);
-  assert.equal(existsSync('src/renderer/league-content.ts'), false);
+  assert.equal(existsSync('src/data/league-mechanic-rewards.json'), true);
 });
 
 test('Boat Charter and trial retry hints have full RU/EN translations', () => {

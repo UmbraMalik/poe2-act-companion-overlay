@@ -100,8 +100,8 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     groupId: 'overlay',
     label: { ru: 'Оверлей', en: 'Overlay' },
     searchText: {
-      ru: 'пресеты тихий маршрут спидран таймер прозрачность масштаб размер плотность эффекты тема секции хоткеи',
-      en: 'presets quiet route speedrun timer opacity scale size density effects theme sections hotkeys'
+      ru: 'пресеты тихий маршрут спидран таймер прозрачность масштаб размер плотность эффекты тема секции хоткеи награды лиги сундук архив',
+      en: 'presets quiet route speedrun timer opacity scale size density effects theme sections hotkeys league rewards chest archive'
     }
   },
   {

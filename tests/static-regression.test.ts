@@ -196,13 +196,14 @@ test('settings page memoizes repeated snapshot-derived option lists', () => {
   assert.doesNotMatch(settingsPage, /const settingsQuickLinks = SETTINGS_QUICK_LINKS\.filter/);
 });
 
-test('seasonal reward cards are absent from overlay and companion', () => {
+test('seasonal reward cards use the shared profile-gated lookup in overlay and companion', () => {
   const companion = readText('src/renderer/CurrentRunHub.tsx');
   const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const settings = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
-  assert.doesNotMatch(overlay, /leagueZoneContent|getCampaignLeagueZoneContent|league-reward-section/);
-  assert.doesNotMatch(companion, /currentZoneLeagueContent|getCampaignLeagueZoneContent/);
-  assert.doesNotMatch(settings, /overlayShowLeague.*\],/);
+  assert.match(overlay, /getLeagueReward\(config.campaignProfile, visibleSections.league/);
+  assert.match(overlay, /league-reward-section/);
+  assert.match(companion, /getLeagueReward\(snapshot.config.campaignProfile, snapshot.config.overlayVisibleSections.league/);
+  assert.match(settings, /overlayShowLeagueRewards/);
 });
 
 

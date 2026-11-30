@@ -85,6 +85,8 @@ import type {
   RunTimerSettings,
   RunTimerState
 } from '../../shared/types';
+import { getLeagueReward } from '../../shared/league-rewards';
+import { LeagueRewardCard } from '../LeagueRewardCard';
 import { formatActTitle, formatHotkeyLabel, getOverlayUpcomingReminders, getImportantOverlayLines, getCurrentZoneCampaignBonuses, getOverlaySpeedrunLines, getChecklistItemTone } from './overlay-content';
 
 interface LiveRunTimeTextProps {
@@ -832,6 +834,7 @@ export function OverlayPage() {
       runtimeOverlayMode: runtime.overlayMode
     });
     const visibleSections = overlayContentPlan.visibleSections;
+    const leagueReward = getLeagueReward(config.campaignProfile, visibleSections.league, guide, currentZone, language);
     const skipLines =
       visibleSections.skip && guide
         ? (guideView?.skip ?? []).slice(0, 3)
@@ -854,6 +857,7 @@ export function OverlayPage() {
       currentActTimerLabel,
       importantLines,
       zoneBonusItems,
+      leagueReward,
       upcomingOverlayReminders,
       visibleSections,
       overlayContentPlan,
@@ -889,6 +893,7 @@ export function OverlayPage() {
     currentActTimerLabel,
     importantLines,
     zoneBonusItems,
+    leagueReward,
     upcomingOverlayReminders,
     visibleSections,
     overlayContentPlan,
@@ -1520,6 +1525,12 @@ export function OverlayPage() {
             ) : (
               shouldShowNoGuideForZone ? overlayNoGuideBlock : overlayOnboardingBlock
             )}
+          </section>
+        )}
+
+        {leagueReward && !isCompactOverlay && (
+          <section className="hud-block league-reward-section" style={{ order: overlayContentPlan.blockOrder.zoneBonuses }}>
+            <LeagueRewardCard reward={leagueReward} language={language} />
           </section>
         )}
 
