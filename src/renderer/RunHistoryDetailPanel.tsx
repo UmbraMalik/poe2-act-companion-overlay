@@ -96,6 +96,7 @@ function RunHistoryDetailCard({
   if (!model.selectedRun) {
     return null;
   }
+  const campaignProfile = model.selectedRun.campaignProfile;
 
   return (
     <div className="run-history-detail-card">
@@ -143,7 +144,7 @@ function RunHistoryDetailCard({
             <p className="helper-text">{translate(language, 'companion.noActSplits')}</p>
           ) : model.actRows.map((row) => (
             <div key={`run-detail-act-${row.act}`} className="run-history-detail-table-row" role="row">
-              <strong role="cell">{formatActLabel(row.act, language, model.selectedRun.campaignProfile)}</strong>
+              <strong role="cell">{formatActLabel(row.act, language, campaignProfile)}</strong>
               <span role="cell">{formatDuration(row.elapsedMs)}</span>
               <span role="cell">{renderDeltaCell(row.previousDeltaMs)}</span>
               <span role="cell">{renderDeltaCell(row.bestDeltaMs)}</span>
