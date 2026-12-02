@@ -1,9 +1,14 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createCampaignTranslationChunks } from './build/campaign-translation-chunks';
+
+const campaignTranslations = createCampaignTranslationChunks(
+  resolve(__dirname, 'src/i18n/clean-data-translations.en.json')
+);
 
 export default defineConfig({
-  plugins: [react(), {
+  plugins: [react(), campaignTranslations.plugin, {
     name: 'production-content-security-policy',
     apply: 'build',
     transformIndexHtml: {
@@ -19,6 +24,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: {
+      output: { manualChunks: campaignTranslations.manualChunks },
       input: {
         overlay: resolve(__dirname, 'overlay.html'),
         settings: resolve(__dirname, 'settings.html'),
