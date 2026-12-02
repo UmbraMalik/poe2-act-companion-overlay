@@ -3539,7 +3539,7 @@ textarea {
   overflow: hidden !important;
 }
 
-.overlay-page-setup .overlay-setup-shell {
+.overlay-page.overlay-page-setup .overlay-shell.overlay-setup-shell {
   min-height: 0 !important;
   max-height: 100vh !important;
   padding: 6px !important;
@@ -3553,7 +3553,11 @@ textarea {
   z-index: 140;
   width: 100%;
   min-width: 0;
-  min-height: 470px;
+  /* Fit the wizard inside the saved native window, even in timer-only sizes.
+     Only the middle grid row may scroll; navigation must stay reachable. */
+  flex: 1 1 auto;
+  min-height: min(470px, max(0px, calc(100vh - 14px)));
+  max-height: max(0px, calc(100vh - 14px));
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 12px;
@@ -3845,7 +3849,7 @@ textarea {
 
 @media (max-width: 360px) {
   .overlay-setup-wizard {
-    min-height: 455px;
+    min-height: min(455px, max(0px, calc(100vh - 14px)));
     gap: 10px;
     padding: 12px;
     border-radius: 14px;
