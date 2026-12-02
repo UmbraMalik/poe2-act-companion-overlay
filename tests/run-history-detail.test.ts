@@ -38,6 +38,7 @@ function zone(zoneId: string, elapsedMs: number): ZoneTimeEntry {
 function run(patch: Partial<SavedRunHistoryEntry>): SavedRunHistoryEntry {
   const actSplits = patch.actSplits ?? [];
   return {
+    campaignProfile: 'legacy-0.5',
     id: 'run',
     label: 'Run',
     savedAt: 1_000,

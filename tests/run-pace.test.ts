@@ -17,6 +17,7 @@ function zone(zoneId: string, elapsedMs: number, act = 2): ZoneTimeEntry {
 
 function savedRun(id: string, totalElapsedMs: number, status: SavedRunHistoryEntry['status'] = 'finished'): SavedRunHistoryEntry {
   return {
+    campaignProfile: 'legacy-0.5',
     id,
     label: id,
     savedAt: id === 'fast' ? 2 : 1,

@@ -49,7 +49,7 @@ test('CG-08 distinguishes equipment sockets from skill support sockets and speci
 });
 
 test('CG-08 XP and crafting tips agree between overlay and detailed guide in both languages', () => {
-  for (const z of guide.zones.filter(z => [1,2,3,4].includes(z.act))) {
+  for (const z of guide.zones.filter(z => typeof z.act === 'number' && [1,2,3,4].includes(z.act))) {
     const details = z.details;
     assert.ok(details && !Array.isArray(details), z.id);
     for (const key of ['xp_notes','crafting_tips','rewards'] as const) assert.deepEqual(details[key], z[key], `${z.id}.${key}`);
