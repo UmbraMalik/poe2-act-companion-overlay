@@ -248,18 +248,21 @@ export function getSceneDisplayName(
 ): string {
   const currentGuideView = getGuideView(snapshot.currentGuideEntry, language, names);
   const zoneGuideView = getGuideView(snapshot.currentZone.guide, language, names);
+  const rawName = snapshot.currentZone.rawZoneName
+    ? getDisplayZoneName(snapshot.currentZone.rawZoneName, language, names, true)
+    : null;
 
   if (snapshot.currentZone.sceneKind === 'gameplay') {
     return (
       currentGuideView?.zoneName ??
       zoneGuideView?.zoneName ??
-      snapshot.currentZone.rawZoneName ??
+      rawName ??
       translate(language, 'scene.unknownZone')
     );
   }
 
   return (
-    (snapshot.currentZone.rawZoneName ? getDisplayZoneName(snapshot.currentZone.rawZoneName, language, names, true) : null) ??
+    rawName ??
     currentGuideView?.zoneName ??
     translate(language, 'scene.unknownZone')
   );

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { ConfigStore, normalizeAppConfig } from '../src/main/services/config-store';
 import { getGuideView, getGuideZoneName, getCampaignBonusView, getDisplayZoneName, translateDataText } from '../src/i18n/data';
 import { localizeGameNames } from '../src/i18n/game-names';
+import { getSceneDisplayName } from '../src/renderer/companion-helpers';
 import { getOverlaySpeedrunLines } from '../src/renderer/pages/overlay-content';
 import { formatZoneOption } from '../src/renderer/utils';
 import { resolveGameNamesLanguage } from '../src/shared/game-names-language';
@@ -99,4 +100,45 @@ test('settings and reduced overlay snapshot forward the independent preference',
   assert.match(readText('src/renderer/pages/OverlayPage.tsx'), /getGuideView\(guide, language, config\.gameNamesLanguage\)/);
   assert.match(readText('src/renderer/pages/CompanionPage.tsx'), /\[guide, language, names\]/);
   assert.match(readText('src/renderer/RunHistoryDetailPanel.tsx'), /previous\.names === next\.names/);
+});
+
+test('raw scene titles follow the name preference independently of the client and interface languages', () => {
+  const pairs = [
+    ['Искажённое убежище', 'Twisted Hideout'],
+    ['Убежище в Чёрном соборе', 'Black Cathedral Hideout'],
+    ['Убежище на Дредноуте', 'The Dreadnought Hideout'],
+    ['Колодец душ', 'Well of Souls'],
+    ['Клирфелл', 'Clearfell']
+  ] as const;
+  for (const [ru, en] of pairs) {
+    for (const raw of [ru, en]) {
+      for (const ui of ['ru', 'en'] as const) {
+        assert.equal(getDisplayZoneName(raw, ui, 'auto', true), ui === 'en' ? en : ru);
+        assert.equal(getDisplayZoneName(raw, ui, 'ru', true), ru);
+        assert.equal(getDisplayZoneName(raw, ui, 'en', true), en);
+      }
+    }
+  }
+  assert.equal(getDisplayZoneName('Искаженное убежище', 'en', 'auto', true), 'Twisted Hideout');
+  assert.equal(getDisplayZoneName('Unknown Custom Hideout', 'ru', 'auto', true), 'Unknown Custom Hideout');
+  assert.equal(getDisplayZoneName('Неизвестная новая зона', 'en', 'auto', true), 'Неизвестная новая зона');
+  assert.equal(localizeGameNames('Искажённое убежище', 'ru', 'en'), 'Искажённое убежище');
+});
+
+
+test('overlay and companion scene resolver translates raw titles without a guide in all scene kinds', () => {
+  for (const sceneKind of ['town', 'gameplay', 'unknown'] as const) {
+    const snapshot = {
+      currentGuideEntry: null,
+      currentZone: { rawZoneName: 'Искажённое убежище', guide: null, sceneKind, actHint: null }
+    };
+    assert.equal(getSceneDisplayName(snapshot, 'en', 'auto'), 'Twisted Hideout');
+    assert.equal(getSceneDisplayName(snapshot, 'ru', 'en'), 'Twisted Hideout');
+    assert.equal(getSceneDisplayName(snapshot, 'en', 'ru'), 'Искажённое убежище');
+    assert.equal(getSceneDisplayName(snapshot, 'ru', 'auto'), 'Искажённое убежище');
+    assert.equal(snapshot.currentZone.rawZoneName, 'Искажённое убежище');
+  }
+  const guide = zone('a1_clearfell');
+  const snapshot = { currentGuideEntry: guide, currentZone: { rawZoneName: 'Клирфелл', guide, sceneKind: 'gameplay' as const, actHint: 1 } };
+  assert.equal(getSceneDisplayName(snapshot, 'en', 'auto'), 'Clearfell');
 });

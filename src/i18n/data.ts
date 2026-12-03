@@ -1,4 +1,4 @@
-import { localizeGameNames, localizeKnownGameName } from './game-names';
+import { localizeGameNames, localizeKnownGameName, localizeRawSceneName } from './game-names';
 import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import cleanDataTranslations from './clean-data-translations.en.json';
 import type {
@@ -346,8 +346,9 @@ export function translateDataText(value: string | null | undefined, language: Ap
 /** Pure name fields are distinct from prose (e.g. the Sacrificial Heart route card). */
 export function getDisplayZoneName(value: string, language: AppLanguage, names?: GameNamesLanguage, raw = false): string {
   const target = resolveGameNamesLanguage(language, names);
-  if (target === language) return raw ? value : translateDataText(value, language);
-  return localizeKnownGameName(value, target) ?? (raw ? value : translateDataText(value, target));
+  if (raw) return localizeRawSceneName(value, target);
+  if (target === language) return translateDataText(value, language);
+  return localizeKnownGameName(value, target) ?? translateDataText(value, target);
 }
 
 function translateStringArray(values: string[] | undefined, language: AppLanguage, names?: GameNamesLanguage): string[] {
