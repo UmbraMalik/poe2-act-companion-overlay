@@ -300,6 +300,7 @@ export function SettingsPage() {
   const logFileStatusText = t(logHealth.labelKey);
   const logFileStatusTone = logHealth.tone;
   const autoUpdateStatus = autoUpdateState?.status ?? 'idle';
+  const isUpdateChecking = isCheckingUpdates || autoUpdateStatus === 'checking';
   const updateReleaseNoteItems = getReleaseNoteItems(autoUpdateState?.releaseNotes ?? '');
   const updateProgress = autoUpdateState?.downloadProgress ?? null;
   const updateErrorText =
@@ -308,7 +309,7 @@ export function SettingsPage() {
       : null) ??
     t('settings.updateErrorDetails');
   const logWatcherMessage = translateSystemText(runtime.logWatcherMessage, appLanguage);
-  const updateStatusText = isCheckingUpdates
+  const updateStatusText = isUpdateChecking
     ? t('settings.updateChecking')
     : autoUpdateStatus === 'available' && autoUpdateState?.latestVersion
       ? t('settings.updateAvailable', { version: autoUpdateState.latestVersion })
@@ -323,7 +324,7 @@ export function SettingsPage() {
             : autoUpdateStatus === 'error'
               ? t('settings.updateError')
               : t('settings.updateIdle');
-  const updateStatusTone = isCheckingUpdates
+  const updateStatusTone = isUpdateChecking
     ? 'is-pending'
     : autoUpdateStatus === 'available' || autoUpdateStatus === 'downloaded' || autoUpdateStatus === 'downloading'
       ? 'is-warning'
@@ -354,6 +355,11 @@ export function SettingsPage() {
       const state = await window.poe2Overlay.checkAutoUpdate();
       setAutoUpdateState(state);
       setAppVersion(state.currentVersion);
+    } catch {
+      setAutoUpdateState({
+        status: 'error',
+        currentVersion: appVersion || autoUpdateState?.currentVersion || ''
+      });
     } finally {
       setIsCheckingUpdates(false);
     }
@@ -729,12 +735,12 @@ export function SettingsPage() {
             <button
               type="button"
               className="button-primary"
-              disabled={isCheckingUpdates || autoUpdateStatus === 'downloading'}
+              disabled={isUpdateChecking || autoUpdateStatus === 'downloading'}
               onClick={() => {
                 void checkForUpdates();
               }}
             >
-              {isCheckingUpdates ? t('settings.updateChecking') : t('settings.checkUpdates')}
+              {isUpdateChecking ? t('settings.updateChecking') : t('settings.checkUpdates')}
             </button>
           </div>
 

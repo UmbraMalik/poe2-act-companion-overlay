@@ -209,7 +209,11 @@ export class AutoUpdateService {
     });
 
     try {
-      await autoUpdater.checkForUpdates();
+      const result = await autoUpdater.checkForUpdates();
+      // Unpackaged runs can resolve without emitting a terminal updater event.
+      if (result == null || this.getState().status === 'checking') {
+        await this.applyGitHubReleaseFallback(new Error('Auto-update check returned no result.'));
+      }
     } catch (error) {
       console.error('[AutoUpdate] Failed to check auto updates.', error);
       await this.applyGitHubReleaseFallback(error);
