@@ -343,10 +343,6 @@ export function runRegisterIpc(this: any) {
                     ? ['theme', 'themePreferencePrompted']
                     : null;
             if (allowedKeys) patch = Object.fromEntries(Object.entries(patch).filter(([key]) => allowedKeys.includes(key)));
-            if (patch.campaignProfile && patch.campaignProfile !== this.config.campaignProfile &&
-                !['not_started', 'finished'].includes(this.config.runTimer.status)) {
-                throw new Error('Reset or finish the active run before changing campaign version.');
-            }
             patch = normalizeOverlayModeSettingsPatch(patch);
             const previousOverlayMode = this.overlayMode;
             const previousOverlayDensity = this.config.overlayDensity;

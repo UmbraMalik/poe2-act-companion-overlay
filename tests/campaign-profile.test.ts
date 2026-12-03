@@ -4,6 +4,10 @@ import { getCampaignActCount, getEndgameT15Act, isGuideInCampaign, isCampaignBon
 import { isEndgameT15Act } from '../src/shared/timers';
 import { inferActHintFromInternalAreaId, inferActHintFromTownScene } from '../src/main/scene-classifier';
 import { normalizeAppConfig, normalizeSavedRunHistoryEntry } from '../src/main/services/config-store';
+import { DEFAULT_RUN_TIMER } from '../src/shared/defaults';
+import type { AppSnapshot, RunTimerState } from '../src/shared/types';
+import { invokeIpcHandlerWithEvent, mockIpcEvent, resetElectronMockState } from './helpers/electron-mock';
+import { createTestAppInstance } from './helpers/zoneTestUtils';
 
 test('legacy act 5 and endgame 6 stay intact while 1.0 separates act 6 from endgame 7', () => {
   assert.equal(getCampaignActCount('legacy-0.5'), 5);
@@ -46,3 +50,38 @@ test('new Act 5 bonuses are allowed when tagged for 1.0, while old Interludes st
   assert.equal(isCampaignBonusInProfile({ act: 6, campaignProfiles: ['release-1.0'] }, 'release-1.0'), true);
   assert.equal(isCampaignBonusInProfile({ act: 2 }, 'release-1.0'), true);
 });
+
+for (const status of ['not_started', 'armed', 'running', 'paused', 'finished'] as const) {
+  test(`settings IPC switches campaign profiles in both directions without changing the ${status} timer`, async () => {
+    resetElectronMockState();
+    const app = createTestAppInstance() as any;
+    const { BrowserWindow } = require('electron') as typeof import('electron');
+    app.settingsWindow = new BrowserWindow();
+    const event = mockIpcEvent(app.settingsWindow, 'settings');
+    const timer: RunTimerState = {
+      ...DEFAULT_RUN_TIMER,
+      status,
+      ...(status === 'running' || status === 'paused' || status === 'finished' ? {
+        startedAt: 1000,
+        resumedAt: status === 'running' ? 3000 : null,
+        pausedAt: status === 'paused' ? 4000 : null,
+        finishedAt: status === 'finished' ? 4000 : null,
+        elapsedMs: 2000,
+        actSplits: [{ act: 1, elapsedMs: 1000, timestamp: 2000 }]
+      } : {})
+    };
+    app.config = app.configStore.update({ campaignProfile: 'legacy-0.5', runTimer: timer });
+    const before = app.getSnapshot().config;
+    app.registerIpc();
+    for (const profile of ['release-1.0', 'legacy-0.5'] as const) {
+      const snapshot = await invokeIpcHandlerWithEvent<AppSnapshot>('app:update-settings', event, { campaignProfile: profile });
+      assert.equal(snapshot.config.campaignProfile, profile);
+      assert.deepEqual(snapshot.config.runTimer, before.runTimer);
+      assert.deepEqual(snapshot.config.townTimer, before.townTimer);
+      assert.deepEqual(snapshot.config.zoneProgress, before.zoneProgress);
+      assert.deepEqual(snapshot.config.campaignBonusProgress, before.campaignBonusProgress);
+      assert.deepEqual(snapshot.config.runHistory, before.runHistory);
+      assert.deepEqual(snapshot.config.bestRunsByProfile, before.bestRunsByProfile);
+    }
+  });
+}
