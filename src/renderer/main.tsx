@@ -1,6 +1,7 @@
 import React, { type ComponentType } from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles.css';
+import { getClickFeedbackPosition } from './click-feedback';
 
 type RendererPage =
   | 'overlay'
@@ -122,9 +123,7 @@ function getClickFeedbackTarget(event: PointerEvent): HTMLElement | null {
 }
 
 function triggerClickFeedback(event: PointerEvent, target: HTMLElement): void {
-  const rect = target.getBoundingClientRect();
-  const x = rect.width > 0 ? event.clientX - rect.left : rect.width / 2;
-  const y = rect.height > 0 ? event.clientY - rect.top : rect.height / 2;
+  const { x, y } = getClickFeedbackPosition(target, event);
   const previousBurst = target.querySelector(`:scope > .${CLICK_FEEDBACK_BURST_CLASS}`);
   const previousTimer = clickFeedbackTimers.get(target);
 
@@ -139,8 +138,8 @@ function triggerClickFeedback(event: PointerEvent, target: HTMLElement): void {
   const burst = document.createElement('span');
   burst.className = CLICK_FEEDBACK_BURST_CLASS;
   burst.setAttribute('aria-hidden', 'true');
-  burst.style.setProperty('--click-x', `${x}px`);
-  burst.style.setProperty('--click-y', `${y}px`);
+  burst.style.setProperty('--click-x', `${x}%`);
+  burst.style.setProperty('--click-y', `${y}%`);
 
   target.appendChild(burst);
   target.classList.add(CLICK_FEEDBACK_ACTIVE_CLASS);
