@@ -1354,7 +1354,7 @@ export function CompanionPage() {
 
     window.requestAnimationFrame(() => {
       setFocusedRouteZoneId(zoneId);
-      document.getElementById(`route-zone-${zoneId}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      document.getElementById(`route-zone-${zoneId}`)?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
       focusedRouteZoneTimeoutRef.current = window.setTimeout(() => {
         setFocusedRouteZoneId(null);
         focusedRouteZoneTimeoutRef.current = null;

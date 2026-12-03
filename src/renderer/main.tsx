@@ -2,6 +2,7 @@ import React, { type ComponentType } from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles.css';
 import { getClickFeedbackPosition } from './click-feedback';
+import { installScrollPerformance } from './scroll-performance';
 
 type RendererPage =
   | 'overlay'
@@ -182,6 +183,7 @@ async function bootstrapRenderer() {
   }
 
   installClickFeedback();
+  installScrollPerformance(document);
 
   const Page = await pageLoaders[getRendererPage()]();
 

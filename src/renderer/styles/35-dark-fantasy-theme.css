@@ -1072,7 +1072,7 @@
   .compact-table-wrap,
   .report-card
 ) {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
