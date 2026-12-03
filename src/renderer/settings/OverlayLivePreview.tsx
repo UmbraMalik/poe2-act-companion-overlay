@@ -74,6 +74,7 @@ export function OverlayLivePreview({
       timerStatus: 'paused',
       elapsedMs: '845000',
       previewLanguage,
+      previewGameNamesLanguage: config.gameNamesLanguage ?? 'auto',
       previewTheme: config.theme,
       previewDensity: mode === 'compact' ? 'compact' : config.overlayDensity === 'compact' ? 'normal' : config.overlayDensity,
       previewScale: String(config.overlayScale),
@@ -85,7 +86,7 @@ export function OverlayLivePreview({
       previewOrder: config.overlayLayoutOrder.join(',')
     });
     return `./overlay.html?${params.toString()}`;
-  }, [config.theme, config.overlayDensity, config.overlayScale, config.overlayTextSize, config.visualFxIntensity, config.overlayEffectsEnabled, config.mainOverlaySettings, config.overlayVisibleSections, config.overlayLayoutOrder, mode, previewLanguage, zone]);
+  }, [config.gameNamesLanguage, config.theme, config.overlayDensity, config.overlayScale, config.overlayTextSize, config.visualFxIntensity, config.overlayEffectsEnabled, config.mainOverlaySettings, config.overlayVisibleSections, config.overlayLayoutOrder, mode, previewLanguage, zone]);
 
   return (
     <aside className="settings-overlay-preview" aria-label={en ? 'Overlay live preview' : 'Предпросмотр оверлея'}>

@@ -1,3 +1,5 @@
+import type { GameNamesLanguage } from '../shared/types';
+import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import { useEffect, useMemo, useState } from 'react';
 import { getGuideView } from '../i18n/data';
 import type { AppLanguage, GuideEntry } from '../shared/types';
@@ -18,6 +20,7 @@ export interface RouteMapZone {
 
 interface ActRouteMapProps {
   language: AppLanguage;
+  names?: GameNamesLanguage;
   act: 1 | 2 | 3 | 4 | 5 | 6;
   interludeChapter?: InterludeChapterId;
   zones: RouteMapZone[];
@@ -126,14 +129,15 @@ function mapLabel(language: AppLanguage, ru: string, en: string) {
   return language === 'ru' ? ru : en;
 }
 
-function getMapGuideList(guide: GuideEntry, language: AppLanguage, key: string): string[] {
-  const details = getGuideView(guide, language)?.details;
+function getMapGuideList(guide: GuideEntry, language: AppLanguage, key: string, names?: GameNamesLanguage): string[] {
+  const details = getGuideView(guide, language, names)?.details;
   if (!details || Array.isArray(details)) return [];
   const values = (details as Record<string, unknown>)[key];
   return Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string') : [];
 }
 
-export function ActRouteMap({ language, act, interludeChapter, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList }: ActRouteMapProps) {
+export function ActRouteMap({ language, names, act, interludeChapter, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList }: ActRouteMapProps) {
+  const nameLanguage = resolveGameNamesLanguage(language, names);
   const chapter = act === 5 && interludeChapter ? INTERLUDE_CHAPTERS.find((entry) => entry.id === interludeChapter) : undefined;
   const mapPositions = chapter ? chapter.positions : act >= 5 ? {} : act === 4 ? ACT_FOUR_POSITIONS : act === 3 ? ACT_THREE_POSITIONS : act === 2 ? ACT_TWO_POSITIONS : ACT_ONE_POSITIONS;
   const activeZone = zones.find(({ entry }) => entry.guide.id === currentGuideId)
@@ -225,11 +229,11 @@ export function ActRouteMap({ language, act, interludeChapter, zones, currentGui
     );
   }
 
-  const selectedView = selected ? getGuideView(selected.entry.guide, language) : null;
+  const selectedView = selected ? getGuideView(selected.entry.guide, language, names) : null;
   const goalLines = selectedView?.checklist?.length ? selectedView.checklist.map((item) => item.text) : selected?.allRouteLabels ?? [];
   const importantLines = selectedView?.important ?? [];
   const skipLines = selectedView?.skip ?? [];
-  const speedLines = selected ? getMapGuideList(selected.entry.guide, language, 'overlay_speedrun') : [];
+  const speedLines = selected ? getMapGuideList(selected.entry.guide, language, 'overlay_speedrun', names) : [];
   const bossLines = selectedView?.bossTips ?? [];
   const selectedIsLive = Boolean(selected && selected.entry.guide.id === liveId);
   const selectedIsNext = Boolean(selected && selected.entry.guide.id === nextId);
@@ -238,7 +242,7 @@ export function ActRouteMap({ language, act, interludeChapter, zones, currentGui
     <section className={`companion-block act-atlas ${chapter ? `is-interlude is-interlude-${interludeChapter ?? 'khari'}` : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={chapter ? mapLabel(language, `Схема Интерлюдии «${chapter.titleRu}»`, `Interlude route diagram: ${chapter.titleEn}`) : mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
       <div className="act-atlas-header">
         <div>
-          <strong>{chapter ? mapLabel(language, `Интерлюдии · ${chapter.titleRu}`, `Interludes · ${chapter.titleEn}`) : mapLabel(language, `Карта маршрута · Акт ${act}`, `Route map · Act ${act}`)}</strong>
+          <strong>{chapter ? mapLabel(language, `Интерлюдии · ${mapLabel(nameLanguage, chapter.titleRu, chapter.titleEn)}`, `Interludes · ${mapLabel(nameLanguage, chapter.titleRu, chapter.titleEn)}`) : mapLabel(language, `Карта маршрута · Акт ${act}`, `Route map · Act ${act}`)}</strong>
           <small>{mapLabel(language, 'Схема прохождения — расположение условное, не игровой атлас', 'Progression diagram — positions are illustrative, not the in-game atlas')}</small>
         </div>
         <div className="act-atlas-header-actions">

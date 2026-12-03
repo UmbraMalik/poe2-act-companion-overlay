@@ -1,3 +1,4 @@
+import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
 import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { normalizeCampaignProfile } from '../../shared/campaign-profile';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -648,6 +649,7 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
     ...DEFAULT_CONFIG,
     configSchemaVersion: CURRENT_CONFIG_SCHEMA_VERSION,
     campaignProfile: normalizeCampaignProfile(rawConfig.campaignProfile),
+    gameNamesLanguage: normalizeGameNamesLanguage(rawConfig.gameNamesLanguage),
     appLanguage: rawConfig.appLanguage === 'en' ? 'en' : DEFAULT_CONFIG.appLanguage,
     logFilePath: safeString(rawConfig.logFilePath, DEFAULT_CONFIG.logFilePath),
     logFileSelectionMode:
@@ -758,6 +760,9 @@ export class ConfigStore {
     return this.update({
       ...(patch.campaignProfile !== undefined
         ? { campaignProfile: normalizeCampaignProfile(patch.campaignProfile) }
+        : {}),
+      ...(patch.gameNamesLanguage !== undefined
+        ? { gameNamesLanguage: normalizeGameNamesLanguage(patch.gameNamesLanguage) }
         : {}),
       ...(patch.appLanguage !== undefined
         ? { appLanguage: patch.appLanguage === 'en' ? 'en' : 'ru' }

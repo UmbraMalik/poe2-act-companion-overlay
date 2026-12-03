@@ -1,5 +1,6 @@
+import type { GameNamesLanguage } from '../shared/types';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { translateDataText } from '../i18n/data';
+import { getDisplayZoneName } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
 import { getCampaignActCount } from '../shared/campaign-profile';
@@ -17,6 +18,7 @@ type RunHistoryDetailPanelProps = {
   history: SavedRunHistoryEntry[];
   historySignature: string;
   language: AppLanguage;
+  names?: GameNamesLanguage;
   onRestore: (runId: string) => void;
   onDelete: (runId: string) => void;
 };
@@ -62,10 +64,10 @@ function getCompletedActCount(entry: SavedRunHistoryEntry): number {
   return acts.size;
 }
 
-function getLongestZoneLabel(entry: SavedRunHistoryEntry, language: AppLanguage): string {
+function getLongestZoneLabel(entry: SavedRunHistoryEntry, language: AppLanguage, names?: GameNamesLanguage): string {
   const longestZone = (Array.isArray(entry.longestZones) ? entry.longestZones : [])[0] ?? null;
   return longestZone
-    ? `${translateDataText(longestZone.zone_ru, language)} · ${formatDuration(longestZone.elapsedMs)}`
+    ? `${getDisplayZoneName(longestZone.zone_ru, language, names)} · ${formatDuration(longestZone.elapsedMs)}`
     : '—';
 }
 
@@ -88,10 +90,11 @@ function RunHistoryDetailPlaceholder({ language }: { language: AppLanguage }) {
 
 function RunHistoryDetailCard({
   model,
-  language
+  language, names
 }: {
   model: RunHistoryDetailModel;
   language: AppLanguage;
+  names?: GameNamesLanguage;
 }) {
   if (!model.selectedRun) {
     return null;
@@ -163,7 +166,7 @@ function RunHistoryDetailCard({
             <p className="helper-text">{translate(language, 'companion.zoneHistoryEmpty')}</p>
           ) : model.zoneRows.map((row) => (
             <div key={`run-detail-zone-${row.zoneId}-${row.enteredAt}`} className="run-history-detail-table-row" role="row">
-              <strong role="cell">{translateDataText(row.zone_ru, language)}</strong>
+              <strong role="cell">{getDisplayZoneName(row.zone_ru, language, names)}</strong>
               <span role="cell">{formatDuration(row.elapsedMs)}</span>
               <span role="cell">{renderDeltaCell(row.previousDeltaMs)}</span>
               <span role="cell">{renderDeltaCell(row.bestDeltaMs)}</span>
@@ -178,7 +181,7 @@ function RunHistoryDetailCard({
 function RunHistoryDetailPanelInner({
   history,
   historySignature,
-  language,
+  language, names,
   onRestore,
   onDelete
 }: RunHistoryDetailPanelProps) {
@@ -193,9 +196,9 @@ function RunHistoryDetailPanelInner({
     () => sortedHistory.slice(0, 8).map((entry) => ({
       entry,
       completedActCount: getCompletedActCount(entry),
-      longestZoneLabel: getLongestZoneLabel(entry, language)
+      longestZoneLabel: getLongestZoneLabel(entry, language, names)
     })),
-    [sortedHistory, language]
+    [sortedHistory, language, names]
   );
   const model = useMemo(
     () => {
@@ -283,7 +286,7 @@ function RunHistoryDetailPanelInner({
             })}
           </div>
           <aside className="run-history-detail-dock" aria-live="polite">
-            {model ? <RunHistoryDetailCard model={model} language={language} /> : <RunHistoryDetailPlaceholder language={language} />}
+            {model ? <RunHistoryDetailCard model={model} language={language} names={names} /> : <RunHistoryDetailPlaceholder language={language} />}
           </aside>
         </div>
       )}
@@ -297,6 +300,7 @@ function areRunHistoryDetailPanelPropsEqual(
 ): boolean {
   return previous.historySignature === next.historySignature &&
     previous.language === next.language &&
+    previous.names === next.names &&
     previous.onRestore === next.onRestore &&
     previous.onDelete === next.onDelete;
 }

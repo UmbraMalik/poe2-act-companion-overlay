@@ -1,3 +1,5 @@
+import type { GameNamesLanguage } from '../../shared/types';
+import { resolveGameNamesLanguage } from '../../shared/game-names-language';
 import {
   isCampaignBonusInProfile, isLegacyInterludeAct
 } from '../../shared/campaign-profile';
@@ -46,6 +48,7 @@ import {
 } from '../utils';
 import {
   getCampaignBonusView,
+  getDisplayZoneName,
   getGuideView,
   getGuideZoneName,
   translateDataText
@@ -326,7 +329,8 @@ function renderActTimeCards(rows: ActTimeRow[], emptyMessage: string, language: 
 function renderLongestZoneList(
   longestZones: { zoneId: string; zone_ru: string; elapsedMs: number; enteredAt: number }[],
   language: AppLanguage,
-  emptyMessage: string
+  emptyMessage: string,
+  names?: GameNamesLanguage
 ) {
   if (longestZones.length === 0) {
     return <p className="helper-text">{emptyMessage}</p>;
@@ -337,7 +341,7 @@ function renderLongestZoneList(
       {longestZones.map((entry, index) => (
         <li key={`${entry.zoneId}-${entry.enteredAt}`}>
           <span className="longest-zone-rank">#{index + 1}</span>
-          <span className="longest-zone-name">{translateDataText(entry.zone_ru, language)}</span>
+          <span className="longest-zone-name">{getDisplayZoneName(entry.zone_ru, language, names)}</span>
           <strong>{formatDuration(entry.elapsedMs)}</strong>
         </li>
       ))}
@@ -719,7 +723,8 @@ function renderLiveSummary(
   currentActElapsedLabel: string,
   longestZone: { zone_ru: string; elapsedMs: number } | null,
   language: AppLanguage,
-  profile: CampaignProfile
+  profile: CampaignProfile,
+  names?: GameNamesLanguage
 ) {
   const statusLabel = formatRunStatus(status, language);
 
@@ -737,7 +742,7 @@ function renderLiveSummary(
         {renderSummaryStat(
           translate(language, 'companion.longestZone'),
           longestZone ? formatDuration(longestZone.elapsedMs) : '—',
-          longestZone ? translateDataText(longestZone.zone_ru, language) : translate(language, 'companion.zoneHistoryEmpty'),
+          longestZone ? getDisplayZoneName(longestZone.zone_ru, language, names) : translate(language, 'companion.zoneHistoryEmpty'),
           'is-muted'
         )}
       </div>
@@ -745,7 +750,7 @@ function renderLiveSummary(
   );
 }
 
-function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHistoryEntry | null, language: AppLanguage, guides: GuideEntry[], profile: CampaignProfile) {
+function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHistoryEntry | null, language: AppLanguage, guides: GuideEntry[], profile: CampaignProfile, names?: GameNamesLanguage) {
   if (!summary) {
     return <p className="helper-text">{translate(language, 'companion.summaryEmpty')}</p>;
   }
@@ -759,8 +764,8 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
     const [zoneId, itemId] = value.split('::');
     const guide = guides.find((entry) => entry.id === zoneId);
     const item = guide ? buildChecklistDefinition(guide).find((entry) => entry.id === itemId) : null;
-    if (!guide || !item) return translateDataText(value, language); // Legacy summaries.
-    return `${getGuideZoneName(guide, language)}: ${translateDataText(item.text, language)}`;
+    if (!guide || !item) return translateDataText(value, language, names); // Legacy summaries.
+    return `${getGuideZoneName(guide, resolveGameNamesLanguage(language, names))}: ${translateDataText(item.text, language, names)}`;
   };
 
   return (
@@ -813,7 +818,7 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
 
         <section className="companion-block summary-longest-card">
           <h3>{translate(language, 'companion.longestZones')}</h3>
-          {renderLongestZoneList(summary.longestZones, language, translate(language, 'companion.zoneHistoryEmpty'))}
+          {renderLongestZoneList(summary.longestZones, language, translate(language, 'companion.zoneHistoryEmpty'), names)}
         </section>
       </div>
     </div>
@@ -823,6 +828,7 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
 export function CompanionPage() {
   const snapshot = useAppSnapshot();
   const { t, language } = useI18n(snapshot?.config.appLanguage);
+  const names = snapshot?.config.gameNamesLanguage;
   const campaignProfile = snapshot?.config.campaignProfile ?? 'legacy-0.5';
   const liveRunTimer = useLiveRunTimer(
     snapshot?.config.runTimer,
@@ -914,17 +920,17 @@ export function CompanionPage() {
   );
   const guide = snapshot?.currentGuideEntry ?? null;
   const guideView = useMemo(
-    () => getGuideView(guide, language),
-    [guide, language]
+    () => getGuideView(guide, language, names),
+    [guide, language, names]
   );
   const sceneName = useMemo(
-    () => snapshot ? getSceneDisplayName(snapshot, language) : '',
+    () => snapshot ? getSceneDisplayName(snapshot, language, names) : '',
     [
       snapshot?.currentZone.rawZoneName,
       snapshot?.currentZone.sceneKind,
       snapshot?.currentZone.guide?.id,
       snapshot?.currentGuideEntry?.id,
-      language
+      language, names
     ]
   );
   const routeActs = useMemo(
@@ -950,7 +956,7 @@ export function CompanionPage() {
   );
   const routeCardModels = useMemo(
     () => snapshot ? getRouteCardModels(routeZones, snapshot, language) : [],
-    [routeZones, snapshot?.campaignBonuses, snapshot?.config.campaignBonusProgress, snapshot?.config.zoneProgress, language]
+    [routeZones, snapshot?.campaignBonuses, snapshot?.config.campaignBonusProgress, snapshot?.config.zoneProgress, language, names]
   );
   const visibleRouteCardModels = useMemo(() => (
     filterRouteCards(routeCardModels, { filterMode: globalRouteSearch ? 'all' : routeFilterMode, query: routeSearchQuery })
@@ -1249,7 +1255,7 @@ export function CompanionPage() {
       ? routeZones.find((entry, index) => entry.status === 'pending' && index > currentRouteIndex) ?? null
       : routeZones[0] ?? null;
   const routeProgressLeftLabel = currentRouteZone
-    ? t('companion.routeProgressCurrent', { zone: formatRouteCardTitle(currentRouteZone.guide, language) })
+    ? t('companion.routeProgressCurrent', { zone: formatRouteCardTitle(currentRouteZone.guide, language, names) })
     : routeProgressTotal > 0 && routeProgressCurrentCount >= routeProgressTotal
       ? t('companion.routeProgressDone')
       : routeProgressCurrentCount > 0
@@ -1439,7 +1445,7 @@ export function CompanionPage() {
           <div className="route-toolbar-context" aria-label={t('companion.routeToolbarContext')}>
             <span>
               <small>{t('companion.routeToolbarNow')}</small>
-              <strong>{currentRouteZone ? formatRouteCardTitle(currentRouteZone.guide, language) : routeProgressLeftLabel}</strong>
+              <strong>{currentRouteZone ? formatRouteCardTitle(currentRouteZone.guide, language, names) : routeProgressLeftLabel}</strong>
             </span>
             <span>
               <small>{t('companion.routeToolbarProgress')}</small>
@@ -1476,6 +1482,7 @@ export function CompanionPage() {
         <InterludeAtlas
           key={`interludes-${mapLocateRequest}`}
           language={language}
+          names={names}
           zones={routeCardModels}
           currentGuideId={selectedRouteAct === nowAct ? snapshot.currentGuideEntry?.id ?? null : null}
           visitedGuideIds={snapshot.config.visitedZones.map((entry) => entry.zoneId)}
@@ -1495,6 +1502,7 @@ export function CompanionPage() {
           key={`${selectedRouteAct}-${mapLocateRequest}`}
           act={selectedRouteAct as 1 | 2 | 3 | 4 | 5 | 6}
           language={language}
+          names={names}
           zones={routeCardModels}
           currentGuideId={selectedRouteAct === nowAct ? snapshot.currentGuideEntry?.id ?? null : null}
           matchingIds={visibleRouteCardModels.map((model) => model.entry.guide.id)}
@@ -1519,7 +1527,7 @@ export function CompanionPage() {
         </div>
         <div className="route-progress-endpoints">
           <span>{routeProgressLeftLabel}</span>
-          <span>{t('companion.routeProgressNext', { zone: nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language) : t('common.finish') })}</span>
+          <span>{t('companion.routeProgressNext', { zone: nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : t('common.finish') })}</span>
         </div>
       </section>
 
@@ -1649,7 +1657,7 @@ export function CompanionPage() {
           </div>
           <div>
             <span>{t('companion.longestZone')}</span>
-            <strong>{longestZones[0] ? `${translateDataText(longestZones[0].zone_ru, language)} · ${formatDuration(longestZones[0].elapsedMs)}` : '—'}</strong>
+            <strong>{longestZones[0] ? `${getDisplayZoneName(longestZones[0].zone_ru, language, names)} · ${formatDuration(longestZones[0].elapsedMs)}` : '—'}</strong>
           </div>
         </div>
       </section>
@@ -1878,7 +1886,7 @@ export function CompanionPage() {
                   <div className="bonuses-list">
                     {bonuses.map((bonus) => {
                       const progress = campaignBonusProgress[bonus.id], done = Boolean(progress);
-                      const bonusView = getCampaignBonusView(bonus, language), isBonusFeedback = bonusFeedback?.id === bonus.id;
+                      const bonusView = getCampaignBonusView(bonus, language, names), isBonusFeedback = bonusFeedback?.id === bonus.id;
                       const bonusTitle = bonusView?.displayTitle ?? bonus.title;
                       const bonusZoneName = bonusView?.displayZoneName ?? bonus.zone_ru;
                       const bonusSource = bonusView?.displaySource ?? bonus.source;
@@ -1969,7 +1977,7 @@ export function CompanionPage() {
   ) : null;
 
   const summaryContent = activeTab === 'summary' && activeDisplayRunTimer.status === 'finished' ? (
-    renderFinishedResults(config.lastRunSummary, bestSavedRun, language, snapshot.guideEntries, campaignProfile)
+    renderFinishedResults(config.lastRunSummary, bestSavedRun, language, snapshot.guideEntries, campaignProfile, names)
   ) : activeTab === 'summary' ? (
     <div className="summary-results-dashboard">
       {renderLiveSummary(
@@ -1980,7 +1988,7 @@ export function CompanionPage() {
         currentActElapsed !== null ? formatDuration(currentActElapsed) : t('common.notAvailable'),
         longestZones[0] ?? null,
         language,
-        campaignProfile
+        campaignProfile, names
       )}
 
       <section className="companion-block summary-longest-card summary-diagnostic-card">
@@ -1988,7 +1996,7 @@ export function CompanionPage() {
           <h3>{t('companion.longestZones')}</h3>
           <span>{t('companion.summaryDiagnostic')}</span>
         </div>
-        {renderLongestZoneList(longestZones, language, t('companion.zoneHistoryEmpty'))}
+        {renderLongestZoneList(longestZones, language, t('companion.zoneHistoryEmpty'), names)}
       </section>
     </div>
   ) : null;
@@ -2002,6 +2010,7 @@ export function CompanionPage() {
           history={runHistory}
           historySignature={runHistorySignature}
           language={language}
+          names={names}
           onRestore={restoreSavedRun}
           onDelete={deleteSavedRun}
         />

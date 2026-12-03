@@ -75,6 +75,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   configSchemaVersion: CURRENT_CONFIG_SCHEMA_VERSION,
   campaignProfile: 'legacy-0.5',
   appLanguage: 'ru',
+  gameNamesLanguage: 'auto',
   logFilePath: null,
   logFileSelectionMode: null,
   lastZoneName: null,

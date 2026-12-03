@@ -1,3 +1,4 @@
+import type { GameNamesLanguage } from '../shared/types';
 import { useMemo, useState } from 'react';
 import { getCampaignBonusView, getGuideView, translateDataText, type LocalizedGuideEntryView } from '../i18n/data';
 import { translate } from '../i18n/translations';
@@ -116,7 +117,7 @@ function renderStringSection(title: string, items: string[], className?: string)
   );
 }
 
-function renderDetails(details: RenderableGuideDetails, language: AppLanguage) {
+function renderDetails(details: RenderableGuideDetails, language: AppLanguage, names?: GameNamesLanguage) {
   if (!details) {
     return null;
   }
@@ -124,7 +125,7 @@ function renderDetails(details: RenderableGuideDetails, language: AppLanguage) {
   if (Array.isArray(details)) {
     return renderStringSection(
       translate(language, 'companion.detailsTitle'),
-      details.filter(Boolean).map((item) => translateDataText(item, language))
+      details.filter(Boolean).map((item) => translateDataText(item, language, names))
     );
   }
 
@@ -165,7 +166,7 @@ function renderDetails(details: RenderableGuideDetails, language: AppLanguage) {
             </p>
             <ul className="details-list">
               {(value as string[]).map((item) => {
-                const localizedItem = translateDataText(item, language);
+                const localizedItem = translateDataText(item, language, names);
                 return (
                   <li key={`${key}-${item}`} className={getGuideUpdateClassName(localizedItem).trim()}>
                     {localizedItem}
@@ -309,6 +310,7 @@ export function CurrentRunHub({
 }: CurrentRunHubProps) {
   const [zoneDetailsOpen, setZoneDetailsOpen] = useState(false);
   const guide = snapshot.currentGuideEntry;
+  const names = snapshot.config.gameNamesLanguage;
   const leagueReward = getLeagueReward(snapshot.config.campaignProfile, snapshot.config.overlayVisibleSections.league, guide, snapshot.currentZone, language);
   const guideChecklist = guideView?.checklist ?? [];
   const currentActRouteZones = useMemo(
@@ -335,7 +337,7 @@ export function CurrentRunHub({
   const localizedCurrentZoneBonuses = useMemo(
     () => getCurrentZoneCampaignBonuses(snapshot).map(({ bonus, done }) => ({
       bonus,
-      bonusView: getCampaignBonusView(bonus, language),
+      bonusView: getCampaignBonusView(bonus, language, names),
       done
     })),
     [
@@ -343,16 +345,16 @@ export function CurrentRunHub({
       snapshot.currentZone.rawZoneName,
       snapshot.campaignBonuses,
       snapshot.config.campaignBonusProgress,
-      language
+      language, names
     ]
   );
   const currentActMissedItems = useMemo(
     () => currentActRouteZones.flatMap((entry) => entry.missedItems.map((item) => ({
       id: `${entry.guide.id}:${item.id}`,
-      text: translateDataText(item.text, language),
-      zone: getCampaignZoneTitle(entry.guide, language)
+      text: translateDataText(item.text, language, names),
+      zone: getCampaignZoneTitle(entry.guide, language, names)
     }))),
-    [currentActRouteZones, language]
+    [currentActRouteZones, language, names]
   );
   const currentZoneRequiredItems = useMemo(() => {
     const localizedChecklist = new Map(guideChecklist.map((item) => [item.id, item.text]));
@@ -361,15 +363,15 @@ export function CurrentRunHub({
       .filter((item) => item.displayState !== 'done' && item.displayState !== 'likely_done')
       .map((item) => ({
         id: item.id,
-        text: localizedChecklist.get(item.id) ?? translateDataText(item.text, language)
+        text: localizedChecklist.get(item.id) ?? translateDataText(item.text, language, names)
       }));
-  }, [currentActRouteZone, guideChecklist, language]);
+  }, [currentActRouteZone, guideChecklist, language, names]);
   const progressTotal = currentActRouteProgress.total;
   const progressCurrent = currentActRouteProgress.currentCount;
   const progressPercent = currentActRouteProgress.percent;
   const progressRemaining = Math.max(0, progressTotal - progressCurrent);
   const nextZoneName = guideView?.nextZoneName
-    ?? (currentActNextRouteZone ? getCampaignZoneTitle(currentActNextRouteZone.guide, language) : null);
+    ?? (currentActNextRouteZone ? getCampaignZoneTitle(currentActNextRouteZone.guide, language, names) : null);
   const pendingBonuses = useMemo(
     () => localizedCurrentZoneBonuses.filter(({ done }) => !done),
     [localizedCurrentZoneBonuses]
@@ -735,15 +737,15 @@ export function CurrentRunHub({
           {renderStringSection(translate(language, 'common.craftingTips'), guideView?.craftingTips ?? [], 'zone-task-card')}
           {renderStringSection(translate(language, 'common.after'), guideView?.after ?? [], 'zone-task-card')}
           {renderStringSection(translate(language, 'common.skip'), guideView?.skip ?? [], 'skip-section zone-task-card')}
-          {renderDetails(guideView?.details ?? guide?.details, language)}
+          {renderDetails(guideView?.details ?? guide?.details, language, names)}
         </div>
       </details>
     </div>
   );
 }
 
-function getCampaignZoneTitle(guide: GuideEntry, language: AppLanguage): string {
-  return getGuideView(guide, language)?.zoneName
+function getCampaignZoneTitle(guide: GuideEntry, language: AppLanguage, names?: GameNamesLanguage): string {
+  return getGuideView(guide, language, names)?.zoneName
     ?? (language === 'en' ? guide.zone_en : guide.zone_ru)
     ?? (language === 'en' ? guide.zone_ru : guide.zone_en);
 }

@@ -62,7 +62,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-language',
     groupId: 'first_run',
     label: { ru: 'Язык', en: 'Language' },
-    searchText: { ru: 'русский английский ru en локализация', en: 'russian english ru en localization' }
+    searchText: { ru: 'русский английский ru en локализация названия локаций боссов', en: 'russian english ru en localization location boss names' }
   },
   {
     id: 'settings-updates',

@@ -179,6 +179,7 @@ export function runGetOverlaySnapshot(this: any): import('../shared/types').Over
             config: {
                 campaignProfile: config.campaignProfile,
                 appLanguage: config.appLanguage,
+                gameNamesLanguage: config.gameNamesLanguage,
                 logFilePath: config.logFilePath,
                 currentLevel: config.currentLevel,
                 overlayOpacity: config.overlayOpacity,

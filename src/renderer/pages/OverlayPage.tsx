@@ -810,9 +810,9 @@ export function OverlayPage() {
 
     const { config, currentGuideEntry, currentZone, runtime } = snapshot;
     const guide = currentGuideEntry;
-    const guideView = getGuideView(guide, language);
+    const guideView = getGuideView(guide, language, config.gameNamesLanguage);
     const guideChecklist = (guideView?.checklist ?? []).filter((item) => item.displayInOverlay !== false);
-    const sceneName = getSceneDisplayName(snapshot, language);
+    const sceneName = getSceneDisplayName(snapshot, language, config.gameNamesLanguage);
     const levelState = getLevelState(snapshot);
     const currentActTimerAct =
       typeof currentZone.actHint === 'number'
@@ -839,7 +839,7 @@ export function OverlayPage() {
       visibleSections.skip && guide
         ? (guideView?.skip ?? []).slice(0, 3)
         : [];
-    const speedrunLines = visibleSections.speedrun ? getOverlaySpeedrunLines(guide, language) : [];
+    const speedrunLines = visibleSections.speedrun ? getOverlaySpeedrunLines(guide, language, config.gameNamesLanguage) : [];
     const actTitle = formatActTitle(currentZone.actHint ?? guide?.act ?? null, language, config.campaignProfile);
     const overlayTitle = guide ? `${actTitle} · ${sceneName}` : sceneName;
     const overlayActLabel = guide
@@ -1548,7 +1548,7 @@ export function OverlayPage() {
                 <h2>{t('overlay.zoneBonuses')}</h2>
                 <ul className="section-list compact-list overlay-bonus-list">
                   {zoneBonusItems.map(({ bonus, done }) => {
-                    const bonusTitle = getCampaignBonusView(bonus, language)?.displayTitle ?? bonus.title;
+                    const bonusTitle = getCampaignBonusView(bonus, language, config.gameNamesLanguage)?.displayTitle ?? bonus.title;
 
                     return (
                       <li key={bonus.id} className={done ? 'bonus-line is-done' : 'bonus-line'}>

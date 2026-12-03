@@ -1,3 +1,4 @@
+import { normalizeGameNamesLanguage } from '../shared/game-names-language';
 import guideData from '../data/guide.json';
 import powerSpikesData from '../data/power-spikes.json';
 import campaignBonusesData from '../data/campaign-bonuses.json';
@@ -169,6 +170,7 @@ export function getPreviewSnapshot(): AppSnapshot {
       // no ability to change the host settings, timer or checklist.
       ...(embedded ? {
         appLanguage: previewLanguage,
+        gameNamesLanguage: normalizeGameNamesLanguage(params.get('previewGameNamesLanguage')),
         theme: previewTheme,
         overlayDensity: previewDensity,
         overlayScale: previewScale,

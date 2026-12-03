@@ -1,3 +1,4 @@
+import type { GameNamesLanguage } from '../../shared/types';
 import {
   useAppSnapshot
 } from '../hooks';
@@ -78,8 +79,8 @@ function getGuideDetailsList(guide: GuideEntry, key: string): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
-function getRouteFallbackLabels(guide: GuideEntry, language: AppLanguage): string[] {
-  const guideView = getGuideView(guide, language);
+function getRouteFallbackLabels(guide: GuideEntry, language: AppLanguage, names?: GameNamesLanguage): string[] {
+  const guideView = getGuideView(guide, language, names);
   const localizedDetails = guideView?.details;
   const detailsRoute = localizedDetails && !Array.isArray(localizedDetails) && Array.isArray(localizedDetails.route)
     ? localizedDetails.route.filter((item): item is string => typeof item === 'string')
@@ -121,12 +122,12 @@ function getRouteFallbackLabels(guide: GuideEntry, language: AppLanguage): strin
     .slice(0, 4);
 }
 
-export function formatRouteCardTitle(guide: GuideEntry, language: AppLanguage): string {
+export function formatRouteCardTitle(guide: GuideEntry, language: AppLanguage, names?: GameNamesLanguage): string {
   if (guide.id === 'interlude_level_52_power_spike') {
     return translate(language, 'companion.setup52');
   }
 
-  return getGuideView(guide, language)?.zoneName ?? (language === 'en' ? guide.zone_en : guide.zone_ru);
+  return getGuideView(guide, language, names)?.zoneName ?? (language === 'en' ? guide.zone_en : guide.zone_ru);
 }
 
 export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5') {
@@ -152,14 +153,15 @@ export function getRouteCardModels(
   snapshot: NonNullable<ReturnType<typeof useAppSnapshot>>,
   language: AppLanguage
 ): RouteCardModel[] {
+  const names = snapshot.config.gameNamesLanguage;
   return routeZones.map((entry, index) => {
     const rewardLabels = getRequiredRewardLabelsForZone(entry.guide, snapshot, language);
     const routeLabels = rewardLabels.length > 0
       ? rewardLabels
-      : getRouteFallbackLabels(entry.guide, language);
-    const routeGuideView = getGuideView(entry.guide, language);
-    const missedItemTexts = entry.missedItems.slice(0, 2).map((item) => translateDataText(item.text, language));
-    const routeCardTitle = formatRouteCardTitle(entry.guide, language);
+      : getRouteFallbackLabels(entry.guide, language, names);
+    const routeGuideView = getGuideView(entry.guide, language, names);
+    const missedItemTexts = entry.missedItems.slice(0, 2).map((item) => translateDataText(item.text, language, names));
+    const routeCardTitle = formatRouteCardTitle(entry.guide, language, names);
     const recommendedLevelLabel = routeGuideView?.recommendedLevelLabel ?? formatRecommendedLevelLabel(entry.guide, language);
     const bonusRewards = getRouteCampaignBonusModels(entry.guide, snapshot, language);
     const hasBonusRewards = bonusRewards.length > 0;

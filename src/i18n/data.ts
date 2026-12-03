@@ -1,6 +1,9 @@
+import { localizeGameNames, localizeKnownGameName } from './game-names';
+import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import cleanDataTranslations from './clean-data-translations.en.json';
 import type {
   AppLanguage,
+  GameNamesLanguage,
   CampaignBonusDefinition,
   GuideDetails,
   GuideEntry,
@@ -311,7 +314,7 @@ function translateExactText(
   return DATA_TRANSLATIONS_TO_EN.get(trimmedValue) ?? trimmedValue;
 }
 
-export function translateDataText(
+function translateDataTextBase(
   value: string | null | undefined,
   language: AppLanguage
 ): string {
@@ -336,26 +339,38 @@ export function translateDataText(
   return exactTranslation;
 }
 
-function translateStringArray(values: string[] | undefined, language: AppLanguage): string[] {
-  return (values ?? []).map((item) => translateDataText(item, language));
+export function translateDataText(value: string | null | undefined, language: AppLanguage, names?: GameNamesLanguage): string {
+  return localizeGameNames(translateDataTextBase(value, language), language, names);
+}
+
+/** Pure name fields are distinct from prose (e.g. the Sacrificial Heart route card). */
+export function getDisplayZoneName(value: string, language: AppLanguage, names?: GameNamesLanguage, raw = false): string {
+  const target = resolveGameNamesLanguage(language, names);
+  if (target === language) return raw ? value : translateDataText(value, language);
+  return localizeKnownGameName(value, target) ?? (raw ? value : translateDataText(value, target));
+}
+
+function translateStringArray(values: string[] | undefined, language: AppLanguage, names?: GameNamesLanguage): string[] {
+  return (values ?? []).map((item) => translateDataText(item, language, names));
 }
 
 function translateGuideDetails(
   details: GuideDetails | string[] | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): GuideDetails | string[] | null | undefined {
   if (!details) {
     return details ?? null;
   }
 
   if (Array.isArray(details)) {
-    return translateStringArray(details, language);
+    return translateStringArray(details, language, names);
   }
 
   const translated: GuideDetails = {};
   for (const [key, value] of Object.entries(details)) {
     translated[key] = Array.isArray(value)
-      ? translateStringArray(value.filter((item): item is string => typeof item === 'string'), language)
+      ? translateStringArray(value.filter((item): item is string => typeof item === 'string'), language, names)
       : value;
   }
 
@@ -389,28 +404,29 @@ export function getGuideZoneName(guide: Pick<GuideEntry, 'act' | 'zone_en' | 'zo
 
 export function getGuideView(
   guide: GuideEntry | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedGuideEntryView | null {
   if (!guide) {
     return null;
   }
 
   return {
-    zoneName: getGuideZoneName(guide, language),
-    nextZoneName: translateDataText(guide.next_zone_ru, language),
+    zoneName: getGuideZoneName(guide, resolveGameNamesLanguage(language, names)),
+    nextZoneName: getDisplayZoneName(guide.next_zone_ru, language, names),
     recommendedLevelLabel: translateDataText(guide.recommended_level_label, language),
     checklist: (guide.checklist ?? []).map((item) => ({
       ...item,
-      text: translateDataText(item.text, language)
+      text: translateDataText(item.text, language, names)
     })),
-    rewards: translateStringArray(guide.rewards, language),
-    skip: translateStringArray(guide.skip, language),
-    important: translateStringArray(guide.important, language),
-    after: translateStringArray(guide.after, language),
-    bossTips: translateStringArray(guide.boss_tips ?? [], language),
-    xpNotes: translateStringArray(guide.xp_notes ?? [], language),
-    craftingTips: translateStringArray(guide.crafting_tips ?? [], language),
-    details: translateGuideDetails(guide.details, language)
+    rewards: translateStringArray(guide.rewards, language, names),
+    skip: translateStringArray(guide.skip, language, names),
+    important: translateStringArray(guide.important, language, names),
+    after: translateStringArray(guide.after, language, names),
+    bossTips: translateStringArray(guide.boss_tips ?? [], language, names),
+    xpNotes: translateStringArray(guide.xp_notes ?? [], language, names),
+    craftingTips: translateStringArray(guide.crafting_tips ?? [], language, names),
+    details: translateGuideDetails(guide.details, language, names)
   };
 }
 
@@ -463,7 +479,8 @@ export interface LocalizedCampaignBonusView extends CampaignBonusDefinition {
 
 export function getCampaignBonusView(
   bonus: CampaignBonusDefinition | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedCampaignBonusView | null {
   if (!bonus) {
     return null;
@@ -471,10 +488,10 @@ export function getCampaignBonusView(
 
   return {
     ...bonus,
-    displayZoneName: translateDataText(bonus.zone_ru, language),
-    displayTitle: translateDataText(bonus.title, language),
-    displaySource: translateDataText(bonus.source, language),
-    displayDetails: translateStringArray(bonus.details, language)
+    displayZoneName: getDisplayZoneName(bonus.zone_ru, language, names),
+    displayTitle: translateDataText(bonus.title, language, names),
+    displaySource: translateDataText(bonus.source, language, names),
+    displayDetails: translateStringArray(bonus.details, language, names)
   };
 }
 

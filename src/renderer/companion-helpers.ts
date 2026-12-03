@@ -1,3 +1,4 @@
+import type { GameNamesLanguage } from '../shared/types';
 import { getCampaignActCount, isGuideInCampaign } from '../shared/campaign-profile';
 import {
   buildChecklistViewItems,
@@ -6,7 +7,7 @@ import {
 import {
   getRunTimerDisplayElapsed
 } from '../shared/timers';
-import { getGuideView, getPowerSpikeView } from '../i18n/data';
+import { getDisplayZoneName, getGuideView, getPowerSpikeView } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import type {
   AppLanguage,
@@ -242,10 +243,11 @@ export function getDismissedReminderHistory(
 
 export function getSceneDisplayName(
   snapshot: SceneDisplaySnapshot,
-  language: AppLanguage = 'ru'
+  language: AppLanguage = 'ru',
+  names?: GameNamesLanguage
 ): string {
-  const currentGuideView = getGuideView(snapshot.currentGuideEntry, language);
-  const zoneGuideView = getGuideView(snapshot.currentZone.guide, language);
+  const currentGuideView = getGuideView(snapshot.currentGuideEntry, language, names);
+  const zoneGuideView = getGuideView(snapshot.currentZone.guide, language, names);
 
   if (snapshot.currentZone.sceneKind === 'gameplay') {
     return (
@@ -257,7 +259,7 @@ export function getSceneDisplayName(
   }
 
   return (
-    snapshot.currentZone.rawZoneName ??
+    (snapshot.currentZone.rawZoneName ? getDisplayZoneName(snapshot.currentZone.rawZoneName, language, names, true) : null) ??
     currentGuideView?.zoneName ??
     translate(language, 'scene.unknownZone')
   );
@@ -458,7 +460,7 @@ export function getRequiredRewardLabelsForZone(
   snapshot: AppSnapshot,
   language: AppLanguage = 'ru'
 ): string[] {
-  const guideView = getGuideView(guide, language);
+  const guideView = getGuideView(guide, language, snapshot.config.gameNamesLanguage);
   const translatedChecklist = new Map(
     (guideView?.checklist ?? []).map((item) => [item.id, item.text])
   );

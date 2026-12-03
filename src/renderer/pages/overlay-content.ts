@@ -1,3 +1,4 @@
+import type { GameNamesLanguage } from '../../shared/types';
 import {
   getNearestPowerSpike,
   getXpStatus
@@ -145,7 +146,7 @@ export function getImportantOverlayLines(
     return [];
   }
 
-  const guideView = getGuideView(guide, language);
+  const guideView = getGuideView(guide, language, snapshot.config.gameNamesLanguage);
   const nearestPowerSpike = getNearestPowerSpike(
     snapshot.powerSpikes,
     snapshot.config.currentLevel
@@ -308,9 +309,10 @@ export function getCurrentZoneCampaignBonuses(snapshot: OverlayPageSnapshot) {
 function getDetailLines(
   guide: GuideEntry | null,
   key: string,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): string[] {
-  const details = getGuideView(guide, language)?.details;
+  const details = getGuideView(guide, language, names)?.details;
 
   if (!details || Array.isArray(details) || typeof details !== 'object') {
     return [];
@@ -327,9 +329,10 @@ function getDetailLines(
 
 export function getOverlaySpeedrunLines(
   guide: GuideEntry | null,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): string[] {
-  const overlaySpeedrun = getDetailLines(guide, 'overlay_speedrun', language);
+  const overlaySpeedrun = getDetailLines(guide, 'overlay_speedrun', language, names);
   if (overlaySpeedrun.length > 0 || guide?.details && !Array.isArray(guide.details) && 'overlay_speedrun' in guide.details) {
     return overlaySpeedrun.slice(0, 3);
   }
@@ -346,7 +349,7 @@ export function getOverlaySpeedrunLines(
 
   return groups
     .flatMap(([key, labelKey]) =>
-      getDetailLines(guide, key, language)
+      getDetailLines(guide, key, language, names)
         .slice(0, 1)
         .map((line) => `${translate(language, labelKey)}: ${line}`)
     )

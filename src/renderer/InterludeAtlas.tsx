@@ -1,3 +1,5 @@
+import type { GameNamesLanguage } from '../shared/types';
+import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import { useMemo, useState } from 'react';
 import { getGuideView } from '../i18n/data';
 import type { AppLanguage } from '../shared/types';
@@ -8,6 +10,7 @@ import { INTERLUDE_CHAPTERS, INTERLUDE_FINALE_ID, findInterludeChapter, type Int
 
 interface InterludeAtlasProps {
   language: AppLanguage;
+  names?: GameNamesLanguage;
   zones: RouteMapZone[];
   currentGuideId: string | null;
   visitedGuideIds: string[];
@@ -21,7 +24,8 @@ interface InterludeAtlasProps {
 
 const label = (language: AppLanguage, ru: string, en: string) => language === 'ru' ? ru : en;
 
-export function InterludeAtlas({ language, zones, currentGuideId, visitedGuideIds, matchingIds, confirmedChapters, canLocateCurrent, onLocateCurrent, focusCurrentGuideId, onShowList }: InterludeAtlasProps) {
+export function InterludeAtlas({ language, names, zones, currentGuideId, visitedGuideIds, matchingIds, confirmedChapters, canLocateCurrent, onLocateCurrent, focusCurrentGuideId, onShowList }: InterludeAtlasProps) {
+  const nameLanguage = resolveGameNamesLanguage(language, names);
   // Only a deliberate "My location" action opens the matching parchment.
   const [chapterId, setChapterId] = useState<InterludeChapterId | null>(() => findInterludeChapter(focusCurrentGuideId)?.id ?? null);
   const [showFinale, setShowFinale] = useState(() => focusCurrentGuideId === INTERLUDE_FINALE_ID);
@@ -30,7 +34,7 @@ export function InterludeAtlas({ language, zones, currentGuideId, visitedGuideId
   const visitedSet = useMemo(() => new Set(visitedGuideIds), [visitedGuideIds]);
   const chapter = INTERLUDE_CHAPTERS.find((entry) => entry.id === chapterId);
   const finale = zonesById.get(INTERLUDE_FINALE_ID);
-  const finaleView = finale ? getGuideView(finale.entry.guide, language) : null;
+  const finaleView = finale ? getGuideView(finale.entry.guide, language, names) : null;
   const allConfirmed = INTERLUDE_CHAPTERS.every((entry) => confirmedChapters[entry.id]);
 
   if (chapter) {
@@ -39,13 +43,14 @@ export function InterludeAtlas({ language, zones, currentGuideId, visitedGuideId
       <nav className="interlude-chapter-nav" aria-label={label(language, 'Выбрать главу', 'Choose a chapter')}>
         <button type="button" className="button-secondary" onClick={() => setChapterId(null)}><UiIcon name="arrow-left" /> {label(language, 'Все три главы', 'All three chapters')}</button>
         {INTERLUDE_CHAPTERS.map((entry) => <button key={entry.id} type="button" className={entry.id === chapter.id ? 'button-primary' : 'button-secondary'} aria-pressed={entry.id === chapter.id} onClick={() => setChapterId(entry.id)}>
-          {label(language, entry.titleRu, entry.titleEn)}
+          {label(nameLanguage, entry.titleRu, entry.titleEn)}
           {confirmedChapters[entry.id] && <UiIcon name="check" />}
         </button>)}
       </nav>
       <ActRouteMap
         key={chapter.id}
         language={language}
+        names={names}
         act={5}
         interludeChapter={chapter.id}
         zones={chapterZones}
@@ -84,7 +89,7 @@ export function InterludeAtlas({ language, zones, currentGuideId, visitedGuideId
         >
           <span className="interlude-parchment-title">
             <small>{label(language, `ВЕТКА ${index + 1}`, `PATH ${index + 1}`)}</small>
-            <strong>{label(language, entry.titleRu, entry.titleEn)}</strong>
+            <strong>{label(nameLanguage, entry.titleRu, entry.titleEn)}</strong>
           </span>
           <span className="interlude-parchment-stage">
             <svg className="interlude-parchment-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

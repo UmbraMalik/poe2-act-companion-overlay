@@ -260,9 +260,9 @@ export function SettingsPage() {
   const zoneOptions = useMemo(
     () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'legacy-0.5')).map((entry) => ({
       value: entry.id,
-      label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'legacy-0.5')
+      label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'legacy-0.5', snapshot?.config.gameNamesLanguage)
     })),
-    [snapshot?.guideEntries, snapshot?.config.campaignProfile, language]
+    [snapshot?.guideEntries, snapshot?.config.campaignProfile, language, snapshot?.config.gameNamesLanguage]
   );
   const settingsSearch = useMemo(
     () => getSettingsSearchResult(settingsSearchQuery, SHOW_DEVELOPER_SETTINGS),
@@ -293,7 +293,7 @@ export function SettingsPage() {
     liveRunTimer.nowMs
   );
   const currentCountdownMs = liveRunTimer.countdownMs;
-  const sceneName = getSceneDisplayName(snapshot, appLanguage);
+  const sceneName = getSceneDisplayName(snapshot, appLanguage, config.gameNamesLanguage);
   const activeOverlayPreset = getMatchingOverlayPreset(config);
   const overlayPresetTitle = formatOverlayPresetTitle(appLanguage);
   const logHealth = getLogFileStatus(runtime, config.logFilePath, logHealthNow);
@@ -683,6 +683,22 @@ export function SettingsPage() {
                   });
                 }}
               />
+            </label>
+            <label className="settings-field">
+              <span>{t('settings.gameNamesLanguageField')}</span>
+              <SettingsSelect
+                ariaLabel={t('settings.gameNamesLanguageField')}
+                value={config.gameNamesLanguage ?? 'auto'}
+                options={[
+                  { value: 'auto', label: t('settings.gameNamesLanguageAuto') },
+                  { value: 'ru', label: t('common.russian') },
+                  { value: 'en', label: t('common.english') }
+                ]}
+                onChange={(value) => {
+                  void window.poe2Overlay.updateSettings({ gameNamesLanguage: value === 'ru' || value === 'en' ? value : 'auto' });
+                }}
+              />
+              <small className="helper-text">{t('settings.gameNamesLanguageDescription')}</small>
             </label>
           </div>
           <CampaignProfileSelector language={appLanguage} value={config.campaignProfile}
@@ -1421,7 +1437,7 @@ export function SettingsPage() {
           <InfoGrid
             items={[
               { label: t('settings.currentScene'), value: sceneName },
-              { label: t('settings.currentRoute'), value: formatGuideLabel(currentGuide, appLanguage, config.campaignProfile) },
+              { label: t('settings.currentRoute'), value: formatGuideLabel(currentGuide, appLanguage, config.campaignProfile, config.gameNamesLanguage) },
               { label: t('settings.totalTime'), value: formatDuration(displayElapsedMs) }
             ]}
           />

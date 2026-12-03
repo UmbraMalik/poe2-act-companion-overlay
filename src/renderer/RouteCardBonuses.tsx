@@ -53,7 +53,7 @@ export function getRouteCampaignBonusModels(
   return snapshot.campaignBonuses
     .filter((bonus) => bonusIds.has(bonus.id))
     .map((bonus) => {
-      const bonusView = getCampaignBonusView(bonus, language);
+      const bonusView = getCampaignBonusView(bonus, language, snapshot.config.gameNamesLanguage);
       const progress = snapshot.config.campaignBonusProgress?.[bonus.id] ?? null;
 
       return {
