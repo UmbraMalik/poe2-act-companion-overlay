@@ -96,3 +96,65 @@
   cursor: progress;
   opacity: 0.64;
 }
+
+
+/* Timer-only toolbar alignment polish: keep the utility group hugged to the
+ * right edge and tighten the RU/EN segmented toggle so no detached empty slot
+ * remains before it at runtime. */
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row {
+  min-width: 0 !important;
+  width: max-content !important;
+  margin-left: auto !important;
+  justify-self: end !important;
+  justify-content: flex-end !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-quick-actions {
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  margin-left: auto !important;
+  justify-content: flex-end !important;
+  gap: 3px !important;
+  padding-inline: 1px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle,
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle-hitarea {
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle-hitarea {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  padding: 1px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle-indicator {
+  top: 2px !important;
+  left: 2px !important;
+  width: calc(50% - 2px) !important;
+  height: calc(100% - 4px) !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle.is-en .overlay-language-toggle-indicator {
+  transform: translateX(100%) !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-option {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  font-size: 8.5px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  transform: translateY(-0.25px);
+}
