@@ -1032,6 +1032,7 @@
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
+  clip-path: none !important;
   overflow: visible !important;
   isolation: auto !important;
   background: transparent !important;
