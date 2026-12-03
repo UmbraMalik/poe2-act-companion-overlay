@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './styles.css';
 import { getClickFeedbackPosition } from './click-feedback';
 import { installScrollPerformance } from './scroll-performance';
+import { installMiddleMouseAutoscroll } from './middle-mouse-autoscroll';
 
 type RendererPage =
   | 'overlay'
@@ -185,7 +186,9 @@ async function bootstrapRenderer() {
   installClickFeedback();
   installScrollPerformance(document);
 
-  const Page = await pageLoaders[getRendererPage()]();
+  const page = getRendererPage();
+  if (page !== 'overlay') installMiddleMouseAutoscroll(document);
+  const Page = await pageLoaders[page]();
 
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
