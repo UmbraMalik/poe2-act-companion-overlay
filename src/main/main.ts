@@ -784,7 +784,7 @@ export class PoeOverlayApp {
         source: any,
         guide: any = this.guideService.findByZoneName(rawZoneName),
         actHint: any = null,
-        options: { preserveExplicitGuide?: boolean } = {}
+        options: { preserveExplicitGuide?: boolean; areaLevel?: number | null } = {}
     ) {
         return runSetCurrentZoneMethod.apply(this, arguments as any);
     }

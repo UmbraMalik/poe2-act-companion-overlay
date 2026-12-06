@@ -764,14 +764,20 @@ const baseTranslations = {
       ok: 'ОК'
     },
     xp: {
+      gapUnknownShort: 'XP: ?',
+      gapUnknownLong: 'Штраф XP: недостаточно данных об уровне персонажа или области',
+      gapSafeShort: 'XP: без штрафа',
+      gapSafeLong: 'Область {area} · допустимая разница ±{threshold} · без штрафа за разницу уровней',
+      gapPenaltyShort: 'XP: штраф (+{excess} ур.)',
+      gapPenaltyLong: 'Область {area} · допустимая разница ±{threshold} · превышение порога на {excess} ур.',
       unknownShort: 'XP: ?',
-      unknownLong: 'Опыт: недостаточно данных',
+      unknownLong: 'Рекомендация по уровню: недостаточно данных',
       farmShort: 'XP-зона',
       farmLong: 'XP-зона: можно добрать уровень здесь',
       lowShort: 'XP: низкий',
-      lowLong: 'XP: низкий, стоит добрать опыт',
+      lowLong: 'Уровень ниже рекомендуемого, стоит добрать опыт',
       okShort: 'XP: ок',
-      okLong: 'XP: ок'
+      okLong: 'Уровень соответствует рекомендации'
     },
     scene: {
       unknownZone: 'Зона не определена'
@@ -1587,13 +1593,19 @@ const baseTranslations = {
     },
     xp: {
       unknownShort: 'XP: ?',
-      unknownLong: 'XP: not enough data',
+      gapUnknownShort: 'XP: ?',
+      gapUnknownLong: 'XP penalty: character or area level unavailable',
+      gapSafeShort: 'XP: no penalty',
+      gapSafeLong: 'Area {area} · safe gap ±{threshold} · no level-gap penalty',
+      gapPenaltyShort: 'XP: penalty (+{excess} lvl)',
+      gapPenaltyLong: 'Area {area} · safe gap ±{threshold} · {excess} levels outside the threshold',
+      unknownLong: 'Level recommendation: not enough data',
       farmShort: 'XP zone',
       farmLong: 'XP zone: you can catch up here',
       lowShort: 'XP: low',
-      lowLong: 'XP: low, consider catching up',
+      lowLong: 'Below the recommended level, consider catching up',
       okShort: 'XP: ok',
-      okLong: 'XP: ok'
+      okLong: 'Meets recommended level'
     },
     scene: {
       unknownZone: 'Zone not detected'

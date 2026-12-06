@@ -122,7 +122,7 @@ const logPatterns = {
   }
 };
 
-const GENERATED_AREA_REGEX = /Generating level \d+ area "(?<scene>[^"]+)" with seed \d+/i;
+const GENERATED_AREA_REGEX = /Generating level (?<level>\d+) area "(?<scene>[^"]+)" with seed \d+/i;
 const SCENE_SET_SOURCE_REGEX = /\[SCENE\]\s+Set Source\s+\[(?<scene>.*?)\]/i;
 
 const ENTERED_AREA_PATTERNS = [
@@ -214,6 +214,11 @@ function stripNormalizedRewardPrefixes(line: string): string {
 
 function cleanRawZoneName(rawZoneName: string): string {
   return rawZoneName.trim().replace(/[.!]+$/g, '').trim();
+}
+
+export function extractGeneratedAreaLevel(line: string): number | null {
+  const level = Number(line.match(GENERATED_AREA_REGEX)?.groups?.level);
+  return Number.isInteger(level) && level >= 1 && level <= 100 ? level : null;
 }
 
 export function extractGeneratedAreaId(line: string): string | null {

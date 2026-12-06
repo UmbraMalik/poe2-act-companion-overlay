@@ -453,6 +453,8 @@ export type ZoneMatcherReason = 'zone_ru' | 'zone_en' | 'alias' | 'internal_area
 export type SceneKind = 'gameplay' | 'town' | 'login' | 'inactive' | 'unknown';
 
 export interface CurrentZoneState {
+  /** Area level from the matched generation log; absent when not observed. */
+  areaLevel?: number | null;
   rawZoneName: string | null;
   guide: GuideEntry | null;
   sceneKind: SceneKind;

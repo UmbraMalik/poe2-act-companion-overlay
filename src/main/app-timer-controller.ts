@@ -142,6 +142,15 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
         const matchedGuide = zoneMatch.guide;
         this.runtime.lastMatcherReason = zoneMatch.matcherReason;
         const ignoredReason = this.getIgnoredZoneEventReason(zoneMatch);
+        // Same-guide entries must not restart timers, but can report a new area level.
+        if (ignoredReason && zoneMatch.extractedInternalAreaId && matchedGuide &&
+            this.currentZone.sceneKind === 'gameplay' && this.currentZone.guide?.id === matchedGuide.id) {
+            const areaLevel = zoneMatch.areaLevel ?? null;
+            if ((this.currentZone.areaLevel ?? null) !== areaLevel) {
+                this.currentZone = { ...this.currentZone, areaLevel };
+                if (source === 'append') this.broadcastState();
+            }
+        }
         if (source === 'bootstrap') {
             if (this.isTownSceneWithGuide(rawSceneSource, matchedGuide)) {
                 const matchedTownGuide = rawSceneSource ? this.guideService.findByZoneName(rawSceneSource) : null;
@@ -170,6 +179,7 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
                 this.currentZone = {
                     rawZoneName: rawSceneSource,
                     guide: matchedGuide,
+                    areaLevel: matchedGuide ? zoneMatch.areaLevel ?? null : null,
                     sceneKind: matchedGuide ? 'gameplay' : 'unknown',
                     actHint: matchedGuide?.act ?? this.getZoneMatchActHint(zoneMatch) ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null
                 };
@@ -207,7 +217,7 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
                 return;
             }
             this.runtime.lastValidGameplayZoneAt = nowIso;
-            this.setCurrentZone(rawSceneSource ?? '', 'log', matchedGuide, this.getZoneMatchActHint(zoneMatch));
+            this.setCurrentZone(rawSceneSource ?? '', 'log', matchedGuide, this.getZoneMatchActHint(zoneMatch), { areaLevel: zoneMatch.areaLevel ?? null });
             this.logZoneEventDecision(zoneMatch, 'updated');
             return;
         }

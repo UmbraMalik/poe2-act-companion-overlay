@@ -1,6 +1,6 @@
 import { shouldKeepPendingZoneAreaId } from '../scene-classifier';
 import { GuideService, type ExtractedZoneMatch } from './guide-service';
-import { extractGeneratedAreaId, extractNamedZoneFromLine } from './log-parser';
+import { extractGeneratedAreaId, extractGeneratedAreaLevel, extractNamedZoneFromLine } from './log-parser';
 
 function normalizeLogLine(line: unknown): string {
   return String(line ?? '').replace(/\u0000/g, '').trim();
@@ -8,11 +8,13 @@ function normalizeLogLine(line: unknown): string {
 
 export class ZoneMatchExtractor {
   private pendingAreaId: string | null = null;
+  private pendingAreaLevel: number | null = null;
 
   constructor(private readonly guideService: GuideService) {}
 
   reset(): void {
     this.pendingAreaId = null;
+    this.pendingAreaLevel = null;
   }
 
   extractFromLogLine(line: unknown): ExtractedZoneMatch | null {
@@ -24,6 +26,7 @@ export class ZoneMatchExtractor {
     const extractedInternalAreaId = extractGeneratedAreaId(trimmedLine)?.trim() ?? null;
     if (extractedInternalAreaId) {
       this.pendingAreaId = extractedInternalAreaId;
+      this.pendingAreaLevel = extractGeneratedAreaLevel(trimmedLine);
     }
 
     const extractedZoneName = extractNamedZoneFromLine(trimmedLine)?.trim() ?? null;
@@ -34,11 +37,14 @@ export class ZoneMatchExtractor {
         extractedZoneName
       });
 
+      const areaLevel = zoneMatch?.guide && zoneMatch.extractedInternalAreaId
+        ? this.pendingAreaLevel
+        : null;
       if (!shouldKeepPendingZoneAreaId(extractedZoneName)) {
-        this.pendingAreaId = null;
+        this.reset();
       }
 
-      return zoneMatch;
+      return zoneMatch ? { ...zoneMatch, areaLevel } : null;
     }
 
     return this.guideService.extractZoneMatchFromLine(trimmedLine);

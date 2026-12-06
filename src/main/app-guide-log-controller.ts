@@ -53,6 +53,7 @@ type ContextualGuideApp = {
 
 type SetCurrentZoneOptions = Readonly<{
     preserveExplicitGuide?: boolean;
+    areaLevel?: number | null;
 }>;
 
 export function resolveContextualGuide(
@@ -142,6 +143,7 @@ export function runRebindCurrentZoneAfterGuideReload(this: any) {
         this.currentZone = {
             rawZoneName: this.currentZone.rawZoneName,
             guide: reboundGuide,
+            areaLevel: reboundGuide?.id === this.currentZone.guide?.id ? this.currentZone.areaLevel ?? null : null,
             sceneKind: this.currentZone.sceneKind === 'town' || this.currentZone.sceneKind === 'login'
                 ? this.currentZone.sceneKind
                 : reboundGuide
@@ -245,6 +247,7 @@ export async function runStartLogWatcher(this: any, filePath: any, skipBootstrap
         await this.refreshLogFileInfo(filePath);
         if (requestId !== this.logWatcherRequestId || filePath !== this.config.logFilePath || this.isQuitting) return;
         this.zoneMatchExtractor.reset();
+        this.currentZone = { ...this.currentZone, areaLevel: null };
         await this.logWatcher.start(filePath, { skipBootstrap });
         if (requestId !== this.logWatcherRequestId || filePath !== this.config.logFilePath || this.isQuitting) return;
         if (skipBootstrap && this.config.ignoreExistingLogOnNextStart) {
@@ -286,6 +289,7 @@ export function runSetCurrentZone(
         this.currentZone = {
             rawZoneName,
             guide,
+            areaLevel: source === 'log' ? options.areaLevel ?? null : null,
             sceneKind: 'gameplay',
             actHint: guide.act
         };

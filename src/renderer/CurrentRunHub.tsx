@@ -17,6 +17,7 @@ import type {
 import {
   getRouteProgressState,
   getXpStatus,
+  getCampaignXpStatus,
   type RouteActGroup
 } from './companion-helpers';
 import { getGuideUpdateClassName } from './guide-update-highlights';
@@ -334,6 +335,7 @@ export function CurrentRunHub({
     () => getXpStatus(snapshot, language),
     [snapshot.config.currentLevel, snapshot.currentGuideEntry?.id, language]
   );
+  const campaignXpStatus = getCampaignXpStatus(snapshot, language);
   const localizedCurrentZoneBonuses = useMemo(
     () => getCurrentZoneCampaignBonuses(snapshot).map(({ bonus, done }) => ({
       bonus,
@@ -661,9 +663,12 @@ export function CurrentRunHub({
         </div>
 
         <div className="zone-command-quick-status" aria-label={translate(language, 'companion.zoneHubStatusTitle')}>
-          <span className={`is-xp-${activeXpStatus.variant}`}>
+          <span className={`is-xp-${campaignXpStatus?.penalty ? 'low' : activeXpStatus.variant}`}>
             <b>{translate(language, 'companion.experience')}</b>
-            {activeXpStatus.longLabel}
+            <span className="zone-command-xp-copy">
+              <span>{activeXpStatus.longLabel}</span>
+              {campaignXpStatus && <small>{campaignXpStatus.longLabel}</small>}
+            </span>
           </span>
           <span>
             <b>{translate(language, 'companion.zoneHubActTime')}</b>

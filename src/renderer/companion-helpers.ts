@@ -9,6 +9,7 @@ import {
 } from '../shared/timers';
 import { getDisplayZoneName, getGuideView, getPowerSpikeView } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { getCampaignXpGap } from '../shared/campaign-xp';
 import type {
   AppLanguage,
   AppSnapshot,
@@ -155,6 +156,26 @@ export function getActTimeRowsFromSplits(
   }
 
   return rows;
+}
+
+/** Separate the route recommendation from the actual area-level gap. */
+export function getCampaignXpStatus(
+  snapshot: Pick<AppSnapshot, 'currentGuideEntry' | 'currentZone'> & { config: Pick<AppSnapshot['config'], 'currentLevel'> },
+  language: AppLanguage = 'ru'
+): { shortLabel: string; longLabel: string; penalty: boolean | null } | null {
+  if (snapshot.currentZone.sceneKind !== 'gameplay' || !snapshot.currentGuideEntry) return null;
+  const gap = getCampaignXpGap(snapshot.config.currentLevel, snapshot.currentZone.areaLevel);
+  if (!gap) return {
+    shortLabel: translate(language, 'xp.gapUnknownShort'),
+    longLabel: translate(language, 'xp.gapUnknownLong'),
+    penalty: null
+  };
+  const values = { area: snapshot.currentZone.areaLevel!, threshold: gap.threshold, excess: gap.excess };
+  return {
+    shortLabel: translate(language, gap.excess ? 'xp.gapPenaltyShort' : 'xp.gapSafeShort', values),
+    longLabel: translate(language, gap.excess ? 'xp.gapPenaltyLong' : 'xp.gapSafeLong', values),
+    penalty: gap.excess > 0
+  };
 }
 
 export function getXpStatus(

@@ -3458,6 +3458,19 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* Keep the route recommendation and level-gap result on separate lines. */
+.companion-page .zone-command-quick-status .zone-command-xp-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.companion-page .zone-command-xp-copy small {
+  display: block;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
 .companion-page .zone-command-quick-status b {
   flex: 0 0 auto;
   color: var(--companion-muted);

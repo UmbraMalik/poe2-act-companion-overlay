@@ -13,6 +13,7 @@ import { diagnosticInfo, diagnosticWarn } from '../diagnostic-logger';
 export type ZoneEventSource = 'internal-area-id' | 'entered-zone-name';
 
 export interface ExtractedZoneMatch {
+  areaLevel?: number | null;
   rawLine: string;
   rawZoneName: string;
   extractedInternalAreaId: string | null;

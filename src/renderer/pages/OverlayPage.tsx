@@ -22,6 +22,7 @@ import {
   useI18n
 } from '../useI18n';
 import {
+  getCampaignXpStatus,
   getCurrentActElapsedMsForAct,
   getRunElapsedMs,
   getSceneDisplayName
@@ -814,6 +815,7 @@ export function OverlayPage() {
     const guideChecklist = (guideView?.checklist ?? []).filter((item) => item.displayInOverlay !== false);
     const sceneName = getSceneDisplayName(snapshot, language, config.gameNamesLanguage);
     const levelState = getLevelState(snapshot);
+    const xpGapStatus = config.mainOverlaySettings.showOverlayXpStatus ? getCampaignXpStatus(snapshot, language) : null;
     const currentActTimerAct =
       typeof currentZone.actHint === 'number'
         ? currentZone.actHint
@@ -853,6 +855,7 @@ export function OverlayPage() {
       guideView,
       guideChecklist,
       levelState,
+      xpGapStatus,
       currentActTimerAct,
       currentActTimerLabel,
       importantLines,
@@ -889,6 +892,7 @@ export function OverlayPage() {
     guideView,
     guideChecklist,
     levelState,
+    xpGapStatus,
     currentActTimerAct,
     currentActTimerLabel,
     importantLines,
@@ -1039,7 +1043,9 @@ export function OverlayPage() {
 
   const timerOnlyPrimaryLabel =
     timerOnlyShowsCountdown ? t('overlay.timerOnlyCountdownLabel') : t('companion.totalTime');
-  const timerOnlyLevelText = `${t('common.level')} ${config.currentLevel ?? '?'} · ${t('common.recommended')}: ${guideView?.recommendedLevelLabel ?? t('common.notAvailable')} · ${levelState.label}`;
+  const levelStatusLabel = [levelState.label, xpGapStatus?.shortLabel].filter(Boolean).join(' · ');
+  const levelTone = xpGapStatus?.penalty ? 'low' : levelState.state;
+  const timerOnlyLevelText = `${t('common.level')} ${config.currentLevel ?? '?'} · ${t('common.recommended')}: ${guideView?.recommendedLevelLabel ?? t('common.notAvailable')} · ${levelStatusLabel}`;
   const timerPrimaryIcon: UiIconName = displayRunTimer.status === 'running' ? 'pause' : 'play';
   const timerPrimaryTone = displayRunTimer.status === 'running' ? 'pause' : 'start';
   const timerPrimaryTitle =
@@ -1402,7 +1408,7 @@ export function OverlayPage() {
           </section>
 
           <div className="timer-only-info-grid">
-            <p className={`timer-only-meta level-${levelState.state}`}>{timerOnlyLevelText}</p>
+            <p className={`timer-only-meta level-${levelTone}`} title={xpGapStatus?.longLabel}>{timerOnlyLevelText}</p>
             {visibleSections.next && (
               <p className="timer-only-next">
                 {t('overlay.nextLabel', { zone: guideView?.nextZoneName ?? t('common.notAvailable') })}
@@ -1468,7 +1474,7 @@ export function OverlayPage() {
             </div>
           </div>
           <div className="hud-header-divider" aria-hidden="true" />
-          <p className={`hud-meta level-${levelState.state}`}>
+          <p className={`hud-meta level-${levelTone}`} title={xpGapStatus?.longLabel}>
             <LiveTimerMeta
               runTimer={displayRunTimer}
               settings={config.runTimerSettings}
@@ -1480,7 +1486,7 @@ export function OverlayPage() {
               currentActLabel={currentActTimerLabel}
               currentLevel={config.currentLevel}
               recommendedLabel={guideView?.recommendedLevelLabel ?? t('common.notAvailable')}
-              statusLabel={levelState.label}
+              statusLabel={levelStatusLabel}
             />
           </p>
           {ghostPace.checkpointDeltaMs !== null && (
