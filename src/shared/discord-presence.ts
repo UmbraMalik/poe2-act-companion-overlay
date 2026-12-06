@@ -17,7 +17,7 @@ export interface DiscordPresenceSettings {
 }
 export type DiscordPresenceStatus = 'disabled' | 'connecting' | 'waiting' | 'connected' | 'error';
 export const DEFAULT_DISCORD_PRESENCE: DiscordPresenceSettings = {
-  enabled: false, showLocation: true, showLevel: true, showBonuses: true, showTimer: true, showDownload: true, showCompletion: true
+  enabled: true, showLocation: true, showLevel: true, showBonuses: true, showTimer: true, showDownload: true, showCompletion: true
 };
 
 export function normalizeDiscordPresence(value: unknown, fallback = DEFAULT_DISCORD_PRESENCE): DiscordPresenceSettings {

@@ -17,9 +17,12 @@ const config: AppConfig = { ...DEFAULT_CONFIG, appLanguage: 'en', currentLevel: 
   campaignBonusProgress: { one: { state: 'done', timestamp: '2026-01-01', detectedBy: 'manual', logLine: 'private' } } };
 const bonuses = [{ id: 'one', act: 3 }, { id: 'two', act: 3 }, { id: 'new', act: 5, campaignProfiles: ['release-1.0'] }] as CampaignBonusDefinition[];
 
-test('legacy or malformed settings cannot opt in; partial options preserve settings', () => {
-  assert.equal(normalizeAppConfig({}).discordPresence.enabled, false);
-  assert.equal(normalizeAppConfig({ discordPresence: { enabled: 'true' } } as never).discordPresence.enabled, false);
+test('Rich Presence defaults to enabled; explicit opt-out and partial settings are preserved', () => {
+  assert.equal(DEFAULT_CONFIG.discordPresence.enabled, true);
+  assert.equal(normalizeAppConfig({}).discordPresence.enabled, true);
+  assert.equal(normalizeAppConfig({ discordPresence: { enabled: 'true' } } as never).discordPresence.enabled, true);
+  assert.equal(normalizeAppConfig({ discordPresence: { ...DEFAULT_DISCORD_PRESENCE, enabled: false } }).discordPresence.enabled, false);
+  assert.equal(normalizeDiscordPresence({ showLevel: false }, { ...DEFAULT_DISCORD_PRESENCE, enabled: false }).enabled, false);
   assert.deepEqual(normalizeDiscordPresence({ showLevel: false, enabled: 1 }, config.discordPresence), { ...config.discordPresence, showLevel: false });
 });
 test('activity uses actual campaign profile, correct timer anchor and official configured assets', () => {
@@ -32,7 +35,7 @@ test('activity uses actual campaign profile, correct timer anchor and official c
   assert.doesNotMatch(JSON.stringify(activity), /private/);
 });
 test('privacy controls, simulation and disabled states', () => {
-  assert.equal(buildDiscordActivity({ ...config, discordPresence: DEFAULT_DISCORD_PRESENCE }, zone, 'log', bonuses), null);
+  assert.equal(buildDiscordActivity({ ...config, discordPresence: { ...DEFAULT_DISCORD_PRESENCE, enabled: false } }, zone, 'log', bonuses), null);
   assert.equal(buildDiscordActivity(config, zone, 'simulation', bonuses), null);
   const hidden = buildDiscordActivity({ ...config, discordPresence: { enabled: true, showLocation: false, showLevel: false, showBonuses: false, showTimer: false, showDownload: false, showCompletion: false } }, zone, 'log', bonuses)!;
   assert.equal(hidden.details, 'Campaign progression');
