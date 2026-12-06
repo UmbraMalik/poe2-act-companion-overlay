@@ -12,6 +12,10 @@ import {
   areOverlayBoundsSizeEqual,
   canSourceChangeOverlaySize,
   fitBoundsToWorkArea,
+  getOverlayVisibleWidth,
+  getOverlayVisibleHeight,
+  hasReachableWindowTop,
+  recoverReachableWindowBounds,
   planOverlayBoundsChange
 } from './overlay-window-bounds';
 import { diagnosticInfo, diagnosticWarn } from './diagnostic-logger';
@@ -150,11 +154,11 @@ export function runGetOverlayMaximumOffscreenX(width: number) {
     }
 
 export function runGetOverlayMinimumVisibleWidth(width: number) {
-        return Math.min(width, Math.max(120, Math.min(160, Math.round(width * 0.4))));
+        return getOverlayVisibleWidth(width);
     }
 
 export function runGetOverlayMinimumVisibleHeight(height: number) {
-        return Math.min(height, 120);
+        return getOverlayVisibleHeight(height);
     }
 
 export function runGetOverlayScaledDefaultBounds(this: any, mode: any, density: any = this.config.overlayDensity) {
@@ -222,22 +226,20 @@ export function runNormalizeOverlayBoundsForMode(this: any, bounds: any, mode: a
         const maxX = virtualArea.x + virtualArea.width - minVisibleWidth;
         const minY = virtualArea.y;
         const maxY = virtualArea.y + virtualArea.height - minVisibleHeight;
-        return {
+        return recoverReachableWindowBounds({
             x: Math.min(Math.max(roundedBounds.x, minX), Math.max(minX, maxX)),
             y: Math.min(Math.max(roundedBounds.y, minY), Math.max(minY, maxY)),
             width,
             height
-        };
+        }, screen.getAllDisplays().map(display => display.workArea), minVisibleWidth, minVisibleHeight);
     }
 
 export function runIsBoundsVisible(this: any, bounds: any) {
-        return screen.getAllDisplays().some((display: any) => {
-            const area = display.workArea;
-            const intersectionWidth = Math.min(bounds.x + bounds.width, area.x + area.width) - Math.max(bounds.x, area.x);
-            const intersectionHeight = Math.min(bounds.y + bounds.height, area.y + area.height) - Math.max(bounds.y, area.y);
-            return (intersectionWidth >= this.getOverlayMinimumVisibleWidth(bounds.width) &&
-                intersectionHeight >= this.getOverlayMinimumVisibleHeight(bounds.height));
-        });
+        return screen.getAllDisplays().some(display => hasReachableWindowTop(
+            bounds, display.workArea,
+            this.getOverlayMinimumVisibleWidth(bounds.width),
+            this.getOverlayMinimumVisibleHeight(bounds.height)
+        ));
     }
 
 export function runGetFullOverlayFallbackBounds(this: any) {
@@ -394,7 +396,8 @@ export function runPersistCompanionBoundsImmediately(this: any) {
             clearTimeout(this.companionBoundsTimer);
             this.companionBoundsTimer = null;
         }
-        const bounds = this.companionWindow.getBounds();
+        // Persist the restorable rectangle, not a maximized/minimized native frame.
+        const bounds = this.companionWindow.getNormalBounds();
         if (this.config.companionBounds && areOverlayBoundsEqual(this.config.companionBounds, bounds)) {
             return false;
         }

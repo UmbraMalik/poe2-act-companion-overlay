@@ -44,16 +44,9 @@ export function normalizeHotkeyAccelerator(value: unknown): string | null {
       modifiers.add(process.platform === 'darwin' ? 'Command' : 'Super');
       continue;
     }
-    if (/^F(?:[1-9]|1[0-9]|2[0-4])$/.test(upper)) {
-      key = upper;
-      continue;
-    }
-    if (/^[A-Z]$/.test(upper) || /^\d$/.test(upper)) {
-      key = upper;
-      continue;
-    }
-    if (upper === 'SPACE') {
-      key = 'Space';
+    if (/^F(?:[1-9]|1[0-9]|2[0-4])$/.test(upper) || /^[A-Z]$/.test(upper) || /^\d$/.test(upper) || upper === 'SPACE') {
+      if (key !== null) return null;
+      key = upper === 'SPACE' ? 'Space' : upper;
       continue;
     }
     return null;

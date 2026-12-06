@@ -1,4 +1,5 @@
 import { performanceMonitor } from './performance-monitor';
+import { bindWindowsCompatibility } from './windows-compatibility';
 import { DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { join } from 'node:path';
 import {
@@ -279,6 +280,7 @@ export class PoeOverlayApp {
     private broadcastTimer: ReturnType<typeof setTimeout> | null;
     private pendingSnapshot: AppSnapshot | null;
     private overlayBoundsTimer: ReturnType<typeof setTimeout> | null;
+    private disposeWindowsCompatibility: (() => void) | null = null;
     private overlayAutoResizeSuspendedUntil: number;
     private overlayDragInProgress: boolean;
     private overlayDragBounds: OverlayBounds | null;
@@ -465,6 +467,8 @@ export class PoeOverlayApp {
         this.broadcastState();
     }
     bindAppEvents() {
+        this.disposeWindowsCompatibility?.();
+        this.disposeWindowsCompatibility = bindWindowsCompatibility(this);
         app.on('before-quit', (event: any) => {
             if (this.isQuittingConfirmed) {
                 this.prepareForQuit();
@@ -494,6 +498,8 @@ export class PoeOverlayApp {
             return;
         }
         this.isQuitting = true;
+        this.disposeWindowsCompatibility?.();
+        this.disposeWindowsCompatibility = null;
         this.resetNewRunDetection();
         this.stopTimerVisualHeartbeat();
         this.clearPerformancePriorityTimers();

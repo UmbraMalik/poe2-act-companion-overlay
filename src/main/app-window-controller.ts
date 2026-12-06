@@ -8,6 +8,7 @@ import {
   Tray
 } from 'electron';
 
+import { recoverWindowPosition } from './windows-compatibility';
 import { resolveRuntimePath } from './services/runtime-paths';
 import { DEFAULT_HOTKEYS } from '../shared/defaults';
 import { createAppIcon } from './app-icons';
@@ -48,6 +49,7 @@ function showWindowWhenReady(
             if (targetWindow.isMinimized()) {
                 targetWindow.restore();
             }
+            recoverWindowPosition(targetWindow);
             targetWindow.show();
             if (options.focus !== false) {
                 targetWindow.focus();
@@ -195,12 +197,18 @@ export function runRegisterGlobalHotkeys(this: any) {
                 continue;
             }
             usedAccelerators.set(normalized, action);
-            const registered = globalShortcut.register(normalized, () => {
-                if (this.isQuitting) {
-                    return;
-                }
-                handler();
-            });
+            let registered = false;
+            try {
+                registered = globalShortcut.register(normalized, () => {
+                    if (this.isQuitting) {
+                        return;
+                    }
+                    handler();
+                });
+            } catch (error) {
+                // One invalid/unavailable native shortcut must not prevent the others from registering.
+                console.warn(`[Hotkeys] Registration threw for ${action}: ${normalized}`, error);
+            }
             if (!registered) {
                 console.warn(`[Hotkeys] Failed to register global shortcut ${normalized} (${HOTKEY_ACTION_LABELS[action as keyof typeof HOTKEY_ACTION_LABELS]}). Local fallback will work when overlay is focused.`);
                 continue;
@@ -212,7 +220,8 @@ export function runRegisterGlobalHotkeys(this: any) {
     }
 
 export function runGetLocalInputAccelerator(this: any, input: any) {
-        const key = String(input.key ?? '').trim();
+        const rawKey = String(input.key ?? '');
+        const key = rawKey === ' ' ? 'Space' : rawKey.trim();
         if (!key) {
             return null;
         }
@@ -226,14 +235,15 @@ export function runGetLocalInputAccelerator(this: any, input: any) {
         if (input.shift) {
             parts.push('Shift');
         }
-        const upperKey = key.length === 1 ? key.toUpperCase() : key.toUpperCase();
-        parts.push(upperKey === ' ' ? 'Space' : upperKey);
+        parts.push(key.toUpperCase());
         return normalizeHotkeyAccelerator(parts.join('+'));
     }
 
 export function runAttachManualHotkeys(this: any, window: any) {
+        window.on('restore', () => recoverWindowPosition(window, window === this.overlayWindow));
+        window.on('unmaximize', () => recoverWindowPosition(window, window === this.overlayWindow));
         window.webContents.on('before-input-event', (event: any, input: any) => {
-            if (input.type !== 'keyDown') {
+            if (input.type !== 'keyDown' || input.isAutoRepeat || this.isQuitting) {
                 return;
             }
             const inputAccelerator = this.getLocalInputAccelerator(input);
@@ -252,16 +262,6 @@ export function runAttachManualHotkeys(this: any, window: any) {
                 this.undoLastChecklistMark();
                 return;
             }
-            if (matches(hotkeys.openCompanion)) {
-                event.preventDefault();
-                this.toggleCompanionWindow();
-                return;
-            }
-            if (matches(hotkeys.toggleOverlayMode)) {
-                event.preventDefault();
-                this.toggleOverlayMode();
-                return;
-            }
             if (matches(hotkeys.toggleTimerPause)) {
                 event.preventDefault();
                 if (this.config.runTimer.status === 'running') {
@@ -272,12 +272,22 @@ export function runAttachManualHotkeys(this: any, window: any) {
                 }
                 return;
             }
+            if (matches(hotkeys.openCompanion)) {
+                event.preventDefault();
+                this.toggleCompanionWindow();
+                return;
+            }
+            if (matches(hotkeys.toggleOverlayMode)) {
+                event.preventDefault();
+                this.toggleOverlayMode();
+                return;
+            }
         });
     }
 
 export function runToggleSettingsWindow(this: any) {
         if (this.settingsWindow && !this.settingsWindow.isDestroyed()) {
-            if (this.settingsWindow.isVisible()) {
+            if (this.settingsWindow.isVisible() && !this.settingsWindow.isMinimized()) {
                 this.settingsWindow.hide();
                 return;
             }
@@ -328,7 +338,7 @@ export function runOpenSettingsWindow(this: any) {
 
 export function runToggleCompanionWindow(this: any) {
         if (this.companionWindow && !this.companionWindow.isDestroyed()) {
-            if (this.companionWindow.isVisible()) {
+            if (this.companionWindow.isVisible() && !this.companionWindow.isMinimized()) {
                 this.persistCompanionBoundsImmediately();
                 this.companionWindow.hide();
                 return;
@@ -609,6 +619,7 @@ export function runShowOverlayInactive(this: any) {
         }
         // Show without activating the window. The overlay remains focusable for mouse buttons
         // and fallback local hotkeys, but showInactive() keeps the game focused on show/expand.
+        recoverWindowPosition(this.overlayWindow, true);
         this.overlayWindow.setFocusable(true);
         this.overlayWindow.setAlwaysOnTop(true, 'screen-saver');
         this.overlayWindow.showInactive();

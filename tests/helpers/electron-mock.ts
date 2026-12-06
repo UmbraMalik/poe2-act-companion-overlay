@@ -1,4 +1,5 @@
 import Module from 'node:module';
+import { EventEmitter } from 'node:events';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -108,6 +109,10 @@ class MockBrowserWindow {
       height: Math.max(this.minimumSize[1], bounds.height)
     };
   }
+  isMinimized(): boolean { return false; }
+  isMaximized(): boolean { return false; }
+  isFullScreen(): boolean { return false; }
+  getNormalBounds(): typeof this.bounds { return this.getBounds(); }
   getBounds(): typeof this.bounds {
     return { ...this.bounds };
   }
@@ -168,7 +173,8 @@ const mockElectron = {
     unregisterAll: noop,
     isRegistered: () => false
   },
-  screen: {
+  powerMonitor: new EventEmitter(),
+  screen: Object.assign(new EventEmitter(), {
     getPrimaryDisplay: () => ({
       workArea: { x: 0, y: 0, width: 2560, height: 1440 }
     }),
@@ -178,7 +184,7 @@ const mockElectron = {
     getDisplayMatching: () => ({
       workArea: { x: 0, y: 0, width: 2560, height: 1440 }
     })
-  },
+  }),
   ipcMain: {
     handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown) => {
       ipcHandlers.set(channel, handler);
