@@ -766,8 +766,8 @@ const baseTranslations = {
       ok: 'ОК'
     },
     xp: {
-      gapUnknownShort: 'XP: ?',
-      gapUnknownLong: 'Штраф XP: недостаточно данных об уровне персонажа или области',
+      gapUnknownShort: 'XP: нет данных',
+      gapUnknownLong: 'Штраф XP не рассчитан: нужен уровень персонажа и фактический уровень области из Client.txt. При симуляции или после запуска без записи о входе в область данных может не быть.',
       gapSafeShort: 'XP: без штрафа',
       gapSafeLong: 'Область {area} · допустимая разница ±{threshold} · без штрафа за разницу уровней',
       gapPenaltyShort: 'XP: штраф (+{excess} ур.)',
@@ -1597,8 +1597,8 @@ const baseTranslations = {
     },
     xp: {
       unknownShort: 'XP: ?',
-      gapUnknownShort: 'XP: ?',
-      gapUnknownLong: 'XP penalty: character or area level unavailable',
+      gapUnknownShort: 'XP: no data',
+      gapUnknownLong: 'XP penalty unavailable: requires character level and the actual area level from Client.txt. Simulation or starting without a matching area-entry log may leave it unknown.',
       gapSafeShort: 'XP: no penalty',
       gapSafeLong: 'Area {area} · safe gap ±{threshold} · no level-gap penalty',
       gapPenaltyShort: 'XP: penalty (+{excess} lvl)',

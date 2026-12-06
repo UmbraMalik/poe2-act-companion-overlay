@@ -242,6 +242,8 @@ export function getPreviewSnapshot(): AppSnapshot {
     currentZone: {
       rawZoneName: selectedGuide?.zone_ru ?? null,
       guide: selectedGuide,
+      // Synthetic area level exclusively for the explicit XP demo.
+      areaLevel: embedded && params.get('previewEvent') === 'xp' && currentLevel !== null ? currentLevel + 8 : null,
       sceneKind: selectedGuide ? 'gameplay' : 'unknown',
       actHint: selectedGuide?.act ?? null
     },

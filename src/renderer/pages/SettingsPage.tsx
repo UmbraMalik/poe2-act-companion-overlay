@@ -1292,6 +1292,16 @@ export function SettingsPage() {
               <label className="toggle-card">
                 <input
                   type="checkbox"
+                  checked={config.mainOverlaySettings.showOverlayXpStatus}
+                  onChange={(event) => {
+                    void window.poe2Overlay.updateSettings({ mainOverlaySettings: { showOverlayXpStatus: event.target.checked } });
+                  }}
+                />
+                <span>{t('settings.overlayShowXp')}</span>
+              </label>
+              <label className="toggle-card">
+                <input
+                  type="checkbox"
                   checked={config.mainOverlaySettings.overlayTimerOnlyMode}
                   onChange={(event) => {
                     void window.poe2Overlay.updateSettings({

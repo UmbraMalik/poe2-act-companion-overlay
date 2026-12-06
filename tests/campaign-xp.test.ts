@@ -92,3 +92,21 @@ test('bootstrap captures area level; town and simulation clear it', () => {
   app.setCurrentZone('Hunting Grounds', 'simulation', getZoneById('a1_hunting_grounds'));
   assert.equal(app.getSnapshot().currentZone.areaLevel ?? null, null);
 });
+
+test('Grim Tangle shows the real level-gap result when the log includes the area level', () => {
+  const extractor = new ZoneMatchExtractor(loadGuideService() as unknown as GuideService);
+  const guide = getZoneById('a1_grim_tangle')!;
+  // Synthetic area level for regression testing, not a claim about the live game.
+  extractor.extractFromLogLine('Generating level 6 area "G1_6" with seed 123');
+  const match = extractor.extractFromLogLine('[SCENE] Set Source [Grim Tangle]');
+  assert.equal(match?.guide?.id, guide.id);
+  assert.equal(match?.areaLevel, 6);
+  const snapshot = {
+    currentGuideEntry: guide,
+    currentZone: { rawZoneName: guide.zone_en, guide, sceneKind: 'gameplay' as const, actHint: guide.act, areaLevel: match!.areaLevel },
+    config: { currentLevel: 2 }
+  };
+  assert.equal(getCampaignXpStatus(snapshot, 'ru')?.penalty, true);
+  assert.equal(getCampaignXpStatus({ ...snapshot, currentZone: { ...snapshot.currentZone, areaLevel: null } }, 'ru')?.shortLabel, 'XP: нет данных');
+  assert.equal(getCampaignXpStatus({ ...snapshot, currentZone: { ...snapshot.currentZone, areaLevel: null } }, 'en')?.shortLabel, 'XP: no data');
+});

@@ -882,7 +882,16 @@ export function OverlayPage() {
     };
   }, [snapshot, language]);
 
-  const eventFeedback = useOverlayEventFeedback(snapshot, overlayDerived, isEmbeddedPreview);
+  const liveEventFeedback = useOverlayEventFeedback(snapshot, overlayDerived, isEmbeddedPreview);
+  const demoEvent = isEmbeddedPreview ? new URLSearchParams(window.location.search).get('previewEvent') : null;
+  // The settings iframe uses its own demo snapshot; never replay or mutate live progress.
+  const eventFeedback: typeof liveEventFeedback = demoEvent ? {
+    bonus: demoEvent === 'bonus' ? 1 : 0,
+    record: demoEvent === 'record' ? 1 : 0,
+    xp: demoEvent === 'xp' ? 1 : 0,
+    reminders: demoEvent === 'reminder' && overlayDerived?.upcomingOverlayReminders[0]
+      ? { [overlayDerived.upcomingOverlayReminders[0].id]: 1 } : {}
+  } : liveEventFeedback;
   useDocumentTitle(t('titles.overlay'));
 
   if (!snapshot || !overlayDerived) {
@@ -1061,7 +1070,7 @@ export function OverlayPage() {
   const timerOnlyPrimaryLabel =
     timerOnlyShowsCountdown ? t('overlay.timerOnlyCountdownLabel') : t('companion.totalTime');
   // Keep the route-level recommendation independent of the actual XP gap.
-  // Unknown area levels stay in the detailed panel, not in the compact HUD.
+  // Explain unavailable XP data in combat areas; towns still have no XP status.
   const eventGlow = (
     <>
       {eventFeedback.bonus > 0 && <span key={`bonus-${eventFeedback.bonus}`} className="overlay-event-glow is-bonus" aria-hidden="true" />}
@@ -1073,8 +1082,8 @@ export function OverlayPage() {
       <span className={`overlay-status-level is-${levelState.state}`}>
         {t('common.level')} {config.currentLevel ?? '?'} · {t('common.recommended')}: {guideView?.recommendedLevelLabel ?? t('common.notAvailable')} · {levelState.label}
       </span>
-      {xpGapStatus && xpGapStatus.penalty !== null && (
-        <span className={`overlay-status-xp ${xpGapStatus.penalty ? 'is-penalty' : 'is-safe'}`} title={xpGapStatus.longLabel}>
+      {xpGapStatus && (
+        <span className={`overlay-status-xp ${xpGapStatus.penalty === null ? 'is-unknown' : xpGapStatus.penalty ? 'is-penalty' : 'is-safe'}`} title={xpGapStatus.longLabel}>
           {xpGapStatus.shortLabel}
           {xpGapStatus.penalty && eventFeedback.xp > 0 && <span key={eventFeedback.xp} className="overlay-event-glow is-xp" aria-hidden="true" />}
         </span>

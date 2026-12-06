@@ -53,7 +53,7 @@ export function useOverlayEventFeedback(
     setTokens({ bonus: events.bonus ? id : 0, record: events.record ? id : 0, xp: xp ? id : 0,
       reminders: Object.fromEntries(events.reminders.map((entry) => [entry, id])) });
     if (timeout.current !== null) window.clearTimeout(timeout.current);
-    timeout.current = window.setTimeout(() => { timeout.current = null; setTokens(EMPTY); }, 1200);
+    timeout.current = window.setTimeout(() => { timeout.current = null; setTokens(EMPTY); }, 2500);
   }, [snapshot, derived, preview]);
   useEffect(() => () => {
     if (timeout.current !== null) { window.clearTimeout(timeout.current); timeout.current = null; }

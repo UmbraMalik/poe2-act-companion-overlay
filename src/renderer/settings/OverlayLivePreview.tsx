@@ -64,6 +64,11 @@ export function OverlayLivePreview({
   const [mode, setMode] = useState<'full' | 'compact'>('full');
   const [zone, setZone] = useState<(typeof PREVIEW_ZONES)[number]>('a1_ogham_farmlands');
   const en = settingsLanguage === 'en';
+  const [eventDemo, setEventDemo] = useState<{ kind: 'bonus' | 'record' | 'xp' | 'reminder'; sequence: number } | null>(null);
+  const fxEnabled = config.overlayEffectsEnabled && config.visualFxIntensity !== 'off';
+  const playEvent = (kind: NonNullable<typeof eventDemo>['kind']) => {
+    setEventDemo((old) => ({ kind, sequence: (old?.sequence ?? 0) + 1 }));
+  };
   const frameUrl = useMemo(() => {
     const params = new URLSearchParams({
       preview: '1',
@@ -82,12 +87,14 @@ export function OverlayLivePreview({
       previewFx: config.visualFxIntensity,
       previewEffects: config.overlayEffectsEnabled ? '1' : '0',
       previewActColors: config.overlayActColorsEnabled ? '1' : '0',
+      previewEvent: eventDemo?.kind ?? '',
+      previewEventSequence: String(eventDemo?.sequence ?? 0),
       previewMainFlags: Object.keys(config.mainOverlaySettings).filter((key) => config.mainOverlaySettings[key as keyof typeof config.mainOverlaySettings] === true).join(','),
       previewSections: Object.keys(config.overlayVisibleSections).filter((key) => config.overlayVisibleSections[key as keyof typeof config.overlayVisibleSections]).join(','),
       previewOrder: config.overlayLayoutOrder.join(',')
     });
     return `./overlay.html?${params.toString()}`;
-  }, [config.gameNamesLanguage, config.theme, config.overlayDensity, config.overlayScale, config.overlayTextSize, config.visualFxIntensity, config.overlayEffectsEnabled, config.overlayActColorsEnabled, config.mainOverlaySettings, config.overlayVisibleSections, config.overlayLayoutOrder, mode, previewLanguage, zone]);
+  }, [config.gameNamesLanguage, config.theme, config.overlayDensity, config.overlayScale, config.overlayTextSize, config.visualFxIntensity, config.overlayEffectsEnabled, config.overlayActColorsEnabled, config.mainOverlaySettings, config.overlayVisibleSections, config.overlayLayoutOrder, mode, previewLanguage, zone, eventDemo]);
 
   return (
     <aside className="settings-overlay-preview" aria-label={en ? 'Overlay live preview' : 'Предпросмотр оверлея'}>
@@ -151,6 +158,16 @@ export function OverlayLivePreview({
             <option value="a1_ogham_farmlands">{en ? 'Ogham Farmlands' : 'Огамские фермы'}</option>
           </select>
         </label>
+      </div>
+      <div className="settings-overlay-preview-control">
+        <span>{en ? 'Test event effects (demo only)' : 'Проверка эффектов (только демо)'}</span>
+        <div className="settings-overlay-preview-choice">
+          <button type="button" disabled={!fxEnabled} onClick={() => playEvent('bonus')}>{en ? 'Bonus' : 'Бонус'}</button>
+          <button type="button" disabled={!fxEnabled} onClick={() => playEvent('record')}>{en ? 'Record' : 'Рекорд'}</button>
+          <button type="button" disabled={!fxEnabled || !config.mainOverlaySettings.showOverlayXpStatus} onClick={() => playEvent('xp')}>{en ? 'XP penalty' : 'Штраф XP'}</button>
+          <button type="button" disabled={!fxEnabled || mode === 'compact' || !config.overlayVisibleSections.nearby} onClick={() => playEvent('reminder')}>{en ? 'Upgrade' : 'Улучшение'}</button>
+        </div>
+        <p className="helper-text">{en ? 'Plays a single flash in the preview. XP uses demo levels; no live progress changes. Respects reduced motion.' : 'Одна вспышка в предпросмотре. Для XP используются демо-уровни; реальный прогресс не меняется. Учитывается системное уменьшение движения.'}</p>
       </div>
       <div className="settings-overlay-preview-stage" aria-label={en ? 'Preview canvas' : 'Область предпросмотра'}>
         <iframe
