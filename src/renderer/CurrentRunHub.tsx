@@ -2,7 +2,7 @@ import type { GameNamesLanguage } from '../shared/types';
 import { useMemo, useState } from 'react';
 import { getCampaignBonusView, getGuideView, translateDataText, type LocalizedGuideEntryView } from '../i18n/data';
 import { translate } from '../i18n/translations';
-import { isLegacyInterludeAct } from '../shared/campaign-profile';
+import { getCampaignActCount, isLegacyInterludeAct } from '../shared/campaign-profile';
 import { isEndgameT15Act } from '../shared/timers';
 import type {
   AppLanguage,
@@ -15,7 +15,6 @@ import type {
   ZoneAct
 } from '../shared/types';
 import {
-  getRouteProgressState,
   getXpStatus,
   getCampaignXpStatus,
   type RouteActGroup
@@ -24,7 +23,10 @@ import { getGuideUpdateClassName } from './guide-update-highlights';
 import { getZoneRecognitionView } from './log-health';
 import { formatSignedPaceDuration, getRunPaceSnapshot } from './run-pace';
 import { formatDuration } from './utils';
-import { UiIcon } from './UiIcon';
+import { UiIcon, type UiIconName } from './UiIcon';
+import { getCampaignXpGap } from '../shared/campaign-xp';
+import { useOverlayEventFeedback } from './use-overlay-event-feedback';
+import { getNowRouteProgress, getNowXpScale } from './current-run-hub-model';
 import { getLeagueReward } from '../shared/league-rewards';
 import { LeagueRewardCard } from './LeagueRewardCard';
 
@@ -43,6 +45,8 @@ type AttentionItem = {
   meta: string;
   tone: 'danger' | 'required' | 'bonus' | 'important' | 'xp';
 };
+
+const attentionIcons: Record<AttentionItem['tone'], UiIconName> = { danger: 'alert-triangle', required: 'compass', bonus: 'gift', important: 'diamond', xp: 'chart' };
 
 type PaceView = {
   label: string;
@@ -319,11 +323,8 @@ export function CurrentRunHub({
     [routeActs, nowAct]
   );
   const currentActRouteProgress = useMemo(
-    () => getRouteProgressState(currentActRouteZones, {
-      isSelectedRouteActCurrent: nowAct !== null,
-      isSelectedRouteActBeforeCurrent: false
-    }),
-    [currentActRouteZones, nowAct]
+    () => getNowRouteProgress(currentActRouteZones, snapshot.config.visitedZones),
+    [currentActRouteZones, snapshot.config.visitedZones]
   );
   const currentActRouteZone = currentActRouteProgress.currentIndex >= 0
     ? currentActRouteZones[currentActRouteProgress.currentIndex] ?? null
@@ -331,11 +332,23 @@ export function CurrentRunHub({
   const currentActNextRouteZone = currentActRouteProgress.currentIndex >= 0
     ? currentActRouteZones.find((entry, index) => entry.status === 'pending' && index > currentActRouteProgress.currentIndex) ?? null
     : currentActRouteZones.find((entry) => entry.status === 'pending') ?? null;
-  const activeXpStatus = useMemo(
-    () => getXpStatus(snapshot, language),
-    [snapshot.config.currentLevel, snapshot.currentGuideEntry?.id, language]
-  );
+  const activeXpStatus = getXpStatus(snapshot, language);
   const campaignXpStatus = getCampaignXpStatus(snapshot, language);
+  const xpGap = campaignXpStatus?.penalty != null
+    ? getCampaignXpGap(snapshot.config.currentLevel, snapshot.currentZone.areaLevel) : null;
+  const xpScale = xpGap && snapshot.config.currentLevel !== null && snapshot.currentZone.areaLevel != null
+    ? getNowXpScale(snapshot.config.currentLevel, snapshot.currentZone.areaLevel, xpGap) : null;
+  const nearReminders = useMemo(() => {
+    const level = snapshot.config.currentLevel;
+    return nearestReminder && level !== null && nearestReminder.level >= level && nearestReminder.level - level <= 2
+      ? [{ id: nearestReminder.id, level: nearestReminder.level }] : [];
+  }, [nearestReminder?.id, nearestReminder?.level, snapshot.config.currentLevel]);
+  const feedbackInput = useMemo(() => ({ xpGapStatus: null, upcomingOverlayReminders: nearReminders }), [nearReminders]);
+  const feedback = useOverlayEventFeedback(snapshot, feedbackInput, !window.poe2Overlay);
+  const actAccent = isLegacyInterludeAct(nowAct, snapshot.config.campaignProfile) ? 'legacy-interlude'
+    : typeof nowAct === 'number' && nowAct >= 1 && nowAct <= getCampaignActCount(snapshot.config.campaignProfile) ? String(nowAct) : undefined;
+  const ru = language === 'ru';
+  const text = (r: string, e: string) => ru ? r : e;
   const localizedCurrentZoneBonuses = useMemo(
     () => getCurrentZoneCampaignBonuses(snapshot).map(({ bonus, done }) => ({
       bonus,
@@ -495,24 +508,33 @@ export function CurrentRunHub({
             tone: 'behind'
           };
   const routePositionLabel = progressTotal > 0
-    ? translate(language, 'companion.zoneHubPosition', { current: progressCurrent, total: progressTotal })
+    ? (currentActRouteProgress.currentIndex >= 0
+      ? translate(language, 'companion.zoneHubPosition', { current: currentActRouteProgress.currentIndex + 1, total: progressTotal })
+      : `${progressCurrent}/${progressTotal}`)
     : translate(language, 'companion.zoneHubProgressUnknown');
   const runStatusLabel = formatRunStatus(timerStatus, language);
 
   return (
-    <div className="companion-tab-layout companion-zone-polished-layout zone-run-hub-layout">
+    <div className="companion-tab-layout companion-zone-polished-layout zone-run-hub-layout now-polish"
+      data-act-accent={snapshot.config.overlayActColorsEnabled ? actAccent : undefined}
+      data-now-fx={snapshot.config.overlayEffectsEnabled ? snapshot.config.visualFxIntensity : 'off'}>
       <section className="companion-block zone-command-center" aria-label={translate(language, 'companion.zoneHubCommandCenter')}>
         <div className="zone-command-header">
           <div className="zone-command-location">
-            <p className="eyebrow">{formatActTitle(nowAct, language, snapshot.config.campaignProfile)}</p>
-            <h2>{sceneName}</h2>
+            <div className="now-heading-meta">
+              <p className="eyebrow">{formatActTitle(nowAct, language, snapshot.config.campaignProfile)}</p>
+              <span className={`now-run-state is-${timerStatus}`}><UiIcon name={timerStatus === 'running' ? 'play' : timerStatus === 'paused' ? 'pause' : timerStatus === 'finished' ? 'flag' : 'timer'} />{runStatusLabel}</span>
+            </div>
+            <h2 key={guide?.id ?? sceneName} className="now-zone-title">{sceneName}</h2>
             <div className={`zone-health-row is-${zoneRecognition.tone}`}>
               <strong>{zoneRecognition.label}</strong>
               <span>{zoneRecognition.detail}</span>
             </div>
           </div>
 
-          <div className="zone-command-clock">
+          <div className="zone-command-clock now-event-surface">
+            {feedback.record > 0 && <span key={`record-${feedback.record}`} className="now-event-glow is-record" aria-hidden="true" />}
+            {feedback.record > 0 && <div className="now-event-label is-record" role="status"><UiIcon name="flag" />{text('Новый рекорд акта', 'New act record')}</div>}
             <span>{translate(language, 'companion.zoneHubRunTime')}</span>
             <strong>{formatDuration(currentRunElapsed)}</strong>
             <div className={`zone-command-pace is-${paceView.tone}`}>
@@ -528,17 +550,22 @@ export function CurrentRunHub({
             <strong>{routePositionLabel}</strong>
           </div>
           <div
-            className={`zone-run-progress-track${progressTotal === 0 ? ' is-unknown' : ''}`}
+            className="now-route-segments"
             role="progressbar"
-            aria-label={translate(language, 'companion.zoneHubActProgress')}
+            aria-label={text('Посещённые или завершённые зоны', 'Visited or completed zones')}
             aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progressPercent)}
+            aria-valuemax={progressTotal || 1}
+            aria-valuenow={progressTotal ? progressCurrent : undefined}
+            aria-valuetext={progressTotal ? `${progressCurrent}/${progressTotal}` : text('Нет данных', 'No data')}
           >
-            <span style={{ width: `${progressPercent}%` }} />
+            {currentActRouteProgress.segments.map((segment, index) => (
+              <span key={segment.id} className={`now-route-segment is-${segment.status}${segment.counted ? ' is-counted' : ''}`}
+                title={`${index + 1}. ${getCampaignZoneTitle(currentActRouteZones[index].guide, language, names)} — ${segment.status === 'current' ? text('Текущая', 'Current') : segment.status === 'missed' ? text('Пропущена награда', 'Missed reward') : segment.status === 'completed' ? text('Завершена', 'Completed') : segment.counted ? text('Посещена', 'Visited') : text('Не посещена', 'Not visited')}`}
+                aria-hidden="true" />
+            ))}
           </div>
           <div className="zone-command-progress-copy is-right">
-            <span>{progressTotal > 0 ? `${Math.round(progressPercent)}%` : '—'}</span>
+            <span>{progressTotal > 0 ? `${Math.round(progressPercent)}% · ${progressCurrent}/${progressTotal}` : '—'}</span>
             <strong>
               {progressTotal > 0
                 ? translate(language, 'companion.zoneHubRemaining', { count: progressRemaining })
@@ -549,19 +576,19 @@ export function CurrentRunHub({
 
         <div className="zone-command-pace-breakdown" aria-label={translate(language, 'companion.zoneHubPaceBreakdown')}>
           <article>
-            <span>{translate(language, 'companion.zoneHubCurrentActPace')}</span>
+            <span className="now-card-heading"><UiIcon name="timer" />{translate(language, 'companion.zoneHubCurrentActPace')}</span>
             <strong>{currentActElapsed === null ? '—' : formatDuration(currentActElapsed)}</strong>
           </article>
           <article>
-            <span>{translate(language, 'companion.zoneHubBestActPace')}</span>
+            <span className="now-card-heading"><UiIcon name="flag" />{translate(language, 'companion.zoneHubBestActPace')}</span>
             <strong>{paceSnapshot.bestActElapsedMs === null ? '—' : formatDuration(paceSnapshot.bestActElapsedMs)}</strong>
           </article>
           <article className={`is-${paceSnapshot.actDeltaMs === null ? 'empty' : paceSnapshot.actDeltaMs <= 0 ? 'ahead' : 'behind'}`}>
-            <span>{translate(language, 'companion.zoneHubActDelta')}</span>
+            <span className="now-card-heading"><UiIcon name="chart" />{translate(language, 'companion.zoneHubActDelta')}</span>
             <strong>{formatSignedPaceDuration(paceSnapshot.actDeltaMs)}</strong>
           </article>
           <article className={`zone-command-projection is-${paceSnapshot.targetDeltaMs === null ? paceSnapshot.tone : paceSnapshot.targetDeltaMs <= 0 ? 'ahead' : 'behind'}`}>
-            <span>{translate(language, 'companion.zoneHubProjection')}</span>
+            <span className="now-card-heading"><UiIcon name="compass" />{translate(language, 'companion.zoneHubProjection')}</span>
             <strong>{paceSnapshot.projectedFinishMs === null ? '—' : formatDuration(paceSnapshot.projectedFinishMs)}</strong>
             <small>
               {snapshot.config.runTimerSettings.targetRunTimeMs === null
@@ -574,9 +601,11 @@ export function CurrentRunHub({
           </article>
         </div>
 
-        <div className="zone-command-grid">
+        <div className={`zone-command-grid${localizedCurrentZoneBonuses.length === 0 ? ' has-no-bonuses' : ''}`}>
           <article className={`zone-command-panel zone-command-bonuses${localizedCurrentZoneBonuses.length > 0 ? ' has-bonuses' : ' is-empty'}`}>
-            <span>{translate(language, 'companion.zoneHubBonusesTitle')}</span>
+            <span className="now-card-heading"><UiIcon name="gift" />{translate(language, 'companion.zoneHubBonusesTitle')}{localizedCurrentZoneBonuses.length > 0 && <b className="now-bonus-count">{localizedCurrentZoneBonuses.filter(({ done }) => done).length}/{localizedCurrentZoneBonuses.length}</b>}</span>
+            {feedback.bonus > 0 && <span key={`bonus-${feedback.bonus}`} className="now-event-glow is-bonus" aria-hidden="true" />}
+            {feedback.bonus > 0 && <div className="now-event-label is-bonus" role="status"><UiIcon name="check" />{text('Постоянный бонус получен', 'Permanent bonus claimed')}</div>}
             {localizedCurrentZoneBonuses.length > 0 ? (
               <ul className="zone-command-bonus-list">
                 {localizedCurrentZoneBonuses.map(({ bonus, bonusView, done }) => (
@@ -599,21 +628,22 @@ export function CurrentRunHub({
               </ul>
             ) : (
               <div className="zone-command-bonus-empty">
-                <strong>{translate(language, 'companion.zoneHubBonusesEmpty')}</strong>
-                <small>{translate(language, 'companion.zoneHubBonusesEmptyHint')}</small>
+                <UiIcon name="check" />
+                <div><strong>{translate(language, 'companion.zoneHubBonusesEmpty')}</strong>
+                <small>{translate(language, 'companion.zoneHubBonusesEmptyHint')}</small></div>
               </div>
             )}
           </article>
 
           <article className="zone-command-panel zone-command-attention">
             <div className="zone-command-panel-heading">
-              <span>{translate(language, 'companion.zoneHubAttentionTitle')}</span>
+              <span className="now-card-heading"><UiIcon name="compass" />{translate(language, 'companion.zoneHubAttentionTitle')}</span>
             </div>
             {attentionItems.length > 0 ? (
               <ul>
                 {attentionItems.map((item) => (
                   <li key={item.id} className={`is-${item.tone}`}>
-                    <span aria-hidden="true" />
+                    <span aria-hidden="true"><UiIcon name={attentionIcons[item.tone]} /></span>
                     <div>
                       <strong>{item.text}</strong>
                       <small>{item.meta}</small>
@@ -630,7 +660,7 @@ export function CurrentRunHub({
           </article>
 
           <article className="zone-command-panel zone-command-route">
-            <span>{translate(language, 'companion.zoneHubRouteTitle')}</span>
+            <span className="now-card-heading"><UiIcon name="arrow-right" />{translate(language, 'companion.zoneHubRouteTitle')}</span>
             <div className="zone-command-route-flow">
               <strong>{sceneName}</strong>
               <UiIcon name="arrow-right" />
@@ -643,7 +673,8 @@ export function CurrentRunHub({
           </article>
 
           <article className="zone-command-panel zone-command-upcoming">
-            <span>{translate(language, 'companion.zoneHubUpcomingTitle')}</span>
+            <span className="now-card-heading"><UiIcon name="bell" />{translate(language, 'companion.zoneHubUpcomingTitle')}</span>
+            {nearestReminder && feedback.reminders[nearestReminder.id] > 0 && <span key={feedback.reminders[nearestReminder.id]} className="now-event-glow is-reminder" aria-hidden="true" />}
             <strong>
               {nearestReminder
                 ? translateDataText(nearestReminder.title, language)
@@ -662,23 +693,34 @@ export function CurrentRunHub({
           )}
         </div>
 
-        <div className="zone-command-quick-status" aria-label={translate(language, 'companion.zoneHubStatusTitle')}>
-          <span className={`is-xp-${campaignXpStatus?.penalty ? 'low' : activeXpStatus.variant}`}>
-            <b>{translate(language, 'companion.experience')}</b>
-            <span className="zone-command-xp-copy">
-              <span>{activeXpStatus.longLabel}</span>
-              {campaignXpStatus && <small>{campaignXpStatus.longLabel}</small>}
+        <section className="now-xp-panel now-event-surface" aria-label={text('Уровень и опыт', 'Level and experience')}>
+          <div className="now-xp-heading">
+            <span className="now-card-heading"><UiIcon name="chart" />{text('Уровень и опыт', 'Level and experience')}</span>
+            <span className={`now-xp-recommendation is-${activeXpStatus.variant}`}>
+              {guideView?.recommendedLevelLabel && <>{text('Рекомендация', 'Recommended')}: {guideView.recommendedLevelLabel} · </>}{activeXpStatus.longLabel}
             </span>
-          </span>
-          <span>
-            <b>{translate(language, 'companion.zoneHubActTime')}</b>
-            {currentActElapsed === null ? '—' : formatDuration(currentActElapsed)}
-          </span>
-          <span>
-            <b>{translate(language, 'common.status')}</b>
-            {runStatusLabel}
-          </span>
-        </div>
+          </div>
+          <div className="now-xp-metrics">
+            <div><span>{text('Персонаж', 'Character')}</span><strong>{snapshot.config.currentLevel ?? '—'}</strong></div>
+            <div><span>{text('Локация', 'Area')}</span><strong>{campaignXpStatus ? snapshot.currentZone.areaLevel ?? '—' : '—'}</strong></div>
+            <div><span>{text('Без штрафа', 'No penalty range')}</span><strong>{xpGap ? `${xpGap.minimumAreaLevel}–${xpGap.maximumAreaLevel}` : '—'}</strong></div>
+          </div>
+          {xpScale && xpGap && <div className="now-xp-scale" role="img" aria-label={campaignXpStatus?.longLabel}>
+            <div className="now-xp-track">
+              <span className="now-xp-safe" style={{ left: `${xpScale.safeStart}%`, width: `${xpScale.safeEnd - xpScale.safeStart}%` }} />
+              <span className="now-xp-marker is-character" style={{ left: `${xpScale.character}%` }} title={text('Уровень персонажа', 'Character level')} />
+              <span className={`now-xp-marker is-area${xpGap.excess ? ' is-penalty' : ''}`} style={{ left: `${xpScale.area}%` }} title={text('Уровень области', 'Area level')} />
+            </div>
+            <div className="now-xp-scale-labels"><span>{xpScale.min}</span><span>{text('Безопасный диапазон', 'Safe range')} · ±{xpGap.threshold}</span><span>{xpScale.max}</span></div>
+            <div className="now-xp-legend"><span><i className="is-character" />{text('Персонаж', 'Character')}</span><span><i className={`is-area${xpGap.excess ? ' is-penalty' : ''}`} />{text('Локация', 'Area')}</span></div>
+          </div>}
+          {campaignXpStatus && <div className={`now-xp-result is-${campaignXpStatus.penalty === null ? 'unknown' : campaignXpStatus.penalty ? 'penalty' : 'safe'}`} title={campaignXpStatus.longLabel}>
+            <UiIcon name={campaignXpStatus.penalty === true ? 'alert-triangle' : campaignXpStatus.penalty === false ? 'check' : 'circle'} />
+            <span>{campaignXpStatus.penalty === null ? text('XP: недостаточно данных для расчёта', 'XP: insufficient data') : campaignXpStatus.shortLabel}</span>
+            {campaignXpStatus.penalty === null && <span className="now-xp-help" tabIndex={0} aria-label={campaignXpStatus.longLabel} title={campaignXpStatus.longLabel}>?</span>}
+          </div>}
+          {feedback.xp > 0 && campaignXpStatus?.penalty && <span key={feedback.xp} className="now-event-glow is-xp" aria-hidden="true" />}
+        </section>
       </section>
 
       <details
@@ -698,14 +740,15 @@ export function CurrentRunHub({
         <div className="zone-detail-drawer-body">
           <section className="companion-block zone-task-card zone-task-primary">
             <div className="zone-section-heading">
-              <h3>{translate(language, 'overlay.inThisZone')}</h3>
+              <h3 className="now-card-heading"><UiIcon name="compass" />{translate(language, 'overlay.inThisZone')}</h3>
               {guideChecklist.length > 0 && <span>{guideChecklist.length}</span>}
             </div>
             {guideChecklist.length > 0 ? (
               <ul className="checklist-list companion-checklist-list zone-checklist-list">
                 {guideChecklist.map((item) => (
                   <li key={item.id} className={`checklist-item${getGuideUpdateClassName(item.text)}`}>
-                    {item.text}
+                    <UiIcon name={item.type === 'boss' ? 'swords' : ['permanent_reward', 'passive', 'resistance', 'spirit', 'life', 'mana'].includes(item.type) ? 'diamond' : item.type === 'reward' || item.type === 'currency' || item.type === 'crafting' ? 'gift' : 'compass'} className="now-checklist-icon" />
+                    <span>{item.text}</span>
                   </li>
                 ))}
               </ul>
