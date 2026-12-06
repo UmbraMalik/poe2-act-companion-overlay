@@ -1,5 +1,5 @@
 import type { GameNamesLanguage } from '../shared/types';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { getCampaignBonusView, getGuideView, translateDataText, type LocalizedGuideEntryView } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { getCampaignActCount, isLegacyInterludeAct } from '../shared/campaign-profile';
@@ -100,20 +100,40 @@ function formatRunStatus(status: RunTimerStatus, language: AppLanguage) {
   }
 }
 
-function renderStringSection(title: string, items: string[], className?: string) {
+type ZoneDetailTone = 'tasks' | 'bonus' | 'reward' | 'important' | 'boss' | 'xp' | 'craft' | 'navigation' | 'skip' | 'speedrun' | 'neutral';
+
+const zoneDetailGroupStyle: Record<string, { icon: UiIconName; tone: ZoneDetailTone }> = {
+  navigation: { icon: 'map', tone: 'navigation' },
+  checkpoint: { icon: 'flag', tone: 'navigation' },
+  route_notes: { icon: 'map', tone: 'navigation' },
+  time_saves: { icon: 'timer', tone: 'speedrun' },
+  overlay_speedrun: { icon: 'zap', tone: 'speedrun' },
+  xp_strategy: { icon: 'chart', tone: 'xp' },
+  craft_plan: { icon: 'settings', tone: 'craft' },
+  town_plan: { icon: 'compass', tone: 'navigation' },
+  town: { icon: 'compass', tone: 'navigation' },
+  vendor: { icon: 'chest', tone: 'reward' },
+  loot: { icon: 'chest', tone: 'reward' },
+  opportunistic: { icon: 'gift', tone: 'reward' },
+  danger: { icon: 'alert-triangle', tone: 'important' },
+  notes: { icon: 'menu', tone: 'neutral' }
+};
+
+function renderStringSection(title: string, items: string[], icon: UiIconName, tone: ZoneDetailTone) {
   if (items.length === 0) {
     return null;
   }
 
-  const isSkipSection = className?.split(/\s+/).includes('skip-section') ?? false;
-
   return (
-    <section className={`companion-block ${className ?? ''}`.trim()}>
-      <h3>{title}</h3>
-      <ul className="details-list">
-        {items.map((item) => (
-          <li key={`${title}-${item}`} className={getGuideUpdateClassName(item).trim()}>
-            {isSkipSection && <UiIcon name="close" className="ui-skip-icon" />}
+    <section className={`companion-block zone-task-card zone-detail-card is-${tone}`}>
+      <div className="zone-section-heading">
+        <h3 className="now-card-heading"><UiIcon name={icon} />{title}</h3>
+        <span className="zone-detail-count">{items.length}</span>
+      </div>
+      <ul className="details-list zone-detail-notes">
+        {items.map((item, index) => (
+          <li key={`${index}-${item}`} className={getGuideUpdateClassName(item).trim()}>
+            <UiIcon name={tone === 'skip' ? 'skip-forward' : tone === 'important' ? 'alert-triangle' : 'circle'} className="zone-detail-note-icon" />
             <span>{item}</span>
           </li>
         ))}
@@ -122,7 +142,7 @@ function renderStringSection(title: string, items: string[], className?: string)
   );
 }
 
-function renderDetails(details: RenderableGuideDetails, language: AppLanguage, names?: GameNamesLanguage) {
+function renderDetails(details: RenderableGuideDetails, language: AppLanguage, names?: GameNamesLanguage, existingNotes: string[] = []) {
   if (!details) {
     return null;
   }
@@ -130,7 +150,8 @@ function renderDetails(details: RenderableGuideDetails, language: AppLanguage, n
   if (Array.isArray(details)) {
     return renderStringSection(
       translate(language, 'companion.detailsTitle'),
-      details.filter(Boolean).map((item) => translateDataText(item, language, names))
+      details.filter(Boolean).map((item) => translateDataText(item, language, names)),
+      'menu', 'neutral'
     );
   }
 
@@ -138,52 +159,31 @@ function renderDetails(details: RenderableGuideDetails, language: AppLanguage, n
     return null;
   }
 
+  // The corresponding top-level fields already have their own cards.
   const duplicatedSectionKeys = new Set([
-    'route',
-    'rewards',
-    'skip',
-    'important',
-    'after',
-    'boss_tips',
-    'xp_notes',
-    'crafting_tips',
-    'overlay_speedrun'
+    'route', 'rewards', 'skip', 'important', 'after', 'boss_tips', 'xp_notes', 'crafting_tips'
   ]);
   const groups = Object.entries(details).filter(
-    ([key, value]) =>
-      !duplicatedSectionKeys.has(key) &&
-      Array.isArray(value) &&
-      value.length > 0
+    ([key, value]) => !duplicatedSectionKeys.has(key) && Array.isArray(value) && value.length > 0
   );
-
-  if (groups.length === 0) {
-    return null;
+  // Do not show an identical speedrun tip twice when it is also present in another detail group.
+  const normalize = (item: string) => item.trim().replace(/\s+/g, ' ').toLocaleLowerCase(language);
+  const alreadyShown = new Set(existingNotes.map(normalize));
+  for (const [key, value] of groups) {
+    if (key !== 'overlay_speedrun') {
+      for (const item of value as string[]) alreadyShown.add(normalize(translateDataText(item, language, names)));
+    }
   }
 
-  return (
-    <section className="companion-block companion-details-block">
-      <h3>{translate(language, 'companion.detailsTitle')}</h3>
-      <div className="companion-stack">
-        {groups.map(([key, value]) => (
-          <div key={key}>
-            <p className="companion-inline-title">
-              {translate(language, `companion.detailsGroup.${key}`)}
-            </p>
-            <ul className="details-list">
-              {(value as string[]).map((item) => {
-                const localizedItem = translateDataText(item, language, names);
-                return (
-                  <li key={`${key}-${item}`} className={getGuideUpdateClassName(localizedItem).trim()}>
-                    {localizedItem}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return groups.map(([key, value]) => {
+    const { icon, tone } = zoneDetailGroupStyle[key] ?? { icon: 'menu', tone: 'neutral' };
+    const title = translate(language, key === 'overlay_speedrun' ? 'overlay.speedrun' : `companion.detailsGroup.${key}`);
+    const localizedItems = (value as string[]).map((item) => translateDataText(item, language, names));
+    const items = key === 'overlay_speedrun'
+      ? localizedItems.filter((item) => !alreadyShown.has(normalize(item)))
+      : localizedItems;
+    return <Fragment key={key}>{renderStringSection(title, items, icon, tone)}</Fragment>;
+  });
 }
 
 function normalizeZoneBonusName(value: string | null | undefined): string {
@@ -728,9 +728,12 @@ export function CurrentRunHub({
         onToggle={(event) => setZoneDetailsOpen(event.currentTarget.open)}
       >
         <summary aria-expanded={zoneDetailsOpen}>
-          <span>
-            <strong>{translate(language, 'companion.zoneHubDetailsSummary')}</strong>
-            <small>{translate(language, 'companion.zoneHubDetailsHint')}</small>
+          <span className="zone-detail-summary-copy">
+            <UiIcon name="menu" className="zone-detail-summary-icon" />
+            <span>
+              <strong>{translate(language, 'companion.zoneHubDetailsSummary')}</strong>
+              <small>{translate(language, 'companion.zoneHubDetailsHint')}</small>
+            </span>
           </span>
           <span className="settings-select-chevron" aria-hidden="true">
             <UiIcon name="chevron-down" />
@@ -738,54 +741,73 @@ export function CurrentRunHub({
         </summary>
 
         <div className="zone-detail-drawer-body">
-          <section className="companion-block zone-task-card zone-task-primary">
-            <div className="zone-section-heading">
-              <h3 className="now-card-heading"><UiIcon name="compass" />{translate(language, 'overlay.inThisZone')}</h3>
-              {guideChecklist.length > 0 && <span>{guideChecklist.length}</span>}
-            </div>
-            {guideChecklist.length > 0 ? (
-              <ul className="checklist-list companion-checklist-list zone-checklist-list">
-                {guideChecklist.map((item) => (
-                  <li key={item.id} className={`checklist-item${getGuideUpdateClassName(item.text)}`}>
-                    <UiIcon name={item.type === 'boss' ? 'swords' : ['permanent_reward', 'passive', 'resistance', 'spirit', 'life', 'mana'].includes(item.type) ? 'diamond' : item.type === 'reward' || item.type === 'currency' || item.type === 'crafting' ? 'gift' : 'compass'} className="now-checklist-icon" />
-                    <span>{item.text}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="helper-text">
-                {hasNoGuideForKnownZone ? zoneRecognition.noGuideText : translate(language, 'overlay.emptyZoneNotes')}
-              </p>
-            )}
-          </section>
-
-          {localizedCurrentZoneBonuses.length > 0 && (
-            <section className="companion-block zone-bonuses-card zone-task-card">
+          <div className={`zone-detail-primary-grid${localizedCurrentZoneBonuses.length || guideView?.rewards.length ? ' has-rewards' : ''}`}>
+            <section className="companion-block zone-task-card zone-task-primary zone-detail-card is-tasks">
               <div className="zone-section-heading">
-                <h3>{translate(language, 'overlay.zoneBonuses')}</h3>
-                <span>{localizedCurrentZoneBonuses.filter(({ done }) => done).length}/{localizedCurrentZoneBonuses.length}</span>
+                <h3 className="now-card-heading"><UiIcon name="compass" />{translate(language, 'overlay.inThisZone')}</h3>
+                {guideChecklist.length > 0 && <span className="zone-detail-count">{guideChecklist.length}</span>}
               </div>
-              <ul className="details-list zone-bonus-details-list">
-                {localizedCurrentZoneBonuses.map(({ bonus, bonusView, done }) => (
-                  <li key={bonus.id} className={done ? 'bonus-line is-done' : 'bonus-line'}>
-                    <span className="bonus-state-marker">
-                      <UiIcon name={done ? 'check' : 'circle'} className="ui-status-icon" />
-                    </span>
-                    <span>{bonusView?.displayTitle ?? bonus.title}</span>
-                  </li>
-                ))}
-              </ul>
+              {guideChecklist.length > 0 ? (
+                <ul className="checklist-list companion-checklist-list zone-checklist-list">
+                  {guideChecklist.map((item) => (
+                    <li key={item.id} className={`checklist-item${getGuideUpdateClassName(item.text)}`}>
+                      <UiIcon name={item.type === 'boss' ? 'swords' : ['permanent_reward', 'passive', 'resistance', 'spirit', 'life', 'mana'].includes(item.type) ? 'diamond' : item.type === 'reward' || item.type === 'currency' || item.type === 'crafting' ? 'gift' : 'compass'} className="now-checklist-icon" />
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="helper-text">
+                  {hasNoGuideForKnownZone ? zoneRecognition.noGuideText : translate(language, 'overlay.emptyZoneNotes')}
+                </p>
+              )}
             </section>
-          )}
 
-          {renderStringSection(translate(language, 'companion.take'), guideView?.rewards ?? [], 'zone-task-card zone-reward-card')}
-          {renderStringSection(translate(language, 'common.important'), guideView?.important ?? [], 'zone-task-card zone-important-card')}
-          {renderStringSection(translate(language, 'common.bossTips'), guideView?.bossTips ?? [], 'zone-task-card')}
-          {renderStringSection(translate(language, 'common.xpNotes'), guideView?.xpNotes ?? [], 'zone-task-card')}
-          {renderStringSection(translate(language, 'common.craftingTips'), guideView?.craftingTips ?? [], 'zone-task-card')}
-          {renderStringSection(translate(language, 'common.after'), guideView?.after ?? [], 'zone-task-card')}
-          {renderStringSection(translate(language, 'common.skip'), guideView?.skip ?? [], 'skip-section zone-task-card')}
-          {renderDetails(guideView?.details ?? guide?.details, language, names)}
+            {(localizedCurrentZoneBonuses.length > 0 || (guideView?.rewards.length ?? 0) > 0) && (
+              <div className="zone-detail-reward-stack">
+                {localizedCurrentZoneBonuses.length > 0 && (
+                  <section className="companion-block zone-bonuses-card zone-task-card zone-detail-card is-bonus">
+                    <div className="zone-section-heading">
+                      <h3 className="now-card-heading"><UiIcon name="diamond" />{translate(language, 'overlay.zoneBonuses')}</h3>
+                      <span className="zone-detail-count">{localizedCurrentZoneBonuses.filter(({ done }) => done).length}/{localizedCurrentZoneBonuses.length}</span>
+                    </div>
+                    <div className="zone-detail-bonus-progress" role="progressbar"
+                      aria-label={translate(language, 'overlay.zoneBonuses')}
+                      aria-valuemin={0} aria-valuemax={localizedCurrentZoneBonuses.length}
+                      aria-valuenow={localizedCurrentZoneBonuses.filter(({ done }) => done).length}>
+                      {localizedCurrentZoneBonuses.map(({ bonus, done }) => <span key={bonus.id} className={done ? 'is-done' : ''} />)}
+                    </div>
+                    <ul className="details-list zone-bonus-details-list zone-detail-bonus-list">
+                      {localizedCurrentZoneBonuses.map(({ bonus, bonusView, done }) => (
+                        <li key={bonus.id} className={`bonus-line ${done ? 'is-done' : 'is-pending'}`}>
+                          <span className="zone-detail-bonus-marker" aria-hidden="true"><UiIcon name={done ? 'check' : 'circle'} /></span>
+                          <div className="zone-detail-bonus-copy">
+                            <strong>{bonusView?.displayTitle ?? bonus.title}</strong>
+                            <small>{translate(language, done ? 'companion.zoneHubBonusDone' : 'companion.zoneHubBonusPending')}</small>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {renderStringSection(translate(language, 'companion.take'), guideView?.rewards ?? [], 'gift', 'reward')}
+              </div>
+            )}
+          </div>
+
+          <div className="zone-detail-advice-grid">
+            {renderStringSection(translate(language, 'common.important'), guideView?.important ?? [], 'alert-triangle', 'important')}
+            {renderStringSection(translate(language, 'common.bossTips'), guideView?.bossTips ?? [], 'swords', 'boss')}
+            {renderStringSection(translate(language, 'common.xpNotes'), guideView?.xpNotes ?? [], 'chart', 'xp')}
+            {renderStringSection(translate(language, 'common.craftingTips'), guideView?.craftingTips ?? [], 'settings', 'craft')}
+            {renderStringSection(translate(language, 'common.after'), guideView?.after ?? [], 'arrow-right', 'navigation')}
+            {renderStringSection(translate(language, 'common.skip'), guideView?.skip ?? [], 'skip-forward', 'skip')}
+            {renderDetails(guideView?.details ?? guide?.details, language, names, [
+              ...guideChecklist.map(({ text }) => text), ...(guideView?.rewards ?? []), ...(guideView?.important ?? []),
+              ...(guideView?.bossTips ?? []), ...(guideView?.xpNotes ?? []), ...(guideView?.craftingTips ?? []),
+              ...(guideView?.after ?? []), ...(guideView?.skip ?? [])
+            ])}
+          </div>
         </div>
       </details>
     </div>
