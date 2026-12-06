@@ -5,6 +5,7 @@ import { appendFile, writeFile } from 'node:fs/promises';
 import {
   app,
   clipboard,
+  ClipboardItem,
   nativeImage,
   BrowserWindow,
   dialog,
@@ -256,7 +257,12 @@ export function runRegisterIpc(this: any) {
             const image = nativeImage.createFromBuffer(bytes);
             const size = image.getSize();
             if (image.isEmpty() || size.width !== SHARE_CARD_WIDTH || size.height !== SHARE_CARD_HEIGHT) return false;
-            if (action === 'copy') { clipboard.writeImage(image); return true; }
+            if (action === 'copy') {
+                await clipboard.write([new ClipboardItem({
+                    'image/png': new Blob([new Uint8Array(image.toPNG())], { type: 'image/png' }),
+                })]);
+                return true;
+            }
             const owner = BrowserWindow.fromWebContents(event.sender);
             const options: SaveDialogOptions = { defaultPath: 'poe2act-run-result.png', filters: [{ name: 'PNG', extensions: ['png'] }] };
             const result = owner ? await dialog.showSaveDialog(owner, options) : await dialog.showSaveDialog(options);
