@@ -4439,8 +4439,9 @@ textarea {
   background: var(--companion-panel-highlight) !important;
 }
 
-/* Run summary: plain history metrics in Classic and the same status pill as the timer tab. */
-.theme-classic.companion-page .summary-history-row .summary-history-stats span {
+/* Run summary: identical history metric geometry in both themes. */
+.theme-classic.companion-page .summary-history-row .summary-history-stats span,
+.theme-dark-fantasy.companion-page .summary-history-row .summary-history-stats span {
   min-height: auto !important;
   padding: 0 !important;
   border: 0 !important;

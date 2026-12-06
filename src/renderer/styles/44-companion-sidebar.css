@@ -577,3 +577,29 @@
     grid-template-areas: "route-search" "route-filters" "route-footer";
   }
 }
+
+/* A body portal keeps collapsed navigation hints outside the clipped sidebar.
+ * The label is already exposed by the trigger's accessible name. */
+.companion-floating-hint {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 24px));
+  padding: 7px 10px;
+  border: 1px solid rgba(214, 162, 84, 0.52);
+  border-radius: 8px;
+  background: #15181d;
+  color: #f7ead3;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  font: 600 12px/1.35 var(--font-ui);
+  overflow-wrap: anywhere;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.companion-floating-hint.is-dark-fantasy {
+  border-color: rgba(190, 162, 255, 0.48);
+  background: #1c142a;
+  color: #f4ecff;
+}

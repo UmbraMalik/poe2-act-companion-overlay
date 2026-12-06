@@ -1,3 +1,4 @@
+import { DEFAULT_DISCORD_PRESENCE } from './discord-presence';
 import type {
   AppConfig,
   RunTimerSettings,
@@ -87,6 +88,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   overlayOpacity: 0.96,
   overlayMovementLocked: false,
   realtimePriorityEnabled: false,
+  discordPresence: { ...DEFAULT_DISCORD_PRESENCE },
   overlayScale: 90,
   overlayTextSize: 0,
   overlayDensity: 'normal',

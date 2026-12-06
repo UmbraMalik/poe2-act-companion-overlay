@@ -3,8 +3,11 @@ import {
   useMemo,
   useRef,
   useState,
+  lazy,
+  Suspense,
   type ReactNode
 } from 'react';
+import { DiscordPresencePanel } from '../settings/DiscordPresencePanel';
 import { PerformanceMonitorPanel } from '../settings/PerformanceMonitorPanel';
 import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
 import { isGuideInCampaign } from '../../shared/campaign-profile';
@@ -105,6 +108,7 @@ import type {
 import { formatDateTimeLocalInput, formatRunTimerStatus, formatOverlayDensity, formatOverlayTextSize, formatVisualFxIntensity, formatAppTheme, formatLogSelectionMode, hotkeyFromKeyboardEvent, DEFAULT_HOTKEYS, HOTKEY_LABELS, OVERLAY_SECTION_VISIBILITY_LABELS } from './settings-formatters';
 
 const SHOW_DEVELOPER_SETTINGS = import.meta.env.DEV;
+const VisualEffectsLab = import.meta.env.DEV ? lazy(() => import('../settings/VisualEffectsLab')) : null;
 function getDefaultDevLine(language: AppLanguage): string {
   return language === 'en'
     ? '2026/05/12 12:00:00 You have entered area: Grelwood'
@@ -1484,6 +1488,11 @@ export function SettingsPage() {
         </section>
 
         {groupTitle('advanced')}
+        <section id="settings-discord" className="settings-card" hidden={!isSettingsSectionVisible('settings-discord')}>
+          <SettingsSectionTitle id="settings-discord">Discord Rich Presence</SettingsSectionTitle>
+          <DiscordPresencePanel language={appLanguage} settings={config.discordPresence} status={snapshot.runtime.discordPresenceStatus} />
+        </section>
+
         <section id="settings-advanced" className="settings-card" hidden={!isSettingsSectionVisible('settings-advanced')}>
           <SettingsSectionTitle id="settings-advanced">{getSettingsSectionLabel('settings-advanced', appLanguage)}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.realtimePriorityDescription')}</p>
@@ -1535,6 +1544,8 @@ export function SettingsPage() {
                 <span>{t('settings.overlayDebugLayout')}</span>
               </label>
             </div>
+
+            {VisualEffectsLab && isSettingsSectionVisible('settings-developer') && <Suspense fallback={<p className="helper-text">Visual Lab…</p>}><VisualEffectsLab language={appLanguage} /></Suspense>}
 
             {config.devPanelEnabled && (
               <div className="settings-subsection">

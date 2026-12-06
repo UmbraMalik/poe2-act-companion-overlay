@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_RUN_TIMER } from '../src/shared/defaults';
-import { campaignSplitTime, getCampaignCompletion, getCompanionNotices, getNewRecordedSplits } from '../src/renderer/companion-polish-model';
+import { campaignSplitTime, getCampaignCompletion, getCompanionNotices, getNewRecordedSplits, achievementKindForNotice } from '../src/renderer/companion-polish-model';
 import type { AppSnapshot, RunTimerState, CampaignProfile } from '../src/shared/types';
 
 const timer = (count: number, patch: Partial<RunTimerState> = {}): RunTimerState => ({ ...DEFAULT_RUN_TIMER, status: 'running', startedAt: 100, actSplits: Array.from({length: count}, (_, i) => ({act:i+1,elapsedMs:(i+1)*1000,timestamp:100+(i+1)*1000})), ...patch });
@@ -50,4 +50,18 @@ test('campaign event fires on transition, not each snapshot', () => {
   const old = snapshot(timer(5)), next = snapshot(timer(6),'release-1.0',7);
   assert.deepEqual(getCompanionNotices(old,next).map(e=>e.kind),['split','campaign']);
   assert.deepEqual(getCompanionNotices(next,next),[]);
+});
+
+test('achievement seals decorate only real completion, split, record and bonus notices', () => {
+  assert.equal(achievementKindForNotice('campaign'), 'act');
+  assert.equal(achievementKindForNotice('split'), 'act');
+  assert.equal(achievementKindForNotice('record'), 'record');
+  assert.equal(achievementKindForNotice('bonus'), 'reward');
+  assert.equal(achievementKindForNotice('xp'), null);
+  assert.equal(achievementKindForNotice('reminder'), null);
+  const old = snapshot(timer(1)), next = snapshot(timer(2));
+  assert.deepEqual(getCompanionNotices(old, next).map(e => achievementKindForNotice(e.kind)), ['act']);
+  assert.deepEqual(getCompanionNotices(next, next), []);
+  next.runtime.lastZoneSource = 'simulation';
+  assert.deepEqual(getCompanionNotices(old, next), []);
 });

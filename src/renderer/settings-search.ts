@@ -21,6 +21,7 @@ export type SettingsSectionId =
   | 'settings-detail-panel'
   | 'settings-simulate'
   | 'settings-local-progress'
+  | 'settings-discord'
   | 'settings-advanced'
   | 'settings-developer';
 
@@ -131,6 +132,12 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     searchText: { ru: 'сброс прогресс маршрут бонусы история текущая зона', en: 'reset progress route bonuses history current zone' }
   },
   {
+    id: 'settings-discord',
+    groupId: 'advanced',
+    label: { ru: 'Discord Rich Presence', en: 'Discord Rich Presence' },
+    searchText: { ru: 'дискорд игровая активность статус профиль приватность', en: 'discord rich presence activity profile privacy' }
+  },
+  {
     id: 'settings-advanced',
     groupId: 'advanced',
     label: { ru: 'Производительность', en: 'Performance' },
@@ -143,7 +150,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-developer',
     groupId: 'advanced',
     label: { ru: 'Для разработки', en: 'For development' },
-    searchText: { ru: 'developer diagnostics dev panel debug layout диагностика', en: 'developer diagnostics dev panel debug layout' },
+    searchText: { ru: 'developer diagnostics dev panel debug layout диагностика visual lab rive карточка поделиться анимация', en: 'developer diagnostics dev panel debug layout visual lab rive share card animation' },
     devOnly: true
   }
 ];

@@ -14,7 +14,21 @@ import type {
 
 const timerDiagnosticsEnabled = process.env.POE2_TIMER_DIAGNOSTICS === '1';
 
+// Cache the latest native state before React mounts; never expose the IPC event.
+let companionVisible = false;
+const companionVisibilityListeners = new Set<(visible: boolean) => void>();
+ipcRenderer.on('app:companion-visibility-changed', (_event, visible: unknown) => {
+  if (typeof visible !== 'boolean' || visible === companionVisible) return;
+  companionVisible = visible;
+  for (const listener of companionVisibilityListeners) listener(visible);
+});
+
 const api: ElectronApi = {
+  onCompanionVisibilityChanged: (callback) => {
+    companionVisibilityListeners.add(callback);
+    callback(companionVisible);
+    return () => { companionVisibilityListeners.delete(callback); };
+  },
   getSnapshot: () => ipcRenderer.invoke('app:get-snapshot'),
   getOverlaySnapshot: () => ipcRenderer.invoke('app:get-overlay-snapshot'),
   getUiPreferencesSnapshot: () => ipcRenderer.invoke('app:get-ui-preferences-snapshot'),
@@ -23,6 +37,8 @@ const api: ElectronApi = {
   getDebugBundleLogTail: () => ipcRenderer.invoke('app:get-debug-bundle-log-tail'),
   exportDebugBundle: (text: string) =>
     ipcRenderer.invoke('app:export-debug-bundle', text),
+  getRunShareData: (runId) => ipcRenderer.invoke('app:get-run-share-data', runId),
+  exportRunShareCard: (png, action) => ipcRenderer.invoke('app:export-run-share-card', png, action),
   getCachedUpdateCheckResult: () => ipcRenderer.invoke('app:get-cached-update-check-result'),
   getStartupUpdateInfo: () => ipcRenderer.invoke('app:get-startup-update-info'),
   checkForUpdates: () => ipcRenderer.invoke('app:check-for-updates'),

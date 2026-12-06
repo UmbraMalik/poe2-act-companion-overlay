@@ -1,8 +1,13 @@
+import { buildRunShareData, isSharePngDataUrl, MAX_SHARE_PNG_BYTES, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT } from '../shared/run-share';
 import { normalizeCampaignProfile, isCampaignBonusInProfile } from '../shared/campaign-profile';
 import { getCampaignBonusChoiceOptions, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { appendFile, writeFile } from 'node:fs/promises';
 import {
   app,
+  clipboard,
+  ClipboardItem,
+  nativeImage,
+  BrowserWindow,
   dialog,
   ipcMain as electronIpcMain,
   screen,
@@ -239,6 +244,32 @@ export function runRegisterIpc(this: any) {
         ipcMain.handle('app:get-ui-preferences-snapshot', async () => this.getUiPreferencesSnapshot());
         ipcMain.handle('app:get-version', async () => app.getVersion());
         ipcMain.handle('app:measure-performance', async () => capturePerformance(this));
+        ipcMain.handle('app:get-run-share-data', async (_event, runId: unknown) => {
+            if (runId !== null && (typeof runId !== 'string' || runId.length > 160)) return null;
+            return buildRunShareData(this.config, this.campaignBonuses, runId);
+        });
+        ipcMain.handle('app:export-run-share-card', async (event, png: unknown, action: unknown) => {
+            if (event.sender === this.settingsWindow?.webContents && !isDev) return false;
+            if ((action !== 'copy' && action !== 'save') || !isSharePngDataUrl(png)) return false;
+            const bytes = Buffer.from(png.slice('data:image/png;base64,'.length), 'base64');
+            if (bytes.length < 24 || bytes.length > MAX_SHARE_PNG_BYTES || bytes.toString('ascii', 12, 16) !== 'IHDR' ||
+                bytes.readUInt32BE(16) !== SHARE_CARD_WIDTH || bytes.readUInt32BE(20) !== SHARE_CARD_HEIGHT) return false;
+            const image = nativeImage.createFromBuffer(bytes);
+            const size = image.getSize();
+            if (image.isEmpty() || size.width !== SHARE_CARD_WIDTH || size.height !== SHARE_CARD_HEIGHT) return false;
+            if (action === 'copy') {
+                await clipboard.write([new ClipboardItem({
+                    'image/png': new Blob([new Uint8Array(image.toPNG())], { type: 'image/png' }),
+                })]);
+                return true;
+            }
+            const owner = BrowserWindow.fromWebContents(event.sender);
+            const options: SaveDialogOptions = { defaultPath: 'poe2act-run-result.png', filters: [{ name: 'PNG', extensions: ['png'] }] };
+            const result = owner ? await dialog.showSaveDialog(owner, options) : await dialog.showSaveDialog(options);
+            if (result.canceled || !result.filePath) return false;
+            await writeFile(result.filePath, image.toPNG());
+            return true;
+        });
         ipcMain.handle('app:get-debug-bundle-log-tail', async () =>
             readRedactedDebugLogTail(this.config.logFilePath ?? this.runtime.watchedLogPath)
         );

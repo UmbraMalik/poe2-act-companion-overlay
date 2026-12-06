@@ -61,3 +61,13 @@ export function getCompanionNotices(previous: AppSnapshot | null, next: AppSnaps
   if (clear && !getCampaignCompletion(previous)) events.push({ kind: 'campaign', elapsed: clear.elapsed });
   return events;
 }
+
+/** Only verified notice types get artwork; warning/reminder icons stay unchanged. */
+export function achievementKindForNotice(kind: NoticeKind): 'act' | 'record' | 'reward' | null {
+  switch (kind) {
+    case 'split': case 'campaign': return 'act';
+    case 'record': return 'record';
+    case 'bonus': return 'reward';
+    default: return null;
+  }
+}

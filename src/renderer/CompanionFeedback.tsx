@@ -6,6 +6,8 @@ import { formatCampaignActLabel } from '../i18n/campaign-labels';
 import { getCampaignBonusView } from '../i18n/data';
 import { getCampaignCompletion, getCompanionNotices, type NoticeEvent } from './companion-polish-model';
 import { formatDuration } from './utils';
+import { AchievementSeal } from './RunAchievement';
+import { achievementKindForNotice } from './companion-polish-model';
 import { UiIcon, type UiIconName } from './UiIcon';
 
 const STORAGE_KEY = 'poe2-companion-notices-v1';
@@ -44,6 +46,7 @@ export const CompanionFeedback = memo(function CompanionFeedback({ snapshot, lan
   };
   const { config } = snapshot;
   const completion = getCampaignCompletion(snapshot);
+  const intensity = config.overlayEffectsEnabled ? config.visualFxIntensity : 'off';
   const label = (event: NoticeEvent) => {
     switch (event.kind) {
       case 'bonus': {
@@ -66,7 +69,7 @@ export const CompanionFeedback = memo(function CompanionFeedback({ snapshot, lan
       <UiIcon name="flag" size={28} /><div><strong>{tr('Кампания завершена', 'Campaign completed')} · {getCampaignActCount(config.campaignProfile)}/{getCampaignActCount(config.campaignProfile)}</strong><b>{formatDuration(completion.elapsed)}</b><small>{completion.delta !== null && completion.delta < 0 ? tr(`Быстрее лучшего сохранённого прохождения на ${formatDuration(-completion.delta)}`, `Faster than best saved campaign by ${formatDuration(-completion.delta)}`) : tr('Время кампании, без эндгейма', 'Campaign time, excluding endgame')}</small><small>{tr('Известные бонусы отмечены', 'Known bonuses marked')}: {marked.length}/{bonuses.length}{pendingChoices > 0 ? ` · ${tr('Уточнить выбор', 'Confirm choice')}: ${pendingChoices}` : ''}</small></div><button type="button" className="button-secondary" onClick={onResults}>{tr('Итоги', 'Results')} <UiIcon name="arrow-right" /></button>
     </section>}
     {((enabled && events.length > 0) || (saveNotice && saveNotice !== dismissedSave)) && <div className="final-notice-list" role="status" aria-live="polite">
-      {(enabled ? events : []).map((event, index) => { const [title, detail] = label(event); return <div className="final-notice" data-kind={event.kind} key={`${event.kind}-${event.id ?? event.act ?? event.level ?? index}`}><UiIcon name={ICONS[event.kind]} /><div><strong>{title}</strong><small>{detail}</small></div><button type="button" className="button-secondary" aria-label={tr('Закрыть уведомление', 'Dismiss notification')} onClick={() => setEvents(old => old.filter(item => item !== event))}><UiIcon name="close" /></button></div>; })}
+      {(enabled ? events : []).map((event, index) => { const [title, detail] = label(event); const kind = achievementKindForNotice(event.kind); return <div className={`final-notice${kind && intensity !== 'off' ? ' has-achievement' : ''}`} data-kind={event.kind} key={`${event.kind}-${event.id ?? event.act ?? event.level ?? index}`}>{kind && intensity !== 'off' ? <AchievementSeal kind={kind} intensity={intensity} compact/> : <UiIcon name={ICONS[event.kind]} />}<div><strong>{title}</strong><small>{detail}</small></div><button type="button" className="button-secondary" aria-label={tr('Закрыть уведомление', 'Dismiss notification')} onClick={() => setEvents(old => old.filter(item => item !== event))}><UiIcon name="close" /></button></div>; })}
       {saveNotice && saveNotice !== dismissedSave && <div className="final-notice" data-kind="save"><UiIcon name="check" /><strong>{saveNotice}</strong><button type="button" className="button-secondary" aria-label={tr('Закрыть уведомление', 'Dismiss notification')} onClick={() => setDismissedSave(saveNotice)}><UiIcon name="close" /></button></div>}
     </div>}
   </div>;

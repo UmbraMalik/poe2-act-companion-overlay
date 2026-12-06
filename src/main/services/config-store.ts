@@ -1,3 +1,4 @@
+import { normalizeDiscordPresence } from '../../shared/discord-presence';
 import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
 import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { isComparableBestRun } from '../../shared/run-completion';
@@ -694,6 +695,7 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
     overlayOpacity: normalizeOverlayOpacity(rawConfig.overlayOpacity),
     overlayMovementLocked: safeBoolean(rawConfig.overlayMovementLocked, DEFAULT_CONFIG.overlayMovementLocked),
     realtimePriorityEnabled: safeBoolean(rawConfig.realtimePriorityEnabled, DEFAULT_CONFIG.realtimePriorityEnabled),
+    discordPresence: normalizeDiscordPresence(rawConfig.discordPresence),
     overlayScale: normalizeOverlayScale(rawConfig.overlayScale),
     overlayTextSize: normalizeOverlayTextSize(rawConfig.overlayTextSize),
     overlayDensity: normalizeOverlayDensity(rawConfig.overlayDensity),
@@ -922,6 +924,9 @@ export class ConfigStore {
         : {}),
       ...(patch.overlayMovementLocked !== undefined
         ? { overlayMovementLocked: patch.overlayMovementLocked }
+        : {}),
+      ...(patch.discordPresence !== undefined
+        ? { discordPresence: normalizeDiscordPresence(patch.discordPresence, this.config.discordPresence) }
         : {}),
       ...(patch.realtimePriorityEnabled !== undefined
         ? { realtimePriorityEnabled: patch.realtimePriorityEnabled }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ZoneRecognitionView } from './log-health';
+import { AchievementSeal } from './RunAchievement';
 import type { AppTheme } from '../shared/types';
 import { UiIcon } from './UiIcon';
 
@@ -94,7 +95,7 @@ export function CompanionHeader({
   return (
     <header className="settings-header window-drag-strip companion-header">
       <div className="settings-header-copy companion-header-copy">
-        <p className="eyebrow">{appName}</p>
+        <p className="eyebrow companion-launch-seal"><AchievementSeal kind="launch" intensity="off" compact/>{appName}</p>
         <h1>{title}</h1>
         <p className="helper-text settings-intro">{intro}</p>
       </div>

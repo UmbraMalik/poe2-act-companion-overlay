@@ -385,6 +385,19 @@ export function runOpenCompanionWindow(this: any) {
         this.companionWindow.on('resize', () => {
             this.persistCompanionBounds();
         });
+        // Use the native visibility lifecycle, not renderer document visibility (which
+        // can report visible while Electron paints a hidden window before ready-to-show).
+        const companionWindow: BrowserWindow = this.companionWindow;
+        const publishVisibility = () => {
+            if (companionWindow.isDestroyed() || companionWindow.webContents.isDestroyed()) return;
+            companionWindow.webContents.send('app:companion-visibility-changed', companionWindow.isVisible() && !companionWindow.isMinimized());
+        };
+        companionWindow.on('show', publishVisibility);
+        companionWindow.on('hide', publishVisibility);
+        companionWindow.on('minimize', publishVisibility);
+        companionWindow.on('restore', publishVisibility);
+        // Resync a newly loaded preload even if the window was shown before it subscribed.
+        companionWindow.webContents.on('did-finish-load', publishVisibility);
         void this.loadWindowPage(this.companionWindow, 'companion');
         this.companionWindow.once('ready-to-show', () => {
             showWindowWhenReady(this.companionWindow, { focus: false, afterShow: () => this.broadcastState() });

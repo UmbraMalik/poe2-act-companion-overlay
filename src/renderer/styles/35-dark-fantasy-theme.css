@@ -1039,18 +1039,6 @@
   }
 }
 
-@keyframes poe2-select-menu-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 :where(
   html,
   body,
@@ -1498,7 +1486,6 @@
     0 12px 26px rgba(0, 0, 0, 0.30),
     0 0 24px rgba(241, 185, 106, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.040);
-  animation: poe2-select-menu-enter 120ms var(--motion-ease-out, ease-out) both;
 }
 
 .settings-select-option {

@@ -189,10 +189,7 @@
     0 8px 18px rgba(241, 185, 106, 0.11);
 }
 
-.companion-page .companion-tab-body {
-  animation: poe2-tab-enter var(--motion-medium) var(--motion-ease-out) both;
-  will-change: opacity, transform;
-}
+/* Companion tab entrances are handled by Motion (opacity only). */
 
 .companion-page .companion-tab-body .companion-block,
 .companion-page .companion-tab-body .zone-task-card,

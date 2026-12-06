@@ -67,7 +67,7 @@ function inspectPackagedApp(projectRoot, appRoot) {
     if (!fs.existsSync(manifest)) problems.push(`Missing runtime dependency: ${name}`);
     else if (!expected || readJson(manifest).version !== expected) problems.push(`Runtime dependency differs from lockfile: ${name}`);
   }
-  for (const name of ['react', 'react-dom', 'scheduler', 'electron', 'electron-builder', 'vite', 'typescript']) {
+  for (const name of ['react', 'react-dom', 'scheduler', 'electron', 'electron-builder', 'vite', 'typescript', 'motion', 'framer-motion', 'motion-dom', 'motion-utils', '@floating-ui/react-dom', '@floating-ui/dom', '@floating-ui/core', '@floating-ui/utils', '@rive-app/canvas']) {
     if (!project.dependencies?.[name] && fs.existsSync(path.join(appRoot, 'node_modules', name))) {
       problems.push(`Unexpected build-only dependency: ${name}`);
     }

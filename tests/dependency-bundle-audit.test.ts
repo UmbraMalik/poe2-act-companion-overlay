@@ -44,7 +44,7 @@ test('build and lock agree: renderer libraries are build-only; clean build and p
   assert.deepEqual(pkg.dependencies, lock.packages[''].dependencies);
   assert.deepEqual(pkg.devDependencies, lock.packages[''].devDependencies);
   assert.equal(pkg.dependencies['electron-updater'], lock.packages[''].dependencies['electron-updater']);
-  for (const name of ['react', 'react-dom', 'scheduler']) {
+  for (const name of ['react', 'react-dom', 'scheduler', 'motion', '@floating-ui/react-dom']) {
     assert.equal(lock.packages[`node_modules/${name}`].dev, true);
     assert.equal(pkg.dependencies[name], undefined);
   }

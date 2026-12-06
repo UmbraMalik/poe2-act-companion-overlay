@@ -106,3 +106,9 @@
 }
 
 .companion-page .recap-dashboard .summary-history-row .summary-history-stats .recap-duration-track { align-items: initial !important; }
+
+/* Results owns one native vertical scroller. Hidden overflow on inner cards
+ * clips decoration, but must not block wheel/trackpad chaining to that scroller. */
+.companion-page .recap-dashboard .summary-scroll-body .companion-block {
+  overscroll-behavior: auto;
+}

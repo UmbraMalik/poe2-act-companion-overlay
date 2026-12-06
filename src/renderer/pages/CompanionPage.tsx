@@ -1,6 +1,10 @@
+import { RunSharePanel } from '../RunSharePanel';
+import { RunAchievement } from '../RunAchievement';
+import { CompanionLaunchSplash } from '../CompanionLaunchSplash';
 import { getConfirmedActSplits, isComparableFinishedRun, isComparableSavedRun } from '../../shared/run-completion';
 import type { GameNamesLanguage } from '../../shared/types';
 import { resolveGameNamesLanguage } from '../../shared/game-names-language';
+import { useEntranceMotion } from '../use-entrance-motion';
 import {
   isLegacyInterludeAct
 } from '../../shared/campaign-profile';
@@ -496,6 +500,10 @@ export function CompanionPage() {
     }
   });
   const activeTab = navigationState.activeTab;
+  const tabMotionRef = useEntranceMotion(
+    Boolean(snapshot?.config.overlayEffectsEnabled && snapshot.config.visualFxIntensity !== 'off'),
+    activeTab
+  );
   const activeSection = getCompanionSection(activeTab);
   const liveRunTimer = useLiveRunTimer(
     snapshot?.config.runTimer,
@@ -1327,6 +1335,10 @@ export function CompanionPage() {
     <div className="companion-tab-layout companion-summary-layout recap-dashboard" data-act={actColor(nowAct)} data-fx={config.overlayEffectsEnabled ? undefined : 'off'}>
       <div className="summary-scroll-body summary-scroll-body--full">
         {summaryContent}
+        {activeDisplayRunTimer.status === 'finished' && config.lastRunSummary && <section className="companion-block">
+          {isComparableFinishedRun(config.runTimer, campaignProfile) && config.lastRunSummary.isNewPb && <RunAchievement key={config.lastRunSummary.finishedAt} kind="record" language={language} effects={config.overlayEffectsEnabled} intensity={config.visualFxIntensity} />}
+          <RunSharePanel key={config.lastRunSummary.finishedAt} runId={null} language={language} />
+        </section>}
         {config.runTimer.mixedCampaignProfiles
           ? <p className="helper-text">{language === 'ru' ? 'Профиль изменён во время забега. Время сохранено, но сравнение и рекорды отключены до нового забега.' : 'Campaign profile changed during the run. Time is preserved, but comparisons and records are disabled until a new run.'}</p>
           : renderBestComparison(runHistory, currentRunElapsed, actTimeRows.filter(row => getConfirmedActSplits(config.runTimer).some(split => split.act === row.act)), language, campaignProfile, isComparableFinishedRun(config.runTimer, campaignProfile))}
@@ -1519,6 +1531,7 @@ export function CompanionPage() {
           {taskError && <p className="helper-text" role="alert">{language === 'ru' ? 'Не удалось выполнить действие. Повтори попытку.' : 'Action failed. Please try again.'}</p>}
           <CompanionFeedback snapshot={snapshot} language={language} saveNotice={runSaveNotice} onResults={openResults} />
           <div
+            ref={tabMotionRef}
             className={`companion-tab-body${activeTab === 'zone' ? ' is-zone-run-hub' : ''}`}
             key={activeTab}
           >
@@ -1527,6 +1540,7 @@ export function CompanionPage() {
         </CompanionNavigation>
       </section>
       {renderRunConfirmDialog()}
+      <CompanionLaunchSplash language={language} intensity={config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} />
     </main>
   );
 }
