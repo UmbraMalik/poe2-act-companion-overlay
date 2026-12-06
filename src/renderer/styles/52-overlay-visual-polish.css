@@ -1,0 +1,89 @@
+/* Final, reversible overlay polish. Keep the established semantic section
+ * colors, visibility, window sizing and existing FX settings. */
+.overlay-page[data-act-accent="1"] { --overlay-act-accent: #c6c68b; }
+.overlay-page[data-act-accent="2"] { --overlay-act-accent: #e2b17a; }
+.overlay-page[data-act-accent="3"] { --overlay-act-accent: #9bcea8; }
+.overlay-page[data-act-accent="4"] { --overlay-act-accent: #9fc9e3; }
+.overlay-page[data-act-accent="5"] { --overlay-act-accent: #c9b4e3; }
+.overlay-page[data-act-accent="6"] { --overlay-act-accent: #ead4a2; }
+/* Legacy campaign only; not a substitute for release Act 5. */
+.overlay-page[data-act-accent="legacy-interlude"] { --overlay-act-accent: #b9b2c7; }
+
+/* Accent the act label, not the whole HUD: reward/status colors retain meaning. */
+.overlay-page[data-act-accent] .hud-zone-act-pill,
+.overlay-page[data-act-accent].density-compact:not(.overlay-page-timer-only) .hud-header .hud-zone-act-pill {
+  color: var(--overlay-act-accent) !important;
+  border-color: color-mix(in srgb, var(--overlay-act-accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--overlay-act-accent) 10%, transparent) !important;
+}
+.overlay-page[data-act-accent] .timer-only-kicker {
+  color: var(--overlay-act-accent) !important;
+}
+
+/* Total time gets a clear emphasis without adding another information row. */
+.overlay-page .overlay-status-timer {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: #c6cbd0;
+}
+.overlay-page .overlay-status-total {
+  display: inline-block;
+  color: #f6e8cd;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 1.22em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Icons are decorative, the original labels and checklist content remain. */
+.overlay-page:not(.overlay-page-timer-only) .hud-block h2 {
+  gap: 5px;
+}
+.overlay-page .overlay-section-heading-icon {
+  width: 1.15em;
+  height: 1.15em;
+  opacity: 0.9;
+}
+.overlay-page:not(.overlay-page-timer-only) .overlay-checklist-list .overlay-polished-checklist-item {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr);
+  align-items: start;
+  column-gap: 5px;
+  padding-left: 0 !important;
+}
+.overlay-page:not(.overlay-page-timer-only) .overlay-checklist-list .overlay-polished-checklist-item::before {
+  content: none !important;
+}
+.overlay-page .overlay-checklist-icon {
+  width: 1em;
+  height: 1em;
+  margin-top: 0.2em;
+  color: #cdb886;
+}
+.overlay-page .overlay-polished-checklist-item.is-boss .overlay-checklist-icon { color: #e3a59a; }
+.overlay-page .overlay-polished-checklist-item.is-reward .overlay-checklist-icon { color: #ead093; }
+
+/* Tone down secondary card shadows, not their text or animated edge.
+ * The existing category hue and intensity control are still respected. */
+.overlay-page:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .hud-block:is(.upcoming-overlay-section, .hud-next-block) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 0 6px rgba(0, 0, 0, 0.16) !important;
+}
+.overlay-page:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .checklist-section {
+  border-color: color-mix(in srgb, var(--overlay-section-title, #e7ce9b) 36%, transparent) !important;
+}
+
+/* One local fade on zone-title mount/change, no JS loop or shell animation. */
+@keyframes poe2-overlay-zone-title-polish {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-polished-zone-title {
+    animation: poe2-overlay-zone-title-polish 220ms ease-out both !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay-page .overlay-polished-zone-title { animation: none !important; }
+}

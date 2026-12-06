@@ -83,10 +83,12 @@ import {
 } from '../UiIcon';
 import type {
   AppLanguage,
+  ChecklistItemType,
   RunTimerSettings,
   RunTimerState
 } from '../../shared/types';
 import { getLeagueReward } from '../../shared/league-rewards';
+import { getCampaignActCount, isLegacyInterludeAct } from '../../shared/campaign-profile';
 import { LeagueRewardCard } from '../LeagueRewardCard';
 import { formatActTitle, formatHotkeyLabel, getOverlayUpcomingReminders, getImportantOverlayLines, getCurrentZoneCampaignBonuses, getOverlaySpeedrunLines, getChecklistItemTone } from './overlay-content';
 
@@ -283,15 +285,17 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
       snapshotNowMs ?? Date.now()
     ) !== null;
   const totalNode = (
-    <LiveRunTimeText
-      runTimer={runTimer}
-      settings={settings}
-      snapshotNowMs={snapshotNowMs}
-      componentName="overlay-run-time-text"
-      overlayMode={overlayMode}
-      zoneName={zoneName}
-      act={currentAct}
-    />
+    <span className="overlay-status-total">
+      <LiveRunTimeText
+        runTimer={runTimer}
+        settings={settings}
+        snapshotNowMs={snapshotNowMs}
+        componentName="overlay-run-time-text"
+        overlayMode={overlayMode}
+        zoneName={zoneName}
+        act={currentAct}
+      />
+    </span>
   );
   const actPartNode = hasActTime ? (
     <>
@@ -375,6 +379,23 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
 
   return translate(language, 'overlay.timerIdle');
 });
+
+// Use structured checklist metadata, never localized text or inferred completion.
+function getOverlayChecklistIcon(type: ChecklistItemType): UiIconName {
+  switch (type) {
+    case 'boss': return 'swords';
+    case 'permanent_reward':
+    case 'passive':
+    case 'resistance':
+    case 'spirit':
+    case 'life':
+    case 'mana': return 'diamond';
+    case 'reward':
+    case 'crafting':
+    case 'currency': return 'gift';
+    default: return 'compass';
+  }
+}
 
 const DEFAULT_OVERLAY_MINIMUM_SIZE = getOverlayMinimumSize('full', 'normal', 90);
 type AdaptiveOverlayHeightOptions = {
@@ -899,6 +920,12 @@ export function OverlayPage() {
   const isCompactOverlay = config.overlayDensity === 'compact';
   const overlayFxClass = config.overlayEffectsEnabled ? `fx-${config.visualFxIntensity}` : 'fx-off';
   const overlayThemeClass = getAppThemeClassName(config.theme);
+  const visualAct = currentZone.actHint ?? guide?.act ?? null;
+  const overlayActAccent = isLegacyInterludeAct(visualAct, config.campaignProfile)
+    ? 'legacy-interlude'
+    : typeof visualAct === 'number' && visualAct >= 1 && visualAct <= getCampaignActCount(config.campaignProfile)
+      ? String(visualAct)
+      : undefined;
   const overlayDebugClass = import.meta.env.DEV && config.overlayDebugLayoutEnabled ? ' debug-layout' : '';
   const overlayLockClass = config.overlayMovementLocked ? ' is-overlay-locked' : '';
   const maxVisibleChecklistItems = isCompactOverlay ? 3 : overlayContentPlan.maxChecklistItems;
@@ -1361,6 +1388,7 @@ export function OverlayPage() {
     return (
       <main
         ref={overlayPageRef}
+        data-act-accent={overlayActAccent}
         className={`overlay-page overlay-page-timer-only density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
       >
         <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-timer-only-card" onPointerDownCapture={beginOverlayDrag}>
@@ -1437,6 +1465,7 @@ export function OverlayPage() {
     return (
       <main
         ref={overlayPageRef}
+        data-act-accent={overlayActAccent}
         className={`overlay-page is-overlay-collapsed density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
       >
         <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-main-compact overlay-collapsed-shell" onPointerDownCapture={beginOverlayDrag}>
@@ -1457,6 +1486,7 @@ export function OverlayPage() {
   return (
     <main
       ref={overlayPageRef}
+      data-act-accent={overlayActAccent}
       className={`overlay-page density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
     >
       <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-main-compact" onPointerDownCapture={beginOverlayDrag}>
@@ -1466,7 +1496,7 @@ export function OverlayPage() {
               <div className="hud-zone-kicker-row">
                 <span className="hud-zone-act-pill">{overlayActLabel}</span>
               </div>
-              <h1 className="hud-zone-name" title={overlayZoneName}>{overlayZoneName}</h1>
+              <h1 key={guide?.id ?? currentZone.rawZoneName ?? 'unknown'} className="hud-zone-name overlay-polished-zone-title" title={overlayZoneName}>{overlayZoneName}</h1>
             </div>
             <div className="hud-title-actions no-drag">
               {overlayQuickActions}
@@ -1507,14 +1537,15 @@ export function OverlayPage() {
 
         {visibleSections.zoneInfo && (
           <section className="hud-block checklist-section" style={{ order: overlayContentPlan.blockOrder.zoneInfo }}>
-            <h2>{t('overlay.inThisZone')}</h2>
+            <h2><UiIcon name="compass" className="overlay-section-heading-icon" />{t('overlay.inThisZone')}</h2>
             {guide ? (
               guideChecklist.length > 0 ? (
                 <>
                   <ul className="checklist-list overlay-checklist-list">
                     {visibleChecklist.map((item) => (
-                      <li key={item.id} className={`checklist-item${getChecklistItemTone(item)}`}>
-                        {item.text}
+                      <li key={item.id} className={`checklist-item overlay-polished-checklist-item${getChecklistItemTone(item)}`}>
+                        <UiIcon name={getOverlayChecklistIcon(item.type)} className="overlay-checklist-icon" />
+                        <span>{item.text}</span>
                       </li>
                     ))}
                   </ul>
@@ -1535,7 +1566,7 @@ export function OverlayPage() {
 
         {leagueReward && !isCompactOverlay && (
           <section className="hud-block league-reward-section" style={{ order: overlayContentPlan.blockOrder.zoneBonuses }}>
-            <LeagueRewardCard reward={leagueReward} language={language} />
+            <LeagueRewardCard reward={leagueReward} language={language} showHeadingIcon />
           </section>
         )}
 
@@ -1543,14 +1574,14 @@ export function OverlayPage() {
           <div className="overlay-overview-grid" style={{ order: overviewGroupOrder }}>
             {hasNextSection && (
               <section className="hud-block hud-next-block overlay-secondary-card">
-                <h2>{t('overlay.next')}</h2>
+                <h2><UiIcon name="arrow-right" className="overlay-section-heading-icon" />{t('overlay.next')}</h2>
                 <p className="hud-next-zone">{guideView?.nextZoneName || t('common.notAvailable')}</p>
               </section>
             )}
 
             {hasZoneBonusesSection && (
               <section className="hud-block zone-bonuses-section overlay-secondary-card">
-                <h2>{t('overlay.zoneBonuses')}</h2>
+                <h2><UiIcon name="diamond" className="overlay-section-heading-icon" />{t('overlay.zoneBonuses')}</h2>
                 <ul className="section-list compact-list overlay-bonus-list">
                   {zoneBonusItems.map(({ bonus, done }) => {
                     const bonusTitle = getCampaignBonusView(bonus, language, config.gameNamesLanguage)?.displayTitle ?? bonus.title;
@@ -1573,7 +1604,7 @@ export function OverlayPage() {
         {visibleSections.nearby && !isCompactOverlay && upcomingOverlayReminders.length > 0 && (
           <section className="hud-block reminder-section upcoming-overlay-section" style={{ order: overlayContentPlan.blockOrder.nearby }}>
             <div className="reminder-header-row">
-              <h2>{t('overlay.nearby')}</h2>
+              <h2><UiIcon name="bell" className="overlay-section-heading-icon" />{t('overlay.nearby')}</h2>
               <span className="overlay-upcoming-range">{t('overlay.upcomingRange')}</span>
             </div>
             <ul className="overlay-upcoming-list">
@@ -1602,7 +1633,7 @@ export function OverlayPage() {
           <div className="overlay-guidance-stack" style={{ order: overlayContentPlan.blockOrder.skip }}>
             {showSkipNotes && (
               <section className="hud-block skip-section">
-                <h2>{t('common.skip')}</h2>
+                <h2><UiIcon name="skip-forward" className="overlay-section-heading-icon" />{t('common.skip')}</h2>
                 <ul className="section-list compact-list">
                   {skipLines.map((item) => (
                     <li key={item}>{item}</li>
@@ -1613,7 +1644,7 @@ export function OverlayPage() {
 
             {showSpeedrunNotes && (
               <section className="hud-block speedrun-section">
-                <h2>{t('overlay.speedrun')}</h2>
+                <h2><UiIcon name="zap" className="overlay-section-heading-icon" />{t('overlay.speedrun')}</h2>
                 <ul className="section-list compact-list">
                   {speedrunLines.map((item) => (
                     <li key={item}>{item}</li>
@@ -1624,7 +1655,7 @@ export function OverlayPage() {
 
             {showImportantNotes && (
               <section className="hud-block info-section">
-                <h2>{t('common.important')}</h2>
+                <h2><UiIcon name="alert-triangle" className="overlay-section-heading-icon" />{t('common.important')}</h2>
                 <ul className="section-list compact-list">
                   {importantLines.map((item) => (
                     <li key={item}>{item}</li>

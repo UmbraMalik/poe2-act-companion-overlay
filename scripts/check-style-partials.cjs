@@ -105,6 +105,7 @@ const expected = [
   '49-overlay-preview-width-border.css',
   '50-act-route-atlas.css',
   '51-interlude-atlas.css',
+  '52-overlay-visual-polish.css',
 ];
 const expectedCssFiles = [...expected, ...trackedNonNumberedPartials].sort();
 const expectedImports = [

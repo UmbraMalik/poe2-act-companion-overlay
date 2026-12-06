@@ -1,6 +1,10 @@
 import { Fragment, type ReactNode } from 'react';
 
 export type UiIconName =
+  | 'swords'
+  | 'skip-forward'
+  | 'zap'
+  | 'alert-triangle'
   | 'arrow-right'
   | 'arrow-left'
   | 'check'
@@ -39,6 +43,14 @@ interface UiIconProps {
 
 function getIconShape(name: UiIconName): ReactNode {
   switch (name) {
+    case 'swords':
+      return <><path d="m3 3 4 1 12 12-3 3L4 7 3 3ZM14 18l4-4m-1 3 4 4M21 3l-4 1-5 5m-3 3-4 4 3 3 4-4M6 14l4 4m-3-1-4 4" /></>;
+    case 'skip-forward':
+      return <><path d="m5 5 10 7-10 7V5ZM19 5v14" /></>;
+    case 'zap':
+      return <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" />;
+    case 'alert-triangle':
+      return <><path d="M12 3 2 20h20L12 3ZM12 9v4" /><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none" /></>;
     case 'arrow-left':
       return <><path d="M19 12H5" /><path d="m10 7-5 5 5 5" /></>;
     case 'arrow-right':
