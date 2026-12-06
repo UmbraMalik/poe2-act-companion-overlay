@@ -49,3 +49,4 @@ Those used to exist as duplicate sources and made it too easy to edit a CSS file
 56. `56-companion-reminders-polish.css` — progression roadmap, flask metrics, vendor milestones and power spike timeline.
 57. `57-companion-timer-polish.css` - companion timer.
 58. `58-companion-act-times-polish.css` - campaign split comparison and separate T15 segment.
+59. `59-companion-results-polish.css` - responsive run recap and history.

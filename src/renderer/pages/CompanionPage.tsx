@@ -92,7 +92,7 @@ import {
   CompanionNavigation
 } from '../CompanionNavigation';
 import {
-  UiIcon
+  UiIcon, type UiIconName
 } from '../UiIcon';
 import {
   COMPANION_NAVIGATION_STORAGE_KEY,
@@ -233,12 +233,14 @@ function renderLongestZoneList(
     return <p className="helper-text">{emptyMessage}</p>;
   }
 
+  const maxElapsed = Math.max(1, ...longestZones.map((entry) => entry.elapsedMs));
   return (
     <ol className="longest-zone-list">
       {longestZones.map((entry, index) => (
         <li key={`${entry.zoneId}-${entry.enteredAt}`}>
           <span className="longest-zone-rank">#{index + 1}</span>
-          <span className="longest-zone-name">{getDisplayZoneName(entry.zone_ru, language, names)}</span>
+          <div className="recap-zone-label"><span className="longest-zone-name">{getDisplayZoneName(entry.zone_ru, language, names)}</span>
+            <span className="recap-duration-track" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, entry.elapsedMs / maxElapsed * 100))}%` }} /></span></div>
           <strong>{formatDuration(entry.elapsedMs)}</strong>
         </li>
       ))}
@@ -299,6 +301,7 @@ function renderActBreakdownTable(
   }
 
   const bestRowsByAct = new Map(bestRows.map((row) => [row.act, row]));
+  const maxElapsed = Math.max(1, ...rows.map((row) => row.elapsedMs));
 
   return (
     <div className="summary-act-breakdown-table" role="table" aria-label={translate(language, 'companion.actSplitCards')}>
@@ -315,10 +318,10 @@ function renderActBreakdownTable(
         return (
           <div key={`summary-act-${row.act}`} className="summary-act-breakdown-row" role="row">
             <strong role="cell">{formatActLabel(row.act, language, profile)}</strong>
-            <span role="cell">{formatDuration(row.elapsedMs)}</span>
-            <span role="cell">{formatDuration(row.totalElapsedMs)}</span>
+            <div className="recap-segment" role="cell"><small className="recap-mobile-label">{translate(language, 'companion.segmentTime')}</small><span>{formatDuration(row.elapsedMs)}</span><span className="recap-duration-track" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, row.elapsedMs / maxElapsed * 100))}%` }} /></span></div>
+            <span role="cell"><small className="recap-mobile-label">{translate(language, 'companion.cumulativeTime')}</small>{formatDuration(row.totalElapsedMs)}</span>
             <small role="cell" className={delta === null ? '' : getDeltaClass(delta)}>
-              {delta === null ? '—' : formatDelta(delta)}
+              <span className="recap-mobile-label">{translate(language, 'companion.delta')}</span>{delta === null ? '—' : formatDelta(delta)}
             </small>
           </div>
         );
@@ -357,9 +360,10 @@ function renderBestComparison(
   return (
     <section className="companion-block summary-compare-panel">
       <div className="summary-section-heading">
-        <h3>{translate(language, 'companion.bestComparisonTitle')}</h3>
+        <h3><UiIcon name="chart" />{translate(language, 'companion.bestComparisonTitle')}</h3>
         <span>{translate(language, 'companion.runCompareBestDate', { date: formatSavedRunDate(bestRun.savedAt, language) })}</span>
       </div>
+      <p className="recap-note">{language === 'ru' ? 'Сравнение с самым коротким сохранённым забегом того же профиля. Сохранения могут быть сделаны на разных этапах кампании.' : 'Compared with the shortest saved run of the same profile. Saves may represent different campaign stages.'}</p>
       <div className="summary-compare-lead">
         <strong className={getDeltaClass(totalDelta)}>{formatBestDeltaLabel(totalDelta, language)}</strong>
         <span>{translate(language, 'companion.currentRunTime')}: {formatDuration(currentElapsedMs)} · {translate(language, 'companion.bestSavedRun')}: {formatDuration(bestRun.totalElapsedMs)}</span>
@@ -388,10 +392,10 @@ function renderBestComparison(
   );
 }
 
-function renderSummaryStat(label: string, value: string, hint?: string, className?: string) {
+function renderSummaryStat(label: string, value: string, hint?: string, className?: string, icon: UiIconName = 'chart') {
   return (
     <div className={`summary-stat ${className ?? ''}`.trim()}>
-      <span>{label}</span>
+      <span className="recap-stat-label"><UiIcon name={icon} />{label}</span>
       <strong>{value}</strong>
       {hint && <small>{hint}</small>}
     </div>
@@ -414,19 +418,19 @@ function renderLiveSummary(
   return (
     <section className="companion-block summary-result-panel is-live">
       <div className="summary-result-main">
-        <span className="eyebrow">{translate(language, 'companion.summaryLiveTitle')}</span>
+        <span className="eyebrow recap-hero-label"><UiIcon name="timer" />{translate(language, 'companion.summaryLiveTitle')}</span>
         <strong>{formatDuration(totalElapsedMs)}</strong>
         <span className={`timer-status-pill summary-status-pill is-${status}`}>{statusLabel}</span>
       </div>
       <div className="summary-result-facts">
-        {renderSummaryStat(translate(language, 'common.status'), statusLabel)}
-        {renderSummaryStat(translate(language, 'companion.completedActs'), `${completedActCount} / ${getCampaignActCount(profile)}`)}
-        {renderSummaryStat(translate(language, 'companion.currentAct'), currentActLabel, currentActElapsedLabel)}
+        {renderSummaryStat(translate(language, 'common.status'), statusLabel, undefined, undefined, status === 'paused' ? 'pause' : status === 'running' ? 'play' : 'circle')}
+        {renderSummaryStat(translate(language, 'companion.completedActs'), `${completedActCount} / ${getCampaignActCount(profile)}`, undefined, undefined, 'flag')}
+        {renderSummaryStat(translate(language, 'companion.currentAct'), currentActLabel, currentActElapsedLabel, undefined, 'compass')}
         {renderSummaryStat(
           translate(language, 'companion.longestZone'),
           longestZone ? formatDuration(longestZone.elapsedMs) : '—',
           longestZone ? getDisplayZoneName(longestZone.zone_ru, language, names) : translate(language, 'companion.zoneHistoryEmpty'),
-          'is-muted'
+          'is-muted', 'timer'
         )}
       </div>
     </section>
@@ -440,7 +444,7 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
 
   const actTimeRows = getActTimeRowsFromSplits(summary.actSplits, summary.totalElapsedMs);
   const completedActCount = getCompletedActCount(actTimeRows, profile);
-  const slowestAct = getSlowestActRow(actTimeRows);
+  const slowestAct = getSlowestActRow(actTimeRows.filter((row) => row.status === 'finished' && !isEndgameT15Act(row.act, profile)));
   const bestRows = bestRun ? getSavedRunActRows(bestRun) : [];
   const totalDelta = bestRun ? summary.totalElapsedMs - bestRun.totalElapsedMs : null;
   const displayEvidence = (value: string): string => {
@@ -455,15 +459,15 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
     <div className="summary-results-dashboard">
       <section className="companion-block summary-result-panel">
         <div className="summary-result-main">
-          <span className="eyebrow">{translate(language, 'companion.summaryResultTitle')}</span>
+          <span className="eyebrow recap-hero-label"><UiIcon name="flag" />{translate(language, 'companion.summaryResultTitle')}</span>
           <strong>{formatDuration(summary.totalElapsedMs)}</strong>
           <small className={summary.isNewPb ? 'delta-good' : ''}>
             {summary.isNewPb ? translate(language, 'companion.newRecord') : translate(language, 'companion.noRecordUpdate')}
           </small>
         </div>
         <div className="summary-result-facts">
-          {renderSummaryStat(translate(language, 'companion.completedActs'), `${completedActCount} / ${getCampaignActCount(profile)}`)}
-          {renderSummaryStat(translate(language, 'companion.pauses'), String(summary.pauseCount), translate(language, 'companion.pauseCountHint'))}
+          {renderSummaryStat(translate(language, 'companion.completedActs'), `${completedActCount} / ${getCampaignActCount(profile)}`, undefined, undefined, 'flag')}
+          {renderSummaryStat(translate(language, 'companion.pauses'), String(summary.pauseCount), translate(language, 'companion.pauseCountHint'), undefined, 'pause')}
           {renderSummaryStat(
             translate(language, 'companion.record'),
             summary.isNewPb ? translate(language, 'companion.newRecord') : translate(language, 'companion.noRecordUpdate'),
@@ -476,15 +480,15 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
       </section>
 
       <section className="companion-block run-recap-verification">
-        <h3>{language === 'ru' ? 'Проверка наград и заданий' : 'Rewards and quest verification'}</h3>
+        <h3><UiIcon name="shield" />{language === 'ru' ? 'Проверка наград и заданий' : 'Rewards and quest verification'}</h3>
         <p className="helper-text">{language === 'ru'
           ? 'По отмеченным локациям. Отсутствие отметки не доказывает пропуск: игровые логи неполные. Время в городах не отслеживается.'
           : 'Based on visited zones. No checkmark does not prove an item was missed: game logs are incomplete. Town time is not tracked.'}</p>
         <div className="run-recap-verification-grid">
-          <div><strong>{language === 'ru' ? 'Помечено пропущенным' : 'Marked as missed'}</strong>
+          <div className="recap-verification-group" data-attention={summary.missedRequiredRewards.length > 0}><strong><UiIcon name={summary.missedRequiredRewards.length ? 'alert-triangle' : 'check'} />{language === 'ru' ? 'Помечено пропущенным' : 'Marked as missed'} <b>{summary.missedRequiredRewards.length}</b></strong>
             {summary.missedRequiredRewards.length ? <ul>{summary.missedRequiredRewards.map((value, index) => <li key={`${index}-${value}`}>{displayEvidence(value)}</li>)}</ul> : <p className="helper-text">{language === 'ru' ? 'Не зафиксированы' : 'None recorded'}</p>}
           </div>
-          <div><strong>{language === 'ru' ? 'Не подтверждено получение' : 'Completion not confirmed'}</strong>
+          <div className="recap-verification-group" data-attention={summary.unfinishedChecklistItems.length > 0}><strong><UiIcon name={summary.unfinishedChecklistItems.length ? 'circle' : 'check'} />{language === 'ru' ? 'Не подтверждено получение' : 'Completion not confirmed'} <b>{summary.unfinishedChecklistItems.length}</b></strong>
             {summary.unfinishedChecklistItems.length ? <ul>{summary.unfinishedChecklistItems.map((value, index) => <li key={`${index}-${value}`}>{displayEvidence(value)}</li>)}</ul> : <p className="helper-text">{language === 'ru' ? 'Нет записей' : 'No entries'}</p>}
           </div>
         </div>
@@ -493,14 +497,14 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
       <div className="summary-breakdown-grid">
         <section className="companion-block summary-act-breakdown-panel">
           <div className="summary-section-heading">
-            <h3>{translate(language, 'companion.runBreakdownTitle')}</h3>
+            <h3><UiIcon name="flag" />{translate(language, 'companion.runBreakdownTitle')}</h3>
             {slowestAct && <span>{translate(language, 'companion.longestActShort', { act: formatActLabel(slowestAct.act, language, profile), time: formatDuration(slowestAct.elapsedMs) })}</span>}
           </div>
           {renderActBreakdownTable(actTimeRows, bestRows, translate(language, 'companion.actTimesEmptyFinished'), language, profile)}
         </section>
 
         <section className="companion-block summary-longest-card">
-          <h3>{translate(language, 'companion.longestZones')}</h3>
+          <h3><UiIcon name="timer" />{translate(language, 'companion.longestZones')}</h3>
           {renderLongestZoneList(summary.longestZones, language, translate(language, 'companion.zoneHistoryEmpty'), names)}
         </section>
       </div>
@@ -1332,7 +1336,7 @@ export function CompanionPage() {
 
       <section className="companion-block summary-longest-card summary-diagnostic-card">
         <div className="summary-section-heading">
-          <h3>{t('companion.longestZones')}</h3>
+          <h3><UiIcon name="timer" />{t('companion.longestZones')}</h3>
           <span>{t('companion.summaryDiagnostic')}</span>
         </div>
         {renderLongestZoneList(longestZones, language, t('companion.zoneHistoryEmpty'), names)}
@@ -1341,7 +1345,7 @@ export function CompanionPage() {
   ) : null;
 
   const summaryTab = activeTab === 'summary' ? (
-    <div className="companion-tab-layout companion-summary-layout">
+    <div className="companion-tab-layout companion-summary-layout recap-dashboard" data-act={actColor(nowAct)} data-fx={config.overlayEffectsEnabled ? undefined : 'off'}>
       <div className="summary-scroll-body summary-scroll-body--full">
         {summaryContent}
         {renderBestComparison(runHistory, currentRunElapsed, actTimeRows, language, campaignProfile)}
