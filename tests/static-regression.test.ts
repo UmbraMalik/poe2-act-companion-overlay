@@ -190,7 +190,7 @@ test('settings page memoizes repeated snapshot-derived option lists', () => {
 
   assert.match(settingsPage, /import\s*\{\s*useEffect,\s*useMemo,\s*useState/);
   assert.match(settingsPage, /const zoneOptions = useMemo\(/);
-  assert.match(settingsPage, /\[snapshot\?\.guideEntries, snapshot\?\.config\.campaignProfile, language, snapshot\?\.config\.gameNamesLanguage\]/);
+  assert.match(settingsPage, /\[snapshot\?\.guideEntries, snapshot\?\.config\.campaignProfile, language, snapshot\?\.config\.gameNamesLanguage, simulateAct\]/);
   assert.match(settingsPage, /const settingsQuickLinks = useMemo\(/);
   assert.doesNotMatch(settingsPage, /const zoneOptions = snapshot\.guideEntries\.map/);
   assert.doesNotMatch(settingsPage, /const settingsQuickLinks = SETTINGS_QUICK_LINKS\.filter/);
@@ -337,7 +337,8 @@ test('app theme is persisted and available in overlay and settings', () => {
   assert.match(setupWizard, /SETUP_WIZARD_STEP_COUNT = 4/);
   assert.doesNotMatch(setupWizard, /WizardMode|updateMode|setupWizard\.mode\./);
   assert.doesNotMatch(overlay, /overlay-theme-icon-button/);
-  assert.match(settingsPage, /app-theme-choice/);
+  assert.match(settingsPage, /<SettingsThemeChoices language=\{appLanguage\}/);
+  assert.match(readText('src/renderer/settings/SettingsPolish.tsx'), /className="sp-theme-choice"/);
   assert.match(settingsPage, /updateSettings\(\{ theme, themePreferencePrompted:\s*true \}\)/);
   assert.match(companionPage, /getAppThemeClassName\(config\.theme\)/);
   assert.match(stylesIndex, /35-dark-fantasy-theme\.css/);

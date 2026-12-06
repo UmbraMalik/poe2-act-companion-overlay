@@ -50,3 +50,4 @@ Those used to exist as duplicate sources and made it too easy to edit a CSS file
 57. `57-companion-timer-polish.css` - companion timer.
 58. `58-companion-act-times-polish.css` - campaign split comparison and separate T15 segment.
 59. `59-companion-results-polish.css` - responsive run recap and history.
+60. `60-settings-visual-polish.css` - scoped settings dashboard, profile cards and controls.

@@ -11,6 +11,7 @@ export type SettingsGroupId =
 export type SettingsSectionId =
   | 'settings-first-run'
   | 'settings-language'
+  | 'settings-campaign'
   | 'settings-updates'
   | 'settings-log-file'
   | 'settings-live-update'
@@ -65,6 +66,12 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     searchText: { ru: 'русский английский ru en локализация названия локаций боссов', en: 'russian english ru en localization location boss names' }
   },
   {
+    id: 'settings-campaign',
+    groupId: 'first_run',
+    label: { ru: 'Кампания', en: 'Campaign' },
+    searchText: { ru: 'профиль версия кампании акты интерлюдии 0.5 1.0', en: 'profile campaign version acts interludes 0.5 1.0' }
+  },
+  {
     id: 'settings-updates',
     groupId: 'first_run',
     label: { ru: 'Обновления', en: 'Updates' },
@@ -114,7 +121,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-simulate',
     groupId: 'troubleshooting',
     label: { ru: 'Симуляция зоны', en: 'Zone simulation' },
-    searchText: { ru: 'симуляция зона dev debug тест', en: 'simulation zone dev debug test' },
+    searchText: { ru: 'симуляция зона dev debug тест xp опыт штраф уровень области', en: 'simulation zone dev debug test xp experience penalty area level' },
     devOnly: true
   },
   {

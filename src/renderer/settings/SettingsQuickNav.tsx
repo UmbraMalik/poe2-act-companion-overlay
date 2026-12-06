@@ -6,6 +6,8 @@ import {
   type SettingsGroupId,
   type SettingsSectionId
 } from '../settings-search';
+import { UiIcon } from '../UiIcon';
+import { SETTINGS_SECTION_ICONS } from './SettingsPolish';
 import type { AppLanguage } from '../../shared/types';
 
 type SettingsQuickNavEntry = {
@@ -125,7 +127,7 @@ export function SettingsQuickNav({
                   aria-current={activeSectionId === sectionId ? 'location' : undefined}
                   onClick={(event) => jumpToSettingsSection(event, sectionId)}
                 >
-                  {getSettingsSectionLabel(sectionId, language)}
+                  <UiIcon name={SETTINGS_SECTION_ICONS[sectionId]} size={15} /><span>{getSettingsSectionLabel(sectionId, language)}</span>
                 </a>
               ))}
             </div>

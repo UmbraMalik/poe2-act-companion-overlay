@@ -4,6 +4,7 @@ import {
   useState,
   type ReactNode
 } from 'react';
+import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
 import { isGuideInCampaign } from '../../shared/campaign-profile';
 import {
   useAppSnapshot,
@@ -88,7 +89,6 @@ import {
   type SettingsSectionId
 } from '../settings-search';
 import type {
-  AppTheme,
   AppLanguage,
   HotkeySettings,
   OverlayDensity,
@@ -114,27 +114,6 @@ function getDefaultRewardLine(language: AppLanguage): string {
     ? 'Player has received +10% to [Resistances|Cold].'
     : 'Игрок получил +10% к сопротивлению [Resistances|холоду].';
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 function InfoGrid({
   items
@@ -175,6 +154,7 @@ export function SettingsPage() {
   const [autoSearchEmpty, setAutoSearchEmpty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [simulateZone, setSimulateZone] = useState('');
+  const [simulateAct, setSimulateAct] = useState('');
   const [devLogLine, setDevLogLine] = useState(() => getDefaultDevLine('ru'));
   const [leagueStartDraft, setLeagueStartDraft] = useState('');
   const [targetRunTimeDraft, setTargetRunTimeDraft] = useState('');
@@ -257,12 +237,13 @@ export function SettingsPage() {
     setTargetRunTimeDraft(formatTargetRunTimeInput(snapshot?.config.runTimerSettings.targetRunTimeMs ?? null));
   }, [snapshot?.config.runTimerSettings.targetRunTimeMs]);
 
+  useEffect(() => { setSimulateAct(''); setSimulateZone(''); }, [snapshot?.config.campaignProfile]);
   const zoneOptions = useMemo(
-    () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'legacy-0.5')).map((entry) => ({
+    () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'legacy-0.5') && (!simulateAct || String(entry.act) === simulateAct)).map((entry) => ({
       value: entry.id,
       label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'legacy-0.5', snapshot?.config.gameNamesLanguage)
     })),
-    [snapshot?.guideEntries, snapshot?.config.campaignProfile, language, snapshot?.config.gameNamesLanguage]
+    [snapshot?.guideEntries, snapshot?.config.campaignProfile, language, snapshot?.config.gameNamesLanguage, simulateAct]
   );
   const settingsSearch = useMemo(
     () => getSettingsSearchResult(settingsSearchQuery, SHOW_DEVELOPER_SETTINGS),
@@ -348,7 +329,6 @@ export function SettingsPage() {
     });
   };
 
-
   const checkForUpdates = async () => {
     try {
       setIsCheckingUpdates(true);
@@ -395,7 +375,6 @@ export function SettingsPage() {
       setUpdateActionBusy(null);
     }
   };
-
 
   const updateHotkeyDraft = (key: keyof HotkeySettings, value: string) => {
     setHotkeySaveStatus('idle');
@@ -616,7 +595,7 @@ export function SettingsPage() {
   })();
 
   return (
-    <main className={`settings-page fx-${config.visualFxIntensity} ${getAppThemeClassName(config.theme)}`}>
+    <main className={`settings-page settings-polish fx-${config.visualFxIntensity} ${getAppThemeClassName(config.theme)}`}>
       <header className="settings-header window-drag-strip">
         <div className="settings-header-copy">
           <p className="eyebrow">{t('common.appName')}</p>
@@ -630,6 +609,12 @@ export function SettingsPage() {
         >
           {t('common.close')}
         </button>
+        <SettingsOverview items={[
+          { label: t('settings.currentVersion'), value: appVersion || autoUpdateState?.currentVersion || '—', icon: 'chest' },
+          { label: getSettingsSectionLabel('settings-campaign', appLanguage), value: config.campaignProfile === 'release-1.0' ? '1.0 · ' + (appLanguage === 'ru' ? 'Заготовка' : 'Preview') : '0.5', icon: 'map' },
+          { label: t('settings.logFileTitle'), value: logFileStatusText, icon: 'panel', tone: logFileStatusTone },
+          { label: t('settings.theme'), value: formatAppTheme(config.theme, appLanguage), icon: 'settings' }
+        ]} />
       </header>
 
       <section className="settings-shell">
@@ -653,7 +638,7 @@ export function SettingsPage() {
         {groupTitle('first_run')}
         <section id="settings-first-run" className="settings-card first-run-card" hidden={!isSettingsSectionVisible('settings-first-run')}>
           <div className="settings-card-header">
-            <h2 className="settings-section-title">{t('settings.firstRunTitle')}</h2>
+            <SettingsSectionTitle id="settings-first-run">{t('settings.firstRunTitle')}</SettingsSectionTitle>
             <span className={`settings-status-pill ${logFileStatusTone}`}>{logFileStatusText}</span>
           </div>
           <p className="helper-text">{t('settings.firstRunWizardDescription')}</p>
@@ -671,12 +656,12 @@ export function SettingsPage() {
         </section>
 
         <section id="settings-language" className="settings-card i18n-language-card" data-i18n-language-card="true" hidden={!isSettingsSectionVisible('settings-language')}>
-          <h2 className="settings-section-title">{t('settings.languageTitle')}</h2>
+          <SettingsSectionTitle id="settings-language">{t('settings.languageTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.languageDescription')}</p>
           <div className="settings-grid">
-            <label className="settings-field">
+            <div className="settings-field">
               <span>{t('settings.languageField')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.languageField')}
                 value={appLanguage}
                 options={[
@@ -689,10 +674,10 @@ export function SettingsPage() {
                   });
                 }}
               />
-            </label>
-            <label className="settings-field">
+            </div>
+            <div className="settings-field">
               <span>{t('settings.gameNamesLanguageField')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.gameNamesLanguageField')}
                 value={config.gameNamesLanguage ?? 'auto'}
                 options={[
@@ -705,17 +690,20 @@ export function SettingsPage() {
                 }}
               />
               <small className="helper-text">{t('settings.gameNamesLanguageDescription')}</small>
-            </label>
+            </div>
           </div>
-          <CampaignProfileSelector language={appLanguage} value={config.campaignProfile}
+        </section>
+        <section id="settings-campaign" className="settings-card" hidden={!isSettingsSectionVisible('settings-campaign')}>
+          <SettingsSectionTitle id="settings-campaign">{getSettingsSectionLabel('settings-campaign', appLanguage)}</SettingsSectionTitle>
+          <CampaignProfileSelector language={appLanguage} value={config.campaignProfile} disabled={busy !== null}
             onChange={(campaignProfile) => { void runTask('change-campaign-profile', () => window.poe2Overlay.updateSettings({ campaignProfile })); }} />
         </section>
         <section id="settings-updates" className="settings-card" hidden={!isSettingsSectionVisible('settings-updates')}>
           <div className="settings-card-header">
             <div>
-              <h2 className="settings-section-title">{t('settings.updateTitle')}</h2>
+              <SettingsSectionTitle id="settings-updates">{t('settings.updateTitle')}</SettingsSectionTitle>
               <p className="helper-text">{t('settings.updateDescription')}</p>
-              <p className="helper-text">{t('update.vpnHint')}</p>
+              <details className="sp-disclosure"><summary>{appLanguage === 'ru' ? 'Если обновление не работает' : 'If updates fail'}</summary><p className="helper-text">{t('update.vpnHint')}</p></details>
             </div>
             <span className={`settings-status-pill ${updateStatusTone}`}>{updateStatusText}</span>
           </div>
@@ -868,9 +856,9 @@ export function SettingsPage() {
         </section>
         {groupTitle('log_detection')}
         <section id="settings-log-file" className="settings-card" hidden={!isSettingsSectionVisible('settings-log-file')}>
-          <h2 className="settings-section-title">{t('settings.logFileTitle')}</h2>
+          <SettingsSectionTitle id="settings-log-file">{t('settings.logFileTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.logFileDescription')}</p>
-          <div className="value-box">{config.logFilePath ?? t('settings.logFileNotSelected')}</div>
+          <div className="sp-log-path value-box">{config.logFilePath ?? t('settings.logFileNotSelected')}</div>
           <InfoGrid
             items={[
               { label: t('settings.selectedMode'), value: formatLogSelectionMode(config.logFileSelectionMode, appLanguage) },
@@ -881,7 +869,10 @@ export function SettingsPage() {
               { label: t('common.status'), value: logFileStatusText },
               { label: t('settings.watcherStatus'), value: logWatcherMessage },
               { label: t('settings.logLastActivity'), value: formatTimestamp(runtime.lastActivityAt, appLanguage) },
-              { label: t('settings.logLiveZone'), value: formatTimestamp(runtime.lastLiveZoneAt, appLanguage) }
+              { label: t('settings.logLiveZone'), value: formatTimestamp(runtime.lastLiveZoneAt, appLanguage) },
+              { label: t('settings.lastKnownLevel'), value: config.currentLevel ?? '—' },
+              { label: appLanguage === 'ru' ? 'Уровень области' : 'Area level', value: currentZone.areaLevel ?? '—' },
+              { label: t('settings.lastMatchReason'), value: formatZoneMatcherReason(runtime.lastMatcherReason, appLanguage) }
             ]}
           />
           <div className="button-row">
@@ -898,8 +889,9 @@ export function SettingsPage() {
 
         {SHOW_DEVELOPER_SETTINGS && (
         <section id="settings-live-update" className="settings-card" hidden={!isSettingsSectionVisible('settings-live-update')}>
-          <h2 className="settings-section-title">{t('settings.liveUpdateTitle')}</h2>
+          <SettingsSectionTitle id="settings-live-update">{t('settings.liveUpdateTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.liveUpdateDescription')}</p>
+          <p className="sp-notice">{appLanguage === 'ru' ? 'Добавление тестовой строки записывает её в выбранный лог и может изменить текущий прогресс. Используй отдельный тестовый файл.' : 'Appending a test line writes to the selected log and may change run progress. Use a separate test file.'}</p>
           <textarea
             className="dev-log-textarea"
             value={devLogLine}
@@ -936,6 +928,8 @@ export function SettingsPage() {
             >
               {t('settings.exampleReward')}
             </button>
+            <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => setDevLogLine(appLanguage === 'ru' ? ': Umbra (Witch) достигает 3 уровня' : ': Umbra (Witch) is now level 3')}>{appLanguage === 'ru' ? 'Пример уровня' : 'Level example'}</button>
+            <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => setDevLogLine('Generating level 11 area "G1_11" with seed 123')}>{appLanguage === 'ru' ? 'Пример генерации области' : 'Area generation example'}</button>
           </div>
         </section>
 
@@ -943,7 +937,7 @@ export function SettingsPage() {
 
         {groupTitle('timer')}
         <section id="settings-timer" className="settings-card" hidden={!isSettingsSectionVisible('settings-timer')}>
-          <h2 className="settings-section-title">{t('settings.timerTitle')}</h2>
+          <SettingsSectionTitle id="settings-timer">{t('settings.timerTitle')}</SettingsSectionTitle>
           <InfoGrid
             items={[
               { label: t('settings.timerStatus'), value: formatRunTimerStatus(displayRunTimer.status, appLanguage) },
@@ -1055,7 +1049,7 @@ export function SettingsPage() {
         </section>
 
         <section id="settings-level-reminders" className="settings-card" hidden={!isSettingsSectionVisible('settings-level-reminders')}>
-          <h2 className="settings-section-title">{t('settings.levelReminderTitle')}</h2>
+          <SettingsSectionTitle id="settings-level-reminders">{t('settings.levelReminderTitle')}</SettingsSectionTitle>
           <InfoGrid
             items={[
               { label: t('settings.currentLevel'), value: config.currentLevel ?? t('common.notAvailable') },
@@ -1094,7 +1088,7 @@ export function SettingsPage() {
 
         {groupTitle('overlay')}
         <section id="settings-overlay" className="settings-card" hidden={!isSettingsSectionVisible('settings-overlay')}>
-          <h2 className="settings-section-title">{t('settings.overlayTitle')}</h2>
+          <SettingsSectionTitle id="settings-overlay">{t('settings.overlayTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.overlayDescription')}</p>
           <div className="settings-overlay-live-layout">
             <div className="settings-overlay-live-controls">
@@ -1186,9 +1180,9 @@ export function SettingsPage() {
               />
             </label>
 
-            <label className="settings-field">
+            <div className="settings-field">
               <span>{t('settings.overlayDensity')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.overlayDensity')}
                 value={config.overlayDensity}
                 options={[
@@ -1202,11 +1196,11 @@ export function SettingsPage() {
                   });
                 }}
               />
-            </label>
+            </div>
 
-            <label className="settings-field visual-fx-intensity-field">
+            <div className="settings-field visual-fx-intensity-field">
               <span>{t('settings.visualFxIntensity')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.visualFxIntensity')}
                 value={config.visualFxIntensity}
                 options={[
@@ -1221,24 +1215,10 @@ export function SettingsPage() {
                   });
                 }}
               />
-            </label>
+            </div>
             <div className="settings-field settings-field-full app-theme-field">
               <span>{t('settings.theme')}</span>
-              <div className="app-theme-choice" role="group" aria-label={t('settings.theme')}>
-                {(['classic', 'dark_fantasy'] as AppTheme[]).map((theme) => (
-                  <button
-                    key={theme}
-                    className={config.theme === theme ? 'button-primary' : 'button-secondary'}
-                    type="button"
-                    aria-pressed={config.theme === theme}
-                    onClick={() => {
-                      void window.poe2Overlay.updateSettings({ theme, themePreferencePrompted: true });
-                    }}
-                  >
-                    {formatAppTheme(theme, appLanguage)}
-                  </button>
-                ))}
-              </div>
+              <SettingsThemeChoices language={appLanguage} value={config.theme} onChange={(theme) => { void window.poe2Overlay.updateSettings({ theme, themePreferencePrompted: true }); }} />
               <p className="helper-text">{t('settings.themeDescription')}</p>
             </div>
           </div>
@@ -1268,6 +1248,7 @@ export function SettingsPage() {
               <span>{t('settings.overlayActColorsTitle')}</span>
             </label>
             <p className="helper-text">{t('settings.overlayActColorsDescription')}</p>
+            <SettingsActColors enabled={config.overlayActColorsEnabled} />
           </div>
 
           <div className="settings-subsection">
@@ -1388,7 +1369,7 @@ export function SettingsPage() {
           </div>
         </section>
         <section id="settings-detail-panel" className="settings-card" hidden={!isSettingsSectionVisible('settings-detail-panel')}>
-          <h2 className="settings-section-title">{t('settings.detailPanelTitle')}</h2>
+          <SettingsSectionTitle id="settings-detail-panel">{t('settings.detailPanelTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.detailPanelDescription')}</p>
 
           <div className="checkbox-grid">
@@ -1425,9 +1406,10 @@ export function SettingsPage() {
         {groupTitle('troubleshooting')}
         {SHOW_DEVELOPER_SETTINGS && (
         <section id="settings-simulate" className="settings-card" hidden={!isSettingsSectionVisible('settings-simulate')}>
-          <h2 className="settings-section-title">{t('settings.simulateTitle')}</h2>
+          <SettingsSectionTitle id="settings-simulate">{t('settings.simulateTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.simulateDescription')}</p>
           <div className="settings-grid settings-grid-actions">
+            <div className="settings-field settings-field-full"><span>{appLanguage === 'ru' ? 'Акт' : 'Act'}</span><SettingsSegments ariaLabel={appLanguage === 'ru' ? 'Акт' : 'Act'} value={simulateAct} options={[{ value: '', label: appLanguage === 'ru' ? 'Все' : 'All' }, ...Array.from({ length: config.campaignProfile === 'release-1.0' ? 6 : 4 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), ...(config.campaignProfile === 'legacy-0.5' ? [{ value: 'interlude', label: appLanguage === 'ru' ? 'Инт.' : 'Int.' }] : [])]} onChange={act => { setSimulateAct(act); setSimulateZone(''); }} /></div>
             <label className="settings-field settings-field-full">
               <span>{t('settings.selectZone')}</span>
               <SettingsSelect
@@ -1444,7 +1426,7 @@ export function SettingsPage() {
               <button
                 type="button"
                 className="button-primary"
-                disabled={!simulateZone || busy !== null}
+                disabled={!simulateZone || !zoneOptions.some(option => option.value === simulateZone) || busy !== null}
                 onClick={() =>
                   runTask('simulate-zone', async () => {
                     await window.poe2Overlay.simulateZone(simulateZone);
@@ -1455,12 +1437,14 @@ export function SettingsPage() {
               </button>
             </div>
           </div>
+          {zoneOptions.length === 0 && <p className="helper-text">{appLanguage === 'ru' ? 'Нет подтверждённых локаций для выбранного акта.' : 'No verified zones for the selected act.'}</p>}
+          <SettingsXpSandbox language={appLanguage} />
         </section>
 
         )}
 
         <section id="settings-local-progress" className="settings-card danger-card" hidden={!isSettingsSectionVisible('settings-local-progress')}>
-          <h2 className="settings-section-title">{t('settings.localProgressTitle')}</h2>
+          <SettingsSectionTitle id="settings-local-progress">{t('settings.localProgressTitle')}</SettingsSectionTitle>
           <InfoGrid
             items={[
               { label: t('settings.currentScene'), value: sceneName },
@@ -1486,7 +1470,7 @@ export function SettingsPage() {
 
         {groupTitle('advanced')}
         <section id="settings-advanced" className="settings-card" hidden={!isSettingsSectionVisible('settings-advanced')}>
-          <h2 className="settings-section-title">{getSettingsSectionLabel('settings-advanced', appLanguage)}</h2>
+          <SettingsSectionTitle id="settings-advanced">{getSettingsSectionLabel('settings-advanced', appLanguage)}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.realtimePriorityDescription')}</p>
           <div className="settings-subsection">
             <label className="toggle-card">
@@ -1507,7 +1491,7 @@ export function SettingsPage() {
 
         {SHOW_DEVELOPER_SETTINGS && (
           <section id="settings-developer" className="settings-card" hidden={!isSettingsSectionVisible('settings-developer')}>
-            <h2 className="settings-section-title">{t('settings.developerTitle')}</h2>
+            <SettingsSectionTitle id="settings-developer">{t('settings.developerTitle')}</SettingsSectionTitle>
             <p className="helper-text">{t('settings.developerDescription')}</p>
             <div className="checkbox-grid">
               <label className="toggle-card">
