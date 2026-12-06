@@ -30,6 +30,8 @@ import {
 import { readRedactedDebugLogTail } from './debug-bundle';
 import { normalizeDebugBundleExportText } from '../shared/debug-bundle';
 
+import { performanceMonitor } from './performance-monitor';
+import { capturePerformance } from './performance-capture';
 import { isAuthorizedIpc } from './ipc-security';
 
 const MAX_DEV_LOG_LINE_LENGTH = 4000;
@@ -227,6 +229,7 @@ export function runRegisterIpc(this: any) {
             handle: (channel: string, handler: (event: IpcMainInvokeEvent, ...args: any[]) => unknown) => {
                 electronIpcMain.handle(channel, (event, ...args) => {
                     if (!isAuthorizedIpc(channel, event, this)) throw new Error('IPC request denied');
+                    if (channel !== 'app:measure-performance') performanceMonitor.noteInvoke();
                     return handler(event, ...args);
                 });
             }
@@ -235,6 +238,7 @@ export function runRegisterIpc(this: any) {
         ipcMain.handle('app:get-overlay-snapshot', async () => this.getOverlaySnapshot());
         ipcMain.handle('app:get-ui-preferences-snapshot', async () => this.getUiPreferencesSnapshot());
         ipcMain.handle('app:get-version', async () => app.getVersion());
+        ipcMain.handle('app:measure-performance', async () => capturePerformance(this));
         ipcMain.handle('app:get-debug-bundle-log-tail', async () =>
             readRedactedDebugLogTail(this.config.logFilePath ?? this.runtime.watchedLogPath)
         );
@@ -818,6 +822,7 @@ export function runRegisterIpc(this: any) {
                 this.companionWindow.show();
                 this.companionWindow.focus();
                 this.companionWindow.webContents.send('app:request-run-reset-confirmation');
+                performanceMonitor.noteSend();
             };
             if (this.companionWindow?.webContents.isLoading()) {
                 this.companionWindow.webContents.once('did-finish-load', () => {

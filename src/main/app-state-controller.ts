@@ -1,3 +1,4 @@
+import { performanceMonitor } from './performance-monitor';
 import { isCampaignBonusInProfile } from '../shared/campaign-profile';
 import { buildChecklistDefinition, buildChecklistViewItems } from '../shared/checklist';
 import type { ChecklistItemProgress, RuntimeState, GuideEntry, AppConfig, GuideZoneProgress } from '../shared/types';
@@ -275,20 +276,26 @@ export function runFlushBroadcastState(this: any) {
         this.pendingSnapshot = null;
         if (overlayTargets.length > 0) {
             const overlaySnapshot = this.getOverlaySnapshot();
+            performanceMonitor.noteSnapshot('overlay', overlaySnapshot);
             for (const win of overlayTargets) {
                 win.webContents.send('app:state-changed', overlaySnapshot);
+                performanceMonitor.noteSend();
             }
         }
         if (uiPreferencesTargets.length > 0) {
             const uiPreferencesSnapshot = this.getUiPreferencesSnapshot();
+            performanceMonitor.noteSnapshot('preferences', uiPreferencesSnapshot);
             for (const win of uiPreferencesTargets) {
                 win.webContents.send('app:ui-preferences-changed', uiPreferencesSnapshot);
+                performanceMonitor.noteSend();
             }
         }
         if (appTargets.length > 0) {
             const snapshot = pendingSnapshot ?? this.getSnapshot();
+            performanceMonitor.noteSnapshot('full', snapshot);
             for (const win of appTargets) {
                 win.webContents.send('app:state-changed', snapshot);
+                performanceMonitor.noteSend();
             }
         }
     }

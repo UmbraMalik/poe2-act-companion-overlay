@@ -1,3 +1,5 @@
+import type { PerformanceReport } from './performance-monitor';
+
 export type ChecklistItemType =
   | 'route_task'
   | 'boss'
@@ -729,6 +731,7 @@ export interface TimerDiagnosticsPayload {
 }
 
 export interface ElectronApi {
+  measurePerformance: () => Promise<PerformanceReport>;
   getSnapshot: () => Promise<AppSnapshot>;
   getOverlaySnapshot: () => Promise<OverlaySnapshot>;
   getUiPreferencesSnapshot: () => Promise<UiPreferencesSnapshot>;

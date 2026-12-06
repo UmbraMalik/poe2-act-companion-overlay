@@ -18,6 +18,7 @@ const api: ElectronApi = {
   getSnapshot: () => ipcRenderer.invoke('app:get-snapshot'),
   getOverlaySnapshot: () => ipcRenderer.invoke('app:get-overlay-snapshot'),
   getUiPreferencesSnapshot: () => ipcRenderer.invoke('app:get-ui-preferences-snapshot'),
+  measurePerformance: () => ipcRenderer.invoke('app:measure-performance'),
   getAppVersion: () => ipcRenderer.invoke('app:get-version'),
   getDebugBundleLogTail: () => ipcRenderer.invoke('app:get-debug-bundle-log-tail'),
   exportDebugBundle: (text: string) =>

@@ -1,3 +1,4 @@
+import { performanceMonitor } from './performance-monitor';
 import { DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { join } from 'node:path';
 import {
@@ -301,7 +302,9 @@ export class PoeOverlayApp {
             onLine: (line, source, zoneMatch) => {
                 this.runtime.lastLogLineAt = new Date().toISOString();
                 this.runtime.lastLogLine = line;
-                this.handleIncomingLogLine(line, source, zoneMatch);
+                const measurement = performanceMonitor.beginLog();
+                try { this.handleIncomingLogLine(line, source, zoneMatch); }
+                finally { performanceMonitor.endLog(measurement); }
             },
             onAppendLine: (line: any) => {
                 this.runtime.lastAppendedLine = line;

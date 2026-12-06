@@ -1,3 +1,4 @@
+import { performanceMonitor } from './performance-monitor';
 import { app, BrowserWindow } from 'electron';
 
 import { checkForUpdates } from './services/update-service';
@@ -36,6 +37,7 @@ export function runBroadcastAutoUpdateState(this: any, state: any) {
         for (const window of windows) {
             if (window && !window.isDestroyed()) {
                 window.webContents.send('app:auto-update-changed', state);
+                performanceMonitor.noteSend();
             }
         }
     }

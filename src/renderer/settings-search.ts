@@ -135,8 +135,8 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     groupId: 'advanced',
     label: { ru: 'Производительность', en: 'Performance' },
     searchText: {
-      ru: 'производительность realtime priority экстремальный режим отрисовка риск',
-      en: 'performance realtime priority extreme rendering mode risk'
+      ru: 'производительность realtime priority экстремальный режим отрисовка риск монитор cpu ram ipc snapshot диагностика',
+      en: 'performance realtime priority extreme rendering mode risk monitor cpu ram ipc snapshot diagnostics'
     }
   },
   {

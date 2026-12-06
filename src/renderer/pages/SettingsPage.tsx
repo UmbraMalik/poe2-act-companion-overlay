@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode
 } from 'react';
+import { PerformanceMonitorPanel } from '../settings/PerformanceMonitorPanel';
 import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
 import { isGuideInCampaign } from '../../shared/campaign-profile';
 import {
@@ -1501,6 +1502,7 @@ export function SettingsPage() {
             </label>
             <p className="helper-text">{t('settings.realtimePriorityWarning')}</p>
           </div>
+          <PerformanceMonitorPanel language={appLanguage} />
         </section>
 
         {SHOW_DEVELOPER_SETTINGS && (

@@ -1,3 +1,4 @@
+import { performanceMonitor } from './performance-monitor';
 import { parseLevelUp } from './services/log-parser';
 import { DEFAULT_CONFIG, DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { getCampaignActCount, getEndgameT15Act, isCampaignStage } from '../shared/campaign-profile';
@@ -895,6 +896,7 @@ export function runStartTimerVisualHeartbeat(this: any) {
             overlayWindow.webContents.send('timer:visual-tick', {
                 now
             });
+            performanceMonitor.noteSend();
         }, TIMER_VISUAL_HEARTBEAT_MS);
         if (typeof this.timerVisualHeartbeat?.unref === 'function') {
             this.timerVisualHeartbeat.unref();
@@ -914,6 +916,7 @@ export function runEmitRunTimerState(this: any) {
         for (const win of [this.overlayWindow, this.settingsWindow, this.companionWindow, this.infoWindow, this.communityWindow, this.supportWindow]) {
             if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
                 win.webContents.send('timer:state-changed', this.config.runTimer);
+                performanceMonitor.noteSend();
             }
         }
     }
