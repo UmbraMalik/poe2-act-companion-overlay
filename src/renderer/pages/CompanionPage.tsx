@@ -38,7 +38,6 @@ import {
   getLongestZones,
   getNearestPowerSpike,
   getRouteActs,
-  getRouteProgressState,
   getSceneDisplayName,
   getUpcomingVendorReminders,
   type ActTimeRow
@@ -129,6 +128,11 @@ import type {
   ZoneAct
 } from '../../shared/types';
 import { formatRouteCardTitle, formatActTitle, getRouteOverviewFromActs, getRouteCardModels } from './companion-route-model';
+import { getNowRouteProgress } from '../current-run-hub-model';
+import { getRouteListNextIndex, getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from '../route-list-polish';
+import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
+
+const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
 
 type CompanionTab = CompanionNavigationTab;
 type RunConfirmDialog =
@@ -1039,29 +1043,17 @@ export function CompanionPage() {
       : [],
     [displayRunTimer, currentRunElapsed, currentNumericAct, needsActTimeRows]
   );
-  const selectedRouteProgress = useMemo(
-    () => {
-      const selectedRouteActIndex = routeActs.findIndex((entry) => entry.act === selectedRouteAct);
-      const currentRouteActIndex = routeActs.findIndex((entry) => entry.act === nowAct);
-      const isSelectedRouteActCurrent =
-        selectedRouteActIndex >= 0 &&
-        currentRouteActIndex >= 0 &&
-        selectedRouteActIndex === currentRouteActIndex;
-      const isSelectedRouteActBeforeCurrent =
-        selectedRouteActIndex >= 0 &&
-        currentRouteActIndex >= 0 &&
-        selectedRouteActIndex < currentRouteActIndex;
-
-      return {
-        ...getRouteProgressState(routeZones, {
-          isSelectedRouteActCurrent,
-          isSelectedRouteActBeforeCurrent
-        }),
-        isSelectedRouteActBeforeCurrent
-      };
-    },
-    [routeActs, routeZones, selectedRouteAct, nowAct]
-  );
+  const routeActProgress = useMemo(() => {
+    const visited = snapshot?.config.visitedZones ?? [];
+    return new Map(routeActs.map((entry) => [entry.act, getNowRouteProgress(entry.zones, visited)]));
+  }, [routeActs, snapshot?.config.visitedZones]);
+  const selectedActZones = useMemo(() => getRouteOverviewFromActs(routeActs, selectedRouteAct), [routeActs, selectedRouteAct]);
+  const selectedRouteProgress = (selectedRouteAct !== null ? routeActProgress.get(selectedRouteAct) : undefined) ?? getNowRouteProgress([], []);
+  const routeVisitedIds = useMemo(() => new Set(snapshot?.config.visitedZones.map((entry) => entry.zoneId) ?? []), [snapshot?.config.visitedZones]);
+  const canUseRouteMap = typeof selectedRouteAct === 'number' && selectedRouteAct >= 1 && selectedRouteAct <= getCampaignActCount(campaignProfile);
+  const useRouteMap = routeViewMode === 'map' && canUseRouteMap && !globalRouteSearch;
+  const routeListActive = activeTab === 'route' && !useRouteMap;
+  const routeFeedback = useOverlayEventFeedback(snapshot, ROUTE_FEEDBACK_INPUT, !routeListActive || !window.poe2Overlay);
   const reminderFlasks = useMemo(
     () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'flasks' || entry.type === 'vendor_power_spike') ?? [],
     [snapshot?.vendorCheckpoints]
@@ -1246,24 +1238,23 @@ export function CompanionPage() {
   const currentRouteIndex = selectedRouteProgress.currentIndex;
   const routeProgressTotal = selectedRouteProgress.total;
   const routeProgressCurrentCount = selectedRouteProgress.currentCount;
-  const routeProgressPercent = selectedRouteProgress.percent;
-  const routeBonusZoneCount = routeCardModels.filter((model) => model.hasBonusRewards).length;
-  const currentRouteZone = currentRouteIndex >= 0 ? routeZones[currentRouteIndex] : null;
-  const nextRouteZone = selectedRouteProgress.isSelectedRouteActBeforeCurrent
-    ? null
-    : currentRouteIndex >= 0
-      ? routeZones.find((entry, index) => entry.status === 'pending' && index > currentRouteIndex) ?? null
-      : routeZones[0] ?? null;
+  const routeBonusZoneCount = routeCardModels.filter((model) => model.entry.guide.act === selectedRouteAct && model.hasBonusRewards).length;
+  const currentRouteZone = currentRouteIndex >= 0 ? selectedActZones[currentRouteIndex] : null;
+  const nextRouteIndex = getRouteListNextIndex(selectedRouteProgress);
+  const nextRouteZone = nextRouteIndex >= 0 ? selectedActZones[nextRouteIndex] : null;
+  const nextRouteName = currentRouteZone ? guideView?.nextZoneName || (nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : null)
+    : nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : null;
   const routeProgressLeftLabel = currentRouteZone
     ? t('companion.routeProgressCurrent', { zone: formatRouteCardTitle(currentRouteZone.guide, language, names) })
     : routeProgressTotal > 0 && routeProgressCurrentCount >= routeProgressTotal
-      ? t('companion.routeProgressDone')
+      ? (language === 'ru' ? 'Все зоны посещены / отмечены' : 'All zones visited / marked')
       : routeProgressCurrentCount > 0
-        ? t('companion.routeProgressPartial', {
-          current: routeProgressCurrentCount,
-          total: routeProgressTotal
-        })
+        ? t('companion.routeProgressPartial', { current: routeProgressCurrentCount, total: routeProgressTotal })
         : t('companion.routeProgressNotStarted');
+  const routeText = (ru: string, en: string) => language === 'ru' ? ru : en;
+  const actColor = (act: ZoneAct | null) => !config.overlayActColorsEnabled ? undefined
+    : isLegacyInterludeAct(act, campaignProfile) ? 'legacy-interlude'
+    : typeof act === 'number' && act >= 1 && act <= getCampaignActCount(campaignProfile) ? String(act) : undefined;
 
   const runTask = async (name: string, action: () => Promise<unknown>) => {
     try {
@@ -1382,7 +1373,10 @@ export function CompanionPage() {
     setMapLocateRequest((request) => request + 1);
     selectTab('route');
   };
-  const focusCurrentZone = () => focusRouteZone(snapshot.currentGuideEntry?.id ?? null, nowAct, 'current_zone');
+  const focusCurrentZone = () => {
+    setRouteViewMode('list');
+    focusRouteZone(snapshot.currentGuideEntry?.id ?? null, nowAct, 'all');
+  };
   const openCurrentActRoute = () => {
     setSelectedAct(nowAct);
     setRouteFilterMode('current_act');
@@ -1408,10 +1402,9 @@ export function CompanionPage() {
     />
   ) : null;
 
-  const canUseRouteMap = typeof selectedRouteAct === 'number' && selectedRouteAct >= 1 && selectedRouteAct <= getCampaignActCount(campaignProfile);
-  const useRouteMap = routeViewMode === 'map' && canUseRouteMap && !globalRouteSearch;
   const routeTab = activeTab === 'route' ? (
-    <div className={`companion-tab-layout route-polish-layout ${useRouteMap ? 'is-map-view' : 'is-list-view'}`}>
+    <div className={`companion-tab-layout route-polish-layout ${useRouteMap ? 'is-map-view' : 'is-list-view route-list-polished'}`}
+      data-route-fx={!useRouteMap && config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} data-route-act={!useRouteMap ? actColor(selectedRouteAct) : undefined}>
       <section className="companion-block companion-route-toolbar">
         <div className="route-toolbar-acts">
           <div className="route-toolbar-heading">
@@ -1422,6 +1415,7 @@ export function CompanionPage() {
             {routeActs.map((entry) => {
             const isSelectedAct = selectedRouteAct === entry.act;
             const isCurrentAct = nowAct === entry.act;
+            const progress = routeActProgress.get(entry.act);
             const actButtonClassName = [
               isSelectedAct ? 'button-primary' : 'button-secondary',
               isCurrentAct ? 'is-current-act' : ''
@@ -1433,11 +1427,15 @@ export function CompanionPage() {
                 type="button"
                 className={actButtonClassName}
                 aria-current={isCurrentAct ? 'location' : undefined}
+                aria-pressed={isSelectedAct}
+                data-route-act={!useRouteMap ? actColor(entry.act) : undefined}
+                title={!useRouteMap && progress?.total ? `${entry.label} · ${progress.currentCount}/${progress.total}` : undefined}
                 onClick={() => {
                   setRouteFilterMode('all'); setSelectedAct(entry.act); setMapLocateRequest(0);
                 }}
               >
-                {entry.label}
+                {!useRouteMap ? <><span className="route-act-button-label">{entry.label}</span>
+                  <span className="route-act-mini" aria-hidden="true"><i style={{ width: `${progress?.percent ?? 0}%` }} /></span></> : entry.label}
               </button>
             );
           })}
@@ -1522,12 +1520,22 @@ export function CompanionPage() {
             total: routeProgressTotal
           })}</span>
         </div>
-        <div className="route-progress-track" aria-hidden="true">
-          <span style={{ width: `${routeProgressPercent}%` }} />
+        {routeProgressTotal > 0 && <div className="route-list-segments" role="group" aria-label={routeText('Состояния зон акта', 'Act zone states')}>
+          {selectedRouteProgress.segments.map((segment, index) => <span key={segment.id}
+            className={`route-list-segment is-${segment.status}${segment.counted ? ' is-counted' : ''}`}
+            title={`${formatRouteCardTitle(selectedActZones[index].guide, language, names)} · ${getRouteListStatusLabel(segment.status, language)}`}
+            aria-label={`${formatRouteCardTitle(selectedActZones[index].guide, language, names)} · ${getRouteListStatusLabel(segment.status, language)}`} />)}
+        </div>}
+        <div className="route-list-legend">
+          <span><i className="is-counted" />{routeText('Посещено / отмечено', 'Visited / marked')}</span>
+          <span><i className="is-current" />{routeText('Текущая', 'Current')}</span>
+          <span><i className="is-missed" />{routeText('Проверить', 'Review')}</span>
+          <span><i />{routeText('Впереди', 'Ahead')}</span>
         </div>
         <div className="route-progress-endpoints">
           <span>{routeProgressLeftLabel}</span>
-          <span>{t('companion.routeProgressNext', { zone: nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : t('common.finish') })}</span>
+          {nextRouteName && <span>{t('companion.routeProgressNext', { zone: nextRouteName })}</span>}
+          {!nextRouteName && routeProgressTotal === 0 && <span>{routeText('Маршрут пока не заполнен', 'Route not available yet')}</span>}
         </div>
       </section>
 
@@ -1539,26 +1547,30 @@ export function CompanionPage() {
             const isFocusedRouteZone = focusedRouteZoneId === entry.guide.id;
             const isRouteCardExpanded = expandedRouteCards[entry.guide.id] === true;
             const routeLabels = isRouteCardExpanded ? model.allRouteLabels : model.visibleRouteLabels;
+            const hasUnclaimedBonus = hasUnclaimedVisitedBonus(routeVisitedIds.has(entry.guide.id), entry.status, model.bonusRewards);
 
             return (
               <article
                 id={`route-zone-${entry.guide.id}`}
                 key={entry.guide.id}
-                className={`route-overview-card status-${entry.status}${model.isRouteNext ? ' is-route-next' : ''}${model.hasBonusRewards ? ' has-route-bonuses' : ''}${isFocusedRouteZone ? ' is-focus-flash' : ''}`}
+                className={`route-overview-card status-${entry.status}${model.isRouteNext ? ' is-route-next' : ''}${model.hasBonusRewards ? ' has-route-bonuses' : ''}${isFocusedRouteZone ? ' is-focus-flash' : ''}${hasUnclaimedBonus ? ' has-unclaimed-bonus' : ''}`}
+                aria-current={entry.status === 'current' ? 'location' : undefined}
               >
                 <div className="route-overview-header">
                   <span className="route-step-index">{model.indexLabel}</span>
                   <strong className="route-zone-name">{model.routeCardTitle}</strong>
-                  {globalRouteSearch && <small className="route-search-act">{formatActTitle(entry.guide.act, language, campaignProfile)}</small>}
-                  <span className="route-rec-badge">{t('companion.routeCardLevel', { level: model.recommendedLevelLabel })}</span>
-                  {model.statusLabel && <span className="route-state-pill">{model.statusLabel}</span>}
+                  <div className="route-list-card-meta">
+                    <span className="route-list-state"><UiIcon name={entry.status === 'current' ? 'compass' : entry.status === 'missed' ? 'alert-triangle' : entry.status === 'pending' ? 'circle' : 'check'} />{getRouteListStatusLabel(entry.status, language)}</span>
+                    <span className="route-rec-badge">{t('companion.routeCardLevel', { level: model.recommendedLevelLabel })}</span>
+                    {globalRouteSearch && <small className="route-search-act">{formatActTitle(entry.guide.act, language, campaignProfile)}</small>}
+                  </div>
                 </div>
 
                 {model.visibleRouteLabels.length > 0 ? (
                   <>
                     <ul className="details-list compact-reward-list">
                       {routeLabels.map((item) => (
-                        <li key={`${entry.guide.id}-${item}`}>{item}</li>
+                        <li key={`${entry.guide.id}-${item}`}><UiIcon name={getRouteListTaskIcon(model.routeLabelTypes.get(item.trim()))} className="route-list-task-icon" /><span>{item}</span></li>
                       ))}
                     </ul>
                     {model.hiddenRouteLabelsCount > 0 && (
@@ -1578,7 +1590,8 @@ export function CompanionPage() {
                   <p className="route-empty-note">{t('companion.routeEmpty')}</p>
                 )}
 
-                <RouteCardBonusPanel bonuses={model.bonusRewards} language={language} />
+                {hasUnclaimedBonus && <p className="route-unclaimed-note"><UiIcon name="alert-triangle" />{routeText('Есть неполученный бонус', 'Unclaimed permanent bonus')}</p>}
+                <RouteCardBonusPanel bonuses={model.bonusRewards} language={language} pulse={routeFeedback.bonus > 0 ? { token: routeFeedback.bonus, ids: routeFeedback.bonusIds } : undefined} />
 
                 {entry.missedItems.length > 0 && (
                   <p className="warning-inline route-warning-inline">

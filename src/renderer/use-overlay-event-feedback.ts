@@ -5,11 +5,12 @@ import { getOverlayFeedbackEvents, type OverlayFeedbackFrame } from './overlay-e
 
 interface FeedbackTokens {
   bonus: number;
+  bonusIds: string[];
   record: number;
   xp: number;
   reminders: Record<string, number>;
 }
-const EMPTY: FeedbackTokens = { bonus: 0, record: 0, xp: 0, reminders: {} };
+const EMPTY: FeedbackTokens = { bonus: 0, bonusIds: [], record: 0, xp: 0, reminders: {} };
 
 /** One timeout per batch of observed events. No clock tick dependency, polling,
  * IPC or feedback on mount / preview / profile changes. */
@@ -50,7 +51,7 @@ export function useOverlayEventFeedback(
     const xp = events.xp && config.mainOverlaySettings.showOverlayXpStatus;
     if (!events.bonus && !events.record && !xp && !events.reminders.length) return;
     const id = ++sequence.current;
-    setTokens({ bonus: events.bonus ? id : 0, record: events.record ? id : 0, xp: xp ? id : 0,
+    setTokens({ bonus: events.bonus ? id : 0, bonusIds: events.bonus ? frame.bonusIds.filter((bonusId) => !old.bonusIds.includes(bonusId)) : [], record: events.record ? id : 0, xp: xp ? id : 0,
       reminders: Object.fromEntries(events.reminders.map((entry) => [entry, id])) });
     if (timeout.current !== null) window.clearTimeout(timeout.current);
     timeout.current = window.setTimeout(() => { timeout.current = null; setTokens(EMPTY); }, 2500);

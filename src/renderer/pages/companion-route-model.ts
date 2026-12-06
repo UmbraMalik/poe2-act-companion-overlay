@@ -28,6 +28,7 @@ import {
 } from '../RouteCardBonuses';
 import type {
   AppLanguage,
+  ChecklistItemType,
   CampaignProfile,
   GuideEntry,
   ZoneAct
@@ -40,6 +41,7 @@ type RouteZoneOverview = RouteActOverview[number]['zones'][number];
 type RouteCardModel = {
   entry: RouteZoneOverview;
   allRouteLabels: string[];
+  routeLabelTypes: ReadonlyMap<string, ChecklistItemType>;
   indexLabel: string;
   visibleRouteLabels: string[];
   hiddenRouteLabelsCount: number;
@@ -187,6 +189,7 @@ export function getRouteCardModels(
     return {
       entry,
       allRouteLabels: routeLabels,
+      routeLabelTypes: new Map((routeGuideView?.checklist ?? []).map((item) => [item.text.trim(), item.type])),
       indexLabel: String(index + 1).padStart(2, '0'),
       visibleRouteLabels: routeLabels.slice(0, ROUTE_OVERVIEW_VISIBLE_ITEMS),
       hiddenRouteLabelsCount: Math.max(0, routeLabels.length - ROUTE_OVERVIEW_VISIBLE_ITEMS),

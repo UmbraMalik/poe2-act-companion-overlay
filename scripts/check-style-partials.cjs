@@ -107,6 +107,7 @@ const expected = [
   '51-interlude-atlas.css',
   '52-overlay-visual-polish.css',
   '53-companion-now-polish.css',
+  '54-companion-route-list-polish.css',
 ];
 const expectedCssFiles = [...expected, ...trackedNonNumberedPartials].sort();
 const expectedImports = [

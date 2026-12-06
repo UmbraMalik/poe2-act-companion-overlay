@@ -75,7 +75,7 @@ function getRouteBonusStatusLabel(bonus: RouteCardBonusModel, language: AppLangu
   return bonus.provenanceLabel ?? translate(language, 'companion.routeBonusTakenUnknown');
 }
 
-export function RouteCardBonusPanel({ bonuses, language }: { bonuses: RouteCardBonusModel[]; language: AppLanguage }) {
+export function RouteCardBonusPanel({ bonuses, language, pulse }: { bonuses: RouteCardBonusModel[]; language: AppLanguage; pulse?: { token: number; ids: readonly string[] } }) {
   if (bonuses.length === 0) {
     return null;
   }
@@ -92,6 +92,7 @@ export function RouteCardBonusPanel({ bonuses, language }: { bonuses: RouteCardB
       <ul className="route-card-bonus-list">
         {bonuses.map((bonus) => (
           <li key={bonus.id} className={bonus.done ? 'is-done' : 'is-pending'}>
+            {pulse && bonus.done && pulse.ids.includes(bonus.id) && <span key={pulse.token} className="route-bonus-event-glow" aria-hidden="true" />}
             <span className="route-card-bonus-marker" aria-hidden="true">
               <UiIcon name={bonus.done ? 'check' : 'circle'} className="ui-status-icon" />
             </span>
