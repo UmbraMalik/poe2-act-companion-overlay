@@ -142,8 +142,8 @@ export function UpdatePage() {
         {autoUpdateState || manualUpdateInfo ? (
           <>
             <div className="update-content">
-              <div className="update-status-banner">
-                <strong>{statusLabel}</strong>
+              <div className="update-status-banner" data-status={autoUpdateState?.status}>
+                <strong><UiIcon name={autoUpdateState?.status === 'error' ? 'alert-triangle' : autoUpdateState?.status === 'downloaded' || autoUpdateState?.status === 'not_available' ? 'check' : 'timer'} />{statusLabel}</strong>
                 {autoUpdateState?.status === 'error' && autoUpdateState.errorMessage && (
                   <span>{translateSystemText(autoUpdateState.errorMessage, language)}</span>
                 )}
@@ -184,7 +184,7 @@ export function UpdatePage() {
                     <strong>{t('update.downloadTitle')}</strong>
                     <span>{Math.round(progress.percent)}%</span>
                   </div>
-                  <div className="update-progress-track" aria-label={t('update.progress')}>
+                  <div className="update-progress-track" role="progressbar" aria-label={t('update.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0, Math.min(100, progress.percent))}>
                     <span style={{ width: `${Math.max(0, Math.min(100, progress.percent))}%` }} />
                   </div>
                   <p className="helper-text">

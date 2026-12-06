@@ -34,6 +34,7 @@ interface CompanionNavigationProps {
   tabLabels: Record<CompanionNavigationTab, string>;
   onSectionChange: (section: CompanionSection) => void;
   onTabChange: (tab: CompanionNavigationTab) => void;
+  indicators?: Partial<Record<CompanionNavigationTab, string | undefined>>;
   children: ReactNode;
 }
 
@@ -45,6 +46,7 @@ export function CompanionNavigation({
   tabLabels,
   onSectionChange,
   onTabChange,
+  indicators,
   children
 }: CompanionNavigationProps) {
   const [collapsed, setCollapsed] = useState(() => {
@@ -100,12 +102,13 @@ export function CompanionNavigation({
                   key={tab}
                   className={`companion-sidebar-link${tab === activeTab ? ' is-active' : ''}`}
                   aria-current={tab === activeTab ? 'page' : undefined}
-                  aria-label={tabLabels[tab]}
-                  title={tabLabels[tab]}
+                  aria-label={`${tabLabels[tab]}${indicators?.[tab] ? ` · ${indicators[tab]}` : ''}`}
+                  title={`${tabLabels[tab]}${indicators?.[tab] ? ` · ${indicators[tab]}` : ''}`}
                   onClick={() => onTabChange(tab)}
                 >
                   <UiIcon name={TAB_ICONS[tab]} size={17} className="companion-sidebar-tab-icon" />
                   <span className="companion-sidebar-tab-text">{tabLabels[tab]}</span>
+                  {indicators?.[tab] && <span className="final-sidebar-indicator" data-tab={tab} aria-hidden="true">{indicators[tab]}</span>}
                 </button>
               ))}
             </div>

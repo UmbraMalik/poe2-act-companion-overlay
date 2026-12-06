@@ -116,9 +116,9 @@ export function FirstRunWizard({ snapshot, language }: FirstRunWizardProps) {
         <span>{step + 1}/{SETUP_WIZARD_STEP_COUNT}</span>
       </div>
 
-      <div className="overlay-setup-progress" aria-hidden="true">
+      <div className="overlay-setup-progress" role="progressbar" aria-label={language === 'ru' ? 'Шаг настройки' : 'Setup step'} aria-valuemin={1} aria-valuemax={SETUP_WIZARD_STEP_COUNT} aria-valuenow={step + 1}>
         {Array.from({ length: SETUP_WIZARD_STEP_COUNT }, (_, index) => (
-          <span key={index} className={index <= step ? 'is-active' : ''} />
+          <span key={index} className={index === step ? 'is-active is-current' : index < step ? 'is-active' : ''} />
         ))}
       </div>
 
@@ -132,6 +132,7 @@ export function FirstRunWizard({ snapshot, language }: FirstRunWizardProps) {
                   key={appLanguage}
                   type="button"
                   className={language === appLanguage ? 'is-selected' : ''}
+                  aria-pressed={language === appLanguage}
                   onClick={() => updateLanguage(appLanguage)}
                 >
                   {appLanguage.toUpperCase()}
@@ -144,6 +145,7 @@ export function FirstRunWizard({ snapshot, language }: FirstRunWizardProps) {
                   key={theme}
                   type="button"
                   className={config.theme === theme ? 'is-selected' : ''}
+                  aria-pressed={config.theme === theme}
                   onClick={() => updateTheme(theme)}
                 >
                   <strong>{translate(language, theme === 'classic' ? 'appTheme.classic' : 'appTheme.darkFantasy')}</strong>

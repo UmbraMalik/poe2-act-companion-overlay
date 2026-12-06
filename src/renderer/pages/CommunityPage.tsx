@@ -1,3 +1,4 @@
+import { UiIcon } from '../UiIcon';
 import { COMMUNITY_LINKS } from '../../shared/community-links';
 import { getCommunityLinkView } from '../../i18n/data';
 import { useDocumentTitle, useI18n } from '../useI18n';
@@ -27,7 +28,7 @@ export function CommunityPage() {
       shellClassName="info-shell"
     >
       <section className="settings-card support-card">
-        <h2 className="settings-section-title">{t('community.linksTitle')}</h2>
+        <h2 className="settings-section-title"><UiIcon name="compass" />{t('community.linksTitle')}</h2>
         <p className="helper-text">{t('community.linksDescription')}</p>
         <div className="support-link-list project-link-grid">
           {COMMUNITY_LINKS.map((link) => {

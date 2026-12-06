@@ -121,6 +121,12 @@ import { CompanionReminders } from '../CompanionReminders';
 import { getCurrentHubReminder } from '../companion-reminders-model';
 import { CompanionTimer } from '../CompanionTimer';
 import { CompanionActTimes } from '../CompanionActTimes';
+import { CompanionFeedback } from '../CompanionFeedback';
+import { getNewRecordedSplits } from '../companion-polish-model';
+import { getCompletedActDuration } from '../overlay-event-feedback';
+import { buildReminderRoadmap } from '../companion-reminders-model';
+import { isCampaignBonusInProfile } from '../../shared/campaign-profile';
+import type { RunTimerState } from '../../shared/types';
 
 const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
 
@@ -521,7 +527,7 @@ export function CompanionPage() {
   const focusedRouteZoneTimeoutRef = useRef<number | null>(null);
   const runSaveNoticeTimeoutRef = useRef<number | null>(null);
   const timerSplitFeedbackTimeoutRef = useRef<number | null>(null);
-  const previousActSplitRef = useRef<{ act: ZoneAct | null; elapsedMs: number | null } | null>(null);
+  const previousActSplitRef = useRef<{ timer: RunTimerState; profile: CampaignProfile } | null>(null);
   const stableRunHistoryRef = useRef<{ signature: string; history: SavedRunHistoryEntry[] }>({
     signature: '',
     history: []
@@ -548,6 +554,8 @@ export function CompanionPage() {
   const selectTab = useCallback((tab: CompanionTab) => {
     setNavigationState((current) => updateCompanionNavigationState(current, tab));
   }, []);
+
+  const openResults = useCallback(() => selectTab('summary'), [selectTab]);
 
   const selectSection = useCallback((section: CompanionSection) => {
     setNavigationState((current) => updateCompanionNavigationState(
@@ -682,47 +690,27 @@ export function CompanionPage() {
     }
   }, [hasSnapshot, selectedAct, routeActs, nowAct]);
 
-  const splitSnapshotAct = snapshot ? getCurrentRouteAct(snapshot) : null;
-  const splitNumericAct = typeof splitSnapshotAct === 'number' ? splitSnapshotAct : null;
-  const splitRunTimer = liveRunTimer.runTimer ?? snapshot?.config.runTimer ?? null;
-  const splitActElapsed = splitRunTimer
-    ? getCurrentActElapsedMsForAct(splitRunTimer, splitNumericAct, liveRunTimer.nowMs)
-    : null;
-
+  const splitRunTimer = displayRunTimer;
   useEffect(() => {
-    if (!splitRunTimer) {
-      return;
-    }
-
+    if (!splitRunTimer) return;
     const previous = previousActSplitRef.current;
-    if (!previous) {
-      previousActSplitRef.current = { act: splitSnapshotAct, elapsedMs: splitActElapsed };
-      return;
-    }
-
-    if (previous.act !== null && splitSnapshotAct !== null && previous.act !== splitSnapshotAct) {
-      const splitText = translate(language, isLegacyInterludeAct(previous.act, campaignProfile) ? 'companion.interludeSplitFeedback' : 'companion.actSplitFeedback', {
-        act: formatActTitle(previous.act, language, campaignProfile),
-        time: previous.elapsedMs === null ? translate(language, 'common.notAvailable') : formatDuration(previous.elapsedMs)
-      });
-
-      setTimerSplitFeedback({
-        id: Date.now(),
-        text: splitText
-      });
-
-      if (timerSplitFeedbackTimeoutRef.current !== null) {
-        window.clearTimeout(timerSplitFeedbackTimeoutRef.current);
-      }
-
-      timerSplitFeedbackTimeoutRef.current = window.setTimeout(() => {
-        setTimerSplitFeedback(null);
-        timerSplitFeedbackTimeoutRef.current = null;
-      }, 2400);
-    }
-
-    previousActSplitRef.current = { act: splitSnapshotAct, elapsedMs: splitActElapsed };
-  }, [splitRunTimer, splitSnapshotAct, splitActElapsed, language]);
+    previousActSplitRef.current = { timer: splitRunTimer, profile: campaignProfile };
+    if (!previous || previous.profile !== campaignProfile || snapshot?.runtime.lastZoneSource === 'simulation') return;
+    const recorded = getNewRecordedSplits(previous.timer, splitRunTimer, campaignProfile);
+    const split = recorded[recorded.length - 1];
+    if (!split) return;
+    const elapsed = getCompletedActDuration(splitRunTimer.actSplits, split.act);
+    const splitText = translate(language, isLegacyInterludeAct(split.act, campaignProfile) ? 'companion.interludeSplitFeedback' : 'companion.actSplitFeedback', {
+      act: formatActTitle(split.act, language, campaignProfile),
+      time: elapsed === null ? translate(language, 'common.notAvailable') : formatDuration(elapsed)
+    });
+    setTimerSplitFeedback({ id: Date.now(), text: splitText });
+    if (timerSplitFeedbackTimeoutRef.current !== null) window.clearTimeout(timerSplitFeedbackTimeoutRef.current);
+    timerSplitFeedbackTimeoutRef.current = window.setTimeout(() => {
+      setTimerSplitFeedback(null);
+      timerSplitFeedbackTimeoutRef.current = null;
+    }, 2400);
+  }, [splitRunTimer, campaignProfile, language, snapshot?.runtime.lastZoneSource]);
 
   useEffect(() => {
     const api = window.poe2Overlay;
@@ -771,6 +759,23 @@ export function CompanionPage() {
   const deleteSavedRun = useCallback((runId: string) => {
     setRunConfirmDialog({ type: 'delete', runId });
   }, []);
+
+  const navigationCounts = useMemo(() => {
+    if (!snapshot) return {};
+    const cfg = snapshot.config;
+    const route = nowAct === null ? undefined : routeActProgress.get(nowAct);
+    const bonuses = snapshot.campaignBonuses.filter(b => isCampaignBonusInProfile(b, cfg.campaignProfile));
+    const level = cfg.currentLevel;
+    const reminders = level === null ? 0 : buildReminderRoadmap(snapshot.vendorCheckpoints, snapshot.powerSpikes).filter(row => row.level >= level && row.level <= level + 2).length;
+    const status = cfg.runTimer.status;
+    return {
+      route: route?.total ? `${route.currentCount}/${route.total}` : undefined,
+      bonuses: bonuses.length ? `${bonuses.filter(b => cfg.campaignBonusProgress[b.id]?.state === 'done').length}/${bonuses.length}` : undefined,
+      reminders: reminders ? String(reminders) : undefined,
+      timer: status === 'running' ? '▶' : status === 'paused' ? 'Ⅱ' : status === 'finished' ? '✓' : status === 'armed' ? '◷' : undefined,
+      actTimes: `${countRecordedCampaignActs(cfg.runTimer.actSplits, cfg.campaignProfile)}/${getCampaignActCount(cfg.campaignProfile)}`
+    };
+  }, [snapshot, nowAct, routeActProgress]);
 
   if (!snapshot) {
     return <div className="settings-shell">{t('companion.loading')}</div>;
@@ -1264,7 +1269,6 @@ export function CompanionPage() {
               <UiIcon name="alert-triangle" />{t('overlay.resetTimer')}
             </button>
           </div>
-          {runSaveNotice ? <p className="helper-text run-save-notice">{runSaveNotice}</p> : null}
         </div>
       )} />
   ) : null;
@@ -1495,9 +1499,11 @@ export function CompanionPage() {
           language={language}
           sectionLabels={sectionLabels}
           tabLabels={tabLabels}
+          indicators={navigationCounts}
           onSectionChange={selectSection}
           onTabChange={selectTab}
         >
+          <CompanionFeedback snapshot={snapshot} language={language} saveNotice={runSaveNotice} onResults={openResults} />
           <div
             className={`companion-tab-body${activeTab === 'zone' ? ' is-zone-run-hub' : ''}`}
             key={activeTab}

@@ -1,3 +1,4 @@
+import { UiIcon } from '../UiIcon';
 import { useEffect, useMemo, useState } from 'react';
 import { useAppSnapshot } from '../hooks';
 import { useDocumentTitle, useI18n } from '../useI18n';
@@ -103,7 +104,7 @@ export function ReportIssuePage() {
       <section className="settings-card report-card">
         <div className="settings-card-header report-card-header">
           <div>
-            <h2 className="settings-section-title">{t('report.templateTitle')}</h2>
+            <h2 className="settings-section-title"><UiIcon name="alert-triangle" />{t('report.templateTitle')}</h2>
             <p className="helper-text">{t('report.templateDescription')}</p>
           </div>
           <div className="settings-field report-template-field no-drag">
