@@ -611,24 +611,23 @@ test('companion route tab keeps search and filters in helper-backed memoized flo
 });
 
 test('companion bonus manual marks keep visible source-specific feedback', () => {
-  const companion = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
+  const companion = readText('src/renderer/CompanionBonuses.tsx');
+  const page = readText('src/renderer/pages/CompanionPage.tsx');
   const provenance = readText('src/shared/campaign-bonus-provenance.ts');
   const translations = readText('src/i18n/translations.ts');
-  const cohesion = readText('src/renderer/styles/36-companion-cohesion.css');
+  const css = readText('src/renderer/styles/55-companion-bonuses-polish.css');
 
-  assert.match(companion, /getCampaignBonusProvenanceView\(progress, language\)/);
-  assert.match(companion, /className=\{`bonus-detected-line is-\$\{provenance\.source\}`\}/);
+  assert.match(companion, /getCampaignBonusProvenanceView\(mark, language\)/);
+  assert.match(companion, /className=\{`cb-provenance is-\$\{provenance\.source\}`\}/);
+  assert.match(companion, /provenance\.line/);
   assert.match(provenance, /log_reward_line/);
   assert.match(translations, /Detected from reward line/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-manual/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-log_reward_line/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-context/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-unknown/);
-  assert.match(cohesion, /Bonus tab readability guard/);
-  assert.match(cohesion, /\.companion-page \.bonuses-tab-layout \{[\s\S]*grid-template-rows: auto minmax\(0, 1fr\) !important;[\s\S]*overflow-y: hidden !important;/);
-  assert.match(cohesion, /\.companion-page \.bonuses-summary-card \{[\s\S]*overflow: visible !important;/);
-  assert.match(cohesion, /\.companion-page \.bonuses-act-grid \{[\s\S]*overflow-y: auto !important;/);
-  assert.match(cohesion, /\.companion-page \.bonuses-act-card,[\s\S]*\.companion-page \.bonuses-list,[\s\S]*\.companion-page \.bonuses-list > \.bonus-row \{[\s\S]*overflow: visible !important;/);
+  assert.match(css, /\.cb-provenance\.is-manual/);
+  assert.match(css, /\.companion-page \.cb-dashboard \{[\s\S]*overflow: auto !important;/);
+  assert.match(css, /\.cb-card-grid \{[\s\S]*grid-template-columns: repeat\(auto-fit/);
+  assert.match(companion, /done && pulseIds\.includes\(bonus\.id\)/);
+  assert.match(page, /setCampaignBonusDone\(id, done\)/);
+  assert.match(page, /setCampaignBonusChoice\(id, value\)/);
 });
 
 test('current-zone details drawer reuses the Settings select chevron state contract', () => {

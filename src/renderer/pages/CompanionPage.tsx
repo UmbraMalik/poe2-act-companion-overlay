@@ -1,13 +1,8 @@
 import type { GameNamesLanguage } from '../../shared/types';
 import { resolveGameNamesLanguage } from '../../shared/game-names-language';
 import {
-  isCampaignBonusInProfile, isLegacyInterludeAct
+  isLegacyInterludeAct
 } from '../../shared/campaign-profile';
-import {
-  getCampaignBonusChoiceOptions,
-  getSelectedCampaignBonusChoice,
-  getCampaignBonusTotals
-} from '../../shared/campaign-bonus-choice';
 import {
   useCallback,
   useEffect,
@@ -46,19 +41,15 @@ import {
   formatDuration
 } from '../utils';
 import {
-  getCampaignBonusView,
   getDisplayZoneName,
   getGuideView,
   getGuideZoneName,
   translateDataText
 } from '../../i18n/data';
 import {
-  getCampaignBonusProvenanceView
-} from '../../shared/campaign-bonus-provenance';
-import {
   translate
 } from '../../i18n/translations';
-import { formatCampaignActLabel, getCampaignBonusGroupKey } from '../../i18n/campaign-labels';
+import { formatCampaignActLabel } from '../../i18n/campaign-labels';
 import {
   getCampaignActCount
 } from '../../shared/campaign-profile';
@@ -118,8 +109,6 @@ import {
 } from '../companion-navigation-state';
 import type {
   AppLanguage,
-  CampaignBonusDefinition,
-  CampaignBonusProgress,
   CampaignProfile,
   GuideEntry,
   RunSummary,
@@ -131,6 +120,7 @@ import { formatRouteCardTitle, formatActTitle, getRouteOverviewFromActs, getRout
 import { getNowRouteProgress } from '../current-run-hub-model';
 import { getRouteListNextIndex, getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from '../route-list-polish';
 import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
+import { CompanionBonuses } from '../CompanionBonuses';
 
 const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
 
@@ -140,11 +130,6 @@ type RunConfirmDialog =
   | { type: 'restore'; runId: string }
   | { type: 'delete'; runId: string }
   | null;
-
-type BonusFeedbackState = {
-  id: string;
-  tone: 'done' | 'pending';
-};
 
 type TimerSplitFeedbackState = {
   id: number;
@@ -156,7 +141,6 @@ type TimerSplitFeedbackState = {
 
 
 
-const EMPTY_CAMPAIGN_BONUS_PROGRESS: Record<string, CampaignBonusProgress> = {};
 
 
 
@@ -685,30 +669,6 @@ function renderPowerSpikeTimeline(
   );
 }
 
-function getBonusCategoryLabel(
-  category: CampaignBonusDefinition['category'],
-  language: AppLanguage
-): string {
-  switch (category) {
-    case 'weapon_set_passive':
-      return translate(language, 'companion.bonusCategories.weapon_set_passive');
-    case 'resistance':
-      return translate(language, 'companion.bonusCategories.resistance');
-    case 'spirit':
-      return translate(language, 'companion.bonusCategories.spirit');
-    case 'life':
-      return translate(language, 'companion.bonusCategories.life');
-    case 'mana':
-      return translate(language, 'companion.bonusCategories.mana');
-    case 'choice':
-      return translate(language, 'companion.bonusCategories.choice');
-    case 'utility':
-      return translate(language, 'companion.bonusCategories.utility');
-    default:
-      return translate(language, 'companion.bonusCategories.default');
-  }
-}
-
 function renderSummaryStat(label: string, value: string, hint?: string, className?: string) {
   return (
     <div className={`summary-stat ${className ?? ''}`.trim()}>
@@ -871,11 +831,9 @@ export function CompanionPage() {
       return 'list';
     }
   });
-  const [bonusFeedback, setBonusFeedback] = useState<BonusFeedbackState | null>(null);
   const [timerSplitFeedback, setTimerSplitFeedback] = useState<TimerSplitFeedbackState | null>(null);
   const [expandedRouteCards, setExpandedRouteCards] = useState<Record<string, boolean>>({});
   const focusedRouteZoneTimeoutRef = useRef<number | null>(null);
-  const bonusFeedbackTimeoutRef = useRef<number | null>(null);
   const runSaveNoticeTimeoutRef = useRef<number | null>(null);
   const timerSplitFeedbackTimeoutRef = useRef<number | null>(null);
   const previousActSplitRef = useRef<{ act: ZoneAct | null; elapsedMs: number | null } | null>(null);
@@ -1008,15 +966,6 @@ export function CompanionPage() {
     () => getLongestZones(snapshot?.config.zoneTimeHistory ?? []),
     [snapshot?.config.zoneTimeHistory]
   );
-  const campaignBonusProgress: Record<string, CampaignBonusProgress> =
-    snapshot?.config.campaignBonusProgress ?? EMPTY_CAMPAIGN_BONUS_PROGRESS;
-  const campaignBonusTotals = useMemo(
-    () => getCampaignBonusTotals(
-      (snapshot?.campaignBonuses ?? []).filter((bonus) => isCampaignBonusInProfile(bonus, campaignProfile)),
-      campaignBonusProgress
-    ),
-    [snapshot?.campaignBonuses, campaignBonusProgress, campaignProfile]
-  );
   const rawRunHistory = snapshot?.config.runHistory ?? [];
   const runHistorySignature = useMemo(
     () => getRunHistorySignature(rawRunHistory),
@@ -1052,7 +1001,7 @@ export function CompanionPage() {
   const routeVisitedIds = useMemo(() => new Set(snapshot?.config.visitedZones.map((entry) => entry.zoneId) ?? []), [snapshot?.config.visitedZones]);
   const canUseRouteMap = typeof selectedRouteAct === 'number' && selectedRouteAct >= 1 && selectedRouteAct <= getCampaignActCount(campaignProfile);
   const useRouteMap = routeViewMode === 'map' && canUseRouteMap && !globalRouteSearch;
-  const routeTabActive = activeTab === 'route';
+  const routeTabActive = activeTab === 'route' || activeTab === 'bonuses';
   const routeFeedback = useOverlayEventFeedback(snapshot, ROUTE_FEEDBACK_INPUT, !routeTabActive || !window.poe2Overlay);
   const reminderFlasks = useMemo(
     () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'flasks' || entry.type === 'vendor_power_spike') ?? [],
@@ -1074,35 +1023,6 @@ export function CompanionPage() {
     ]).slice(0, 3),
     [visibleActiveLevelReminder, upcomingVendorReminders, nearestPowerSpike]
   );
-  const bonusGroups = useMemo(
-    () => (snapshot?.campaignBonuses ?? []).reduce<Record<string, CampaignBonusDefinition[]>>(
-      (groups, bonus) => {
-        if (!isCampaignBonusInProfile(bonus, campaignProfile)) return groups;
-        const key = getCampaignBonusGroupKey(bonus.act, campaignProfile);
-        groups[key] = [...(groups[key] ?? []), bonus];
-        return groups;
-      },
-      {}
-    ),
-    [snapshot?.campaignBonuses, campaignProfile]
-  );
-  const bonusGroupOrder = useMemo(
-    () => Object.keys(bonusGroups).sort((left, right) => {
-      if (left === 'interlude') return 1;
-      if (right === 'interlude') return -1;
-      return Number(left) - Number(right);
-    }),
-    [bonusGroups]
-  );
-  const bonusColumnGroups = useMemo(() => {
-    const columns: string[][] = [[], [], []];
-
-    bonusGroupOrder.forEach((groupKey, index) => {
-      columns[index % columns.length].push(groupKey);
-    });
-
-    return columns.filter((column) => column.length > 0);
-  }, [bonusGroupOrder]);
   const bestSavedRun = useMemo(
     () => getBestSavedRun(runHistory, campaignProfile),
     [runHistory, campaignProfile]
@@ -1179,10 +1099,6 @@ export function CompanionPage() {
   useEffect(() => () => {
     if (focusedRouteZoneTimeoutRef.current !== null) {
       window.clearTimeout(focusedRouteZoneTimeoutRef.current);
-    }
-
-    if (bonusFeedbackTimeoutRef.current !== null) {
-      window.clearTimeout(bonusFeedbackTimeoutRef.current);
     }
 
     if (runSaveNoticeTimeoutRef.current !== null) {
@@ -1827,168 +1743,11 @@ export function CompanionPage() {
   ) : null;
 
   const bonusesTab = activeTab === 'bonuses' ? (
-    <div className="companion-tab-layout bonuses-tab-layout">
-      <section className="companion-block bonuses-summary-card">
-        <h3>{t('companion.bonusesTitle')}</h3>
-        <dl className="info-grid companion-info-grid bonuses-summary-grid">
-          <div className="info-cell">
-            <dt>{t('companion.bonusCategories.weapon_set_passive')}</dt>
-            <dd>{campaignBonusTotals.weaponSetPassivePoints} / 24</dd>
-          </div>
-          <div className="info-cell">
-            <dt>{t('common.cold')}</dt>
-            <dd>{campaignBonusTotals.coldResistance}%</dd>
-          </div>
-          <div className="info-cell">
-            <dt>{t('common.fire')}</dt>
-            <dd>{campaignBonusTotals.fireResistance}%</dd>
-          </div>
-          <div className="info-cell">
-            <dt>{t('common.lightning')}</dt>
-            <dd>{campaignBonusTotals.lightningResistance}%</dd>
-          </div>
-          <div className="info-cell">
-            <dt>{t('companion.bonusCategories.spirit')}</dt>
-            <dd>{campaignBonusTotals.spirit} / 100</dd>
-          </div>
-          <div className="info-cell">
-            <dt>{t('companion.bonusCategories.life')}</dt>
-            <dd>{t('companion.lifeSummary', {
-              flat: campaignBonusTotals.flatLife,
-              percent: campaignBonusTotals.increasedLife
-            })}</dd>
-          </div>
-          <div className="info-cell">
-            <dt>{t('companion.bonusCategories.mana')}</dt>
-            <dd>{t('companion.manaSummary', {
-              percent: campaignBonusTotals.increasedMana
-            })}</dd>
-          </div>
-          <div className={`info-cell${bonusFeedback ? ' is-bonus-count-bump' : ''}`}>
-            <dt>{t('common.summary')}</dt>
-            <dd>{campaignBonusTotals.done} / {campaignBonusTotals.total}</dd>
-          </div>
-        </dl>
-        <p className="helper-text">{t('companion.bonusSummaryHelp')}</p>
-        <p className="helper-text">{t('companion.bonusAttributeTotals', { strength: campaignBonusTotals.strength, intelligence: campaignBonusTotals.intelligence, dexterity: campaignBonusTotals.dexterity })}</p>
-        {campaignBonusTotals.choiceUnknown > 0 && <p className="helper-text">{t('companion.bonusChoicesPending', { count: campaignBonusTotals.choiceUnknown })}</p>}
-        <div className="button-row">
-          <button
-            type="button"
-            className="button-secondary"
-            disabled={busy !== null}
-            onClick={() =>
-              runTask('reset-campaign-bonuses', async () => {
-                await window.poe2Overlay.resetCampaignBonuses();
-              })
-            }
-          >
-            {t('companion.resetBonusMarks')}
-          </button>
-        </div>
-      </section>
-
-      <div className="bonuses-act-grid">
-        {bonusColumnGroups.map((column, columnIndex) => (
-          <div key={`bonus-column-${columnIndex}`} className="bonuses-act-column">
-            {column.map((groupKey) => {
-              const bonuses = bonusGroups[groupKey] ?? [];
-              const title = formatCampaignActLabel(groupKey === 'interlude' ? 'interlude' : Number(groupKey), language, campaignProfile);
-
-              return (
-                <section key={groupKey} className="companion-block bonuses-act-card">
-                  <h3>{title}</h3>
-                  <div className="bonuses-list">
-                    {bonuses.map((bonus) => {
-                      const progress = campaignBonusProgress[bonus.id], done = Boolean(progress);
-                      const bonusView = getCampaignBonusView(bonus, language, names), isBonusFeedback = bonusFeedback?.id === bonus.id;
-                      const bonusTitle = bonusView?.displayTitle ?? bonus.title;
-                      const bonusZoneName = bonusView?.displayZoneName ?? bonus.zone_ru;
-                      const bonusSource = bonusView?.displaySource ?? bonus.source;
-                      const bonusDetails = bonusView?.displayDetails ?? bonus.details;
-                      const provenance = getCampaignBonusProvenanceView(progress, language);
-                      const choiceOptions = getCampaignBonusChoiceOptions(bonus.id);
-
-                      return (
-                        <article
-                          key={bonus.id}
-                          className={`bonus-row ${done ? 'is-done' : 'is-pending'}${isBonusFeedback ? ` is-bonus-toggle-feedback is-feedback-${bonusFeedback.tone}` : ''}`}
-                        >
-                          <div className="bonus-status-marker" aria-hidden="true">
-                            <UiIcon name={done ? 'check' : 'circle'} className="ui-status-icon" />
-                          </div>
-                          <div className="bonus-main">
-                            <div className="bonus-title-line">
-                              <strong>{bonusTitle}</strong>
-                              <span className="bonus-category-pill">{getBonusCategoryLabel(choiceOptions.length > 0 ? 'choice' : bonus.category, language)}</span>
-                              {bonus.needsVerification && <span className="bonus-verify-pill">{t('companion.verify')}</span>}
-                            </div>
-                            <p className="bonus-meta">{bonusZoneName} · {bonusSource}</p>
-                            {bonusDetails.length > 0 && (
-                              <ul className="bonus-details-list">
-                                {bonusDetails.slice(0, 2).map((detail) => (
-                                  <li key={`${bonus.id}-${detail}`}>{detail}</li>))}
-                              </ul>
-                            )}
-                            {done && choiceOptions.length > 0 && (
-                              <label className="bonus-choice-control">
-                                <span>{t('companion.bonusChoiceLabel')}</span>
-                                <select
-                                  value={getSelectedCampaignBonusChoice(bonus.id, progress)?.value ?? ''}
-                                  disabled={busy !== null}
-                                  onChange={(event) => {
-                                    const choice = event.currentTarget.value;
-                                    runTask(`campaign-choice-${bonus.id}`, async () => {
-                                      await window.poe2Overlay.setCampaignBonusChoice(bonus.id, choice);
-                                    });
-                                  }}
-                                >
-                                  <option value="">{t('companion.bonusChoiceUnknown')}</option>
-                                  {choiceOptions.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                      {language === 'ru' ? option.ru : option.en}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                            )}
-                            {provenance && <p className={`bonus-detected-line is-${provenance.source}`}>{provenance.line}</p>}
-                          </div>
-                          <button
-                            type="button"
-                            className={done ? 'button-secondary bonus-toggle-button' : 'button-primary bonus-toggle-button'}
-                            disabled={busy !== null}
-                            onClick={() =>
-                              runTask(`campaign-bonus-${bonus.id}`, async () => {
-                                if (bonusFeedbackTimeoutRef.current !== null) {
-                                  window.clearTimeout(bonusFeedbackTimeoutRef.current);
-                                }
-
-                                setBonusFeedback({
-                                  id: bonus.id,
-                                  tone: done ? 'pending' : 'done'
-                                });
-                                bonusFeedbackTimeoutRef.current = window.setTimeout(() => {
-                                  setBonusFeedback(null);
-                                  bonusFeedbackTimeoutRef.current = null;
-                                }, 1200);
-                                await window.poe2Overlay.setCampaignBonusDone(bonus.id, !done);
-                              })
-                            }
-                          >
-                            {done ? t('companion.clearMark') : t('companion.markDone')}
-                          </button>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
+    <CompanionBonuses snapshot={snapshot} language={language} names={names} nowAct={nowAct}
+      busy={busy !== null} pulseIds={routeFeedback.bonusIds}
+      onMark={(id, done) => runTask(`campaign-bonus-${id}`, () => window.poe2Overlay.setCampaignBonusDone(id, done))}
+      onChoice={(id, value) => runTask(`campaign-choice-${id}`, () => window.poe2Overlay.setCampaignBonusChoice(id, value))}
+      onReset={() => runTask('reset-campaign-bonuses', () => window.poe2Overlay.resetCampaignBonuses())} />
   ) : null;
 
   const summaryContent = activeTab === 'summary' && activeDisplayRunTimer.status === 'finished' ? (

@@ -108,6 +108,7 @@ const expected = [
   '52-overlay-visual-polish.css',
   '53-companion-now-polish.css',
   '54-companion-route-list-polish.css',
+  '55-companion-bonuses-polish.css',
 ];
 const expectedCssFiles = [...expected, ...trackedNonNumberedPartials].sort();
 const expectedImports = [

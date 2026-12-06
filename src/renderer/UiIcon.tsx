@@ -1,6 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 
 export type UiIconName =
+  | 'snowflake'
+  | 'flame'
+  | 'heart'
+  | 'droplet'
+  | 'shield'
+  | 'branch'
   | 'swords'
   | 'skip-forward'
   | 'zap'
@@ -43,6 +49,18 @@ interface UiIconProps {
 
 function getIconShape(name: UiIconName): ReactNode {
   switch (name) {
+    case 'snowflake':
+      return <path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m15 9-4 1 1 4M3 14l4 1-1 4m15-9-4-1 1-4" />;
+    case 'flame':
+      return <path d="M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 1-5 4-8-1 4 2 5 2 5s2-4 0-9Z" />;
+    case 'heart':
+      return <path d="M12 21 4 13C-2 7 6 1 12 7c6-6 14 0 8 6Z" />;
+    case 'droplet':
+      return <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z" />;
+    case 'shield':
+      return <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6Z" />;
+    case 'branch':
+      return <><path d="M6 4v16M6 14c0-5 12-3 12-10" /><circle cx="6" cy="4" r="2" /><circle cx="6" cy="20" r="2" /><circle cx="18" cy="4" r="2" /></>;
     case 'swords':
       return <><path d="m3 3 4 1 12 12-3 3L4 7 3 3ZM14 18l4-4m-1 3 4 4M21 3l-4 1-5 5m-3 3-4 4 3 3 4-4M6 14l4 4m-3-1-4 4" /></>;
     case 'skip-forward':
