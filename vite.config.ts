@@ -9,6 +9,14 @@ const campaignTranslations = createCampaignTranslationChunks(
 
 export default defineConfig({
   plugins: [react(), campaignTranslations.plugin, {
+    name: 'developer-rive-wasm-policy',
+    apply: 'serve',
+    transformIndexHtml(html, context) {
+      return context.path === '/settings.html'
+        ? html.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'")
+        : html;
+    }
+  }, {
     name: 'production-content-security-policy',
     apply: 'build',
     transformIndexHtml: {

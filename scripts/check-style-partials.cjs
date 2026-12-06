@@ -115,6 +115,7 @@ const expected = [
   '59-companion-results-polish.css',
   '60-settings-visual-polish.css',
   '61-global-ui-finish.css',
+  '62-run-share.css',
 ];
 const expectedCssFiles = [...expected, ...trackedNonNumberedPartials].sort();
 const expectedImports = [

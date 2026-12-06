@@ -88,6 +88,7 @@
   },
   "devDependencies": {
     "@floating-ui/react-dom": "2.1.9",
+    "@rive-app/canvas": "2.37.6",
     "@fontsource-variable/geist": "^5.2.9",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@types/node": "^24.0.0",

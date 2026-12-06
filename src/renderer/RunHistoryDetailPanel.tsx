@@ -1,3 +1,4 @@
+import { RunSharePanel } from './RunSharePanel';
 import { isComparableSavedRun } from '../shared/run-completion';
 import type { GameNamesLanguage } from '../shared/types';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -102,6 +103,7 @@ function RunHistoryDetailCard({
         <span>{model.selectedRun.label || translate(language, 'companion.savedRunFallback')}</span>
       </div>
 
+      <RunSharePanel key={model.selectedRun.id} runId={model.selectedRun.id} language={language} />
       <div className="run-history-detail-metrics">
         <div>
           <span>{translate(language, 'companion.totalTime')}</span>

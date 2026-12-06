@@ -1,0 +1,25 @@
+/* Result cards and explicitly opened developer visual tests only. */
+.run-share-panel { display: grid; gap: 10px; margin-block: 12px; }
+.run-share-panel > button { justify-self: start; }
+.run-share-card { display: grid; gap: 10px; min-width: 0; }
+.run-share-card canvas { display: block; width: min(100%, 720px); height: auto; margin-inline: auto; border-radius: 8px; box-shadow: 0 8px 24px #0005; }
+.run-share-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.run-share-actions button[aria-pressed='true'], .visual-effects-lab button[aria-pressed='true'] { border-color: #c5a36a; }
+.visual-effects-lab, .run-share-lab { display: grid; gap: 12px; min-width: 0; }
+.run-achievement { display: grid; justify-items: center; gap: 8px; padding: 14px; border: 1px solid #695334; border-radius: 10px; color: #e0bb7e; background: radial-gradient(ellipse at 50% 35%, #38291c, #101017 70%); }
+.run-achievement[data-kind='diamond'] { color: #a9d8fd; border-color: #61809b; background: radial-gradient(ellipse at 50% 35%, #253a51, #101017 70%); }
+.run-achievement[data-kind='record'] { color: #eacc88; }
+.run-achievement-stage { display: grid; justify-items: center; gap: 8px; padding-bottom: 10px; }
+.run-achievement-stage svg { width: min(240px, 100%); height: auto; overflow: visible; }
+.run-achievement-stage strong { color: inherit; text-transform: uppercase; letter-spacing: .08em; text-align: center; }
+.run-achievement-rays, .run-achievement-seal { transform-box: fill-box; transform-origin: center; }
+.run-achievement[data-motion='on'] .run-achievement-rays { animation: share-seal-rays 1050ms ease-out both; }
+.run-achievement[data-motion='on'] .run-achievement-seal { animation: share-seal-in 640ms cubic-bezier(.15,.75,.2,1) both; }
+.run-achievement[data-motion='on'] .run-achievement-stage strong { animation: share-seal-text 550ms 150ms ease-out both; }
+@keyframes share-seal-rays { from { opacity: 0; transform: rotate(-35deg) scale(.7); } 55% { opacity: 1; } to { opacity: .7; transform: rotate(0) scale(1); } }
+@keyframes share-seal-in { from { opacity: 0; transform: scale(.6); } 65% { transform: scale(1.09); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes share-seal-text { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .run-achievement[data-motion='on'] .run-achievement-stage * { animation: none; } }
+.rive-lab-canvas { display: block; max-width: 100%; height: auto; background: #15131b; border: 1px solid #66543c; border-radius: 8px; }
+.rive-file-label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rive-file-label input { max-width: 100%; }

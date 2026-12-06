@@ -742,6 +742,8 @@ export interface ElectronApi {
   getAppVersion: () => Promise<string>;
   getDebugBundleLogTail: () => Promise<string[]>;
   exportDebugBundle: (text: string) => Promise<boolean>;
+  getRunShareData: (runId: string | null) => Promise<import('./run-share').RunShareData | null>;
+  exportRunShareCard: (png: string, action: 'copy' | 'save') => Promise<boolean>;
   getCachedUpdateCheckResult: () => Promise<UpdateCheckResult | null>;
   getStartupUpdateInfo: () => Promise<UpdateInfo | null>;
   checkForUpdates: () => Promise<UpdateCheckResult>;

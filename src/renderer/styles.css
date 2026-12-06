@@ -70,3 +70,4 @@
 @import './styles/59-companion-results-polish.css'; /* Companion results and saved history only */
 @import './styles/60-settings-visual-polish.css'; /* Settings window only */
 @import './styles/61-global-ui-finish.css'; /* Shared feedback and final small-scope alignment */
+@import './styles/62-run-share.css'; /* Run cards and developer visual tests */

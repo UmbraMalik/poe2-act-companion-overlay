@@ -150,7 +150,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-developer',
     groupId: 'advanced',
     label: { ru: 'Для разработки', en: 'For development' },
-    searchText: { ru: 'developer diagnostics dev panel debug layout диагностика', en: 'developer diagnostics dev panel debug layout' },
+    searchText: { ru: 'developer diagnostics dev panel debug layout диагностика visual lab rive карточка поделиться анимация', en: 'developer diagnostics dev panel debug layout visual lab rive share card animation' },
     devOnly: true
   }
 ];

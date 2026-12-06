@@ -17,6 +17,8 @@ allow(['settings', 'companion'], ['app:reset-run-timer', 'app:finish-run-timer',
 allow(['settings'], ['app:measure-performance']);
 allow(['settings'], ['app:simulate-zone', 'app:reload-guide', 'app:reset-progress', 'app:reset-level-reminders', 'app:dismiss-active-level-reminder', 'app:append-dev-log-line', 'app:arm-run-timer', 'app:get-cached-update-check-result', 'app:check-for-updates', 'app:auto-update-check']);
 allow(['companion'], ['app:save-current-run', 'app:restore-saved-run', 'app:delete-saved-run', 'app:open-info', 'app:open-community', 'app:open-support', 'app:open-report-issue']);
+allow(['companion'], ['app:get-run-share-data']);
+allow(['companion', 'settings'], ['app:export-run-share-card']);
 allow(['settings', 'report'], ['app:get-debug-bundle-log-tail', 'app:export-debug-bundle']);
 allow(['settings', 'report', 'update'], ['app:auto-update-get-state']);
 allow(['settings', 'update'], ['app:auto-update-download', 'app:auto-update-install', 'app:open-release-page', 'app:open-update-download']);

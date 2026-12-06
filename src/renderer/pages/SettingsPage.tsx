@@ -3,6 +3,8 @@ import {
   useMemo,
   useRef,
   useState,
+  lazy,
+  Suspense,
   type ReactNode
 } from 'react';
 import { DiscordPresencePanel } from '../settings/DiscordPresencePanel';
@@ -106,6 +108,7 @@ import type {
 import { formatDateTimeLocalInput, formatRunTimerStatus, formatOverlayDensity, formatOverlayTextSize, formatVisualFxIntensity, formatAppTheme, formatLogSelectionMode, hotkeyFromKeyboardEvent, DEFAULT_HOTKEYS, HOTKEY_LABELS, OVERLAY_SECTION_VISIBILITY_LABELS } from './settings-formatters';
 
 const SHOW_DEVELOPER_SETTINGS = import.meta.env.DEV;
+const VisualEffectsLab = import.meta.env.DEV ? lazy(() => import('../settings/VisualEffectsLab')) : null;
 function getDefaultDevLine(language: AppLanguage): string {
   return language === 'en'
     ? '2026/05/12 12:00:00 You have entered area: Grelwood'
@@ -1541,6 +1544,8 @@ export function SettingsPage() {
                 <span>{t('settings.overlayDebugLayout')}</span>
               </label>
             </div>
+
+            {VisualEffectsLab && isSettingsSectionVisible('settings-developer') && <Suspense fallback={<p className="helper-text">Visual Lab…</p>}><VisualEffectsLab language={appLanguage} /></Suspense>}
 
             {config.devPanelEnabled && (
               <div className="settings-subsection">

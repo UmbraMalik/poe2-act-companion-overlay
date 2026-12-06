@@ -18,6 +18,13 @@ if (!fs.existsSync(assetsDir)) {
   process.exit();
 }
 
+// The Rive lab is for developer builds only. Never ship its runtime or sample.
+for (const filename of fs.readdirSync(assetsDir)) {
+  if (/^(?:VisualEffectsLab|RiveDevPreview|rive[-_.])/i.test(filename) || /\.(?:riv|wasm)$/i.test(filename)) {
+    fail(`Unexpected developer Rive asset in production: ${filename}`);
+  }
+}
+
 const jsFiles = fs
   .readdirSync(assetsDir)
   .filter((file) => file.endsWith('.js'))

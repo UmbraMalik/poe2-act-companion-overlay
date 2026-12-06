@@ -23,6 +23,8 @@ const api: ElectronApi = {
   getDebugBundleLogTail: () => ipcRenderer.invoke('app:get-debug-bundle-log-tail'),
   exportDebugBundle: (text: string) =>
     ipcRenderer.invoke('app:export-debug-bundle', text),
+  getRunShareData: (runId) => ipcRenderer.invoke('app:get-run-share-data', runId),
+  exportRunShareCard: (png, action) => ipcRenderer.invoke('app:export-run-share-card', png, action),
   getCachedUpdateCheckResult: () => ipcRenderer.invoke('app:get-cached-update-check-result'),
   getStartupUpdateInfo: () => ipcRenderer.invoke('app:get-startup-update-info'),
   checkForUpdates: () => ipcRenderer.invoke('app:check-for-updates'),
