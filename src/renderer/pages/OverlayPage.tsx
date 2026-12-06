@@ -227,9 +227,6 @@ interface LiveTimerMetaProps {
   zoneName?: string | null;
   currentAct: number | null;
   currentActLabel: string | null;
-  currentLevel: number | null;
-  recommendedLabel: string;
-  statusLabel: string;
 }
 
 const TIMER_META_TOTAL_TOKEN = '__POE2_TIMER_TOTAL__';
@@ -276,12 +273,8 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
   overlayMode,
   zoneName,
   currentAct,
-  currentActLabel,
-  currentLevel,
-  recommendedLabel,
-  statusLabel
+  currentActLabel
 }: LiveTimerMetaProps) {
-  const levelPart = `${translate(language, 'common.level')} ${currentLevel ?? '?'} · ${translate(language, 'common.recommended')}: ${recommendedLabel} · ${statusLabel}`;
   const hasActTime =
     currentAct !== null &&
     getCurrentActElapsedMsForAct(
@@ -335,8 +328,7 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
         {renderTimerMetaTemplate(
           translate(language, 'overlay.timerPaused', {
             total: TIMER_META_TOTAL_TOKEN,
-            actPart: actPartNode ? TIMER_META_ACT_PART_TOKEN : '',
-            levelPart
+            actPart: actPartNode ? TIMER_META_ACT_PART_TOKEN : ''
           }),
           [
             { token: TIMER_META_TOTAL_TOKEN, node: totalNode },
@@ -353,8 +345,7 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
         {renderTimerMetaTemplate(
           translate(language, 'overlay.timerFinished', {
             total: TIMER_META_TOTAL_TOKEN,
-            actPart: actPartNode ? TIMER_META_ACT_PART_TOKEN : '',
-            levelPart
+            actPart: actPartNode ? TIMER_META_ACT_PART_TOKEN : ''
           }),
           [
             { token: TIMER_META_TOTAL_TOKEN, node: totalNode },
@@ -371,8 +362,7 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
         {renderTimerMetaTemplate(
           translate(language, 'overlay.timerRunning', {
             total: TIMER_META_TOTAL_TOKEN,
-            actPart: actPartNode ? TIMER_META_ACT_PART_TOKEN : '',
-            levelPart
+            actPart: actPartNode ? TIMER_META_ACT_PART_TOKEN : ''
           }),
           [
             { token: TIMER_META_TOTAL_TOKEN, node: totalNode },
@@ -383,9 +373,7 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
     );
   }
 
-  return translate(language, 'overlay.timerIdle', {
-    levelPart
-  });
+  return translate(language, 'overlay.timerIdle');
 });
 
 const DEFAULT_OVERLAY_MINIMUM_SIZE = getOverlayMinimumSize('full', 'normal', 90);
@@ -1043,9 +1031,20 @@ export function OverlayPage() {
 
   const timerOnlyPrimaryLabel =
     timerOnlyShowsCountdown ? t('overlay.timerOnlyCountdownLabel') : t('companion.totalTime');
-  const levelStatusLabel = [levelState.label, xpGapStatus?.shortLabel].filter(Boolean).join(' · ');
-  const levelTone = xpGapStatus?.penalty ? 'low' : levelState.state;
-  const timerOnlyLevelText = `${t('common.level')} ${config.currentLevel ?? '?'} · ${t('common.recommended')}: ${guideView?.recommendedLevelLabel ?? t('common.notAvailable')} · ${levelStatusLabel}`;
+  // Keep the route-level recommendation independent of the actual XP gap.
+  // Unknown area levels stay in the detailed panel, not in the compact HUD.
+  const overlayLevelStatus = (
+    <div className="overlay-status-level-row">
+      <span className={`overlay-status-level is-${levelState.state}`}>
+        {t('common.level')} {config.currentLevel ?? '?'} · {t('common.recommended')}: {guideView?.recommendedLevelLabel ?? t('common.notAvailable')} · {levelState.label}
+      </span>
+      {xpGapStatus && xpGapStatus.penalty !== null && (
+        <span className={`overlay-status-xp ${xpGapStatus.penalty ? 'is-penalty' : 'is-safe'}`} title={xpGapStatus.longLabel}>
+          {xpGapStatus.shortLabel}
+        </span>
+      )}
+    </div>
+  );
   const timerPrimaryIcon: UiIconName = displayRunTimer.status === 'running' ? 'pause' : 'play';
   const timerPrimaryTone = displayRunTimer.status === 'running' ? 'pause' : 'start';
   const timerPrimaryTitle =
@@ -1408,7 +1407,7 @@ export function OverlayPage() {
           </section>
 
           <div className="timer-only-info-grid">
-            <p className={`timer-only-meta level-${levelTone}`} title={xpGapStatus?.longLabel}>{timerOnlyLevelText}</p>
+            <div className="timer-only-meta overlay-status-meta">{overlayLevelStatus}</div>
             {visibleSections.next && (
               <p className="timer-only-next">
                 {t('overlay.nextLabel', { zone: guideView?.nextZoneName ?? t('common.notAvailable') })}
@@ -1474,21 +1473,21 @@ export function OverlayPage() {
             </div>
           </div>
           <div className="hud-header-divider" aria-hidden="true" />
-          <p className={`hud-meta level-${levelTone}`} title={xpGapStatus?.longLabel}>
-            <LiveTimerMeta
-              runTimer={displayRunTimer}
-              settings={config.runTimerSettings}
-              snapshotNowMs={runtime.timerNowMs}
-              overlayMode={runtime.overlayMode}
-              zoneName={guide?.zone_ru ?? currentZone.rawZoneName ?? overlayZoneName}
-              language={language}
-              currentAct={currentActTimerAct}
-              currentActLabel={currentActTimerLabel}
-              currentLevel={config.currentLevel}
-              recommendedLabel={guideView?.recommendedLevelLabel ?? t('common.notAvailable')}
-              statusLabel={levelStatusLabel}
-            />
-          </p>
+          <div className="hud-meta overlay-status-meta">
+            <div className="overlay-status-timer">
+              <LiveTimerMeta
+                runTimer={displayRunTimer}
+                settings={config.runTimerSettings}
+                snapshotNowMs={runtime.timerNowMs}
+                overlayMode={runtime.overlayMode}
+                zoneName={guide?.zone_ru ?? currentZone.rawZoneName ?? overlayZoneName}
+                language={language}
+                currentAct={currentActTimerAct}
+                currentActLabel={currentActTimerLabel}
+              />
+            </div>
+            {overlayLevelStatus}
+          </div>
           {ghostPace.checkpointDeltaMs !== null && (
             <div className={`overlay-ghost-pace is-${ghostPace.tone}`} role="status"
               title={language === 'ru' ? 'Сравнение с лучшим сохранённым забегом на входе в эту локацию' : 'Compared to the best saved run at this zone checkpoint'}>
