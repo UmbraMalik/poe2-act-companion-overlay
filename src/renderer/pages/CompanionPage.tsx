@@ -119,6 +119,7 @@ import { getRouteListNextIndex, getRouteListStatusLabel, getRouteListTaskIcon, h
 import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
 import { CompanionBonuses } from '../CompanionBonuses';
 import { CompanionReminders } from '../CompanionReminders';
+import { getCurrentHubReminder } from '../companion-reminders-model';
 import { CompanionTimer } from '../CompanionTimer';
 import { CompanionActTimes } from '../CompanionActTimes';
 
@@ -647,6 +648,16 @@ export function CompanionPage() {
       [guideId]: !current[guideId]
     }));
   }, []);
+  // The Now tab shares reminder data with the reminder roadmap. Keep this
+  // hook unconditional so switching tabs does not change hook order.
+  const nearestReminder = useMemo(
+    () => activeTab === 'zone' && snapshot
+      ? getCurrentHubReminder(snapshot.vendorCheckpoints, snapshot.powerSpikes,
+        snapshot.config.currentLevel, snapshot.activeLevelReminder)
+      : null,
+    [activeTab, snapshot?.vendorCheckpoints, snapshot?.powerSpikes,
+      snapshot?.config.currentLevel, snapshot?.activeLevelReminder]
+  );
   const longestZones = useMemo(
     () => getLongestZones(snapshot?.config.zoneTimeHistory ?? []),
     [snapshot?.config.zoneTimeHistory]
@@ -975,7 +986,7 @@ export function CompanionPage() {
       currentActElapsed={currentActElapsed}
       runHistory={runHistory}
       timerStatus={activeDisplayRunTimer.status}
-      nearestReminder={nearestReminderItems[0] ?? null}
+      nearestReminder={nearestReminder}
       zoneRecognition={zoneRecognition}
       hasNoGuideForKnownZone={hasNoGuideForKnownZone}
       language={language}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReminderRoadmap, filterReminderRoadmap, getRoadmapLevels, nearestReminders, parseFlaskBase, reminderLevelState } from '../src/renderer/companion-reminders-model';
+import { buildReminderRoadmap, filterReminderRoadmap, getRoadmapLevels, getCurrentHubReminder, nearestReminders, parseFlaskBase, reminderLevelState } from '../src/renderer/companion-reminders-model';
 import type { LevelReminder, PowerSpike } from '../src/shared/types';
 const vendor = (id: string, level: number, type: string): LevelReminder => ({ id, level, type, title: id, items: [] });
 const power = (id: string, level: number): PowerSpike => ({ id, level, title: id, items: [] });
@@ -34,4 +34,23 @@ test('flask metrics use existing data with decimal times and preserve unmatched 
   assert.deepEqual(parseFlaskBase('Без свойств: 150 здоровья / 4 с, 90 маны / 2,5 с'),{life:150,lifeSeconds:4,mana:90,manaSeconds:2.5});
   assert.equal(parseFlaskBase('Сравни объём, скорость и заряды.'),null);
   assert.equal(parseFlaskBase('Без свойств: неизвестно'),null);
+});
+
+
+test('Now tab selects the closest eligible reminder from both categories', () => {
+  const vendors = [vendor('f4',4,'flasks'), vendor('f10',10,'flasks')];
+  const powers = [power('p9',9)];
+  assert.equal(getCurrentHubReminder(vendors,powers,8,null)?.id,'p9');
+  assert.equal(getCurrentHubReminder(vendors,powers,10,null)?.id,'f10');
+  assert.equal(getCurrentHubReminder(vendors,powers,11,null),null);
+  assert.equal(getCurrentHubReminder(vendors,powers,null,null)?.id,'f4');
+  assert.equal(getCurrentHubReminder([],[],8,null),null);
+});
+test('Now tab retains active reminder priority but ignores outdated active reminders', () => {
+  const current = vendor('f10',10,'flasks');
+  const outdated = vendor('f4',4,'flasks');
+  const powers = [power('p9',9)];
+  assert.equal(getCurrentHubReminder([current],powers,8,current),current);
+  assert.equal(getCurrentHubReminder([current],powers,8,outdated)?.id,'p9');
+  assert.equal(getCurrentHubReminder([],[],null,current),current);
 });

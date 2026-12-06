@@ -26,6 +26,16 @@ export function nearestReminders(rows: readonly RoadmapReminder[], current: numb
   return upcoming.filter((row) => levels.has(row.level));
 }
 
+/** Keep the active reminder's existing priority in the Now tab; otherwise
+ * select the nearest eligible milestone from the shared roadmap. */
+export function getCurrentHubReminder(
+  vendors: readonly LevelReminder[], powers: readonly PowerSpike[],
+  current: number | null, active: LevelReminder | null
+): LevelReminder | PowerSpike | null {
+  if (active && (current === null || active.level >= current)) return active;
+  return nearestReminders(buildReminderRoadmap(vendors, powers), current, 1)[0] ?? null;
+}
+
 // Exact existing base-flask data format. Fall back to the original text on any mismatch.
 export function parseFlaskBase(text: string) {
   const match = /^Без свойств:\s*(\d+) здоровья\s*\/\s*(\d+(?:[,.]\d+)?) с,\s*(\d+) маны\s*\/\s*(\d+(?:[,.]\d+)?) с$/.exec(text);
