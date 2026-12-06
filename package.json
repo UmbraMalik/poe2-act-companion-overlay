@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node scripts/clean-dev-electron.cjs && concurrently -k \"tsc -p tsconfig.electron.json --watch --preserveWatchOutput\" \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173/overlay.html dist-electron/main/main.js dist-electron/i18n/translations.js dist-electron/i18n/translation-overrides.js && electron .\"",
     "typecheck:renderer": "tsc -p tsconfig.json",
-    "build": "npm run typecheck:renderer && tsc -p tsconfig.electron.json && vite build",
-    "dist": "npm run typecheck:renderer && tsc -p tsconfig.electron.json && vite build && electron-builder",
+    "build": "npm run typecheck:renderer && node scripts/clean-dev-electron.cjs && tsc -p tsconfig.electron.json && vite build",
+    "dist": "npm run build && electron-builder",
     "start": "npm run build && set ELECTRON_RENDERER_MODE=production&& electron .",
     "check:release": "node scripts/check-release-files.cjs",
     "release:install": "node scripts/launch-release-installer.cjs",
@@ -33,7 +33,9 @@
     "clean:generated": "node scripts/clean-generated.cjs",
     "check:bundle": "node scripts/check-renderer-bundle.cjs",
     "check:branding": "node scripts/check-branding.cjs",
-    "check:release-readiness": "node scripts/check-release-readiness.cjs"
+    "check:release-readiness": "node scripts/check-release-readiness.cjs",
+    "audit:deps": "npm audit --include=dev",
+    "audit:packaged": "node scripts/check-packaged-app.cjs"
   },
   "build": {
     "appId": "com.umbramalik.poe2-act-companion-overlay",
@@ -44,9 +46,11 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "src/data/**/*",
+      "src/data/**/*.json",
       "package.json",
-      "assets/**/*"
+      "assets/**/*",
+      "!dist/**/*.map",
+      "!dist-electron/**/*.map"
     ],
     "win": {
       "target": [
@@ -76,12 +80,11 @@
       "shortcutName": "POE2 Act Companion Overlay",
       "uninstallDisplayName": "POE2 Act Companion Overlay"
     },
-    "artifactName": "POE2-Act-Companion-Overlay-Setup-${version}.${ext}"
+    "artifactName": "POE2-Act-Companion-Overlay-Setup-${version}.${ext}",
+    "afterPack": "./scripts/check-packaged-app.cjs"
   },
   "dependencies": {
-    "electron-updater": "^6.8.3",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "electron-updater": "^6.8.3"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.2.9",
@@ -93,6 +96,8 @@
     "concurrently": "^9.0.0",
     "electron": "^37.0.0",
     "electron-builder": "^26.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
     "typescript": "^5.8.0",
     "vite": "^7.0.0",
     "wait-on": "^8.0.0"
