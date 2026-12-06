@@ -1,30 +1,30 @@
-/* List-only polish. Keep the atlas, route order and filter semantics intact. */
-.companion-page .route-list-polished {
+/* Shared route toolbar and list-only card polish. Keep route order and filter semantics intact. */
+.companion-page :is(.route-list-polished,.route-map-polished) {
   --route-act-accent: var(--companion-gold, #dec18c);
   --route-good: #9bcea8;
   --route-warn: #efbd78;
   container: route-list / inline-size;
   gap: 9px !important;
 }
-.companion-page .route-list-polished [data-route-act="1"], .companion-page .route-list-polished[data-route-act="1"] { --route-act-accent: #c6c68b; }
-.companion-page .route-list-polished [data-route-act="2"], .companion-page .route-list-polished[data-route-act="2"] { --route-act-accent: #e2b17a; }
-.companion-page .route-list-polished [data-route-act="3"], .companion-page .route-list-polished[data-route-act="3"] { --route-act-accent: #9bcea8; }
-.companion-page .route-list-polished [data-route-act="4"], .companion-page .route-list-polished[data-route-act="4"] { --route-act-accent: #9fc9e3; }
-.companion-page .route-list-polished [data-route-act="5"], .companion-page .route-list-polished[data-route-act="5"] { --route-act-accent: #c9b4e3; }
-.companion-page .route-list-polished [data-route-act="6"], .companion-page .route-list-polished[data-route-act="6"] { --route-act-accent: #ead4a2; }
-.companion-page .route-list-polished [data-route-act="legacy-interlude"], .companion-page .route-list-polished[data-route-act="legacy-interlude"] { --route-act-accent: #b9b2c7; }
-.companion-page .route-polish-layout.route-list-polished .companion-route-toolbar {
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="1"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="1"] { --route-act-accent: #c6c68b; }
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="2"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="2"] { --route-act-accent: #e2b17a; }
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="3"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="3"] { --route-act-accent: #9bcea8; }
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="4"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="4"] { --route-act-accent: #9fc9e3; }
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="5"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="5"] { --route-act-accent: #c9b4e3; }
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="6"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="6"] { --route-act-accent: #ead4a2; }
+.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="legacy-interlude"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="legacy-interlude"] { --route-act-accent: #b9b2c7; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .companion-route-toolbar {
   display: grid !important;
   grid-template-columns: minmax(0,1fr) !important;
   gap: 7px !important;
   padding: 10px 12px !important;
 }
-.companion-page .route-list-polished .route-toolbar-acts { gap: 6px; }
-.companion-page .route-polish-layout.route-list-polished .companion-route-toolbar .companion-tab-row {
+.companion-page :is(.route-list-polished,.route-map-polished) .route-toolbar-acts { gap: 6px; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .companion-route-toolbar .companion-tab-row {
   grid-template-columns: repeat(auto-fit,minmax(min(100%,80px),1fr)) !important;
   gap: 5px !important;
 }
-.companion-page .route-polish-layout.route-list-polished .companion-route-toolbar .companion-tab-row button {
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .companion-route-toolbar .companion-tab-row button {
   display: grid !important;
   grid-template-columns: minmax(0,1fr);
   gap: 5px !important;
@@ -35,19 +35,19 @@
   color: var(--route-act-accent) !important;
   overflow: hidden;
 }
-.companion-page .route-list-polished .route-act-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.companion-page .route-polish-layout.route-list-polished .companion-tab-row button[aria-pressed="true"] {
+.companion-page :is(.route-list-polished,.route-map-polished) .route-act-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .companion-tab-row button[aria-pressed="true"] {
   border-color: color-mix(in srgb,var(--route-act-accent) 62%, transparent) !important;
   background: linear-gradient(180deg,color-mix(in srgb,var(--route-act-accent) 17%,transparent),transparent),var(--companion-surface) !important;
 }
-.companion-page .route-polish-layout.route-list-polished .companion-tab-row button.is-current-act::after { display: none !important; }
-.companion-page .route-list-polished .route-act-mini { display: block; height: 3px; width: 100%; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
-.companion-page .route-list-polished .route-act-mini > i { display: block; height: 100%; background: var(--route-act-accent); border-radius: inherit; }
-.companion-page .route-polish-layout.route-list-polished .route-toolbar-context { gap: 5px; }
-.companion-page .route-list-polished .route-toolbar-context > span { padding: 5px 8px; border-radius: 8px; }
-.companion-page .route-list-polished .route-toolbar-context small { margin-bottom: 2px; }
-.companion-page .route-list-polished .route-toolbar-context strong { white-space: normal; overflow-wrap: anywhere; }
-.companion-page .route-polish-layout.route-list-polished .route-tab-tools {
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .companion-tab-row button.is-current-act::after { display: none !important; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-act-mini { display: block; height: 3px; width: 100%; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-act-mini > i { display: block; height: 100%; background: var(--route-act-accent); border-radius: inherit; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-toolbar-context { gap: 5px; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-toolbar-context > span { padding: 5px 8px; border-radius: 8px; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-toolbar-context small { margin-bottom: 2px; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-toolbar-context strong { white-space: normal; overflow-wrap: anywhere; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-tab-tools {
   display: grid !important;
   grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
   grid-template-areas: "route-search route-footer" "route-filters route-filters" !important;
@@ -56,20 +56,20 @@
   padding: 7px !important;
   border-radius: 10px;
 }
-.companion-page .route-list-polished .route-search-field { grid-area: route-search; min-width: 0; }
-.companion-page .route-list-polished .route-search-field input { width: 100%; min-width: 0; }
-.companion-page .route-polish-layout.route-list-polished .route-filter-row {
+.companion-page :is(.route-list-polished,.route-map-polished) .route-search-field { grid-area: route-search; min-width: 0; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-search-field input { width: 100%; min-width: 0; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-filter-row {
   grid-area: route-filters;
   grid-template-columns: repeat(4,minmax(0,1fr)) !important;
   gap: 5px !important;
 }
-.companion-page .route-polish-layout.route-list-polished .route-filter-row button { min-width: 0; padding: 5px 7px !important; min-height: 30px !important; }
-.companion-page .route-list-polished .route-filter-button-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
-.companion-page .route-polish-layout.route-list-polished .route-tools-footer { grid-area: route-footer; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
-.companion-page .route-list-polished .route-filter-summary { margin: 0; padding: 4px 6px; white-space: normal; }
-.companion-page .route-polish-layout.route-list-polished .route-jump-block { display: block; min-width: 0; }
-.companion-page .route-polish-layout.route-list-polished .route-jump-title { display: none !important; }
-.companion-page .route-list-polished .route-jump-row button { min-width: 0; white-space: normal; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-filter-row button { min-width: 0; padding: 5px 7px !important; min-height: 30px !important; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-filter-button-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-tools-footer { grid-area: route-footer; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-filter-summary { margin: 0; padding: 4px 6px; white-space: normal; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-jump-block { display: block; min-width: 0; }
+.companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-jump-title { display: none !important; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-jump-row button { min-width: 0; white-space: normal; }
 .companion-page .route-polish-layout.route-list-polished .route-progress-rail-card { padding: 10px 12px !important; gap: 7px !important; }
 .companion-page .route-list-polished .route-progress-rail-header > span { color: var(--route-act-accent); font-variant-numeric: tabular-nums; font-size: 16px; }
 .companion-page .route-list-polished .route-list-segments { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
@@ -134,14 +134,14 @@
     background: linear-gradient(110deg,var(--event-fill),transparent 75%); animation: poe2-overlay-event-glow 2300ms ease-out both;
   }
 }
-.companion-page .route-list-polished button:focus-visible, .companion-page .route-list-polished input:focus-visible { outline: 2px solid var(--route-act-accent); outline-offset: -2px; }
+.companion-page :is(.route-list-polished,.route-map-polished) button:focus-visible, .companion-page :is(.route-list-polished,.route-map-polished) input:focus-visible { outline: 2px solid var(--route-act-accent); outline-offset: -2px; }
 @container route-list (min-width: 980px) {
   .companion-page .route-polish-layout.route-list-polished .route-overview-list.route-overview-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
 }
 @container route-list (max-width: 600px) {
-  .companion-page .route-polish-layout.route-list-polished .route-tab-tools { grid-template-columns: minmax(0,1fr) !important; grid-template-areas: "route-search" "route-filters" "route-footer" !important; }
-  .companion-page .route-polish-layout.route-list-polished .route-filter-row { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
-  .companion-page .route-polish-layout.route-list-polished .route-tools-footer { justify-content: space-between; }
+  .companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-tab-tools { grid-template-columns: minmax(0,1fr) !important; grid-template-areas: "route-search" "route-filters" "route-footer" !important; }
+  .companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-filter-row { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .route-tools-footer { justify-content: space-between; }
 }
 @container route-list (max-width: 520px) {
   .companion-page .route-polish-layout.route-list-polished .route-overview-list.route-overview-grid { grid-template-columns: minmax(0,1fr) !important; }
@@ -156,6 +156,111 @@
   .companion-page .route-polish-layout.route-list-polished .route-overview-list.route-overview-grid { height: auto !important; overflow: visible !important; }
 }
 
-.companion-page .route-list-polished .route-map-view-switch button > .ui-icon { width: 15px; height: 15px; flex: 0 0 15px; }
+.companion-page :is(.route-list-polished,.route-map-polished) .route-map-view-switch button > .ui-icon { width: 15px; height: 15px; flex: 0 0 15px; }
 .companion-page .route-polish-layout.route-list-polished .route-overview-card .compact-reward-list li > .route-list-task-icon { width: 14px; height: 14px; flex: 0 0 14px; }
 .companion-page .route-list-polished .route-list-card-meta .route-list-state { gap: 5px; }
+
+/* Map-only companion polish. Keep artwork, coordinates, hit targets and paths intact. */
+.companion-page .route-map-polished .act-atlas {
+  --atlas-gold: var(--route-act-accent);
+  --atlas-line: color-mix(in srgb,var(--route-act-accent) 32%, transparent);
+  gap: 10px;
+  padding: 12px;
+}
+.companion-page .route-map-polished .act-atlas-header strong { font-size: 16px; }
+.companion-page .route-map-polished .act-atlas-header small { font-size: 11px; }
+.companion-page .route-map-polished .act-atlas-header-actions button { min-width: 0; min-height: 32px; }
+.companion-page .route-map-polished .act-atlas-header-actions .ui-icon { width: 15px; height: 15px; flex: 0 0 15px; }
+.companion-page .act-atlas-overview { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.companion-page .act-atlas-overview > div { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 8px 10px; border: 1px solid var(--atlas-line); border-radius: 8px; background: rgba(0,0,0,.15); }
+.companion-page .act-atlas-overview small { color: var(--atlas-muted); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+.companion-page .act-atlas-overview strong { color: var(--atlas-gold); font-size: 17px; font-variant-numeric: tabular-nums; }
+.companion-page .act-atlas-overview .has-unclaimed { border-color: #efbd7866; }
+.companion-page .act-atlas-overview .has-unclaimed strong { color: #efbd78; }
+.companion-page .route-map-polished .act-atlas-location-strip > span { background: rgba(8,13,16,.68); }
+.companion-page .route-map-polished .act-atlas-location-strip strong { font-size: 12px; }
+.companion-page .route-map-polished .act-atlas-edge { stroke-width: 2.6px; }
+.companion-page .route-map-polished .act-atlas-edge.is-recommended { stroke-width: 4px; }
+.companion-page .route-map-polished .act-atlas-node-core { display: grid; place-items: center; }
+.companion-page .route-map-polished .act-atlas-node-core > .ui-icon { width: 15px; height: 15px; }
+.companion-page .route-map-polished .act-atlas-node:is(.status-visited,.status-completed):not(.is-next):not(.is-live) .act-atlas-node-ring {
+  filter: none; border-color: #8bc6a5;
+  background: radial-gradient(circle at 35% 30%,#47785f,#1e4a39 55%,#0b1715 80%);
+  box-shadow: 0 0 0 3px #090e10,0 0 0 4px #80ab90aa,0 2px 9px #000b;
+}
+.companion-page .route-map-polished .act-atlas-node:is(.status-visited,.status-completed):not(.is-live):not(.is-next) .act-atlas-node-core { color: #c9efda; text-shadow: none; }
+.companion-page .route-map-polished .act-atlas-node.status-missed:not(.is-live):not(.is-next) .act-atlas-node-ring { border-color: #e3a59a; background: radial-gradient(circle,#8b5147,#352021 65%,#131013); }
+.companion-page .route-map-polished .act-atlas-node.is-next:not(.is-live) .act-atlas-node-ring { filter: none; background: radial-gradient(circle,#a57a38,#5f391b 58%,#17130c 82%); }
+.companion-page .route-map-polished .act-atlas-node.is-next .act-atlas-node-core { color: #ffe8ac; text-shadow: none; }
+.companion-page .route-map-polished .act-atlas-node.is-live .act-atlas-node-ring { filter: none; background: radial-gradient(circle,#4b9565,#1e5938 60%,#0b1c16 82%); }
+.companion-page .route-map-polished .act-atlas-node.is-live .act-atlas-node-core { color: #e2ffdf; text-shadow: none; }
+.companion-page .route-map-polished .act-atlas-node.is-selected .act-atlas-node-ring::after { border-color: #fff1d2; border-style: dashed; box-shadow: none; }
+.companion-page .route-map-polished .act-atlas-node:focus-visible { outline: 2px solid #fff1d2; outline-offset: 3px; }
+.companion-page .route-map-polished .act-atlas-node.is-filtered:not(.is-live):not(.is-selected):not(:focus-visible):not(:hover) { opacity: .38; }
+.companion-page .route-map-polished .act-atlas-node:is(.is-selected,:focus-visible,:hover) { opacity: 1; }
+.companion-page .route-map-polished .act-atlas-node.has-unclaimed .act-atlas-bonus { color: #ffe0aa; border-color: #efbd78; background: #422817; box-shadow: 0 0 8px #f4b65b66; }
+.companion-page .route-map-polished .act-atlas-bonus.is-collected { background: #16392b; }
+.companion-page .route-map-polished .act-atlas-bonus { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.companion-page .route-map-polished .act-atlas-info { border-radius: 12px; }
+.companion-page .route-map-polished .act-atlas-info-top { padding: 13px; }
+.companion-page .route-map-polished .act-atlas-info-top h3 { font-family: inherit; font-size: 21px; font-weight: 800; line-height: 1.2; color: var(--atlas-gold); }
+.companion-page .route-map-polished .act-atlas-info-top > small { color: var(--atlas-muted); }
+.companion-page .route-map-polished .act-atlas-info-tags > span { display: inline-flex; gap: 4px; align-items: center; white-space: normal; overflow-wrap: anywhere; }
+.companion-page .route-map-polished .act-atlas-info-tags :is(.status-visited,.status-completed) { color: #9bcea8; border-color: #9bcea855; }
+.companion-page .route-map-polished .act-atlas-info-tags .status-missed { color: #e3a59a; border-color: #e3a59a55; }
+.companion-page .route-map-polished .act-atlas-info-tags .is-unclaimed { color: #efbd78; border-color: #efbd7866; }
+.companion-page .route-map-polished .act-atlas-info-tags .ui-icon { width: 12px; height: 12px; flex: 0 0 12px; }
+.companion-page .route-map-polished .act-atlas-info-scroll { padding: 10px; gap: 8px; }
+.companion-page .route-map-polished .act-atlas-info-section { --section-accent: var(--atlas-gold); border-left-color: var(--section-accent); padding: 10px; }
+.companion-page .route-map-polished .act-atlas-info-section.is-important { --section-accent: #c9b4e3; }
+.companion-page .route-map-polished .act-atlas-info-section.is-skip { --section-accent: #e3a59a; }
+.companion-page .route-map-polished .act-atlas-info-section.is-speedrun { --section-accent: #e2b17a; }
+.companion-page .route-map-polished .act-atlas-info-section.is-boss { --section-accent: #e3a59a; }
+.companion-page .route-map-polished .act-atlas-info-section h4 { display: flex; align-items: center; gap: 5px; color: var(--section-accent); font-size: 11px; letter-spacing: .045em; }
+.companion-page .route-map-polished .act-atlas-info-section h4 > span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.companion-page .route-map-polished .act-atlas-info-section .ui-icon { width: 14px; height: 14px; flex: 0 0 14px; color: var(--section-accent); }
+.companion-page .route-map-polished .act-atlas-info-section:not([class*=" is-"]) ul { padding: 0; list-style: none; }
+.companion-page .route-map-polished .act-atlas-info-section:not([class*=" is-"]) li { display: flex; align-items: flex-start; gap: 6px; }
+.companion-page .route-map-polished .act-atlas-info-section:not([class*=" is-"]) li > .ui-icon { margin-top: 2px; }
+.companion-page .route-map-polished .act-atlas-info-section li { font-size: 12px; line-height: 1.5; }
+.companion-page .route-map-polished .act-atlas-info-section li::marker { color: var(--section-accent); }
+.companion-page .route-map-polished .act-atlas-next-box small { display: flex; align-items: center; gap: 5px; color: #9fc9e3; }
+.companion-page .route-map-polished .act-atlas-next-box .ui-icon { width: 14px; height: 14px; }
+.companion-page .route-map-polished .act-atlas-info .route-card-bonus-list li { position: relative; grid-template-columns: auto minmax(0,1fr); gap: 4px 7px; padding: 7px; }
+.companion-page .route-map-polished .act-atlas-info .route-card-bonus-copy :is(strong,small) { white-space: normal; overflow: visible; text-overflow: initial; overflow-wrap: anywhere; }
+.companion-page .route-map-polished .act-atlas-info .route-card-bonus-state { grid-column: 2; justify-self: start; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.companion-page .route-map-polished .act-atlas-legend { gap: 7px 12px; font-size: 11px; }
+.companion-page .route-map-polished .act-atlas-legend i.is-selected { background: transparent; border: 1px dashed #fff1d2; }
+.companion-page .route-map-polished .act-atlas-legend i.is-visited { border-color: #8bc6a5; background: #47785f; }
+.companion-page .route-map-polished .act-atlas-legend i.is-missed { border-color: #e3a59a; background: #8b5147; }
+.companion-page .route-map-polished .act-atlas-legend > .is-unclaimed .ui-icon { color: #efbd78; }
+.companion-page .route-map-polished .act-atlas-legend > .is-collected .ui-icon { color: #9bcea8; }
+.companion-page .route-map-polished .act-atlas-legend .ui-icon { width: 13px; height: 13px; }
+.companion-page .route-map-polished :is(.route-bonus-event-glow,.act-atlas-bonus-pulse) { display: none; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .companion-page .route-map-polished:is([data-route-fx="subtle"],[data-route-fx="normal"],[data-route-fx="rich"]) :is(.route-bonus-event-glow,.act-atlas-bonus-pulse) {
+    display: block; --event-color: #fbd38a; --event-fill: rgba(255,187,74,.15);
+    box-shadow: inset 0 0 0 2px var(--event-color), inset 0 0 18px var(--event-fill);
+    background: linear-gradient(110deg,var(--event-fill),transparent 75%); animation: poe2-overlay-event-glow 2300ms ease-out both;
+  }
+}
+.companion-page .route-map-polished[data-route-fx="off"] :is(.act-atlas-edge.is-recommended,.act-atlas-node.is-live .act-atlas-node-ring) { animation: none !important; }
+@container route-list (max-width: 720px) {
+  .companion-page .route-map-polished .act-atlas-layout { display: flex; flex-direction: column; align-items: stretch; }
+  .companion-page .route-map-polished .act-atlas-info { width: 100%; height: auto; min-height: 0; max-height: 540px; }
+  .companion-page .route-map-polished .act-atlas-info-scroll { min-height: 180px; }
+}
+@container route-list (max-width: 430px) {
+  .companion-page .route-map-polished .act-atlas-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .companion-page .route-map-polished .act-atlas-overview > div:last-child { grid-column: 1 / -1; }
+  .companion-page .route-map-polished .act-atlas-location-strip { grid-template-columns: minmax(0,1fr); }
+  .companion-page .route-map-polished .act-atlas-header { flex-wrap: wrap; }
+}
+
+/* Distinguish the live act from the act being inspected. */
+.companion-page .route-polish-layout.route-map-polished .companion-tab-row button.is-current-act:not([aria-pressed="true"]) {
+  border-color: #9bcea888 !important; background: var(--companion-surface-soft) !important; box-shadow: none !important;
+}
+.companion-page .route-polish-layout.route-map-polished .companion-tab-row button.is-current-act .route-act-button-label::before {
+  content: ""; display: inline-block; vertical-align: middle; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #9bcea8;
+}

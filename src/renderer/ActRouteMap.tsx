@@ -1,10 +1,11 @@
 import type { GameNamesLanguage } from '../shared/types';
 import { resolveGameNamesLanguage } from '../shared/game-names-language';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getGuideView } from '../i18n/data';
 import type { AppLanguage, GuideEntry } from '../shared/types';
 import { RouteCardBonusPanel, type RouteCardBonusModel } from './RouteCardBonuses';
-import { UiIcon } from './UiIcon';
+import { UiIcon, type UiIconName } from './UiIcon';
+import { getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from './route-list-polish';
 import { INTERLUDE_CHAPTERS, type InterludeChapterId } from './interlude-atlas-data';
 import { buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from './act-route-direction';
 
@@ -29,6 +30,8 @@ interface ActRouteMapProps {
   canLocateCurrent: boolean;
   onLocateCurrent: () => void;
   onShowList: () => void;
+  visitedIds?: ReadonlySet<string>;
+  bonusPulse?: { token: number; ids: readonly string[] };
 }
 
 /* Hand-authored positions form a ROUTE DIAGRAM, not the geographic map of PoE 2.
@@ -136,7 +139,7 @@ function getMapGuideList(guide: GuideEntry, language: AppLanguage, key: string, 
   return Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string') : [];
 }
 
-export function ActRouteMap({ language, names, act, interludeChapter, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList }: ActRouteMapProps) {
+export function ActRouteMap({ language, names, act, interludeChapter, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList, visitedIds, bonusPulse }: ActRouteMapProps) {
   const nameLanguage = resolveGameNamesLanguage(language, names);
   const chapter = act === 5 && interludeChapter ? INTERLUDE_CHAPTERS.find((entry) => entry.id === interludeChapter) : undefined;
   const mapPositions = chapter ? chapter.positions : act >= 5 ? {} : act === 4 ? ACT_FOUR_POSITIONS : act === 3 ? ACT_THREE_POSITIONS : act === 2 ? ACT_TWO_POSITIONS : ACT_ONE_POSITIONS;
@@ -146,6 +149,7 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
   const liveId = activeZone?.entry.guide.id ?? null;
   const [selectedId, setSelectedId] = useState<string | null>(liveId);
   const [userSelected, setUserSelected] = useState(false);
+  const infoScrollRef = useRef<HTMLDivElement>(null);
 
   // Follow live position until the user chooses another location manually.
   useEffect(() => {
@@ -155,7 +159,15 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
   const byId = useMemo(() => new Map(zones.map((zone) => [zone.entry.guide.id, zone])), [zones]);
   const byName = useMemo(() => new Map(zones.map((zone) => [normalizedName(zone.entry.guide.zone_ru), zone])), [zones]);
   const selected = (selectedId ? byId.get(selectedId) : undefined) ?? activeZone ?? zones[0] ?? null;
+  const selectedZoneId = selected?.entry.guide.id;
+  useEffect(() => { if (infoScrollRef.current) infoScrollRef.current.scrollTop = 0; }, [selectedZoneId]);
   const matches = new Set(matchingIds);
+  const wasVisited = (zone: RouteMapZone) => visitedIds?.has(zone.entry.guide.id) ?? (zone.entry.status === 'visited' || zone.entry.status === 'completed');
+  const mappedZones = zones.filter((zone) => Boolean(mapPositions[zone.entry.guide.id]));
+  const visitedCount = mappedZones.filter(wasVisited).length;
+  const allBonuses = mappedZones.flatMap((zone) => zone.bonusRewards);
+  const doneBonuses = allBonuses.filter((bonus) => bonus.done).length;
+  const unclaimedCount = mappedZones.filter((zone) => hasUnclaimedVisitedBonus(wasVisited(zone), zone.entry.status, zone.bonusRewards)).length;
   const { originId, nextId, isPreview } = resolveRouteDirection(
     selected?.entry.guide ?? null, liveId, byName
   );
@@ -214,7 +226,7 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
     return edges;
   }, [act, zones, byId, byName]);
 
-  if (!zones.length) {
+  if (!mappedZones.length) {
     return (
       <section className="companion-block act-atlas-empty">
         <h3>{mapLabel(language, `Акт ${act} · подготовка 1.0`, `Act ${act} · 1.0 preview`)}</h3>
@@ -236,7 +248,13 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
   const speedLines = selected ? getMapGuideList(selected.entry.guide, language, 'overlay_speedrun', names) : [];
   const bossLines = selectedView?.bossTips ?? [];
   const selectedIsLive = Boolean(selected && selected.entry.guide.id === liveId);
-  const selectedIsNext = Boolean(selected && selected.entry.guide.id === nextId);
+  const selectedHasUnclaimed = Boolean(selected && hasUnclaimedVisitedBonus(wasVisited(selected), selected.entry.status, selected.bonusRewards));
+  const sections: { key: string; icon: UiIconName; title: string; lines: string[] }[] = [
+    { key: 'important', icon: 'alert-triangle', title: mapLabel(language, 'Важно', 'Important'), lines: importantLines },
+    { key: 'speedrun', icon: 'zap', title: mapLabel(language, 'Спидран', 'Speedrun'), lines: speedLines },
+    { key: 'skip', icon: 'skip-forward', title: mapLabel(language, 'Пропустить', 'Skip'), lines: skipLines },
+    { key: 'boss', icon: 'swords', title: mapLabel(language, 'Советы по боссу', 'Boss tips'), lines: bossLines }
+  ];
 
   return (
     <section className={`companion-block act-atlas ${chapter ? `is-interlude is-interlude-${interludeChapter ?? 'khari'}` : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={chapter ? mapLabel(language, `Схема Интерлюдии «${chapter.titleRu}»`, `Interlude route diagram: ${chapter.titleEn}`) : mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
@@ -253,6 +271,11 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
             <UiIcon name="menu" /> {mapLabel(language, 'Список', 'List')}
           </button>
         </div>
+      </div>
+      <div className="act-atlas-overview">
+        <div><small>{mapLabel(language, 'Посещено зон', 'Zones visited')}</small><strong>{visitedCount} / {mappedZones.length}</strong></div>
+        <div><small>{mapLabel(language, 'Бонусы получены', 'Bonuses claimed')}</small><strong>{doneBonuses} / {allBonuses.length}</strong></div>
+        <div className={unclaimedCount ? 'has-unclaimed' : undefined}><small>{mapLabel(language, 'Зон с неполученными бонусами после посещения', 'Visited zones with unclaimed bonuses')}</small><strong>{unclaimedCount}</strong></div>
       </div>
       <div className="act-atlas-layout">
         <div className="act-atlas-map-column">
@@ -288,6 +311,9 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
               const isMatch = matches.has(id);
               const bonusCount = zone.bonusRewards.length;
               const bonusDone = bonusCount > 0 && zone.bonusRewards.every((bonus) => bonus.done);
+              const collectedCount = zone.bonusRewards.filter((bonus) => bonus.done).length;
+              const hasUnclaimed = hasUnclaimedVisitedBonus(wasVisited(zone), zone.entry.status, zone.bonusRewards);
+              const pulseBonus = bonusPulse && zone.bonusRewards.some((bonus) => bonus.done && bonusPulse.ids.includes(bonus.id));
               const edgeClasses = [
                 point[0] > 70 && 'edge-right',
                 point[0] < 27 && 'edge-left',
@@ -304,19 +330,21 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
                     'act-atlas-node',
                     `status-${zone.entry.status}`,
                     isCurrent && 'is-live',
+                    hasUnclaimed && 'has-unclaimed',
                     isNext && 'is-next',
                     isSelected && 'is-selected',
                     !isMatch && 'is-filtered',
                     edgeClasses
                   ].filter(Boolean).join(' ')}
                   aria-pressed={isSelected}
-                  aria-label={`${zone.routeCardTitle}${isCurrent ? mapLabel(language, ', текущая зона', ', current zone') : ''}${isNext ? mapLabel(language, ', следующая по гайду', ', next in guide') : ''}${bonusCount ? mapLabel(language, `, бонусов: ${bonusCount}`, `, bonuses: ${bonusCount}`) : ''}`}
+                  aria-label={`${zone.routeCardTitle}${isCurrent ? mapLabel(language, ', текущая зона', ', current zone') : ''}${isNext ? mapLabel(language, ', следующая по гайду', ', next in guide') : ''} · ${getRouteListStatusLabel(zone.entry.status, language)}${bonusCount ? mapLabel(language, `, бонусы: ${collectedCount} из ${bonusCount}`, `, bonuses: ${collectedCount} of ${bonusCount}`) : ''}`}
                   onClick={() => { setSelectedId(id); setUserSelected(true); }}
                 >
-                  <span className="act-atlas-node-ring"><span className="act-atlas-node-core">{zone.entry.guide.id.includes('encampment') || zone.entry.guide.id.includes('village') ? '⌂' : isCurrent ? '◆' : '✦'}</span></span>
+                  <span className="act-atlas-node-ring"><span className="act-atlas-node-core">{isCurrent ? <UiIcon name="compass" /> : isNext ? <UiIcon name="arrow-right" /> : zone.entry.status === 'completed' ? <UiIcon name="check" /> : zone.entry.status === 'visited' ? <UiIcon name="circle" /> : zone.entry.status === 'missed' ? <UiIcon name="alert-triangle" /> : '✦'}</span></span>
                   {bonusCount > 0 && (
                     <span className={`act-atlas-bonus${bonusDone ? ' is-collected' : ''}`} aria-hidden="true">
-                      <UiIcon name={bonusDone ? 'check' : 'diamond'} />{bonusCount > 1 ? bonusCount : ''}
+                      <UiIcon name={bonusDone ? 'check' : hasUnclaimed ? 'alert-triangle' : 'diamond'} />{bonusCount > 1 ? `${collectedCount}/${bonusCount}` : ''}
+                      {pulseBonus && <span key={bonusPulse?.token} className="act-atlas-bonus-pulse" />}
                     </span>
                   )}
                   <span className="act-atlas-node-caption">{zone.routeCardTitle}</span>
@@ -334,34 +362,22 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
               <div className="act-atlas-info-tags">
                 <span>{mapLabel(language, 'Рек.', 'Rec.')} {selected.recommendedLevelLabel}</span>
                 {selectedIsLive && <span className="is-live">{mapLabel(language, 'Вы здесь', 'You are here')}</span>}
-                {selectedIsNext && <span className="is-next">{mapLabel(language, 'Следующая', 'Next')}</span>}
-                {!selectedIsLive && !selectedIsNext && selected.entry.status === 'visited' && <span>{mapLabel(language, 'Посещена', 'Visited')}</span>}
+                {!selectedIsLive && <span className={`status-${selected.entry.status}`}>{getRouteListStatusLabel(selected.entry.status, language)}</span>}
+                {selectedHasUnclaimed && <span className="is-unclaimed"><UiIcon name="alert-triangle" />{mapLabel(language, 'Есть неполученный бонус', 'Unclaimed bonus')}</span>}
               </div>
             </header>
-            <div className="act-atlas-info-scroll">
+            <div className="act-atlas-info-scroll" ref={infoScrollRef}>
               {goalLines.length > 0 && <div className="act-atlas-info-section">
-                <h4>{mapLabel(language, 'Что делать', 'Objectives')}</h4>
-                <ul>{goalLines.map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ul>
+                <h4><UiIcon name="compass" />{mapLabel(language, 'Что делать', 'Objectives')}<span>{goalLines.length}</span></h4>
+                <ul>{goalLines.map((line, i) => <li key={`${i}-${line}`}><UiIcon name={getRouteListTaskIcon(selectedView.checklist?.[i]?.type)} /><span>{line}</span></li>)}</ul>
               </div>}
-              <RouteCardBonusPanel bonuses={selected.bonusRewards} language={language} />
-              {importantLines.length > 0 && <div className="act-atlas-info-section is-important">
-                <h4>{mapLabel(language, 'Важно', 'Important')}</h4>
-                <ul>{importantLines.map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ul>
-              </div>}
-              {skipLines.length > 0 && <div className="act-atlas-info-section is-skip">
-                <h4>{mapLabel(language, 'Пропустить', 'Skip')}</h4>
-                <ul>{skipLines.map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ul>
-              </div>}
-              {speedLines.length > 0 && <div className="act-atlas-info-section">
-                <h4>{mapLabel(language, 'Спидран', 'Speedrun')}</h4>
-                <ul>{speedLines.map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ul>
-              </div>}
-              {bossLines.length > 0 && <div className="act-atlas-info-section">
-                <h4>{mapLabel(language, 'Советы по боссу', 'Boss tips')}</h4>
-                <ul>{bossLines.map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ul>
-              </div>}
+              <RouteCardBonusPanel bonuses={selected.bonusRewards} language={language} pulse={bonusPulse} />
+              {sections.filter((section) => section.lines.length > 0).map((section) => <div key={section.key} className={`act-atlas-info-section is-${section.key}`}>
+                <h4><UiIcon name={section.icon} />{section.title}<span>{section.lines.length}</span></h4>
+                <ul>{section.lines.map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ul>
+              </div>)}
               <div className="act-atlas-next-box">
-                <small>{mapLabel(language, 'ДАЛЬШЕ ПО ГАЙДУ', 'NEXT IN GUIDE')}</small>
+                <small><UiIcon name="arrow-right" />{mapLabel(language, 'ДАЛЬШЕ ПО ГАЙДУ', 'NEXT IN GUIDE')}</small>
                 <strong>{selectedView.nextZoneName || '—'}</strong>
                 {byName.has(normalizedName(selected.entry.guide.next_zone_ru)) && (
                   <button type="button" className="button-secondary" onClick={() => {
@@ -382,9 +398,14 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
       <div className="act-atlas-legend">
         <span><i className="is-live" />{mapLabel(language, 'Текущая', 'Current')}</span>
         <span><i className="is-next" />{mapLabel(language, 'Следующая по гайду', 'Next in guide')}</span>
+        <span><i className="is-selected" />{mapLabel(language, 'Выбрана', 'Selected')}</span>
+        <span><i className="is-visited" />{mapLabel(language, 'Посещена / отмечена', 'Visited / marked')}</span>
+        <span><i className="is-missed" />{mapLabel(language, 'Нужно проверить', 'Needs review')}</span>
         <span><i className="is-regular" />{mapLabel(language, 'Локация', 'Zone')}</span>
         <span><UiIcon name="diamond" />{mapLabel(language, 'Постоянный бонус', 'Permanent bonus')}</span>
-        <span>{mapLabel(language, 'Клик по точке — подробности справа', 'Click a node for details')}</span>
+        <span className="is-unclaimed"><UiIcon name="alert-triangle" />{mapLabel(language, 'Бонус не взят после посещения', 'Unclaimed after visit')}</span>
+        <span className="is-collected"><UiIcon name="check" />{mapLabel(language, 'Бонусы получены', 'Bonuses claimed')}</span>
+        <span>{mapLabel(language, 'Клик по точке — подробности', 'Click a node for details')}</span>
       </div>
     </section>
   );

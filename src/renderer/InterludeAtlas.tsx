@@ -56,6 +56,7 @@ export function InterludeAtlas({ language, names, zones, currentGuideId, visited
         zones={chapterZones}
         currentGuideId={currentChapter?.id === chapter.id ? currentGuideId : null}
         matchingIds={matchingIds.filter((id) => chapter.zoneIds.includes(id))}
+        visitedIds={visitedSet}
         canLocateCurrent={canLocateCurrent}
         onLocateCurrent={onLocateCurrent}
         onShowList={onShowList}

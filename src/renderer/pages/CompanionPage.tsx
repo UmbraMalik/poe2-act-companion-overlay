@@ -1052,8 +1052,8 @@ export function CompanionPage() {
   const routeVisitedIds = useMemo(() => new Set(snapshot?.config.visitedZones.map((entry) => entry.zoneId) ?? []), [snapshot?.config.visitedZones]);
   const canUseRouteMap = typeof selectedRouteAct === 'number' && selectedRouteAct >= 1 && selectedRouteAct <= getCampaignActCount(campaignProfile);
   const useRouteMap = routeViewMode === 'map' && canUseRouteMap && !globalRouteSearch;
-  const routeListActive = activeTab === 'route' && !useRouteMap;
-  const routeFeedback = useOverlayEventFeedback(snapshot, ROUTE_FEEDBACK_INPUT, !routeListActive || !window.poe2Overlay);
+  const routeTabActive = activeTab === 'route';
+  const routeFeedback = useOverlayEventFeedback(snapshot, ROUTE_FEEDBACK_INPUT, !routeTabActive || !window.poe2Overlay);
   const reminderFlasks = useMemo(
     () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'flasks' || entry.type === 'vendor_power_spike') ?? [],
     [snapshot?.vendorCheckpoints]
@@ -1403,8 +1403,8 @@ export function CompanionPage() {
   ) : null;
 
   const routeTab = activeTab === 'route' ? (
-    <div className={`companion-tab-layout route-polish-layout ${useRouteMap ? 'is-map-view' : 'is-list-view route-list-polished'}`}
-      data-route-fx={!useRouteMap && config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} data-route-act={!useRouteMap ? actColor(selectedRouteAct) : undefined}>
+    <div className={`companion-tab-layout route-polish-layout ${useRouteMap ? 'is-map-view route-map-polished' : 'is-list-view route-list-polished'}`}
+      data-route-fx={config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} data-route-act={actColor(selectedRouteAct)}>
       <section className="companion-block companion-route-toolbar">
         <div className="route-toolbar-acts">
           <div className="route-toolbar-heading">
@@ -1428,14 +1428,14 @@ export function CompanionPage() {
                 className={actButtonClassName}
                 aria-current={isCurrentAct ? 'location' : undefined}
                 aria-pressed={isSelectedAct}
-                data-route-act={!useRouteMap ? actColor(entry.act) : undefined}
-                title={!useRouteMap && progress?.total ? `${entry.label} · ${progress.currentCount}/${progress.total}` : undefined}
+                data-route-act={actColor(entry.act)}
+                title={progress?.total ? `${entry.label} · ${progress.currentCount}/${progress.total}` : undefined}
                 onClick={() => {
                   setRouteFilterMode('all'); setSelectedAct(entry.act); setMapLocateRequest(0);
                 }}
               >
-                {!useRouteMap ? <><span className="route-act-button-label">{entry.label}</span>
-                  <span className="route-act-mini" aria-hidden="true"><i style={{ width: `${progress?.percent ?? 0}%` }} /></span></> : entry.label}
+                <span className="route-act-button-label">{entry.label}</span>
+                  <span className="route-act-mini" aria-hidden="true"><i style={{ width: `${progress?.percent ?? 0}%` }} /></span>
               </button>
             );
           })}
@@ -1472,7 +1472,7 @@ export function CompanionPage() {
         <button type="button" className={useRouteMap ? 'button-primary' : 'button-secondary'} aria-pressed={useRouteMap} onClick={() => setRouteViewMode('map')} disabled={!canUseRouteMap || globalRouteSearch} title={!canUseRouteMap ? (language === 'ru' ? 'Карта недоступна для этого этапа' : 'Map is unavailable for this stage') : globalRouteSearch ? (language === 'ru' ? 'Очистите поиск по всей кампании' : 'Clear campaign-wide search') : undefined}>
           <UiIcon name="map" /> {language === 'ru' ? 'Карта' : 'Map'}
         </button>
-        {!canUseRouteMap && <small className="route-map-unavailable">{language === 'ru' ? 'Карта: Акты 1–4 и Интерлюдии' : 'Map: Acts 1–4 and Interludes'}</small>}
+        {!canUseRouteMap && <small className="route-map-unavailable">{language === 'ru' ? 'Карта недоступна для этого этапа' : 'Map unavailable for this stage'}</small>}
         {globalRouteSearch && <small className="route-map-unavailable">{language === 'ru' ? 'Для карты очистите поиск' : 'Clear search to view the map'}</small>}
       </div>
 
@@ -1507,6 +1507,8 @@ export function CompanionPage() {
           canLocateCurrent={canLocateCurrentMap}
           onLocateCurrent={locateCurrentMapZone}
           onShowList={() => setRouteViewMode('list')}
+          visitedIds={routeVisitedIds}
+          bonusPulse={routeFeedback.bonus > 0 ? { token: routeFeedback.bonus, ids: routeFeedback.bonusIds } : undefined}
         />
       ) : (<>
       <section className="companion-block route-progress-rail-card" aria-label={t('companion.routeProgressTitle')}>
