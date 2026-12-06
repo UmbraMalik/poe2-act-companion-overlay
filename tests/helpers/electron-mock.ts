@@ -24,6 +24,7 @@ class MockBrowserWindow {
   webContents = {
     send: noop,
     isDestroyed: () => false,
+    isLoading: () => false,
     mainFrame: { url: 'http://localhost:5173/overlay.html' },
     on: noop,
     once: noop,
@@ -35,14 +36,24 @@ class MockBrowserWindow {
   private bounds = { x: 0, y: 0, width: 500, height: 500 };
   private minimumSize: [number, number] = [0, 0];
 
-  constructor(options?: { width?: number; height?: number; minWidth?: number; minHeight?: number }) {
+  private readyToShowHandler: (() => void) | undefined;
+
+  constructor(readonly constructorOptions?: { width?: number; height?: number; minWidth?: number; minHeight?: number; focusable?: boolean; modal?: boolean; parent?: unknown }) {
+    const options = constructorOptions;
     this.bounds.width = options?.width ?? this.bounds.width;
     this.bounds.height = options?.height ?? this.bounds.height;
     this.minimumSize = [options?.minWidth ?? 0, options?.minHeight ?? 0];
   }
 
   on(): void {}
-  once(): void {}
+  once(event?: string, handler?: () => void): void {
+    if (event === 'ready-to-show') this.readyToShowHandler = handler;
+  }
+  emitMockReadyToShow(): void {
+    const handler = this.readyToShowHandler;
+    this.readyToShowHandler = undefined;
+    handler?.();
+  }
   show(): void {
     this.visible = true;
   }
@@ -60,6 +71,7 @@ class MockBrowserWindow {
     return this.visible;
   }
   setAlwaysOnTop(): void {}
+  moveTop(): void {}
   setMenuBarVisibility(): void {}
   removeMenu(): void {}
   setOpacity(): void {}

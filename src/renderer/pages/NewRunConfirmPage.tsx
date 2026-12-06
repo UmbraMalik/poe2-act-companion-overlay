@@ -8,7 +8,6 @@ export function NewRunConfirmPage() {
   const [details, setDetails] = useState<NewRunConfirmationDetails | null>(null);
   const [busy, setBusy] = useState(false);
   const submitted = useRef(false);
-  const stay = useRef<HTMLButtonElement>(null);
   const ru = details?.language !== 'en';
   const text = (r: string, e: string) => ru ? r : e;
   const answer = (accept: boolean) => {
@@ -37,7 +36,6 @@ export function NewRunConfirmPage() {
   useEffect(() => {
     document.documentElement.lang = details?.language ?? 'ru';
     document.title = ru ? 'Новый забег' : 'New run';
-    stay.current?.focus();
   }, [details, ru]);
 
   return <main className={`close-confirm-page new-run-confirm-page ${getAppThemeClassName(details?.theme)}`}>
@@ -60,7 +58,7 @@ export function NewRunConfirmPage() {
         <p className="close-confirm-note" id="new-run-note">{text('Если ты вернулся на прежнем персонаже, продолжи текущий забег. Без подтверждения сброса не будет.', 'If you returned on the same character, keep the current run. Nothing is reset without confirmation.')}</p>
       </div>
       <div className="button-row close-confirm-actions no-drag">
-        <button ref={stay} className="button-secondary" type="button" disabled={busy} onClick={() => answer(false)}>{text('Продолжить текущий', 'Keep current run')}</button>
+        <button className="button-secondary" type="button" disabled={busy} onClick={() => answer(false)}>{text('Продолжить текущий', 'Keep current run')}</button>
         <button className="button-primary" type="button" disabled={busy || !details} onClick={() => answer(true)}><UiIcon name="play"/>{text('Сохранить и начать новый', 'Save and start new')}</button>
       </div>
     </section>

@@ -233,3 +233,76 @@ test('custom dialog load failure keeps the previous run', async () => {
   assert.equal(app.config.runHistory.length, 0);
   assert.equal(app.config.currentLevel, 30);
 });
+
+
+for (const accept of [false, true]) {
+  test(`custom dialog ${accept ? 'accept' : 'continue'} never activates a window and restores visible HUD z-order`, async () => {
+    const { app } = setup();
+    const { BrowserWindow } = require('electron');
+    const { invokeIpcHandlerWithEvent, mockIpcEvent } = require('./helpers/electron-mock');
+    const overlay = new BrowserWindow();
+    overlay.showInactive();
+    app.overlayWindow = overlay;
+    const calls: string[] = [];
+    overlay.setAlwaysOnTop = (flag: boolean, level: string) => { calls.push(`top:${flag}:${level}`); };
+    overlay.moveTop = () => { calls.push('overlay.moveTop'); };
+    overlay.show = overlay.focus = overlay.showInactive = () => { calls.push('unexpected overlay activation/show'); };
+    app.showNewRunConfirmation = Object.getPrototypeOf(app).showNewRunConfirmation;
+    app.registerIpc();
+    feed(app, [LOGIN, GENERATE, RIVER_RU]);
+    const win = app.newRunConfirmWindow;
+    assert.equal(win.constructorOptions.focusable, false);
+    assert.equal(win.constructorOptions.modal, false);
+    assert.equal(win.constructorOptions.parent, undefined);
+    win.show = win.focus = () => { calls.push('unexpected dialog activation'); };
+    win.showInactive = () => { calls.push('dialog.showInactive'); };
+    win.moveTop = () => { calls.push('dialog.moveTop'); };
+    const destroy = win.destroy.bind(win);
+    win.destroy = () => { calls.push('dialog.destroy'); destroy(); };
+    win.emitMockReadyToShow();
+    assert.deepEqual(calls, ['dialog.showInactive', 'dialog.moveTop']);
+    await invokeIpcHandlerWithEvent('close-confirm:new-run-resolve', mockIpcEvent(win, 'new-run-confirm'), accept);
+    await settle();
+    assert.deepEqual(calls, ['dialog.showInactive', 'dialog.moveTop', 'dialog.destroy', 'top:true:screen-saver', 'overlay.moveTop']);
+    assert.equal(app.config.runHistory.length, accept ? 1 : 0);
+    assert.equal(app.config.currentLevel, accept ? 1 : 30);
+  });
+}
+
+test('custom dialog timeout or abort never resurrects a hidden overlay', async () => {
+  const { app } = setup();
+  const { BrowserWindow } = require('electron');
+  const overlay = new BrowserWindow();
+  app.overlayWindow = overlay;
+  const calls: string[] = [];
+  overlay.setAlwaysOnTop = overlay.moveTop = overlay.showInactive = overlay.show = overlay.focus = () => calls.push('unexpected');
+  app.showNewRunConfirmation = Object.getPrototypeOf(app).showNewRunConfirmation;
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  const win = app.newRunConfirmWindow;
+  win.emitMockReadyToShow();
+  app.cancelPendingNewRun();
+  await settle();
+  assert.deepEqual(calls, []);
+  assert.equal(overlay.isVisible(), false);
+  assert.equal(win.isDestroyed(), true);
+  assert.equal(app.config.runHistory.length, 0);
+});
+
+test('custom dialog cancelled before ready never shows or changes overlay z-order', async () => {
+  const { app } = setup();
+  const { BrowserWindow } = require('electron');
+  const overlay = new BrowserWindow();
+  overlay.showInactive();
+  app.overlayWindow = overlay;
+  const calls: string[] = [];
+  overlay.setAlwaysOnTop = overlay.moveTop = () => calls.push('unexpected HUD z-order');
+  app.showNewRunConfirmation = Object.getPrototypeOf(app).showNewRunConfirmation;
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  const win = app.newRunConfirmWindow;
+  win.showInactive = win.moveTop = () => calls.push('unexpected dialog show');
+  app.cancelPendingNewRun();
+  win.emitMockReadyToShow();
+  await settle();
+  assert.deepEqual(calls, []);
+  assert.equal(app.config.runHistory.length, 0);
+});
