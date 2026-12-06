@@ -46,3 +46,4 @@ Those used to exist as duplicate sources and made it too easy to edit a CSS file
 53. `53-companion-now-polish.css` — current run hub hierarchy, route segments, XP and shared event feedback.
 54. `54-companion-route-list-polish.css` — route list and atlas polish.
 55. `55-companion-bonuses-polish.css` — full-width bonus tracker, filters and reward states.
+56. `56-companion-reminders-polish.css` — progression roadmap, flask metrics, vendor milestones and power spike timeline.

@@ -50,3 +50,12 @@ test('no PB from wrong profile, same run, missing comparison, or uncompleted act
   assert.equal(getOverlayFeedbackEvents(frame({bestSplits:[split(2,500)]}),next).record,false);
   assert.equal(getOverlayFeedbackEvents(frame({timer:{...frame().timer,status:'paused'},bestSplits:[split(1,100),split(2,500)]}),next).record,false);
 });
+test('companion reached-only mode flashes crossed thresholds, never future or already reached ones', () => {
+  const reminders = [{id:'old',level:8},{id:'a',level:10},{id:'b',level:11},{id:'c',level:16}];
+  const old = frame({level:8, reminders, reminderTrigger:'reached'});
+  const next = frame({level:11, reminders, reminderTrigger:'reached'});
+  assert.deepEqual(getOverlayFeedbackEvents(old,next).reminders,['a','b']);
+  assert.deepEqual(getOverlayFeedbackEvents(next,next).reminders,[]);
+  assert.deepEqual(getOverlayFeedbackEvents(next,old).reminders,[]);
+  assert.deepEqual(getOverlayFeedbackEvents(frame({level:null,reminders,reminderTrigger:'reached'}),next).reminders,[]);
+});

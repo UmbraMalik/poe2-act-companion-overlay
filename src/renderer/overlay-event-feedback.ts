@@ -8,6 +8,7 @@ export interface OverlayFeedbackFrame {
   xpPenalty: boolean;
   level: number | null;
   reminders: ReadonlyArray<{ id: string; level: number }>;
+  reminderTrigger?: 'reached';
   history: SavedRunHistoryEntry[];
   bestSplits: RunTimerActSplit[];
 }
@@ -39,7 +40,9 @@ export function getOverlayFeedbackEvents(previous: OverlayFeedbackFrame | null, 
   const xp = next.xpPenalty && !previous.xpPenalty;
   const oldReminders = new Set(previous.reminders.map((entry) => entry.id));
   const reminders = next.level !== null && previous.level !== null && next.level > previous.level
-    ? next.reminders.filter((entry) => !oldReminders.has(entry.id) || entry.level === next.level).map((entry) => entry.id)
+    ? next.reminders.filter((entry) => next.reminderTrigger === 'reached'
+      ? entry.level > previous.level! && entry.level <= next.level!
+      : !oldReminders.has(entry.id) || entry.level === next.level).map((entry) => entry.id)
     : [];
 
   let record = false;

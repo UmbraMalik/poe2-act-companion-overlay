@@ -29,12 +29,9 @@ import {
   getActTimeRowsFromSplits,
   getCurrentActElapsedMsForAct,
   getCurrentRouteAct,
-  getDismissedReminderHistory,
   getLongestZones,
-  getNearestPowerSpike,
   getRouteActs,
   getSceneDisplayName,
-  getUpcomingVendorReminders,
   type ActTimeRow
 } from '../companion-helpers';
 import {
@@ -121,6 +118,7 @@ import { getNowRouteProgress } from '../current-run-hub-model';
 import { getRouteListNextIndex, getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from '../route-list-polish';
 import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
 import { CompanionBonuses } from '../CompanionBonuses';
+import { CompanionReminders } from '../CompanionReminders';
 
 const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
 
@@ -175,26 +173,6 @@ function formatActTimeStatus(status: ActTimeRow['status'], language: AppLanguage
   return status === 'finished'
     ? translate(language, 'companion.actStatusFinished')
     : translate(language, 'companion.actStatusCurrent');
-}
-
-function getReminderStateClass(level: number, currentLevel: number | null, isHighlighted = false): string {
-  if (isHighlighted) {
-    return 'is-current';
-  }
-
-  if (currentLevel === null) {
-    return 'is-upcoming';
-  }
-
-  if (level < currentLevel) {
-    return 'is-completed';
-  }
-
-  if (level === currentLevel) {
-    return 'is-current';
-  }
-
-  return 'is-upcoming';
 }
 
 function renderActTimeTable(rows: ActTimeRow[], emptyMessage: string, language: AppLanguage) {
@@ -535,140 +513,6 @@ function renderBestComparison(
   );
 }
 
-function renderCompactReminderList(
-  items: { id: string; level: number; title: string; items?: string[] }[],
-  language: AppLanguage,
-  currentLevel: number | null,
-  limit?: number,
-  highlightedId?: string | null
-) {
-  const visible = typeof limit === 'number' ? items.slice(0, limit) : items;
-
-  if (visible.length === 0) {
-    return <p className="helper-text">{translate(language, 'companion.remindersEmpty')}</p>;
-  }
-
-  return (
-    <ul className="reminder-list">
-      {visible.map((entry) => {
-        const isHighlighted = highlightedId === entry.id;
-        const stateClass = getReminderStateClass(entry.level, currentLevel, isHighlighted);
-
-        return (
-          <li key={entry.id} className={`reminder-item ${isHighlighted ? 'is-nearest' : ''} ${stateClass}`}>
-            <div className="reminder-line">
-              <span className="reminder-level">{translate(language, 'common.level')} {entry.level}</span>
-              <span className="reminder-title">{translateDataText(entry.title, language)}</span>
-              {isHighlighted && <span className="reminder-badge">{translate(language, 'overlay.currentBadge')}</span>}
-            </div>
-            {entry.items && entry.items.length > 0 && (
-              <ul className="reminder-sublist">
-                {entry.items.slice(0, 3).map((item) => (
-                  <li key={`${entry.id}-${item}`}>{translateDataText(item, language)}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function getUniqueReminderList(items: { id: string; level: number; title: string; items?: string[] }[]) {
-  const seen = new Set<string>();
-
-  return items.filter((entry) => {
-    const key = `${entry.level}:${entry.title.toLocaleLowerCase('ru')}`;
-    if (seen.has(key)) {
-      return false;
-    }
-
-    seen.add(key);
-    return true;
-  });
-}
-
-function renderVendorCheckpointGrid(
-  items: { id: string; level: number; title: string; items?: string[] }[],
-  language: AppLanguage,
-  currentLevel: number | null
-) {
-  if (items.length === 0) {
-    return <p className="helper-text">{translate(language, 'companion.remindersEmpty')}</p>;
-  }
-
-  return (
-    <div className="vendor-checkpoint-grid">
-      {items.map((entry) => {
-        const stateClass = getReminderStateClass(entry.level, currentLevel);
-
-        return (
-          <div key={entry.id} className={`vendor-checkpoint ${stateClass}`}>
-            <span>{translate(language, 'common.level')} {entry.level}</span>
-            <strong>{translateDataText(entry.title, language)}</strong>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function renderPowerSpikeTimeline(
-  items: { id: string; level: number; title: string; items?: string[] }[],
-  language: AppLanguage,
-  currentLevel: number | null,
-  highlightedId?: string | null
-) {
-  const visible = [...items].sort((left, right) => left.level - right.level);
-
-  if (visible.length === 0) {
-    return <p className="helper-text">{translate(language, 'companion.remindersEmpty')}</p>;
-  }
-
-  return (
-    <ol className="power-spike-timeline">
-      {visible.map((entry) => {
-        const isHighlighted = highlightedId === entry.id;
-        const isPast = currentLevel !== null && entry.level < currentLevel;
-        const isFuture = currentLevel !== null && entry.level > currentLevel;
-
-        return (
-          <li
-            key={entry.id}
-            className={[
-              'power-spike-timeline-item',
-              isHighlighted ? 'is-nearest' : '',
-              isPast ? 'is-past' : '',
-              isFuture ? 'is-future' : ''
-            ].filter(Boolean).join(' ')}
-          >
-            <div className="power-spike-timeline-node" aria-hidden="true">
-              <span className="power-spike-timeline-level">{entry.level}</span>
-            </div>
-            <div className="power-spike-timeline-card">
-              <div className="power-spike-timeline-header">
-                <span className="power-spike-timeline-label">
-                  {translate(language, 'common.level')} {entry.level}
-                </span>
-                {isHighlighted && <span className="reminder-badge">{translate(language, 'overlay.currentBadge')}</span>}
-              </div>
-              <strong>{translateDataText(entry.title, language)}</strong>
-              {entry.items && entry.items.length > 0 && (
-                <ul className="power-spike-timeline-list">
-                  {entry.items.slice(0, 3).map((item) => (
-                    <li key={`${entry.id}-${item}`}>{translateDataText(item, language)}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 function renderSummaryStat(label: string, value: string, hint?: string, className?: string) {
   return (
     <div className={`summary-stat ${className ?? ''}`.trim()}>
@@ -929,39 +773,6 @@ export function CompanionPage() {
       [guideId]: !current[guideId]
     }));
   }, []);
-  const nearestPowerSpike = useMemo(
-    () => snapshot
-      ? getNearestPowerSpike(
-        snapshot.powerSpikes,
-        snapshot.config.currentLevel,
-        99
-      )
-      : null,
-    [snapshot?.powerSpikes, snapshot?.config.currentLevel]
-  );
-  const visibleActiveLevelReminder = useMemo(
-    () => {
-      const activeLevelReminder = snapshot?.activeLevelReminder ?? null;
-      const currentLevel = snapshot?.config.currentLevel ?? null;
-      return activeLevelReminder && (currentLevel === null || activeLevelReminder.level >= currentLevel)
-        ? activeLevelReminder
-        : null;
-    },
-    [snapshot?.activeLevelReminder, snapshot?.config.currentLevel]
-  );
-  const upcomingVendorReminders = useMemo(
-    () => snapshot ? getUpcomingVendorReminders(snapshot.vendorCheckpoints, snapshot.config.currentLevel) : [],
-    [snapshot?.vendorCheckpoints, snapshot?.config.currentLevel]
-  );
-  const dismissedReminders = useMemo(
-    () => snapshot
-      ? getDismissedReminderHistory(
-        snapshot.vendorCheckpoints,
-        snapshot.config.levelRemindersState.dismissed
-      )
-      : [],
-    [snapshot?.vendorCheckpoints, snapshot?.config.levelRemindersState.dismissed]
-  );
   const longestZones = useMemo(
     () => getLongestZones(snapshot?.config.zoneTimeHistory ?? []),
     [snapshot?.config.zoneTimeHistory]
@@ -1003,26 +814,6 @@ export function CompanionPage() {
   const useRouteMap = routeViewMode === 'map' && canUseRouteMap && !globalRouteSearch;
   const routeTabActive = activeTab === 'route' || activeTab === 'bonuses';
   const routeFeedback = useOverlayEventFeedback(snapshot, ROUTE_FEEDBACK_INPUT, !routeTabActive || !window.poe2Overlay);
-  const reminderFlasks = useMemo(
-    () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'flasks' || entry.type === 'vendor_power_spike') ?? [],
-    [snapshot?.vendorCheckpoints]
-  );
-  const reminderBases = useMemo(
-    () => snapshot?.vendorCheckpoints.filter((entry) => entry.type === 'weapon_armor_bases' || entry.type === 'vendor_power_spike') ?? [],
-    [snapshot?.vendorCheckpoints]
-  );
-  const filteredPowerSpikes = useMemo(
-    () => snapshot?.powerSpikes ?? [],
-    [snapshot?.powerSpikes]
-  );
-  const nearestReminderItems = useMemo(
-    () => getUniqueReminderList([
-      ...(visibleActiveLevelReminder ? [visibleActiveLevelReminder] : []),
-      ...upcomingVendorReminders,
-      ...(nearestPowerSpike ? [nearestPowerSpike] : [])
-    ]).slice(0, 3),
-    [visibleActiveLevelReminder, upcomingVendorReminders, nearestPowerSpike]
-  );
   const bestSavedRun = useMemo(
     () => getBestSavedRun(runHistory, campaignProfile),
     [runHistory, campaignProfile]
@@ -1701,45 +1492,7 @@ export function CompanionPage() {
   ) : null;
 
   const remindersTab = activeTab === 'reminders' ? (
-    <div className="companion-tab-layout reminders-tab-layout">
-      <section className="companion-block reminders-next-card">
-        <div className="summary-section-heading">
-          <h3>{t('companion.nearest')}</h3>
-          {config.currentLevel !== null && <span>{t('common.level')} {config.currentLevel}</span>}
-        </div>
-        {renderCompactReminderList(nearestReminderItems, language, config.currentLevel, 3, visibleActiveLevelReminder?.id ?? nearestPowerSpike?.id ?? null)}
-      </section>
-
-      <div className="reminders-rework-grid">
-        <section className="companion-block vendor-roadmap-card">
-          <h3>{t('companion.vendorRoadmap')}</h3>
-          <div className="vendor-roadmap-section">
-            <div className="summary-section-heading">
-              <h4>{t('companion.flasks')}</h4>
-            </div>
-            {renderVendorCheckpointGrid(reminderFlasks, language, config.currentLevel)}
-          </div>
-          <div className="vendor-roadmap-section">
-            <div className="summary-section-heading">
-              <h4>{t('companion.gearBases')}</h4>
-            </div>
-            {renderVendorCheckpointGrid(reminderBases, language, config.currentLevel)}
-          </div>
-        </section>
-
-        <section className="companion-block reminders-power-roadmap-card">
-          <h3>{t('companion.powerSpikes')}</h3>
-          {renderPowerSpikeTimeline(filteredPowerSpikes, language, config.currentLevel, nearestPowerSpike?.id ?? null)}
-        </section>
-      </div>
-
-      {dismissedReminders.length > 0 && (
-        <section className="companion-block reminders-dismissed-card">
-          <h3>{t('companion.dismissedReminders')}</h3>
-          {renderCompactReminderList(dismissedReminders, language, config.currentLevel)}
-        </section>
-      )}
-    </div>
+    <CompanionReminders snapshot={snapshot} language={language} nowAct={nowAct} />
   ) : null;
 
   const bonusesTab = activeTab === 'bonuses' ? (

@@ -16,7 +16,7 @@ const EMPTY: FeedbackTokens = { bonus: 0, bonusIds: [], record: 0, xp: 0, remind
  * IPC or feedback on mount / preview / profile changes. */
 export function useOverlayEventFeedback(
   snapshot: OverlaySnapshot | null,
-  derived: { xpGapStatus: { penalty: boolean | null } | null; upcomingOverlayReminders: ReadonlyArray<{ id: string; level: number }> } | null,
+  derived: { xpGapStatus: { penalty: boolean | null } | null; upcomingOverlayReminders: ReadonlyArray<{ id: string; level: number }>; reminderTrigger?: 'reached' } | null,
   preview: boolean
 ): FeedbackTokens {
   const previous = useRef<OverlayFeedbackFrame | null>(null);
@@ -34,6 +34,7 @@ export function useOverlayEventFeedback(
         (getCampaignXpGap(config.currentLevel, snapshot.currentZone.areaLevel)?.excess ?? 0) > 0,
       level: config.currentLevel,
       reminders: derived.upcomingOverlayReminders,
+      reminderTrigger: derived.reminderTrigger,
       history: config.runHistory,
       bestSplits: config.bestRunsByProfile?.[config.campaignProfile]?.actSplits ?? []
     };
