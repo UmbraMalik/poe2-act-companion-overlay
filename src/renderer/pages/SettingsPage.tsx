@@ -1462,6 +1462,9 @@ export function SettingsPage() {
               { label: t('settings.totalTime'), value: formatDuration(displayElapsedMs) }
             ]}
           />
+          <p className="helper-text">{appLanguage === 'ru'
+            ? 'Текущий забег и его прогресс сохранятся в истории перед сбросом. Личные рекорды и предыдущие сохранения не удаляются.'
+            : 'The current run and its progress are saved to history before reset. Personal records and earlier saves are kept.'}</p>
           <div className="button-row">
             <button
               type="button"

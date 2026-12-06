@@ -10,6 +10,7 @@ import {
 } from 'electron';
 
 import { ConfigStore } from './services/config-store';
+import { showConfigRecoveryNotice, startApplicationSafely } from './config-recovery-ui';
 import { GuideService } from './services/guide-service';
 import { ZoneMatchExtractor } from './services/zone-match-extractor';
 import { LogWatcher } from './services/log-watcher';
@@ -427,6 +428,7 @@ export class PoeOverlayApp {
         this.performancePriorityTimers = [];
     }
     async bootstrap() {
+        await showConfigRecoveryNotice(this.configStore, this.getCurrentLanguage());
         this.overlayMode = this.getStartupOverlayMode();
         this.runtime.overlayMode = this.overlayMode;
         this.loadGuide();
@@ -614,7 +616,9 @@ export class PoeOverlayApp {
         });
     }
     resetLocalProgress(archivedRun?: SavedRunHistoryEntry): void {
-        this.config = this.configStore.resetProgress(archivedRun);
+        // Manual reset archives any existing progress in the same transaction.
+        const archive = archivedRun ?? this.buildSavedRunHistoryEntry(null, Date.now(), true) ?? undefined;
+        this.config = this.configStore.resetProgress(archive, Boolean(archivedRun));
         this.resetLocalProgressRuntime();
     }
     private resetLocalProgressRuntime(): void {
@@ -1095,7 +1099,7 @@ export class PoeOverlayApp {
         const entry = this.buildSavedRunHistoryEntry(label, Date.now(), true);
         if (!entry) return;
         this.config = this.configStore.update({
-            runHistory: [entry, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== entry.id)].slice(0, 20)
+            runHistory: [entry, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== entry.id)]
         });
         this.broadcastState();
     }
@@ -1106,14 +1110,6 @@ export class PoeOverlayApp {
             return;
         }
         const now = Date.now();
-        this.clearRunTimerStartTimer();
-        if (typeof entry.currentAct === 'number') {
-            this.runtime.lastGameplayAct = entry.currentAct;
-            this.currentZone = {
-                ...this.currentZone,
-                actHint: entry.currentAct
-            };
-        }
         this.config = this.configStore.update({
             ...(entry.progress ?? {}),
             campaignProfile: entry.campaignProfile,
@@ -1134,6 +1130,14 @@ export class PoeOverlayApp {
             townTimer: { ...DEFAULT_TOWN_TIMER },
             lastRunSummary: null
         });
+        this.clearRunTimerStartTimer();
+        if (typeof entry.currentAct === 'number') {
+            this.runtime.lastGameplayAct = entry.currentAct;
+            this.currentZone = {
+                ...this.currentZone,
+                actHint: entry.currentAct
+            };
+        }
         if (entry.progress) {
             this.checklistHistory.length = 0;
             this.processedCampaignRewardLogLineKeys.clear();
@@ -1288,8 +1292,5 @@ if (!singleInstance) {
     app.quit();
 }
 else {
-    app.whenReady().then(async () => {
-        const poeOverlayApp = new PoeOverlayApp();
-        await poeOverlayApp.bootstrap();
-    });
+    app.whenReady().then(() => startApplicationSafely(() => new PoeOverlayApp()));
 }

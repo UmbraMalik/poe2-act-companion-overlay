@@ -2,7 +2,10 @@ import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
 import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { isComparableBestRun } from '../../shared/run-completion';
 import { normalizeCampaignProfile } from '../../shared/campaign-profile';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { TextDecoder } from 'node:util';
+import { diagnosticWarn } from '../diagnostic-logger';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   CURRENT_CONFIG_SCHEMA_VERSION,
@@ -666,7 +669,6 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
     ? rawConfig.runHistory
         .map(normalizeSavedRunHistoryEntry)
         .filter((entry): entry is SavedRunHistoryEntry => entry !== null)
-        .slice(0, 20)
     : [...DEFAULT_CONFIG.runHistory]);
 
   return {
@@ -732,35 +734,139 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
   };
 }
 
+type ConfigCandidate =
+  | { kind: 'missing' }
+  | { kind: 'corrupt'; raw: Buffer }
+  | { kind: 'valid'; raw: Buffer; parsed: Partial<AppConfig> };
+
+// Only actual missing files and invalid contents are recoverable. Access errors,
+// sharing violations and other I/O failures must never be interpreted as an
+// empty profile and written back over the user's data.
+function readConfigCandidate(path: string): ConfigCandidate {
+  let raw: Buffer;
+  try {
+    raw = readFileSync(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { kind: 'missing' };
+    throw error;
+  }
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+  } catch (error) {
+    if (error instanceof TypeError) return { kind: 'corrupt', raw };
+    throw error;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    if (error instanceof SyntaxError) return { kind: 'corrupt', raw };
+    throw error;
+  }
+  if (!isRecord(parsed) || !Object.keys(DEFAULT_CONFIG).some(key => Object.prototype.hasOwnProperty.call(parsed, key))) {
+    return { kind: 'corrupt', raw };
+  }
+  if (typeof parsed.configSchemaVersion === 'number' && parsed.configSchemaVersion > CURRENT_CONFIG_SCHEMA_VERSION) {
+    throw new Error('Config was written by a newer application version. Refusing to overwrite it.');
+  }
+  return { kind: 'valid', raw, parsed: parsed as Partial<AppConfig> };
+}
+
+// Flush contents before atomic replacement. A fixed temp file is never read as
+// committed state; an interrupted write cannot become a valid saved run.
+function writeSyncedFile(path: string, raw: string | Buffer, flags: 'w' | 'wx'): void {
+  const fd = openSync(path, flags, 0o600);
+  try {
+    writeFileSync(fd, raw, 'utf8');
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function atomicWriteConfig(path: string, raw: string | Buffer): void {
+  const tempPath = `${path}.tmp`;
+  try {
+    writeSyncedFile(tempPath, raw, 'w');
+    renameSync(tempPath, path);
+  } catch (error) {
+    try { rmSync(tempPath, { force: true }); } catch { /* Preserve the original failure. */ }
+    throw error;
+  }
+  // On POSIX, also flush the directory entry where supported. The rename has
+  // already committed, so a directory-sync failure must not roll memory back.
+  // Windows does not support opening a directory this way in Node.
+  if (process.platform !== 'win32') {
+    try {
+      const fd = openSync(dirname(path), 'r');
+      try { fsyncSync(fd); } finally { closeSync(fd); }
+    } catch (error) {
+      diagnosticWarn('config-store', 'Directory sync unavailable after config replacement', { code: (error as NodeJS.ErrnoException).code });
+    }
+  }
+}
+
 export class ConfigStore {
   private readonly configPath: string;
+  private readonly backupPath: string;
   private config: AppConfig = { ...DEFAULT_CONFIG };
   private needsPersist = false;
+  // The exact bytes of the last committed, validated config. Never rotate a
+  // corrupt primary or a partially written candidate into the recovery file.
+  private lastCommittedJson: string | Buffer | null = null;
+  private recoveryStatus: 'restored' | 'defaults' | null = null;
 
   constructor(configPath: string) {
     this.configPath = configPath;
+    this.backupPath = `${configPath}.bak`;
+  }
+
+  getRecoveryStatus(): typeof this.recoveryStatus {
+    return this.recoveryStatus;
   }
 
   load(): AppConfig {
+    this.recoveryStatus = null;
     this.needsPersist = false;
-    try {
-      const raw = readFileSync(this.configPath, 'utf8');
-      const parsed = JSON.parse(raw) as Partial<AppConfig>;
-      this.config = normalizeAppConfig(parsed);
-      if (parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
+    this.lastCommittedJson = null;
+    const primary = readConfigCandidate(this.configPath);
+    if (primary.kind === 'valid') {
+      this.config = normalizeAppConfig(primary.parsed);
+      this.lastCommittedJson = primary.raw;
+      if (primary.parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
         try {
           this.save();
         } catch {
-          // Keep the migrated config in memory and retry even an unchanged update.
+          // Keep migrated data in memory and retry even an unchanged update.
           this.needsPersist = true;
         }
+      } else if (!existsSync(this.backupPath)) {
+        this.seedBackup(primary.raw);
       }
-    } catch {
-      this.backupCorruptConfig();
-      this.config = { ...DEFAULT_CONFIG };
-      this.save();
+      return this.get();
     }
 
+    const backup = readConfigCandidate(this.backupPath);
+    if (primary.kind === 'corrupt') this.preserveCorruptConfig(this.configPath, primary.raw);
+    if (backup.kind === 'corrupt') this.preserveCorruptConfig(this.backupPath, backup.raw);
+    if (backup.kind === 'valid') {
+      this.config = normalizeAppConfig(backup.parsed);
+      this.lastCommittedJson = backup.raw;
+      this.save();
+      this.recoveryStatus = 'restored';
+      diagnosticWarn('config-store', 'Recovered config from last known good backup');
+    } else {
+      // Preserve damaged files first. If preserving them fails, throw rather
+      // than overwriting the only remaining copy. A truly fresh install needs
+      // no recovery and starts with defaults as before.
+      this.config = normalizeAppConfig();
+      this.save();
+      if (primary.kind === 'corrupt' || backup.kind === 'corrupt') {
+        this.recoveryStatus = 'defaults';
+        diagnosticWarn('config-store', 'No valid config backup; preserved damaged files before initializing defaults');
+      }
+    }
     return this.get();
   }
 
@@ -911,21 +1017,20 @@ export class ConfigStore {
     });
   }
 
-  resetProgress(archivedRun?: SavedRunHistoryEntry): AppConfig {
+  resetProgress(archivedRun?: SavedRunHistoryEntry, newCharacter = Boolean(archivedRun)): AppConfig {
     const shouldClearPastLeagueStart =
       typeof this.config.runTimerSettings.leagueStartAt === 'number' &&
       this.config.runTimerSettings.leagueStartAt <= Date.now();
 
     return this.update({
       ignoreExistingLogOnNextStart: true,
-      currentLevel: archivedRun ? 1 : null,
+      currentLevel: newCharacter ? 1 : null,
       lastZoneName: null,
       zoneProgress: {},
       visitedZones: [],
       zoneTimeHistory: [],
-      bestRun: archivedRun ? this.config.bestRun : null,
-      bestRunsByProfile: archivedRun ? this.config.bestRunsByProfile : {},
-      ...(archivedRun ? { runHistory: [archivedRun, ...this.config.runHistory].slice(0, 20) } : {}),
+      // A campaign reset must not delete records or saved runs.
+      ...(archivedRun ? { runHistory: [archivedRun, ...this.config.runHistory.filter(entry => entry.id !== archivedRun.id)] } : {}),
       lastRunSummary: null,
       campaignBonusProgress: {},
       levelRemindersState: {
@@ -955,37 +1060,37 @@ export class ConfigStore {
   }
 
   private save(config: AppConfig = this.config): void {
-    const configDir = dirname(this.configPath);
-    const tempPath = `${this.configPath}.tmp`;
-    mkdirSync(configDir, { recursive: true });
+    mkdirSync(dirname(this.configPath), { recursive: true });
+    const raw = JSON.stringify(config, null, 2);
+    const previous = this.lastCommittedJson;
+    if (previous !== null) {
+      // Rotate the previous successful commit BEFORE replacing the primary.
+      // Failure to update the backup aborts the transaction, leaving both the
+      // in-memory config and primary untouched.
+      atomicWriteConfig(this.backupPath, previous);
+    }
+    atomicWriteConfig(this.configPath, raw);
+    this.lastCommittedJson = raw;
+    this.needsPersist = false;
+    // Only after the first successful primary commit can its contents seed a
+    // backup. A seed failure cannot undo a successful primary rename.
+    if (previous === null) this.seedBackup(raw);
+  }
+
+  private seedBackup(raw: string | Buffer): void {
     try {
-      writeFileSync(tempPath, JSON.stringify(config, null, 2), 'utf8');
-      renameSync(tempPath, this.configPath);
-      this.needsPersist = false;
+      atomicWriteConfig(this.backupPath, raw);
     } catch (error) {
-      try {
-        rmSync(tempPath, { force: true });
-      } catch {
-        // Best effort only: cleanup must not hide the original write/rename failure.
-      }
-      throw error;
+      diagnosticWarn('config-store', 'Could not seed config backup', { code: (error as NodeJS.ErrnoException).code });
     }
   }
 
-  private backupCorruptConfig(): void {
-    if (!existsSync(this.configPath)) {
-      return;
-    }
-
-    try {
-      const raw = readFileSync(this.configPath, 'utf8');
-      const extension = extname(this.configPath);
-      const baseName = basename(this.configPath, extension);
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const backupPath = join(dirname(this.configPath), `${baseName}.corrupt-${timestamp}.json`);
-      writeFileSync(backupPath, raw, 'utf8');
-    } catch {
-      // Best effort only: a failed backup must not prevent config recovery.
-    }
+  private preserveCorruptConfig(path: string, raw: Buffer): void {
+    const extension = extname(path);
+    const baseName = basename(path, extension);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const archivePath = join(dirname(path), `${baseName}.corrupt-${timestamp}-${randomUUID()}.json`);
+    // Never replace a damaged file until its original contents are preserved.
+    writeSyncedFile(archivePath, raw, 'wx');
   }
 }
