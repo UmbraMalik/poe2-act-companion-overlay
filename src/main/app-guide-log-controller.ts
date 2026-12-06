@@ -451,7 +451,8 @@ export function runHandleRunTimerAfterTownEntered(this: any, _now: any) {
 
 export function runRecordZoneTimeEntry(this: any, guide: any, now: any) {
         const runTimer = this.config.runTimer;
-        const enteredAt = runTimer.lastZoneEnteredAt ??
+        if (runTimer.status !== 'running' && runTimer.status !== 'paused') return;
+        const enteredAt = runTimer.currentZoneStartedAt ?? runTimer.lastZoneEnteredAt ??
             (runTimer.pausedAt !== null
                 ? Math.max(0, runTimer.pausedAt - runTimer.currentZoneElapsedMs)
                 : null);

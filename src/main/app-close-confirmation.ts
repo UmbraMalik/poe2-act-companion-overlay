@@ -150,6 +150,8 @@ export async function runConfirmQuitWhileRunTimerIsRunning(this: any) {
             this.pauseRunTimerForQuit(Date.now());
         }
         catch (error) {
+            // Never quit after a failed attempt to persist the current run.
+            shouldQuit = false;
             console.error('[Quit] Failed to preserve running timer before exit.', error);
             await this.showMessageBoxSafe({
                 type: 'error',

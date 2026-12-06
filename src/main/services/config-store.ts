@@ -894,7 +894,14 @@ export class ConfigStore {
   }
 
   updateSettings(patch: SettingsPatch): AppConfig {
+    const profileChanged = patch.campaignProfile !== undefined && normalizeCampaignProfile(patch.campaignProfile) !== this.config.campaignProfile;
+    const timer = this.config.runTimer;
     return this.update({
+      // Persist the profile and the mixed-run marker atomically. A failed second
+      // write must never leave the old splits eligible under the new profile.
+      ...(profileChanged ? { lastRunSummary: null,
+        ...(['running', 'paused', 'finished'].includes(timer.status) ? { runTimer: { ...timer, mixedCampaignProfiles: true as const } } : {})
+      } : {}),
       ...(patch.campaignProfile !== undefined
         ? { campaignProfile: normalizeCampaignProfile(patch.campaignProfile) }
         : {}),

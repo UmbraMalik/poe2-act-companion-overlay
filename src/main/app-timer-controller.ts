@@ -1,10 +1,10 @@
 import { parseLevelUp } from './services/log-parser';
-import { DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
+import { DEFAULT_CONFIG, DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { getCampaignActCount, getEndgameT15Act, isCampaignStage } from '../shared/campaign-profile';
 import { getRunTimerDisplayElapsed, getZoneTimerDisplayElapsed } from '../shared/timers';
 import { inferActHintFromTownScene } from './scene-classifier';
-import { isComparableBestRun, isComparableFinishedRun } from '../shared/run-completion';
-import type { RunTimerState } from '../shared/types';
+import { getConfirmedActSplits, isComparableBestRun, isComparableFinishedRun } from '../shared/run-completion';
+import type { RunTimerState, SavedRunHistoryEntry } from '../shared/types';
 import {
   TIMER_DIAGNOSTICS_TICK_DELAY_THRESHOLD_MS,
   TIMER_VISUAL_HEARTBEAT_MS
@@ -402,6 +402,8 @@ export function runReconcileRunTimerState(this: any) {
     }
 
 export function runArmRunTimer(this: any, shouldBroadcast: any = true) {
+        const status = this.config.runTimer.status;
+        if (status !== 'not_started' && status !== 'armed') return;
         const settings = this.config.runTimerSettings;
         if (settings.autoStartMode !== 'scheduled_time' ||
             !settings.leagueStartAt) {
@@ -430,6 +432,9 @@ export function runArmRunTimer(this: any, shouldBroadcast: any = true) {
 export function runStartRunTimerFromAnchor(this: any, startedAt: any, source: any = 'main.start-run-timer') {
         const now = Date.now();
         const previousStatus = this.config.runTimer.status;
+        // A stale Start command from another window must not erase an active run.
+        if (previousStatus === 'running' || previousStatus === 'paused') return;
+        if (!Number.isFinite(startedAt) || startedAt > now || startedAt < 0) return;
         this.clearRunTimerStartTimer();
         this.runtime.endgameT15CompletionNotice = null;
         const nextTownTimer = { ...DEFAULT_TOWN_TIMER };
@@ -499,6 +504,9 @@ export function runResumeRunTimer(this: any) {
             lastZoneEnteredAt: this.currentZone.sceneKind === 'gameplay' && this.currentZone.guide
                 ? now
                 : null,
+            currentZoneStartedAt: this.currentZone.sceneKind === 'gameplay' && this.currentZone.guide
+                ? runTimer.currentZoneStartedAt ?? now
+                : runTimer.currentZoneStartedAt,
             pauseReason: null
         }, {
             event: 'timer-resume',
@@ -509,6 +517,7 @@ export function runResumeRunTimer(this: any) {
     }
 
 export function runResetRunTimer(this: any) {
+        this.resetNewRunDetection();
         this.clearRunTimerStartTimer();
         const previousStatus = this.config.runTimer.status;
         const shouldClearPastLeagueStart = typeof this.config.runTimerSettings.leagueStartAt === 'number' &&
@@ -541,6 +550,81 @@ export function runResetRunTimer(this: any) {
             previousStatus,
             nextStatus: 'not_started'
         });
+        this.refreshTrayMenu();
+        this.broadcastState();
+    }
+
+/** Restore and archive the outgoing run together. Legacy saves contain only
+ * timing data; never attach the outgoing character's rewards to them. */
+export function runRestoreSavedRun(this: any, runId: string) {
+        if (!this.config.runHistory.some((item: SavedRunHistoryEntry) => item.id === runId)) return;
+        this.resetNewRunDetection();
+        const entry: SavedRunHistoryEntry | undefined = this.config.runHistory.find((item: SavedRunHistoryEntry) => item.id === runId);
+        if (!entry) return;
+        const now = Date.now();
+        const outgoing: SavedRunHistoryEntry | null = this.buildSavedRunHistoryEntry(null, now, true);
+        // Do not create another copy if the exact current progress is already archived.
+        const sameCheckpoint = (other: SavedRunHistoryEntry) => outgoing &&
+            other.campaignProfile === outgoing.campaignProfile &&
+            other.runTimer.startedAt === outgoing.runTimer.startedAt &&
+            other.totalElapsedMs === outgoing.totalElapsedMs && other.status === outgoing.status &&
+            other.runTimer.finishReason === outgoing.runTimer.finishReason &&
+            other.runTimer.mixedCampaignProfiles === outgoing.runTimer.mixedCampaignProfiles &&
+            other.runTimer.currentZoneElapsedMs === outgoing.runTimer.currentZoneElapsedMs &&
+            JSON.stringify([other.actSplits, other.zoneTimeHistory, other.progress]) ===
+                JSON.stringify([outgoing.actSplits, outgoing.zoneTimeHistory, outgoing.progress]);
+        const archived = outgoing && !this.config.runHistory.some(sameCheckpoint);
+        const progress = entry.progress ?? {
+            lastZoneName: null, currentLevel: null, zoneProgress: {}, visitedZones: [],
+            campaignBonusProgress: {}, levelRemindersState: DEFAULT_CONFIG.levelRemindersState
+        };
+        const zoneAlreadyClosed = entry.runTimer.status === 'finished' || !entry.progress;
+        this.config = this.configStore.update({
+            ...progress,
+            ...(archived ? { runHistory: [outgoing, ...this.config.runHistory] } : {}),
+            campaignProfile: entry.campaignProfile,
+            ignoreExistingLogOnNextStart: true,
+            runTimer: {
+                ...entry.runTimer,
+                finishReason: undefined,
+                actSplits: getConfirmedActSplits(entry.runTimer, entry.actSplits),
+                status: 'paused',
+                elapsedMs: entry.totalElapsedMs,
+                resumedAt: null,
+                pausedAt: now,
+                finishedAt: null,
+                // Finished entries already contain their last recorded zone.
+                currentZoneElapsedMs: zoneAlreadyClosed ? 0 : entry.runTimer.currentZoneElapsedMs,
+                currentZoneStartedAt: zoneAlreadyClosed ? null : entry.runTimer.currentZoneStartedAt,
+                lastZoneEnteredAt: null,
+                pauseReason: 'manual'
+            },
+            zoneTimeHistory: [...entry.zoneTimeHistory],
+            townTimer: { ...DEFAULT_TOWN_TIMER },
+            lastRunSummary: null
+        });
+        this.clearRunTimerStartTimer();
+        this.checklistHistory.length = 0;
+        this.processedCampaignRewardLogLineKeys.clear();
+        this.processedCampaignRewardLogLineOrder.length = 0;
+        this.clearMissedWarning();
+        this.runtime.endgameT15CompletionNotice = null;
+        this.runtime.lastLevelUpDetectedAt = null;
+        this.runtime.lastValidGameplayZoneAt = null;
+        this.runtime.lastGameplayGuideId = null;
+        this.runtime.lastGameplayZoneRu = null;
+        this.runtime.lastGameplayAct = entry.currentAct ?? null;
+        this.currentZone = { rawZoneName: null, guide: null, sceneKind: 'unknown', actHint: entry.currentAct ?? null };
+        this.zoneMatchExtractor.reset();
+        this.guideService.setCampaignProfile(entry.campaignProfile);
+        this.syncRuntimeZoneFields(null, null);
+        this.restoreLastZoneFromConfig();
+        if (this.currentZone.guide && this.currentZone.sceneKind === 'gameplay') {
+            this.runtime.lastGameplayGuideId = this.currentZone.guide.id;
+            this.runtime.lastGameplayZoneRu = this.currentZone.guide.zone_ru;
+            this.runtime.lastGameplayAct = this.currentZone.guide.act;
+        }
+        this.emitRunTimerState();
         this.refreshTrayMenu();
         this.broadcastState();
     }
@@ -689,6 +773,8 @@ export function runTryRecordActSplit(this: any, previousGuide: any, nextGuide: a
 
 export function runHandleRunTimerAfterZoneEntered(this: any, previousGuide: any, nextGuide: any, now: any) {
         const runTimer = this.config.runTimer;
+        // A finished run is immutable even when the player keeps exploring.
+        if (runTimer.status !== 'running' && runTimer.status !== 'paused') return;
         this.recordZoneTimeEntry(previousGuide, now);
         const nextSplits = this.tryRecordActSplit(previousGuide, nextGuide, now);
         let shouldPersist = false;
@@ -704,6 +790,7 @@ export function runHandleRunTimerAfterZoneEntered(this: any, previousGuide: any,
             nextRunTimer = {
                 ...nextRunTimer,
                 lastZoneEnteredAt: now,
+                currentZoneStartedAt: now,
                 currentZoneElapsedMs: 0
             };
             shouldPersist = true;
@@ -712,6 +799,7 @@ export function runHandleRunTimerAfterZoneEntered(this: any, previousGuide: any,
             nextRunTimer = {
                 ...nextRunTimer,
                 currentZoneElapsedMs: 0,
+                currentZoneStartedAt: null,
                 lastZoneEnteredAt: null
             };
             shouldPersist = true;

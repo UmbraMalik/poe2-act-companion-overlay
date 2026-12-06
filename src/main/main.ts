@@ -1,5 +1,4 @@
 import { DEFAULT_TOWN_TIMER } from '../shared/defaults';
-import { getConfirmedActSplits } from '../shared/run-completion';
 import { join } from 'node:path';
 import {
   app,
@@ -178,6 +177,7 @@ import {
   runPauseRunTimer as runPauseRunTimerMethod,
   runResumeRunTimer as runResumeRunTimerMethod,
   runResetRunTimer as runResetRunTimerMethod,
+  runRestoreSavedRun as runRestoreSavedRunMethod,
   runFinishRunTimer as runFinishRunTimerMethod,
   runFinalizeCurrentActSplit as runFinalizeCurrentActSplitMethod,
   runTryRecordActSplitByAct as runTryRecordActSplitByActMethod,
@@ -580,16 +580,14 @@ export class PoeOverlayApp {
             lines: [{ line, source, match }], chars: line.length
         };
         this.pendingNewRun = pending;
-        const oldStartedAt = this.config.runTimer.startedAt;
-        const oldStatus = this.config.runTimer.status;
+        const oldTimerState = JSON.stringify(this.config.runTimer);
         const oldProfile = this.config.campaignProfile;
         const ru = this.getCurrentLanguage() === 'ru';
         void this.showNewRunConfirmation({
             language: this.getCurrentLanguage(), theme: this.config.theme, elapsedMs: archive.totalElapsedMs
         }, abort.signal).then(({ response }: { response: number }) => {
             if (this.pendingNewRun !== pending) return;
-            if (response !== 0 || this.isQuitting || this.config.runTimer.startedAt !== oldStartedAt ||
-                this.config.runTimer.status !== oldStatus || this.config.campaignProfile !== oldProfile) {
+            if (response !== 0 || this.isQuitting || JSON.stringify(this.config.runTimer) !== oldTimerState || this.config.campaignProfile !== oldProfile) {
                 this.cancelPendingNewRun();
                 return;
             }
@@ -598,7 +596,7 @@ export class PoeOverlayApp {
             // Persist history and cleared progress in ONE config-store write.
             // The old snapshot is captured before the new Riverbank is applied.
             try {
-                this.config = this.configStore.resetProgress(archive);
+                this.config = this.configStore.resetProgress(this.buildSavedRunHistoryEntry(null, now, true) ?? archive);
             } catch (error) {
                 diagnosticWarn('new-run', 'Could not archive and reset run', { error: String(error) });
                 for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
@@ -1104,64 +1102,7 @@ export class PoeOverlayApp {
         this.broadcastState();
     }
     restoreSavedRun(runId: string) {
-        this.resetNewRunDetection();
-        const entry = this.config.runHistory.find((item: SavedRunHistoryEntry) => item.id === runId);
-        if (!entry) {
-            return;
-        }
-        const now = Date.now();
-        this.config = this.configStore.update({
-            ...(entry.progress ?? {}),
-            campaignProfile: entry.campaignProfile,
-            ignoreExistingLogOnNextStart: true,
-            runTimer: {
-                ...entry.runTimer,
-                finishReason: undefined,
-                actSplits: getConfirmedActSplits(entry.runTimer, entry.actSplits),
-                status: 'paused',
-                elapsedMs: entry.totalElapsedMs,
-                resumedAt: null,
-                pausedAt: now,
-                finishedAt: null,
-                lastZoneEnteredAt: null,
-                pauseReason: 'manual'
-            },
-            zoneTimeHistory: [...entry.zoneTimeHistory],
-            townTimer: { ...DEFAULT_TOWN_TIMER },
-            lastRunSummary: null
-        });
-        this.clearRunTimerStartTimer();
-        if (typeof entry.currentAct === 'number') {
-            this.runtime.lastGameplayAct = entry.currentAct;
-            this.currentZone = {
-                ...this.currentZone,
-                actHint: entry.currentAct
-            };
-        }
-        if (entry.progress) {
-            this.checklistHistory.length = 0;
-            this.processedCampaignRewardLogLineKeys.clear();
-            this.processedCampaignRewardLogLineOrder.length = 0;
-            this.clearMissedWarning();
-            this.runtime.endgameT15CompletionNotice = null;
-            this.runtime.lastLevelUpDetectedAt = null;
-            this.runtime.lastValidGameplayZoneAt = null;
-            this.runtime.lastGameplayGuideId = null;
-            this.runtime.lastGameplayZoneRu = null;
-            this.currentZone = { rawZoneName: null, guide: null, sceneKind: 'unknown', actHint: entry.currentAct ?? null };
-            this.guideService.setCampaignProfile(entry.campaignProfile);
-            this.syncRuntimeZoneFields(null, null);
-            this.restoreLastZoneFromConfig();
-            if (this.currentZone.guide && this.currentZone.sceneKind === 'gameplay') {
-                this.runtime.lastGameplayGuideId = this.currentZone.guide.id;
-                this.runtime.lastGameplayZoneRu = this.currentZone.guide.zone_ru;
-            }
-        } else {
-            this.rebindCurrentZoneAfterGuideReload();
-        }
-        this.emitRunTimerState();
-        this.refreshTrayMenu();
-        this.broadcastState();
+        return runRestoreSavedRunMethod.call(this, runId);
     }
     deleteSavedRun(runId: string) {
         this.config = this.configStore.update({

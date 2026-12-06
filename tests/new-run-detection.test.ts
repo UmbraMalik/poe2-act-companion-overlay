@@ -310,3 +310,26 @@ test('custom dialog cancelled before ready never shows or changes overlay z-orde
   assert.deepEqual(calls, []);
   assert.equal(app.config.runHistory.length, 0);
 });
+
+test('pause-resume while confirmation is open invalidates stale acceptance even when status is running again', async () => {
+  const t = setup();
+  feed(t.app, [LOGIN, GENERATE, RIVER_RU]);
+  t.app.pauseRunTimer();
+  t.app.resumeRunTimer();
+  t.respond(0);
+  await settle();
+  assert.equal(t.app.config.runHistory.length, 0);
+  assert.equal(t.app.config.runTimer.status, 'running');
+  assert.equal(t.app.config.runTimer.pauseCount, 1);
+  assert.equal(t.app.pendingNewRun, null);
+});
+
+test('manual progress changes made while confirmation is open are included in the old archive', async () => {
+  const t = setup();
+  feed(t.app, [LOGIN, GENERATE, RIVER_RU]);
+  t.app.config = t.app.configStore.update({ currentLevel: 31 });
+  t.respond(0);
+  await settle();
+  assert.equal(t.app.config.runHistory[0].progress.currentLevel, 31);
+  assert.equal(t.app.config.currentLevel, 1);
+});
