@@ -14,6 +14,7 @@
     "dist:check": "npm run dist && npm run check:release",
     "clean:release": "node scripts/clean-release.cjs",
     "dist:clean": "npm run clean:release && npm run dist && npm run check:release",
+    "simulate:campaign": "node scripts/campaign-simulator.cjs",
     "test": "node scripts/run-and-clean.cjs npm run test:regression",
     "test:regression": "npm run typecheck:renderer && tsc -p tsconfig.test.json && node scripts/run-regression-tests.cjs && npm run check:mappings && npm run check:styles && npm run check:artifacts && npm run check:download-stats && npm run check:mojibake && npm run check:guide-consistency && npm run check:main-modules && npm run check:renderer-modules && npm run check:logging && npm run check:release-readiness && npm run check:branding",
     "build:checked": "node scripts/run-and-clean.cjs npm run build:checked:raw",
