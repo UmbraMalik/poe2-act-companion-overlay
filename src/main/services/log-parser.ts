@@ -123,7 +123,7 @@ const logPatterns = {
 };
 
 const GENERATED_AREA_REGEX = /Generating level (?<level>\d+) area "(?<scene>[^"]+)" with seed \d+/i;
-const SCENE_SET_SOURCE_REGEX = /\[SCENE\]\s+Set Source\s+\[(?<scene>.*?)\]/i;
+const SCENE_SET_SOURCE_REGEX = /\[SCENE\]\s+Set Source\s+\[(?<scene>[^\[\]]*)\]/i;
 
 const ENTERED_AREA_PATTERNS = [
   /You have entered\s+(.+?)[.!]?$/i,
@@ -141,13 +141,13 @@ function makeRegex(pattern: string): RegExp {
 }
 
 function compileRegexes(patterns: string[]): RegExp[] {
-  return patterns.map(makeRegex);
+  return patterns.map((pattern) => makeRegex(pattern.startsWith(': ') ? `^${pattern}` : pattern));
 }
 
 const logPatternRegexes = {
   events: {
     clientRestart: compileRegexes(logPatterns.events.clientRestart),
-    levelUp: compileRegexes(logPatterns.events.levelUp),
+    levelUp: compileRegexes(logPatterns.events.levelUp.map((pattern) => pattern.replace('[^)]+', '[^()]+') + '\\s*[.!]?\\s*$')),
     playerDeath: compileRegexes(logPatterns.events.playerDeath),
     rewardResistance: compileRegexes(logPatterns.events.rewardResistance),
     rewardSpirit: compileRegexes(logPatterns.events.rewardSpirit),
@@ -164,8 +164,13 @@ const logPatternRegexes = {
 };
 
 function firstMatch(patterns: RegExp[], line: string): RegExpMatchArray | null {
+  // All message patterns start at the first colon-space delimiter, not
+  // at every possible delimiter in arbitrary payload text.
+  const delimiter = line.indexOf(': ');
+  if (delimiter < 0) return null;
+  const message = line.slice(delimiter);
   for (const pattern of patterns) {
-    const match = line.match(pattern);
+    const match = message.match(pattern);
     if (match) {
       return match;
     }
@@ -175,7 +180,7 @@ function firstMatch(patterns: RegExp[], line: string): RegExpMatchArray | null {
 }
 
 export function normalizePoeMarkup(line: string): string {
-  return line.replace(/\[[^\]|]+\|([^\]]+)\]/g, '$1');
+  return line.replace(/\[[^\[\]|]+\|([^\[\]]+)\]/g, '$1');
 }
 
 export function normalizeText(line: string): string {
@@ -259,10 +264,11 @@ export function parseSceneSource(line: string): ParsedSceneSourceEvent | null {
 }
 
 export function parseLevelUp(line: string): ParsedLevelUpEvent | null {
+  if (!/is now level|достигает/i.test(line)) return null;
   const directMatch = firstMatch(logPatternRegexes.events.levelUp, line);
   const directLevel = directMatch?.groups?.level ?? directMatch?.[1];
-  const normalized = normalizeText(line);
-  const fallbackMatch = normalized.match(/достигает\s+(\d{1,3})\s+уровня/) ?? normalized.match(/is now level\s+(\d{1,3})/);
+  const text = normalizePoeMarkup(line);
+  const fallbackMatch = text.match(/достигает\s+(\d{1,3})\s+уровня\s*[.!]?\s*$/i) ?? text.match(/is now level\s+(\d{1,3})\s*[.!]?\s*$/i);
   const rawLevel = directLevel ?? fallbackMatch?.[1];
 
   if (!rawLevel) {
@@ -281,6 +287,10 @@ export function parsePlayerDeath(line: string): { player: string } | null {
   const match = firstMatch(logPatternRegexes.events.playerDeath, line);
   const player = match?.groups?.player ?? match?.[1];
   return player ? { player } : null;
+}
+
+export function isLoginHandshake(line: string): boolean {
+  return /\[DEBUG Client \d+\]\s+Got Instance Details from login server\s*$/i.test(line);
 }
 
 export function parseClientRestart(line: string): boolean {

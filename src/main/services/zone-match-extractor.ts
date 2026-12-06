@@ -1,6 +1,6 @@
-import { shouldKeepPendingZoneAreaId } from '../scene-classifier';
+import { isLoginLikeScene, shouldKeepPendingZoneAreaId } from '../scene-classifier';
 import { GuideService, type ExtractedZoneMatch } from './guide-service';
-import { extractGeneratedAreaId, extractGeneratedAreaLevel, extractNamedZoneFromLine } from './log-parser';
+import { extractGeneratedAreaId, extractGeneratedAreaLevel, extractNamedZoneFromLine, isLoginHandshake, parseClientRestart } from './log-parser';
 
 function normalizeLogLine(line: unknown): string {
   return String(line ?? '').replace(/\u0000/g, '').trim();
@@ -23,6 +23,11 @@ export class ZoneMatchExtractor {
       return null;
     }
 
+    if (parseClientRestart(trimmedLine) || isLoginHandshake(trimmedLine)) {
+      this.reset();
+      return null;
+    }
+
     const extractedInternalAreaId = extractGeneratedAreaId(trimmedLine)?.trim() ?? null;
     if (extractedInternalAreaId) {
       this.pendingAreaId = extractedInternalAreaId;
@@ -31,6 +36,7 @@ export class ZoneMatchExtractor {
 
     const extractedZoneName = extractNamedZoneFromLine(trimmedLine)?.trim() ?? null;
     if (extractedZoneName) {
+      if (isLoginLikeScene(extractedZoneName)) this.reset();
       const zoneMatch = this.guideService.resolveZoneMatch({
         rawLine: trimmedLine,
         extractedInternalAreaId: this.pendingAreaId,

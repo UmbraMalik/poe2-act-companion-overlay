@@ -1,9 +1,8 @@
 import type { ExtractedZoneMatch } from './services/guide-service';
-import { extractGeneratedAreaId, extractGeneratedAreaLevel } from './services/log-parser';
+import { extractGeneratedAreaId, extractGeneratedAreaLevel, isLoginHandshake, parseClientRestart } from './services/log-parser';
 
 // The client does not expose a reliable character-created event in the observed
 // log. Only suggest a new run after a live login handshake + level-1 Riverbank.
-const LOGIN_HANDSHAKE = /\[DEBUG Client \d+\]\s+Got Instance Details from login server\s*$/i;
 const LOGIN_WINDOW_MS = 90_000;
 
 export class NewRunDetector {
@@ -16,12 +15,12 @@ export class NewRunDetector {
   }
 
   observe(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null, now: number): boolean {
-    if (source !== 'append') {
+    if (source !== 'append' || parseClientRestart(line)) {
       this.reset();
       return false;
     }
     if (this.loginAt !== null && now - this.loginAt > LOGIN_WINDOW_MS) this.reset();
-    if (LOGIN_HANDSHAKE.test(line)) {
+    if (isLoginHandshake(line)) {
       this.loginAt = now;
       this.riverbankPending = false;
       return false;

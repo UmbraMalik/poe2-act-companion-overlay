@@ -23,6 +23,7 @@ interface LogWatcherCallbacks {
 const TAIL_BYTES = 128 * 1024;
 const POLL_INTERVAL_MS = 750;
 const READ_CHUNK_BYTES = 64 * 1024;
+const ANCHOR_BYTES = 256;
 const MAX_LINE_CHARS = 128 * 1024;
 function stripNulCharacters(input: string): string {
   return String(input ?? '').replace(/\u0000/g, '');
@@ -44,6 +45,8 @@ export class LogWatcher {
   private seeking = false;
   private seekRequestId = 0;
   private fileIdentity: string | null = null;
+  private readAnchor: Buffer = Buffer.alloc(0);
+  private lastObservedMtime: number | null = null;
   private historicalRemainder = false;
   private discardUntilNewline = false;
   private needsResync = false;
@@ -129,6 +132,8 @@ export class LogWatcher {
     this.activeRead = null;
     this.seeking = false;
     this.fileIdentity = null;
+    this.readAnchor = Buffer.alloc(0);
+    this.lastObservedMtime = null;
     this.filePath = null;
     this.watchedFileName = null;
     this.filePosition = 0;
@@ -185,15 +190,23 @@ export class LogWatcher {
     try {
       await this.activeRead;
       if (!current()) return;
-      const fileStat = await stat(filePath);
+      // Read the boundary from the same handle as its metadata. A partial old
+      // line must never become an append event just because we sought past it.
+      const handle = await open(filePath, 'r');
+      let fileStat;
+      let anchor: Buffer;
+      try {
+        fileStat = await handle.stat();
+        if (!current() || !fileStat.isFile()) return;
+        anchor = await this.readBoundary(handle, fileStat.size);
+      } finally { await handle.close(); }
       if (!current()) return;
-      if (!fileStat.isFile()) {
-        return;
-      }
-
       this.fileIdentity = `${fileStat.dev}:${fileStat.ino}`;
       this.filePosition = fileStat.size;
       this.resetTextState();
+      this.readAnchor = anchor;
+      this.lastObservedMtime = fileStat.mtimeMs;
+      this.discardUntilNewline = anchor.length > 0 && anchor[anchor.length - 1] !== 0x0a;
       this.needsResync = false;
       this.updateRuntimeState({
         fileExists: true,
@@ -305,6 +318,23 @@ export class LogWatcher {
     }, delayMs);
   }
 
+  private async readBoundary(handle: Awaited<ReturnType<typeof open>>, offset: number): Promise<Buffer> {
+    const buffer = Buffer.alloc(Math.min(ANCHOR_BYTES, offset));
+    let done = 0;
+    while (done < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, done, buffer.length - done, offset - buffer.length + done);
+      if (!bytesRead) throw new Error('Log changed while reading boundary');
+      done += bytesRead;
+    }
+    return buffer;
+  }
+
+  private rememberBoundary(bytes: Buffer): void {
+    this.readAnchor = bytes.length >= ANCHOR_BYTES
+      ? Buffer.from(bytes.subarray(bytes.length - ANCHOR_BYTES))
+      : Buffer.concat([this.readAnchor, bytes]).subarray(-ANCHOR_BYTES);
+  }
+
   private async bootstrapFromTail(
     filePath: string, fileSize: number, generation: number
   ): Promise<void> {
@@ -335,6 +365,7 @@ export class LogWatcher {
       }
       this.resetTextState();
       this.filePosition = readStart + bytesRead;
+      this.readAnchor = Buffer.from(buffer.subarray(Math.max(0, bytesRead - ANCHOR_BYTES), bytesRead));
       let content = this.decodeBuffer(buffer.subarray(start - readStart, bytesRead));
       if (start > 0 && buffer[0] !== 0x0a) {
         const newline = content.indexOf('\n');
@@ -395,7 +426,7 @@ export class LogWatcher {
         this.updateRuntimeState({ lastLiveZoneAt: null });
         await this.bootstrapFromTail(filePath, fileStat.size, generation);
         if (!current() || this.needsResync) return;
-      } else if (fileStat.size > this.filePosition) {
+      } else if (fileStat.size > this.filePosition || fileStat.mtimeMs !== this.lastObservedMtime) {
         const handle = await open(filePath, 'r');
         try {
           if (!current()) return;
@@ -405,19 +436,35 @@ export class LogWatcher {
             this.needsResync = true;
             return;
           }
+          // Detect copy-truncate / in-place rewrites even if the file has
+          // already regrown past the old offset. No extra read on idle polls.
+          const boundary = await this.readBoundary(handle, this.filePosition);
+          if (!current() || this.needsResync) return;
+          if (!boundary.equals(this.readAnchor)) {
+            this.needsResync = true;
+          }
           const buffer = Buffer.alloc(READ_CHUNK_BYTES);
           while (this.filePosition < fileStat.size && current() && !this.needsResync) {
             const { bytesRead } = await handle.read(buffer, 0, Math.min(buffer.length, fileStat.size - this.filePosition), this.filePosition);
             if (!current() || this.needsResync) return;
             if (!bytesRead) break;
             this.filePosition += bytesRead;
-            this.consumeChunk(this.decodeBuffer(buffer.subarray(0, bytesRead)), true);
+            const bytes = buffer.subarray(0, bytesRead);
+            this.rememberBoundary(bytes);
+            this.consumeChunk(this.decodeBuffer(bytes), true);
             // Bound per-turn work even when an entire backlog is already cached.
             await new Promise<void>((resolve) => setImmediate(resolve));
           }
         } finally { await handle.close(); }
         if (!current()) return;
+        if (this.needsResync) {
+          this.needsResync = false;
+          this.updateRuntimeState({ lastLiveZoneAt: null });
+          await this.bootstrapFromTail(filePath, fileStat.size, generation);
+          if (!current() || this.needsResync) return;
+        }
       }
+      this.lastObservedMtime = fileStat.mtimeMs;
       this.updateRuntimeState({ fileExists: true, lastFileSize: fileStat.size,
         lastActivityAt: fileStat.mtime.toISOString(), currentOffset: this.filePosition, lastReadAt: readAt });
       this.emitStatus('ready', translate('en', 'system.logWatcher.ready'));
