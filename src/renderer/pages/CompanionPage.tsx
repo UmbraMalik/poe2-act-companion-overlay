@@ -1,6 +1,7 @@
 import { getConfirmedActSplits, isComparableFinishedRun, isComparableSavedRun } from '../../shared/run-completion';
 import type { GameNamesLanguage } from '../../shared/types';
 import { resolveGameNamesLanguage } from '../../shared/game-names-language';
+import { useEntranceMotion } from '../use-entrance-motion';
 import {
   isLegacyInterludeAct
 } from '../../shared/campaign-profile';
@@ -496,6 +497,10 @@ export function CompanionPage() {
     }
   });
   const activeTab = navigationState.activeTab;
+  const tabMotionRef = useEntranceMotion(
+    Boolean(snapshot?.config.overlayEffectsEnabled && snapshot.config.visualFxIntensity !== 'off'),
+    activeTab
+  );
   const activeSection = getCompanionSection(activeTab);
   const liveRunTimer = useLiveRunTimer(
     snapshot?.config.runTimer,
@@ -1519,6 +1524,7 @@ export function CompanionPage() {
           {taskError && <p className="helper-text" role="alert">{language === 'ru' ? 'Не удалось выполнить действие. Повтори попытку.' : 'Action failed. Please try again.'}</p>}
           <CompanionFeedback snapshot={snapshot} language={language} saveNotice={runSaveNotice} onResults={openResults} />
           <div
+            ref={tabMotionRef}
             className={`companion-tab-body${activeTab === 'zone' ? ' is-zone-run-hub' : ''}`}
             key={activeTab}
           >

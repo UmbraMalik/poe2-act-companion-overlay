@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { autoUpdate, flip, hide, offset, shift, size, useFloating } from '@floating-ui/react-dom';
 import { createPortal } from 'react-dom';
 import { UiIcon } from '../UiIcon';
+import { useEntranceMotion } from '../use-entrance-motion';
 
 export interface SettingsSelectOption<T extends string | number> {
   value: T;
@@ -14,9 +16,23 @@ interface SettingsSelectProps<T extends string | number> {
   onChange: (value: T) => void;
 }
 
-type SettingsSelectMenuStyle = CSSProperties & {
-  '--settings-select-width'?: string;
-};
+const VIEWPORT_MARGIN = 12;
+const selectMiddleware = [
+  offset(8),
+  flip({ padding: VIEWPORT_MARGIN }),
+  shift({ padding: VIEWPORT_MARGIN }),
+  size({
+    padding: VIEWPORT_MARGIN,
+    apply({ availableWidth, availableHeight, rects, elements }) {
+      const width = Math.max(0, Math.min(rects.reference.width, availableWidth));
+      const height = Math.max(0, Math.min(280, availableHeight));
+      // The portal shell's width is driven by this variable in the existing CSS.
+      elements.floating.style.setProperty('--settings-select-width', `${width}px`);
+      elements.floating.style.maxHeight = `${height}px`;
+    }
+  }),
+  hide({ strategy: 'referenceHidden' })
+];
 
 export function SettingsSelect<T extends string | number>({
   ariaLabel,
@@ -25,54 +41,31 @@ export function SettingsSelect<T extends string | number>({
   onChange
 }: SettingsSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
-  const [menuStyle, setMenuStyle] = useState<SettingsSelectMenuStyle>({});
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const { refs, elements, floatingStyles, isPositioned, middlewareData } = useFloating({
+    open: isOpen,
+    placement: 'bottom-start',
+    strategy: 'fixed',
+    transform: false,
+    middleware: selectMiddleware,
+    whileElementsMounted: autoUpdate
+  });
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedOption = options[selectedIndex] ?? options[0] ?? null;
-  const settingsRoot = buttonRef.current?.closest('.settings-page');
+  const settingsRoot = elements.reference instanceof Element
+    ? elements.reference.closest('.settings-page, .report-page')
+    : null;
   const portalThemeClassName = settingsRoot
     ? Array.from(settingsRoot.classList)
-      .filter((className) => className === 'theme-dark-fantasy' || className.startsWith('fx-'))
+      .filter((className) => className.startsWith('theme-') || className.startsWith('fx-'))
       .join(' ')
     : '';
+  const menuVisible = isOpen && isPositioned && !middlewareData.hide?.referenceHidden;
+  const menuMotionRef = useEntranceMotion(menuVisible && !settingsRoot?.classList.contains('fx-off'), menuVisible, 0.35);
 
   useEffect(() => {
     if (!isOpen) {
       return undefined;
     }
-
-    const updateMenuPosition = () => {
-      const button = buttonRef.current;
-      if (!button) {
-        return;
-      }
-
-      const margin = 12;
-      const gap = 8;
-      const rect = button.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const width = Math.min(rect.width, viewportWidth - margin * 2);
-      const left = Math.min(Math.max(margin, rect.left), viewportWidth - width - margin);
-      const spaceBelow = viewportHeight - rect.bottom - margin;
-      const spaceAbove = rect.top - margin;
-      const preferredHeight = Math.min(280, Math.max(46, options.length * 46 + 12));
-      const openAbove = spaceBelow < preferredHeight && spaceAbove > spaceBelow;
-      const availableHeight = Math.max(46, (openAbove ? spaceAbove : spaceBelow) - gap);
-      const maxHeight = Math.min(preferredHeight, availableHeight);
-      const verticalPosition = openAbove
-        ? { bottom: viewportHeight - rect.top + gap }
-        : { top: Math.min(rect.bottom + gap, viewportHeight - margin - 80) };
-
-      setMenuStyle({
-        left,
-        maxHeight,
-        width,
-        '--settings-select-width': `${width}px`,
-        ...verticalPosition
-      });
-    };
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
@@ -80,24 +73,20 @@ export function SettingsSelect<T extends string | number>({
         return;
       }
 
-      if (buttonRef.current?.contains(target) || menuRef.current?.contains(target)) {
+      const reference = refs.reference.current;
+      if ((reference instanceof Node && reference.contains(target)) || refs.floating.current?.contains(target)) {
         return;
       }
 
       setIsOpen(false);
     };
 
-    updateMenuPosition();
-    window.addEventListener('resize', updateMenuPosition);
-    document.addEventListener('scroll', updateMenuPosition, true);
     document.addEventListener('pointerdown', handlePointerDown);
 
     return () => {
-      window.removeEventListener('resize', updateMenuPosition);
-      document.removeEventListener('scroll', updateMenuPosition, true);
       document.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [isOpen, options.length]);
+  }, [isOpen, refs]);
 
   const chooseValue = (nextValue: T) => {
     onChange(nextValue);
@@ -156,7 +145,7 @@ export function SettingsSelect<T extends string | number>({
       }}
     >
       <button
-        ref={buttonRef}
+        ref={refs.setReference}
         type="button"
         className="settings-select-button"
         aria-label={ariaLabel}
@@ -174,11 +163,11 @@ export function SettingsSelect<T extends string | number>({
       {isOpen &&
         createPortal(
           <div
-            ref={menuRef}
+            ref={refs.setFloating}
             className={`settings-select-layer settings-page ${portalThemeClassName}`}
-            style={menuStyle}
+            style={{ ...floatingStyles, visibility: menuVisible ? 'visible' : 'hidden' }}
           >
-            <div className="settings-select-menu" role="listbox" aria-label={ariaLabel}>
+            <div ref={menuMotionRef} className="settings-select-menu" role="listbox" aria-label={ariaLabel}>
               {options.map((option) => (
                 <button
                   type="button"
