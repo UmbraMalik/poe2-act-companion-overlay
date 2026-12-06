@@ -65,7 +65,7 @@ const api: ElectronApi = {
   sendTimerDiagnostics: (payload: TimerDiagnosticsPayload) =>
     ipcRenderer.invoke('app:timer-diagnostics', payload),
   getOverlayBounds: () => ipcRenderer.invoke('app:get-overlay-bounds'),
-  resizeOverlay: (width: number, height: number) =>
+  resizeOverlay: (width: number, height?: number) =>
     ipcRenderer.invoke('app:resize-overlay', width, height),
   resizeSettingsWindow: (bounds) =>
     ipcRenderer.invoke('app:resize-settings-window', bounds),

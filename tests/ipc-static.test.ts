@@ -259,12 +259,12 @@ test('overlay geometry IPC returns compact booleans instead of full snapshots', 
   assert.match(resizeHandler, /return true/);
   assert.match(heightHandler, /return false/);
   assert.match(heightHandler, /return true/);
-  assert.match(types, /resizeOverlay: \(width: number, height: number\) => Promise<boolean>/);
+  assert.match(types, /resizeOverlay: \(width: number, height\?: number\) => Promise<boolean>/);
   assert.match(types, /resizeOverlayHeight: \(height: number, options\?: \{ force\?: boolean; allowBelowMinimum\?: boolean \}\) => Promise<boolean>/);
-  assert.match(preload, /resizeOverlay: \(width: number, height: number\) =>\s*\n\s*ipcRenderer\.invoke\('app:resize-overlay', width, height\)/);
+  assert.match(preload, /resizeOverlay: \(width: number, height\?: number\) =>\s*\n\s*ipcRenderer\.invoke\('app:resize-overlay', width, height\)/);
   assert.match(preload, /resizeOverlayHeight: \(height: number, options\?: \{ force\?: boolean; allowBelowMinimum\?: boolean \}\) =>\s*\n\s*ipcRenderer\.invoke\('app:resize-overlay-height', height, options\)/);
-  assert.match(overlayPage, /resizeOverlay\(nextWidth, currentHeight\)\.then\(\(changed\)/);
-  assert.match(overlayPage, /if \(changed\) \{/);
+  assert.match(overlayPage, /resizeOverlay\(nextWidth\)\.then\(fitAfterWidth, fitAfterWidth\)/);
+  assert.match(overlayPage, /lastRequest\.viewportHeight === currentHeight/);
   assert.match(overlayPage, /resizeOverlayHeight\(nextHeight, \{ force, allowBelowMinimum \}\)\.catch\(\(\) => false\)/);
 });
 

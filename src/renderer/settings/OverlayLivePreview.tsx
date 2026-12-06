@@ -46,7 +46,7 @@ export function OverlayLivePreview({
         return;
       }
       // Electron enforces the mode/scale/density minimum. Never try to bypass it.
-      await window.poe2Overlay.resizeOverlay(Math.max(requestedWidth, minimumWidth), before.height);
+      await window.poe2Overlay.resizeOverlay(Math.max(requestedWidth, minimumWidth));
       const after = await window.poe2Overlay.getOverlayBounds();
       if (!after) {
         setActualWidth(null);

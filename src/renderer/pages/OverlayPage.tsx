@@ -425,6 +425,7 @@ export function OverlayPage() {
   const resizeStateRef = useRef<{
     startX: number;
     startWidth: number;
+    pendingWidth: number | null;
     frame: number | null;
   } | null>(null);
   const overlayDragStateRef = useRef<{
@@ -442,7 +443,7 @@ export function OverlayPage() {
   const overlayShellRef = useRef<HTMLElement | null>(null);
   const autoResizeFrameRef = useRef<OverlayRenderTask | null>(null);
   const scheduleAdaptiveOverlayHeightRef = useRef<((options?: AdaptiveOverlayHeightOptions) => void) | null>(null);
-  const lastAdaptiveOverlayHeightRequestRef = useRef<{ height: number; allowBelowMinimum: boolean } | null>(null);
+  const lastAdaptiveOverlayHeightRequestRef = useRef<{ height: number; viewportWidth: number; viewportHeight: number; allowBelowMinimum: boolean } | null>(null);
   const lastAdaptiveOverlaySuspensionSyncAtRef = useRef(0);
   const adaptiveOverlayHeightSuspendedUntilRef = useRef(0);
   const overlayRenderCountRef = useRef(0);
@@ -542,6 +543,8 @@ export function OverlayPage() {
     const allowBelowMinimum = Boolean(options?.allowBelowMinimum ?? isOverlayCollapsed);
 
     if (autoResizeFrameRef.current !== null) {
+      // A routine observer notification must not cancel the explicit post-resize fit.
+      if (!force && !allowDuringManualResize) return;
       autoResizeFrameRef.current.cancel();
     }
 
@@ -594,8 +597,12 @@ export function OverlayPage() {
       );
       const nextHeight = Math.max(autoResizeMinimumHeight, desiredHeight);
       const currentHeight = getRendererViewportHeight();
+      const viewportWidth = getRendererViewportWidth();
 
-      if (!force && Math.abs(currentHeight - nextHeight) < 8) {
+      // Never suppress small growth: that can hide the footer or bottom border.
+      // Keep the existing shrink hysteresis to avoid one-pixel resize oscillation.
+      if (currentHeight === nextHeight || (!force && currentHeight > nextHeight && currentHeight - nextHeight < 8)) {
+        lastAdaptiveOverlayHeightRequestRef.current = null;
         return;
       }
 
@@ -603,11 +610,13 @@ export function OverlayPage() {
       if (
         !force &&
         lastRequest?.height === nextHeight &&
+        lastRequest.viewportWidth === viewportWidth &&
+        lastRequest.viewportHeight === currentHeight &&
         lastRequest.allowBelowMinimum === allowBelowMinimum
       ) {
         return;
       }
-      lastAdaptiveOverlayHeightRequestRef.current = { height: nextHeight, allowBelowMinimum };
+      lastAdaptiveOverlayHeightRequestRef.current = { height: nextHeight, viewportWidth, viewportHeight: currentHeight, allowBelowMinimum };
 
       // Keep width as the main-process source of truth so adaptive height never widens
       // the overlay while the user is only moving it.
@@ -631,7 +640,13 @@ export function OverlayPage() {
 
     observer.observe(shell); observer.observe(page);
     scheduleAdaptiveOverlayHeight();
-    const handleWindowResize = () => scheduleAdaptiveOverlayHeight();
+    let previousViewportWidth = getRendererViewportWidth();
+    const handleWindowResize = () => {
+      const width = getRendererViewportWidth();
+      const widthChanged = width !== previousViewportWidth;
+      previousViewportWidth = width;
+      scheduleAdaptiveOverlayHeight(widthChanged ? { force: true, allowDuringManualResize: true } : undefined);
+    };
     window.addEventListener('resize', handleWindowResize);
 
     return () => {
@@ -670,11 +685,12 @@ export function OverlayPage() {
     snapshot?.runtime.endgameT15CompletionNotice?.completedAt
   ]);
 
-  // A locale switch can wrap the compact checklist without changing its
-  // number of items. Request a fresh native height after the new text renders.
+  // Locale and scale changes can reflow text without changing the zone.
+  // Invalidate the old request and fit the newly rendered layout.
   useEffect(() => {
-    scheduleAdaptiveOverlayHeight({ force: true });
-  }, [language, scheduleAdaptiveOverlayHeight]);
+    lastAdaptiveOverlayHeightRequestRef.current = null;
+    scheduleAdaptiveOverlayHeight({ force: true, allowDuringManualResize: true });
+  }, [language, snapshot?.config.overlayScale, snapshot?.config.overlayTextSize, scheduleAdaptiveOverlayHeight]);
 
   const beginOverlayDrag = useCallback((event: ReactPointerEvent<HTMLElement>) => {
     const api = window.poe2Overlay;
@@ -1017,7 +1033,24 @@ export function OverlayPage() {
     resizeStateRef.current = {
       startX: event.screenX,
       startWidth: getRendererViewportWidth(),
+      pendingWidth: null,
       frame: null
+    };
+
+    const fitAfterWidth = () => {
+      // Read the latest scale/mode from the current render, not the pointer-down closure.
+      scheduleAdaptiveOverlayHeightRef.current?.({ force: true, allowDuringManualResize: true });
+    };
+    const flushWidth = () => {
+      const state = resizeStateRef.current;
+      const api = window.poe2Overlay;
+      if (!state || !api || state.pendingWidth === null) return;
+      const nextWidth = state.pendingWidth;
+      state.pendingWidth = null;
+      state.frame = null;
+      // Preserve the authoritative native height. Do not send a stale viewport
+      // height back to main while the previous auto-fit is still being applied.
+      void api.resizeOverlay(nextWidth).then(fitAfterWidth, fitAfterWidth);
     };
 
     const handleMove = (moveEvent: PointerEvent) => {
@@ -1026,47 +1059,32 @@ export function OverlayPage() {
         return;
       }
 
-      const nextWidth = Math.max(minimumSize.width, state.startWidth + moveEvent.screenX - state.startX);
-      const currentHeight = Math.max(
-        minimumSize.height,
-        getRendererViewportHeight()
-      );
-
-      if (state.frame !== null) {
-        cancelAnimationFrame(state.frame);
-      }
-
-      state.frame = requestAnimationFrame(() => {
-        void window.poe2Overlay.resizeOverlay(nextWidth, currentHeight).then((changed) => {
-          if (changed) {
-            // Manual width resize is expected to reflow text. Let the overlay grow
-            // downward to fit the new wrapped content, but keep this separate from
-            // normal window dragging where size must stay locked.
-            scheduleAdaptiveOverlayHeight({ allowDuringManualResize: true });
-          }
-        });
-      });
+      state.pendingWidth = Math.max(minimumSize.width, state.startWidth + moveEvent.screenX - state.startX);
+      if (state.frame === null) state.frame = requestAnimationFrame(flushWidth);
     };
 
     const stopResize = () => {
       const state = resizeStateRef.current;
       if (state && state.frame !== null) {
         cancelAnimationFrame(state.frame);
+        flushWidth();
       }
 
       resizeStateRef.current = null;
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', stopResize);
       window.removeEventListener('pointercancel', stopResize);
+      window.removeEventListener('blur', stopResize);
 
-      window.requestAnimationFrame(() => {
-        scheduleAdaptiveOverlayHeight({ allowDuringManualResize: true });
-      });
+      // Also fit if no width IPC was necessary. Do not let a stale suspension
+      // or an identical earlier requested height leave the frame clipped.
+      fitAfterWidth();
     };
 
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', stopResize);
     window.addEventListener('pointercancel', stopResize);
+    window.addEventListener('blur', stopResize);
   };
 
   const timerOnlyPrimaryLabel =
