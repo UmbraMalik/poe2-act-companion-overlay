@@ -943,7 +943,12 @@ test('overlay frame rotates a static texture without entering adaptive layout or
   assert.match(frames, /@supports \(container-type: size\) and \(width: 1cqh\)/);
   assert.match(frames, /\.overlay-hud > \.overlay-orbit-layer \{\s*display: none;/);
   assert.match(frames, /animation: poe2-ambient-edge-orbit-composited var\(--overlay-local-orbit-duration\) linear infinite;/);
-  assert.match(frames, /@keyframes poe2-ambient-edge-orbit-composited \{\s*from \{ transform: translate\(-50%, -50%\) rotate\(0deg\); \}\s*to \{ transform: translate\(-50%, -50%\) rotate\(360deg\); \}/);
+  assert.match(frames, /@keyframes poe2-ambient-edge-orbit-composited \{\s*from \{ transform: rotate\(0deg\); \}\s*to \{ transform: rotate\(360deg\); \}/);
+  assert.match(frames, /width: calc\(var\(--orbit-diameter\) \/ 2\);/);
+  assert.match(frames, /height: calc\(var\(--orbit-diameter\) \* 0\.54\);/);
+  assert.match(frames, /height: calc\(var\(--orbit-diameter\) \* 0\.68\);/);
+  assert.match(frames, /background-size: var\(--orbit-diameter\) var\(--orbit-diameter\);/);
+  assert.match(frames, /transform-origin: 0 calc\(var\(--orbit-diameter\) \/ 2\);/);
   assert.match(frames, /mask-composite: exclude;/);
   assert.match(frames, /pointer-events: none;/);
   assert.match(frames, /--overlay-local-orbit-duration: 12s;/);

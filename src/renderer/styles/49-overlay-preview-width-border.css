@@ -126,29 +126,39 @@
     .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
       content: "";
       position: absolute;
-      top: 50%;
+      /* The visible wedge occupies only the right half of the original
+       * square. Keep its full-size gradient coordinates, but rasterize only
+       * the region containing color (including Dark Fantasy's 108deg tail).
+       * Rotate around the original square center, not the cropped center. */
+      --orbit-diameter: calc(max(142cqw, 142cqh) + 8px);
+      top: calc(50% - var(--orbit-diameter) / 2);
       left: 50%;
-      /* A square larger than the ring's diagonal covers every angle, including
-       * very narrow and tall overlays. CQ units resolve on the ring itself. */
-      width: calc(max(142cqw, 142cqh) + 8px);
-      height: calc(max(142cqw, 142cqh) + 8px);
-      /* Tight diagonal on browsers supporting CSS math, to avoid allocating
-       * a needlessly large square for very tall overlays. */
-      width: calc(hypot(100cqw, 100cqh) + 8px);
-      height: calc(hypot(100cqw, 100cqh) + 8px);
-      background: conic-gradient(from 0deg,
+      width: calc(var(--orbit-diameter) / 2);
+      height: calc(var(--orbit-diameter) * 0.54);
+      background-image: conic-gradient(from 0deg,
         transparent 0deg 38deg,
         rgba(112, 190, 255, 0.72) 48deg,
         rgba(255, 230, 166, 0.96) 58deg,
         rgba(177, 147, 255, 0.56) 72deg,
         transparent 92deg 360deg);
-      transform: translate(-50%, -50%) rotate(0deg);
+      background-size: var(--orbit-diameter) var(--orbit-diameter);
+      background-position: right top;
+      background-repeat: no-repeat;
+      transform-origin: 0 calc(var(--orbit-diameter) / 2);
+      transform: rotate(0deg);
       animation: poe2-ambient-edge-orbit-composited var(--overlay-local-orbit-duration) linear infinite;
       will-change: transform;
     }
 
+    @supports (width: hypot(100cqw, 100cqh)) {
+      .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
+        --orbit-diameter: calc(hypot(100cqw, 100cqh) + 8px);
+      }
+    }
+
     .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
-      background: conic-gradient(from 0deg,
+      height: calc(var(--orbit-diameter) * 0.68);
+      background-image: conic-gradient(from 0deg,
         transparent 0deg 34deg,
         rgba(167, 123, 255, 0.68) 46deg,
         rgba(217, 167, 95, 0.72) 58deg,
@@ -160,8 +170,8 @@
 }
 
 @keyframes poe2-ambient-edge-orbit-composited {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to { transform: translate(-50%, -50%) rotate(360deg); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* A width below the mode's minimum can be simulated but not forced on Electron. */
