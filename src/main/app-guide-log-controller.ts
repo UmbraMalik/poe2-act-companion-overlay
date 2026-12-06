@@ -248,6 +248,7 @@ export async function runStartLogWatcher(this: any, filePath: any, skipBootstrap
         const requestId = ++this.logWatcherRequestId;
         await this.refreshLogFileInfo(filePath);
         if (requestId !== this.logWatcherRequestId || filePath !== this.config.logFilePath || this.isQuitting) return;
+        this.resetNewRunDetection();
         this.zoneMatchExtractor.reset();
         this.currentZone = { ...this.currentZone, areaLevel: null };
         await this.logWatcher.start(filePath, { skipBootstrap });

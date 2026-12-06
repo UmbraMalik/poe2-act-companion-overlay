@@ -1,0 +1,179 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NewRunDetector } from '../src/main/new-run-detector';
+import { createTestAppInstance } from './helpers/zoneTestUtils';
+import { makeRunTimer } from './helpers/timerTestUtils';
+import type { ExtractedZoneMatch } from '../src/main/services/guide-service';
+
+// Minimal excerpt of an observed live character-login sequence (no personal data).
+const LOGIN = '2026/12/06 16:42:27 19806015 2d8e653d [DEBUG Client 32256] Got Instance Details from login server';
+const GENERATE = '2026/12/06 16:42:28 19807140 2caa22f9 [DEBUG Client 32256] Generating level 1 area "G1_1" with seed 2286720223';
+const RIVER_RU = '2026/12/06 16:42:28 19807296 7fbd1225 [INFO Client 32256] [SCENE] Set Source [Берег реки]';
+const RIVER_EN = '[SCENE] Set Source [Riverbank]';
+const OTHER = 'Generating level 65 area "HideoutTwisted" with seed 1';
+
+function feed(app: any, lines: string[], source: 'append' | 'bootstrap' = 'append') {
+  for (const line of lines) app.handleIncomingLogLine(line, source, app.extractZoneMatchFromLogLine(line));
+}
+function setup() {
+  const app: any = createTestAppInstance();
+  const now = Date.now();
+  app.config = app.configStore.update({
+    currentLevel: 30,
+    runTimer: makeRunTimer({ status: 'running', startedAt: now - 60_000, resumedAt: now - 60_000 }),
+    bestRunsByProfile: { 'release-1.0': { totalElapsedMs: 1000, finishedAt: now, actSplits: [] } },
+    campaignBonusProgress: { 'test-bonus': { state: 'done', detectedBy: 'manual', timestamp: new Date(now).toISOString() } },
+    levelRemindersState: { shown: ['old-reminder'], dismissed: [], activeLevelReminderId: null },
+  });
+  feed(app, ['Generating level 5 area "G1_4" with seed 1', '[SCENE] Set Source [Clearfell]']);
+  let resolve!: (value: { response: number }) => void;
+  let count = 0;
+  let options: any;
+  app.showMessageBoxSafe = (opts: any) => {
+    count++;
+    options = opts;
+    return new Promise<{ response: number }>(r => { resolve = r; });
+  };
+  return { app, get count() { return count; }, get options() { return options; }, respond: (response: number) => resolve({ response }) };
+}
+const settle = () => new Promise<void>(r => setImmediate(r));
+
+test('live RU entry saves old timer before reset, keeps history and starts at Riverbank', async () => {
+  const t = setup();
+  const { app } = t;
+  app.saveCurrentRunToHistory('earlier save');
+  const earlierId = app.config.runHistory[0].id;
+  const oldStartedAt = app.config.runTimer.startedAt;
+  const priorBest = app.config.bestRunsByProfile;
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  assert.equal(t.count, 1);
+  assert.equal(t.options.defaultId, 1);
+  assert.equal(t.options.cancelId, 1);
+  assert.equal(app.config.currentLevel, 30);
+  assert.equal(app.config.runTimer.startedAt, oldStartedAt);
+  assert.notEqual(app.currentZone.guide?.id, 'a0_riverbank_miller');
+  const previousZoneIds = Object.keys(app.config.zoneProgress);
+  const previousProgress = app.config.zoneProgress;
+  const previousBonuses = app.config.campaignBonusProgress;
+  const previousReminders = app.config.levelRemindersState;
+  t.respond(0);
+  await settle();
+  assert.equal(app.config.runHistory.length, 2);
+  assert.equal(app.config.runHistory[1].id, earlierId);
+  assert.equal(app.config.runHistory[0].runTimer.startedAt, oldStartedAt);
+  assert.equal(app.config.runHistory[0].runTimer.status, 'paused');
+  assert.ok(app.config.runHistory[0].totalElapsedMs >= 60_000);
+  assert.deepEqual(app.config.bestRunsByProfile, priorBest);
+  assert.equal(app.config.currentLevel, 1);
+  assert.deepEqual(app.config.campaignBonusProgress, {});
+  assert.deepEqual(app.config.levelRemindersState.shown, []);
+  assert.equal(app.currentZone.guide?.id, 'a0_riverbank_miller');
+  assert.equal(app.config.runTimer.status, 'running');
+  assert.notEqual(app.config.runTimer.startedAt, oldStartedAt);
+  assert.deepEqual(app.config.runTimer.actSplits, []);
+  for (const id of previousZoneIds) if (id !== 'a0_riverbank_miller') assert.equal(app.config.zoneProgress[id], undefined);
+  assert.equal(app.pendingNewRun, null);
+  const saved = app.config.runHistory[0];
+  assert.equal(saved.progress.currentLevel, 30);
+  assert.deepEqual(saved.progress.campaignBonusProgress, previousBonuses);
+  assert.deepEqual(saved.progress.levelRemindersState, previousReminders);
+  assert.deepEqual(saved.progress.zoneProgress, previousProgress);
+  assert.equal(app.getOverlaySnapshot().config.runHistory[0].progress, undefined);
+  app.restoreSavedRun(saved.id);
+  assert.equal(app.config.currentLevel, 30);
+  assert.deepEqual(app.config.campaignBonusProgress, previousBonuses);
+  assert.deepEqual(app.config.levelRemindersState, previousReminders);
+  assert.deepEqual(app.config.zoneProgress, previousProgress);
+  assert.equal(app.config.runTimer.status, 'paused');
+  assert.equal(app.config.runTimer.startedAt, oldStartedAt);
+});
+
+test('cancel keeps old timer and history, processes the buffered scene, no duplicate dialog', async () => {
+  const t = setup();
+  const { app } = t;
+  const oldStartedAt = app.config.runTimer.startedAt;
+  feed(app, [LOGIN, GENERATE, RIVER_EN, RIVER_EN]);
+  assert.equal(t.count, 1);
+  t.respond(1);
+  await settle();
+  assert.equal(app.config.runHistory.length, 0);
+  assert.equal(app.config.runTimer.startedAt, oldStartedAt);
+  assert.equal(app.config.currentLevel, 30);
+  assert.equal(app.currentZone.guide?.id, 'a0_riverbank_miller');
+  feed(app, [GENERATE, RIVER_EN]);
+  assert.equal(t.count, 1);
+});
+
+test('historical bootstrap, ordinary Riverbank re-entry and nonstarter login do not prompt', () => {
+  const t = setup();
+  feed(t.app, [LOGIN, GENERATE, RIVER_RU], 'bootstrap');
+  feed(t.app, [GENERATE, RIVER_EN]);
+  feed(t.app, [LOGIN, OTHER, '[SCENE] Set Source [Twisted Hideout]', GENERATE, RIVER_RU]);
+  assert.equal(t.count, 0);
+});
+
+test('fresh timer does not prompt on a new character', () => {
+  const t = setup();
+  t.app.resetLocalProgress();
+  feed(t.app, [LOGIN, GENERATE, RIVER_RU]);
+  assert.equal(t.count, 0);
+  assert.equal(t.app.currentZone.guide?.id, 'a0_riverbank_miller');
+});
+
+test('expired handshake or wrong area level does not qualify', () => {
+  const d = new NewRunDetector();
+  const m = { guide: { id: 'a0_riverbank_miller' }, extractedInternalAreaId: 'G1_1', areaLevel: 1 } as ExtractedZoneMatch;
+  d.observe(LOGIN, 'append', null, 1000);
+  d.observe(GENERATE, 'append', null, 92_000);
+  assert.equal(d.observe(RIVER_RU, 'append', m, 92_001), false);
+  d.observe(LOGIN, 'append', null, 93_000);
+  d.observe(GENERATE.replace('level 1', 'level 2'), 'append', null, 93_001);
+  assert.equal(d.observe(RIVER_RU, 'append', m, 93_002), false);
+});
+
+test('storage failure does not reset current run', async () => {
+  const t = setup();
+  const { app } = t;
+  const oldStartedAt = app.config.runTimer.startedAt;
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  app.configStore.resetProgress = () => { throw new Error('disk unavailable'); };
+  t.respond(0);
+  await settle();
+  assert.equal(app.config.runHistory.length, 0);
+  assert.equal(app.config.runTimer.startedAt, oldStartedAt);
+  assert.equal(app.config.currentLevel, 30);
+  assert.equal(app.pendingNewRun, null);
+  assert.equal(t.count, 2); // confirmation + error dialog
+});
+
+test('timer change while dialog is open prevents stale acceptance', async () => {
+  const t = setup();
+  feed(t.app, [LOGIN, GENERATE, RIVER_RU]);
+  t.app.pauseRunTimer();
+  t.respond(0);
+  await settle();
+  assert.equal(t.app.config.runHistory.length, 0);
+  assert.equal(t.app.config.runTimer.status, 'paused');
+  assert.equal(t.app.config.currentLevel, 30);
+});
+
+
+test('level-up arriving during confirmation is replayed only into the new run', async () => {
+  const t = setup();
+  feed(t.app, [LOGIN, GENERATE, RIVER_EN, ': Umbra (Witch) is now level 2']);
+  assert.equal(t.app.config.currentLevel, 30);
+  t.respond(0);
+  await settle();
+  assert.equal(t.app.config.runHistory[0].progress.currentLevel, 30);
+  assert.equal(t.app.config.currentLevel, 2);
+});
+
+test('cancelled prompt cannot later reset a run', async () => {
+  const t = setup();
+  feed(t.app, [LOGIN, GENERATE, RIVER_EN]);
+  t.app.resetNewRunDetection();
+  t.respond(0);
+  await settle();
+  assert.equal(t.app.config.runHistory.length, 0);
+  assert.equal(t.app.config.currentLevel, 30);
+});

@@ -11,6 +11,10 @@ import { ConfigStore } from './services/config-store';
 import { GuideService } from './services/guide-service';
 import { ZoneMatchExtractor } from './services/zone-match-extractor';
 import { LogWatcher } from './services/log-watcher';
+import type { ExtractedZoneMatch } from './services/guide-service';
+import { NewRunDetector } from './new-run-detector';
+import { formatDuration } from '../shared/timers';
+import { diagnosticWarn } from './diagnostic-logger';
 import { isLogActivityRecent } from '../shared/log-activity';
 import { AutoUpdateService } from './services/auto-update-service';
 import { TimerDiagnosticsLog } from './timer-diagnostics-log';
@@ -226,6 +230,13 @@ export class PoeOverlayApp {
     readonly zoneMatchExtractor: ZoneMatchExtractor;
     private campaignBonuses: CampaignBonusDefinition[];
     private logWatcher: LogWatcher;
+    private readonly newRunDetector = new NewRunDetector();
+    private pendingNewRun: {
+        abort: AbortController;
+        timer: ReturnType<typeof setTimeout>;
+        lines: Array<{ line: string; source: 'append' | 'bootstrap'; match: ExtractedZoneMatch | null }>;
+        chars: number;
+    } | null = null;
     private overlayWindow: BrowserWindow | null;
     private settingsWindow: BrowserWindow | null;
     private companionWindow: BrowserWindow | null;
@@ -282,13 +293,7 @@ export class PoeOverlayApp {
             onLine: (line, source, zoneMatch) => {
                 this.runtime.lastLogLineAt = new Date().toISOString();
                 this.runtime.lastLogLine = line;
-                this.processRunTimerActivityFromLogLine(line, source, zoneMatch);
-                this.processLevelUpFromLogLine(line, source);
-                this.applyCampaignBonusMatchesFromLogLine(line, source);
-                // Do not broadcast the full app snapshot for every log line. Zone changes,
-                // level ups and reward callbacks broadcast only when they actually
-                // change user-visible state. This keeps the overlay renderer from being
-                // flooded while the game writes many log lines during combat/area loads.
+                this.handleIncomingLogLine(line, source, zoneMatch);
             },
             onAppendLine: (line: any) => {
                 this.runtime.lastAppendedLine = line;
@@ -477,6 +482,7 @@ export class PoeOverlayApp {
             return;
         }
         this.isQuitting = true;
+        this.resetNewRunDetection();
         this.stopTimerVisualHeartbeat();
         this.clearPerformancePriorityTimers();
         if (this.closeConfirmWindow && !this.closeConfirmWindow.isDestroyed()) {
@@ -522,6 +528,113 @@ export class PoeOverlayApp {
         this.registeredGlobalHotkeys.clear();
         this.globalHotkeysRegistered = false;
         this.logWatcher.stop();
+    }
+    private applyIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null) {
+        this.processRunTimerActivityFromLogLine(line, source, match);
+        this.processLevelUpFromLogLine(line, source);
+        this.applyCampaignBonusMatchesFromLogLine(line, source);
+    }
+    cancelPendingNewRun(): void {
+        const pending = this.pendingNewRun;
+        if (!pending) return;
+        this.pendingNewRun = null;
+        clearTimeout(pending.timer);
+        pending.abort.abort();
+        for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+    }
+    resetNewRunDetection(): void {
+        this.cancelPendingNewRun();
+        this.newRunDetector.reset();
+    }
+    handleIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null): void {
+        if (this.pendingNewRun) {
+            const pending = this.pendingNewRun;
+            pending.lines.push({ line, source, match });
+            pending.chars += line.length;
+            // Fail closed (keep the current run) rather than dropping log events.
+            if (source !== 'append' || pending.lines.length >= 2048 || pending.chars >= 1_000_000) this.cancelPendingNewRun();
+            return;
+        }
+        const now = Date.now();
+        const candidate = this.newRunDetector.observe(line, source, match, now);
+        const archive = candidate ? this.buildSavedRunHistoryEntry(null, now, true) : null;
+        if (!archive || this.isQuitting) {
+            this.applyIncomingLogLine(line, source, match);
+            return;
+        }
+        const abort = new AbortController();
+        const pending = {
+            abort, timer: setTimeout(() => this.cancelPendingNewRun(), 60_000),
+            lines: [{ line, source, match }], chars: line.length
+        };
+        this.pendingNewRun = pending;
+        const oldStartedAt = this.config.runTimer.startedAt;
+        const oldStatus = this.config.runTimer.status;
+        const oldProfile = this.config.campaignProfile;
+        const ru = this.getCurrentLanguage() === 'ru';
+        void this.showMessageBoxSafe({
+            type: 'question', title: ru ? 'Новый забег' : 'New run',
+            message: ru ? 'Обнаружен вход на Берег реки. Начать новый забег?' : 'Riverbank entry detected. Start a new run?',
+            detail: ru
+                ? `Текущий забег: ${formatDuration(archive.totalElapsedMs)}. Сохраним его в истории, сбросим прогресс и запустим новый таймер. Если ты вернулся старым персонажем, выбери «Продолжить текущий». Подтверди до продолжения игры.`
+                : `Current run: ${formatDuration(archive.totalElapsedMs)}. Save it to history, reset progress and start a new timer. If you returned on the same character, keep the current run. Confirm before continuing to play.`,
+            buttons: ru ? ['Сохранить и начать новый', 'Продолжить текущий'] : ['Save and start new', 'Keep current run'],
+            defaultId: 1, cancelId: 1, noLink: true, signal: abort.signal
+        }).then(({ response }: { response: number }) => {
+            if (this.pendingNewRun !== pending) return;
+            if (response !== 0 || this.isQuitting || this.config.runTimer.startedAt !== oldStartedAt ||
+                this.config.runTimer.status !== oldStatus || this.config.campaignProfile !== oldProfile) {
+                this.cancelPendingNewRun();
+                return;
+            }
+            this.pendingNewRun = null;
+            clearTimeout(pending.timer);
+            // Persist history and cleared progress in ONE config-store write.
+            // The old snapshot is captured before the new Riverbank is applied.
+            try {
+                this.config = this.configStore.resetProgress(archive);
+            } catch (error) {
+                diagnosticWarn('new-run', 'Could not archive and reset run', { error: String(error) });
+                for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+                void this.showMessageBoxSafe({ type: 'error', message: ru ? 'Не удалось сохранить забег. Прогресс не сброшен.' : 'Could not save the run. Progress was not reset.' }).catch(() => {});
+                return;
+            }
+            this.resetLocalProgressRuntime();
+            const first = pending.lines.shift();
+            if (first) this.applyIncomingLogLine(first.line, first.source, first.match);
+            this.startRunTimerFromAnchor(now, 'main.new-run-confirmed');
+            for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+        }).catch((error: unknown) => {
+            diagnosticWarn('new-run', 'New run dialog failed', { error: String(error) });
+            if (this.pendingNewRun === pending) this.cancelPendingNewRun();
+        });
+    }
+    resetLocalProgress(archivedRun?: SavedRunHistoryEntry): void {
+        this.config = this.configStore.resetProgress(archivedRun);
+        this.resetLocalProgressRuntime();
+    }
+    private resetLocalProgressRuntime(): void {
+        this.clearRunTimerStartTimer();
+        this.checklistHistory.length = 0;
+        this.processedCampaignRewardLogLineKeys.clear();
+        this.processedCampaignRewardLogLineOrder.length = 0;
+        this.currentZone = { rawZoneName: null, guide: null, sceneKind: 'unknown', actHint: null };
+        this.runtime.lastRawZoneName = null;
+        this.runtime.lastMatchedZoneEn = null;
+        this.runtime.lastMatchedZoneRu = null;
+        this.runtime.lastMatchedGuideId = null;
+        this.runtime.lastGameplayGuideId = null;
+        this.runtime.lastGameplayZoneRu = null;
+        this.runtime.lastGameplayAct = null;
+        this.runtime.lastValidGameplayZoneAt = null;
+        this.runtime.lastZoneSource = null;
+        this.runtime.lastLevelUpDetectedAt = null;
+        this.runtime.missedWarningZoneRu = null;
+        this.runtime.missedWarningItems = [];
+        this.runtime.endgameT15CompletionNotice = null;
+        this.emitRunTimerState();
+        this.refreshTrayMenu();
+        this.broadcastState();
     }
     getQuitDialogOwnerWindow() {
         const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -920,13 +1033,16 @@ export class PoeOverlayApp {
     resetRunTimer() {
         return runResetRunTimerMethod.apply(this, arguments as any);
     }
-    saveCurrentRunToHistory(label: string | null = null) {
-        const now = Date.now();
+    private buildSavedRunHistoryEntry(label: string | null = null, now = Date.now(), includeProgress = false): SavedRunHistoryEntry | null {
         const runTimer = this.config.runTimer;
         const totalElapsedMs = this.getRunTimerDisplayElapsedMs(now);
         const hasAnyRunData = totalElapsedMs > 0 || runTimer.actSplits.length > 0 || this.config.zoneTimeHistory.length > 0;
-        if (!hasAnyRunData) {
-            return;
+        const hasLocalProgress = includeProgress && ((this.config.currentLevel ?? 0) > 1 ||
+            this.config.visitedZones.some(zone => zone.zoneId !== 'a0_riverbank_miller') ||
+            Object.keys(this.config.campaignBonusProgress).length > 0 ||
+            Object.values(this.config.zoneProgress).some(zone => Object.keys(zone.itemStates).length > 0));
+        if (!hasAnyRunData && !hasLocalProgress) {
+            return null;
         }
 
         const currentAct = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
@@ -949,6 +1065,14 @@ export class PoeOverlayApp {
             actSplits: [...runTimer.actSplits],
             longestZones,
             zoneTimeHistory: [...this.config.zoneTimeHistory],
+            ...(includeProgress ? { progress: {
+                lastZoneName: this.runtime.lastGameplayZoneRu ?? this.config.lastZoneName,
+                currentLevel: this.config.currentLevel,
+                zoneProgress: this.config.zoneProgress,
+                visitedZones: this.config.visitedZones,
+                campaignBonusProgress: this.config.campaignBonusProgress,
+                levelRemindersState: this.config.levelRemindersState
+            } } : {}),
             runTimer: {
                 ...runTimer,
                 status: runTimer.status === 'running' ? 'paused' : runTimer.status,
@@ -961,12 +1085,18 @@ export class PoeOverlayApp {
             }
         };
 
+        return entry;
+    }
+    saveCurrentRunToHistory(label: string | null = null) {
+        const entry = this.buildSavedRunHistoryEntry(label);
+        if (!entry) return;
         this.config = this.configStore.update({
             runHistory: [entry, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== entry.id)].slice(0, 20)
         });
         this.broadcastState();
     }
     restoreSavedRun(runId: string) {
+        this.resetNewRunDetection();
         const entry = this.config.runHistory.find((item: SavedRunHistoryEntry) => item.id === runId);
         if (!entry) {
             return;
@@ -981,6 +1111,7 @@ export class PoeOverlayApp {
             };
         }
         this.config = this.configStore.update({
+            ...(entry.progress ?? {}),
             campaignProfile: entry.campaignProfile,
             ignoreExistingLogOnNextStart: true,
             runTimer: {
@@ -996,7 +1127,27 @@ export class PoeOverlayApp {
             zoneTimeHistory: [...entry.zoneTimeHistory],
             lastRunSummary: null
         });
-        this.rebindCurrentZoneAfterGuideReload();
+        if (entry.progress) {
+            this.checklistHistory.length = 0;
+            this.processedCampaignRewardLogLineKeys.clear();
+            this.processedCampaignRewardLogLineOrder.length = 0;
+            this.clearMissedWarning();
+            this.runtime.endgameT15CompletionNotice = null;
+            this.runtime.lastLevelUpDetectedAt = null;
+            this.runtime.lastValidGameplayZoneAt = null;
+            this.runtime.lastGameplayGuideId = null;
+            this.runtime.lastGameplayZoneRu = null;
+            this.currentZone = { rawZoneName: null, guide: null, sceneKind: 'unknown', actHint: entry.currentAct ?? null };
+            this.guideService.setCampaignProfile(entry.campaignProfile);
+            this.syncRuntimeZoneFields(null, null);
+            this.restoreLastZoneFromConfig();
+            if (this.currentZone.guide && this.currentZone.sceneKind === 'gameplay') {
+                this.runtime.lastGameplayGuideId = this.currentZone.guide.id;
+                this.runtime.lastGameplayZoneRu = this.currentZone.guide.zone_ru;
+            }
+        } else {
+            this.rebindCurrentZoneAfterGuideReload();
+        }
         this.emitRunTimerState();
         this.refreshTrayMenu();
         this.broadcastState();

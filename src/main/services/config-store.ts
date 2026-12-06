@@ -536,8 +536,26 @@ function normalizeSavedRunZoneTimeHistory(value: unknown): ZoneTimeEntry[] {
   return normalizeZoneTimeHistory(value).slice(-MAX_SAVED_RUN_ZONE_TIME_HISTORY_ROWS);
 }
 
-export 
-function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | null {
+function normalizeZoneProgress(value: unknown): AppConfig['zoneProgress'] {
+  const rawZoneProgress = isRecord(value) ? value : DEFAULT_CONFIG.zoneProgress;
+  return Object.fromEntries(
+    Object.entries(rawZoneProgress).flatMap(([zoneId, zoneProgress]) => {
+      if (!isRecord(zoneProgress)) {
+        return [];
+      }
+      return [[
+        zoneId,
+        {
+          itemStates: normalizeChecklistItemStates(zoneProgress.itemStates),
+          likelyDoneKeywords: normalizeStringArray(zoneProgress.likelyDoneKeywords),
+          lastVisitedAt: safeString(zoneProgress.lastVisitedAt, null)
+        }
+      ]];
+    })
+  );
+}
+
+export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | null {
   if (!isRecord(value)) {
     return null;
   }
@@ -567,6 +585,14 @@ function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | n
       : [...runTimer.actSplits],
     longestZones: normalizeZoneTimeHistory(value.longestZones),
     zoneTimeHistory: normalizeSavedRunZoneTimeHistory(value.zoneTimeHistory),
+    ...(isRecord(value.progress) ? { progress: {
+      lastZoneName: safeString(value.progress.lastZoneName, null),
+      currentLevel: normalizeCurrentLevel(value.progress.currentLevel),
+      zoneProgress: normalizeZoneProgress(value.progress.zoneProgress),
+      visitedZones: normalizeVisitedZones(value.progress.visitedZones),
+      campaignBonusProgress: normalizeCampaignBonusProgress(value.progress.campaignBonusProgress),
+      levelRemindersState: normalizeLevelRemindersState(value.progress.levelRemindersState)
+    } } : {}),
     runTimer: {
       ...runTimer,
       elapsedMs: runTimer.elapsedMs > 0 ? runTimer.elapsedMs : totalElapsedMs
@@ -576,22 +602,7 @@ function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | n
 
 export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
   const rawConfig = isRecord(config) ? config : {};
-  const rawZoneProgress = isRecord(rawConfig.zoneProgress) ? rawConfig.zoneProgress : DEFAULT_CONFIG.zoneProgress;
-  const mergedZoneProgress = Object.fromEntries(
-    Object.entries(rawZoneProgress).flatMap(([zoneId, zoneProgress]) => {
-      if (!isRecord(zoneProgress)) {
-        return [];
-      }
-      return [[
-        zoneId,
-        {
-          itemStates: normalizeChecklistItemStates(zoneProgress.itemStates),
-          likelyDoneKeywords: normalizeStringArray(zoneProgress.likelyDoneKeywords),
-          lastVisitedAt: safeString(zoneProgress.lastVisitedAt, null)
-        }
-      ]];
-    })
-  );
+  const mergedZoneProgress = normalizeZoneProgress(rawConfig.zoneProgress);
 
   const bestRun = isRecord(rawConfig.bestRun)
     ? {
@@ -882,20 +893,21 @@ export class ConfigStore {
     });
   }
 
-  resetProgress(): AppConfig {
+  resetProgress(archivedRun?: SavedRunHistoryEntry): AppConfig {
     const shouldClearPastLeagueStart =
       typeof this.config.runTimerSettings.leagueStartAt === 'number' &&
       this.config.runTimerSettings.leagueStartAt <= Date.now();
 
     return this.update({
       ignoreExistingLogOnNextStart: true,
-      currentLevel: null,
+      currentLevel: archivedRun ? 1 : null,
       lastZoneName: null,
       zoneProgress: {},
       visitedZones: [],
       zoneTimeHistory: [],
-      bestRun: null,
-      bestRunsByProfile: {},
+      bestRun: archivedRun ? this.config.bestRun : null,
+      bestRunsByProfile: archivedRun ? this.config.bestRunsByProfile : {},
+      ...(archivedRun ? { runHistory: [archivedRun, ...this.config.runHistory].slice(0, 20) } : {}),
       lastRunSummary: null,
       campaignBonusProgress: {},
       levelRemindersState: {

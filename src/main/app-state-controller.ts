@@ -198,7 +198,7 @@ export function runGetOverlaySnapshot(this: any): import('../shared/types').Over
                 mainOverlaySettings: config.mainOverlaySettings,
                 hotkeys: config.hotkeys,
                 lastRunSummary: config.lastRunSummary,
-                runHistory: config.runHistory,
+                runHistory: config.runHistory.map(({ progress: _archivedProgress, ...entry }) => entry),
                 bestRunsByProfile: config.bestRunsByProfile,
                 runTimer: config.runTimer,
                 runTimerSettings: config.runTimerSettings,

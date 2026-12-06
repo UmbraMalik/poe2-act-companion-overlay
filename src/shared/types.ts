@@ -414,6 +414,8 @@ export interface SavedRunHistoryEntry {
   longestZones: ZoneTimeEntry[];
   zoneTimeHistory: ZoneTimeEntry[];
   runTimer: RunTimerState;
+  /** Optional full campaign state for runs archived before starting a new character. */
+  progress?: Pick<AppConfig, 'lastZoneName' | 'currentLevel' | 'zoneProgress' | 'visitedZones' | 'campaignBonusProgress' | 'levelRemindersState'>;
 }
 
 export interface AppConfig {

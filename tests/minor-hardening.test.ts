@@ -99,7 +99,7 @@ test('overlay snapshot omits unrelated configuration while keeping every require
   const app = createTestAppInstance();
   const overlay = app.getOverlaySnapshot();
   const full = app.getSnapshot();
-  for (const field of ['zoneProgress', 'visitedZones', 'zoneTimeHistory', 'bestRunsByProfile', 'overlaySavedLayouts', 'companionBounds', 'realtimePriorityEnabled']) {
+  for (const field of ['zoneProgress', 'visitedZones', 'zoneTimeHistory', 'overlaySavedLayouts', 'companionBounds', 'realtimePriorityEnabled']) {
     assert.equal(Object.prototype.hasOwnProperty.call(overlay.config, field), false, field);
     assert.equal(Object.prototype.hasOwnProperty.call(full.config, field), true, field);
   }

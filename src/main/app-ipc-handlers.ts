@@ -438,28 +438,8 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:reset-progress', async () => {
-            this.clearRunTimerStartTimer();
-            this.config = this.configStore.resetProgress();
-            this.checklistHistory.length = 0;
-            this.currentZone = {
-                rawZoneName: null,
-                guide: null,
-                sceneKind: 'unknown',
-                actHint: null
-            };
-            this.runtime.lastRawZoneName = null;
-            this.runtime.lastMatchedZoneEn = null;
-            this.runtime.lastMatchedZoneRu = null;
-            this.runtime.lastMatchedGuideId = null;
-            this.runtime.lastGameplayGuideId = null;
-            this.runtime.lastGameplayZoneRu = null;
-            this.runtime.lastGameplayAct = null;
-            this.runtime.lastZoneSource = null;
-            this.runtime.lastLevelUpDetectedAt = null;
-            this.runtime.missedWarningZoneRu = null;
-            this.runtime.missedWarningItems = [];
-            this.runtime.endgameT15CompletionNotice = null;
-            this.broadcastState();
+            this.resetNewRunDetection();
+            this.resetLocalProgress();
             return this.getSnapshot();
         });
         ipcMain.handle('app:reset-level-reminders', async () => {
