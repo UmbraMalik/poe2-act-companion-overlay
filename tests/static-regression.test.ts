@@ -563,7 +563,7 @@ test('companion route tab memoizes route card derived labels outside render map'
   const companion = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
   const helpers = readText('src/renderer/companion-helpers.ts');
   const routeCardModelsStart = companion.indexOf('{visibleRouteCardModels.map');
-  const routeCardModelsEnd = companion.indexOf('const latestActRow', routeCardModelsStart);
+  const routeCardModelsEnd = companion.indexOf('const activeZoneLabel', routeCardModelsStart);
   const routeCardRender = companion.slice(routeCardModelsStart, routeCardModelsEnd);
   const routeActsMemoStart = companion.indexOf('const routeActs = useMemo');
   const routeActsMemoEnd = companion.indexOf('const selectedRouteAct', routeActsMemoStart);

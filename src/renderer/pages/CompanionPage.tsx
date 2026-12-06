@@ -119,6 +119,7 @@ import { getRouteListNextIndex, getRouteListStatusLabel, getRouteListTaskIcon, h
 import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
 import { CompanionBonuses } from '../CompanionBonuses';
 import { CompanionReminders } from '../CompanionReminders';
+import { CompanionTimer } from '../CompanionTimer';
 
 const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
 
@@ -1321,74 +1322,14 @@ export function CompanionPage() {
     </div>
   ) : null;
 
-  const latestActRow = actTimeRows[actTimeRows.length - 1] ?? null;
-  const slowestActRow = getSlowestActRow(actTimeRows);
   const activeZoneLabel = guideView?.zoneName ?? sceneName;
   const timerTab = activeTab === 'timer' ? (
-    <div className="companion-tab-layout timer-rework-layout">
-      <section className="companion-block timer-cockpit-card">
-        <div className="timer-main-readout">
-          <p className="eyebrow">{t('companion.timerTitle')}</p>
-          <h3>{formatDuration(currentRunElapsed)}</h3>
-          <span className={`timer-status-pill is-${activeDisplayRunTimer.status}`}>
-            {formatRunStatus(activeDisplayRunTimer.status, language)}
-          </span>
-        </div>
-        <div className="timer-cockpit-details">
-          <div>
-            <span>{t('companion.currentAct')}</span>
-            <strong>{nowAct === null ? '—' : formatActTitle(nowAct, language, campaignProfile)}</strong>
-            <small>{currentActElapsed === null ? t('common.notAvailable') : formatDuration(currentActElapsed)}</small>
-          </div>
-          <div>
-            <span>{t('common.currentZone')}</span>
-            <strong>{activeZoneLabel || '—'}</strong>
-            <small>{zoneRecognition.sceneLabel}</small>
-          </div>
-          <div>
-            <span>{t('companion.pauses')}</span>
-            <strong>{activeDisplayRunTimer.pauseCount}</strong>
-            <small>{t('companion.pauseCountHint')}</small>
-          </div>
-          <div>
-            <span>{t('settings.countdown')}</span>
-            <strong>{countdownMs === null ? '—' : formatDuration(countdownMs)}</strong>
-            <small>{countdownMs === null ? t('common.notAvailable') : t('settings.countdown')}</small>
-          </div>
-        </div>
-        {timerSplitFeedback ? (
-          <p key={timerSplitFeedback.id} className="timer-split-feedback" role="status" aria-live="polite">
-            {timerSplitFeedback.text}
-          </p>
-        ) : null}
-      </section>
-
-      <section className="companion-block timer-segment-card">
-        <div className="summary-section-heading">
-          <h3>{t('companion.timerNowTitle')}</h3>
-          <span>{activeDisplayRunTimer.status === 'finished' ? t('common.finish') : formatRunStatus(activeDisplayRunTimer.status, language)}</span>
-        </div>
-        <div className="timer-segment-list">
-          <div>
-            <span>{t('companion.lastRecordedSplit')}</span>
-            <strong>{latestActRow ? `${formatActLabel(latestActRow.act, language, campaignProfile)} · ${formatDuration(latestActRow.elapsedMs)}` : '—'}</strong>
-          </div>
-          <div>
-            <span>{t('companion.longestAct')}</span>
-            <strong>{slowestActRow ? `${formatActLabel(slowestActRow.act, language, campaignProfile)} · ${formatDuration(slowestActRow.elapsedMs)}` : '—'}</strong>
-          </div>
-          <div>
-            <span>{t('companion.longestZone')}</span>
-            <strong>{longestZones[0] ? `${getDisplayZoneName(longestZones[0].zone_ru, language, names)} · ${formatDuration(longestZones[0].elapsedMs)}` : '—'}</strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="companion-block timer-action-bar">
-        <div>
-          <h3>{t('companion.runControlsTitle')}</h3>
-          <p className="helper-text">{t('companion.runControlsIntro')}</p>
-        </div>
+    <CompanionTimer language={language} profile={campaignProfile} timer={activeDisplayRunTimer}
+      elapsedMs={currentRunElapsed} countdownMs={countdownMs} nowAct={nowAct}
+      actElapsedMs={currentActElapsed} zoneLabel={activeZoneLabel} sceneLabel={zoneRecognition.sceneLabel}
+      rows={actTimeRows} longestZone={longestZones[0] ? { label: getDisplayZoneName(longestZones[0].zone_ru, language, names), elapsedMs: longestZones[0].elapsedMs } : null}
+      actColors={config.overlayActColorsEnabled} effectsEnabled={config.overlayEffectsEnabled} feedback={timerSplitFeedback}
+      actions={(
         <div className="timer-action-buttons">
           {activeDisplayRunTimer.status === 'running' ? (
             <button
@@ -1401,7 +1342,7 @@ export function CompanionPage() {
                 })
               }
             >
-              {t('common.pause')}
+              <UiIcon name="pause" />{t('common.pause')}
             </button>
           ) : activeDisplayRunTimer.status === 'paused' ? (
             <button
@@ -1414,7 +1355,7 @@ export function CompanionPage() {
                 })
               }
             >
-              {t('common.resume')}
+              <UiIcon name="play" />{t('common.resume')}
             </button>
           ) : (
             <button
@@ -1427,7 +1368,7 @@ export function CompanionPage() {
                 })
               }
             >
-              {t('common.start')}
+              <UiIcon name="play" />{t('common.start')}
             </button>
           )}
           <button
@@ -1440,7 +1381,7 @@ export function CompanionPage() {
               })
             }
           >
-            {t('common.finish')}
+            <UiIcon name="flag" />{t('common.finish')}
           </button>
           <button
             type="button"
@@ -1448,11 +1389,10 @@ export function CompanionPage() {
             disabled={busy !== null}
             onClick={resetRunWithOptionalSave}
           >
-            {t('common.reset')}
+            <UiIcon name="alert-triangle" />{t('common.reset')}
           </button>
         </div>
-      </section>
-    </div>
+      )} />
   ) : null;
 
   const actTimesTab = activeTab === 'actTimes' ? (
