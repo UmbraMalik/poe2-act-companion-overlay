@@ -149,13 +149,19 @@ export function runSetLogStatus(this: any, status: any, message: any) {
         this.broadcastState();
     }
 
+// Archived progress is used only by main-process restoreSavedRun. Neither
+// renderer needs checklist snapshots of every historical character.
+function getRendererRunHistory(config: AppConfig): AppConfig['runHistory'] {
+    return config.runHistory.map(({ progress: _archivedProgress, ...entry }) => entry);
+}
+
 export function runGetSnapshot(this: any) {
         const currentGuideEntry = this.currentZone.guide;
         const currentZoneProgress = currentGuideEntry
             ? this.getZoneProgress(currentGuideEntry.id)
             : null;
         return {
-            config: this.config,
+            config: { ...this.config, runHistory: getRendererRunHistory(this.config) },
             currentZone: this.currentZone,
             currentGuideEntry,
             currentZoneProgress,
@@ -198,7 +204,7 @@ export function runGetOverlaySnapshot(this: any): import('../shared/types').Over
                 mainOverlaySettings: config.mainOverlaySettings,
                 hotkeys: config.hotkeys,
                 lastRunSummary: config.lastRunSummary,
-                runHistory: config.runHistory.map(({ progress: _archivedProgress, ...entry }) => entry),
+                runHistory: getRendererRunHistory(config),
                 bestRunsByProfile: config.bestRunsByProfile,
                 runTimer: config.runTimer,
                 runTimerSettings: config.runTimerSettings,

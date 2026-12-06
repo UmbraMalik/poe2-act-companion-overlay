@@ -80,6 +80,10 @@ test('live RU entry saves old timer before reset, keeps history and starts at Ri
   assert.deepEqual(saved.progress.levelRemindersState, previousReminders);
   assert.deepEqual(saved.progress.zoneProgress, previousProgress);
   assert.equal(app.getOverlaySnapshot().config.runHistory[0].progress, undefined);
+  assert.equal(app.getSnapshot().config.runHistory[0].progress, undefined);
+  assert.deepEqual(app.getSnapshot().config.runHistory[0], app.getOverlaySnapshot().config.runHistory[0]);
+  app.config = app.configStore.update({ overlayOpacity: 0.7 });
+  assert.deepEqual(app.config.runHistory[0].progress, saved.progress);
   app.restoreSavedRun(saved.id);
   assert.equal(app.config.currentLevel, 30);
   assert.deepEqual(app.config.campaignBonusProgress, previousBonuses);

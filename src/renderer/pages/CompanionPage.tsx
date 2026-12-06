@@ -610,8 +610,8 @@ export function CompanionPage() {
     [routeActs, selectedRouteAct, globalRouteSearch]
   );
   const routeCardModels = useMemo(
-    () => snapshot ? getRouteCardModels(routeZones, snapshot, language) : [],
-    [routeZones, snapshot?.campaignBonuses, snapshot?.config.campaignBonusProgress, snapshot?.config.zoneProgress, language, names]
+    () => activeTab === 'route' && snapshot ? getRouteCardModels(routeZones, snapshot, language) : [],
+    [activeTab, routeZones, snapshot?.campaignBonuses, snapshot?.config.campaignBonusProgress, snapshot?.config.zoneProgress, language, names]
   );
   const visibleRouteCardModels = useMemo(() => (
     filterRouteCards(routeCardModels, { filterMode: globalRouteSearch ? 'all' : routeFilterMode, query: routeSearchQuery })

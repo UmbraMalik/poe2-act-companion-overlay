@@ -601,6 +601,12 @@ export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEn
 }
 
 export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
+  return normalizeAppConfigInternal(config);
+}
+
+// Only ConfigStore may reuse its own previously normalized history. Untrusted
+// config loads and explicit history changes must still normalize every entry.
+function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistory?: AppConfig['runHistory']): AppConfig {
   const rawConfig = isRecord(config) ? config : {};
   const mergedZoneProgress = normalizeZoneProgress(rawConfig.zoneProgress);
 
@@ -650,12 +656,12 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
       }
     : DEFAULT_CONFIG.lastRunSummary;
 
-  const runHistory = Array.isArray(rawConfig.runHistory)
+  const runHistory = normalizedHistory ?? (Array.isArray(rawConfig.runHistory)
     ? rawConfig.runHistory
         .map(normalizeSavedRunHistoryEntry)
         .filter((entry): entry is SavedRunHistoryEntry => entry !== null)
         .slice(0, 20)
-    : [...DEFAULT_CONFIG.runHistory];
+    : [...DEFAULT_CONFIG.runHistory]);
 
   return {
     ...DEFAULT_CONFIG,
@@ -757,11 +763,17 @@ export class ConfigStore {
   }
 
   update(patch: Partial<AppConfig>): AppConfig {
-    const nextConfig = normalizeAppConfig({
+    const reuseHistory = !Object.prototype.hasOwnProperty.call(patch, 'runHistory');
+    const nextConfig = normalizeAppConfigInternal({
       ...this.config,
       ...patch
-    });
-    if (!this.needsPersist && JSON.stringify(nextConfig) === JSON.stringify(this.config)) {
+    }, reuseHistory ? this.config.runHistory : undefined);
+    // Skip serializing an unchanged archive twice for ordinary timer/settings
+    // writes. Keep the full atomic write and defensive copy on actual changes.
+    const unchanged = !this.needsPersist && (reuseHistory
+      ? JSON.stringify({ ...nextConfig, runHistory: [] }) === JSON.stringify({ ...this.config, runHistory: [] })
+      : JSON.stringify(nextConfig) === JSON.stringify(this.config));
+    if (unchanged) {
       return this.get();
     }
     this.save(nextConfig);

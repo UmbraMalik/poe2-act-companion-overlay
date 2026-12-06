@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getGuideView, getLevelReminderView, getPowerSpikeView } from '../src/i18n/data';
+import { buildReminderRoadmap, filterReminderRoadmap } from '../src/renderer/companion-reminders-model';
 import type { GuideEntry, LevelReminder, PowerSpike } from '../src/shared/types';
 import { readJson } from './helpers/loadJson';
 
@@ -59,7 +60,9 @@ test('CG-08 XP and crafting tips agree between overlay and detailed guide in bot
 });
 
 test('CG-08 shows the combined level 16 checkpoint in both Companion vendor groups', () => {
-  const source = require('node:fs').readFileSync('src/renderer/pages/CompanionPage.tsx', 'utf8') as string;
-  assert.match(source, /entry\.type === 'flasks' \|\| entry\.type === 'vendor_power_spike'/);
-  assert.match(source, /entry\.type === 'weapon_armor_bases' \|\| entry\.type === 'vendor_power_spike'/);
+  const roadmap = buildReminderRoadmap(reminders, spikes);
+  for (const category of ['flasks', 'gear'] as const) {
+    const rows = filterReminderRoadmap(roadmap, category, false, 16);
+    assert.equal(rows.filter(row => row.key === 'vendor:vendor_16').length, 1);
+  }
 });
