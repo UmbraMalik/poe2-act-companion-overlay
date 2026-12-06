@@ -92,7 +92,9 @@ function toProgress(progress: {
 export class AutoUpdateService {
   private state: AutoUpdateState;
   private listeners = new Set<(state: AutoUpdateState) => void>();
-  private isDownloading = false;
+  private operation: 'check' | 'download' | null = null;
+  private checkPromise: Promise<AutoUpdateState> | null = null;
+  private isInstalling = false;
 
   constructor() {
     this.state = {
@@ -109,6 +111,7 @@ export class AutoUpdateService {
     autoUpdater.setFeedURL(GITHUB_UPDATE_FEED as any);
 
     autoUpdater.on('checking-for-update', () => {
+      if (this.operation !== 'check') return;
       this.setState({
         status: 'checking',
         currentVersion: app.getVersion(),
@@ -118,7 +121,7 @@ export class AutoUpdateService {
     });
 
     autoUpdater.on('update-available', (info) => {
-      this.isDownloading = false;
+      if (this.operation !== 'check') return;
       this.setState({
         status: 'available',
         currentVersion: app.getVersion(),
@@ -132,7 +135,7 @@ export class AutoUpdateService {
     });
 
     autoUpdater.on('update-not-available', (info) => {
-      this.isDownloading = false;
+      if (this.operation !== 'check') return;
       this.setState({
         status: 'not_available',
         currentVersion: app.getVersion(),
@@ -146,6 +149,7 @@ export class AutoUpdateService {
     });
 
     autoUpdater.on('download-progress', (progress) => {
+      if (this.operation !== 'download' || this.state.status !== 'downloading') return;
       this.setState({
         ...this.state,
         status: 'downloading',
@@ -156,7 +160,7 @@ export class AutoUpdateService {
     });
 
     autoUpdater.on('update-downloaded', (info) => {
-      this.isDownloading = false;
+      if (this.operation !== 'download') return;
       this.setState({
         status: 'downloaded',
         currentVersion: app.getVersion(),
@@ -175,8 +179,12 @@ export class AutoUpdateService {
     });
 
     autoUpdater.on('error', (error) => {
-      this.isDownloading = false;
       console.error('[AutoUpdate] electron-updater error.', error);
+      // Check failures are resolved by the check/fallback promise, not by
+      // an intermediate error event that could expose a stale download action.
+      if (this.operation === 'check') return;
+      if (this.operation !== 'download' && !this.isInstalling) return;
+      this.isInstalling = false;
       this.setState({
         ...this.state,
         status: 'error',
@@ -200,7 +208,22 @@ export class AutoUpdateService {
     };
   }
 
-  async checkForUpdates(): Promise<AutoUpdateState> {
+  checkForUpdates(): Promise<AutoUpdateState> {
+    if (this.checkPromise) return this.checkPromise;
+    // A manual check from Settings must not interrupt a download or discard
+    // an already downloaded installer. Keep a single flight across windows.
+    if (this.operation !== null || this.state.status === 'downloaded' || this.isInstalling) {
+      return Promise.resolve(this.getState());
+    }
+    this.operation = 'check';
+    this.checkPromise = Promise.resolve().then(() => this.performCheck()).finally(() => {
+      this.operation = null;
+      this.checkPromise = null;
+    });
+    return this.checkPromise;
+  }
+
+  private async performCheck(): Promise<AutoUpdateState> {
     this.setState({
       status: 'checking',
       currentVersion: app.getVersion(),
@@ -223,15 +246,11 @@ export class AutoUpdateService {
   }
 
   async downloadUpdate(): Promise<AutoUpdateState> {
-    if (this.isDownloading || this.state.status === 'downloading') {
+    if (this.operation !== null || this.isInstalling || this.state.status !== 'available') {
       return this.getState();
     }
 
-    if (this.state.status !== 'available' && this.state.status !== 'error') {
-      return this.getState();
-    }
-
-    this.isDownloading = true;
+    this.operation = 'download';
     this.setState({
       ...this.state,
       status: 'downloading',
@@ -247,8 +266,10 @@ export class AutoUpdateService {
 
     try {
       await autoUpdater.downloadUpdate();
+      if (this.getState().status === 'downloading') {
+        throw new Error('Auto-update download completed without a downloaded event.');
+      }
     } catch (error) {
-      this.isDownloading = false;
       console.error('[AutoUpdate] Failed to download update.', error);
       this.setState({
         ...this.state,
@@ -256,6 +277,8 @@ export class AutoUpdateService {
         currentVersion: app.getVersion(),
         errorMessage: getUserFacingUpdateError(error, translate('en', 'system.autoUpdate.downloadFailed'))
       });
+    } finally {
+      this.operation = null;
     }
 
     return this.getState();
@@ -268,7 +291,6 @@ export class AutoUpdateService {
       const fallbackResult = await checkGitHubReleaseUpdates(app.getVersion());
 
       if (fallbackResult.status === 'none') {
-        this.isDownloading = false;
         this.setState({
           status: 'not_available',
           currentVersion: app.getVersion(),
@@ -280,7 +302,6 @@ export class AutoUpdateService {
       }
 
       if (fallbackResult.status === 'available' && fallbackResult.update) {
-        this.isDownloading = false;
         this.setState({
           status: 'error',
           currentVersion: app.getVersion(),
@@ -299,7 +320,6 @@ export class AutoUpdateService {
       console.error('[AutoUpdate] GitHub Releases fallback failed.', fallbackError);
     }
 
-    this.isDownloading = false;
     this.setState({
       ...this.state,
       status: 'error',
@@ -308,8 +328,19 @@ export class AutoUpdateService {
     });
   }
 
-  quitAndInstall(): void {
-    autoUpdater.quitAndInstall(false, true);
+  quitAndInstall(): boolean {
+    if (this.isInstalling || this.operation !== null || this.state.status !== 'downloaded') return false;
+    this.isInstalling = true;
+    try {
+      autoUpdater.quitAndInstall(false, true);
+      // The native updater can report a failure synchronously via its event.
+      return this.isInstalling;
+    } catch (error) {
+      this.isInstalling = false;
+      console.error('[AutoUpdate] Failed to launch installer.', error);
+      this.setState({ ...this.state, status: 'error', errorMessage: getUserFacingUpdateError(error) });
+      return false;
+    }
   }
 
   private setState(nextState: AutoUpdateState): void {

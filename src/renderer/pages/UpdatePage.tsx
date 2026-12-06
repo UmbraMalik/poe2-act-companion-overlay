@@ -43,6 +43,7 @@ export function UpdatePage() {
     });
     const unsubscribe = window.poe2Overlay.onAutoUpdateChanged((state) => {
       setAutoUpdateState(state);
+      if (state.status === 'error') setActionBusy(null);
     });
 
     return () => {
@@ -92,8 +93,10 @@ export function UpdatePage() {
 
   const handleInstall = async () => {
     setActionBusy('install');
-    const installed = await window.poe2Overlay.installAutoUpdate();
-    if (!installed) {
+    try {
+      const installed = await window.poe2Overlay.installAutoUpdate();
+      if (!installed) setActionBusy(null);
+    } catch {
       setActionBusy(null);
     }
   };

@@ -195,6 +195,7 @@ export function SettingsPage() {
 
     const unsubscribeAutoUpdate = window.poe2Overlay.onAutoUpdateChanged((state) => {
       setAutoUpdateState(state);
+      if (state.status === 'error') setUpdateActionBusy(null);
     });
 
     return () => {

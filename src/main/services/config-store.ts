@@ -3,7 +3,7 @@ import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { isComparableBestRun } from '../../shared/run-completion';
 import { normalizeCampaignProfile } from '../../shared/campaign-profile';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { TextDecoder } from 'node:util';
 import { diagnosticWarn } from '../diagnostic-logger';
 import { basename, dirname, extname, join } from 'node:path';
@@ -812,6 +812,7 @@ export class ConfigStore {
   private readonly backupPath: string;
   private config: AppConfig = { ...DEFAULT_CONFIG };
   private needsPersist = false;
+  private pendingMigrationSource: Buffer | null = null;
   // The exact bytes of the last committed, validated config. Never rotate a
   // corrupt primary or a partially written candidate into the recovery file.
   private lastCommittedJson: string | Buffer | null = null;
@@ -830,11 +831,13 @@ export class ConfigStore {
     this.recoveryStatus = null;
     this.needsPersist = false;
     this.lastCommittedJson = null;
+    this.pendingMigrationSource = null;
     const primary = readConfigCandidate(this.configPath);
     if (primary.kind === 'valid') {
       this.config = normalizeAppConfig(primary.parsed);
       this.lastCommittedJson = primary.raw;
       if (primary.parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
+        this.pendingMigrationSource = primary.raw;
         try {
           this.save();
         } catch {
@@ -853,6 +856,9 @@ export class ConfigStore {
     if (backup.kind === 'valid') {
       this.config = normalizeAppConfig(backup.parsed);
       this.lastCommittedJson = backup.raw;
+      if (backup.parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
+        this.pendingMigrationSource = backup.raw;
+      }
       this.save();
       this.recoveryStatus = 'restored';
       diagnosticWarn('config-store', 'Recovered config from last known good backup');
@@ -1068,6 +1074,19 @@ export class ConfigStore {
 
   private save(config: AppConfig = this.config): void {
     mkdirSync(dirname(this.configPath), { recursive: true });
+    // Keep the pre-migration source even after ordinary .bak rotation. A
+    // failed archival write must not permit a later save to overwrite it.
+    if (this.pendingMigrationSource !== null) {
+      const original = this.pendingMigrationSource;
+      const digest = createHash('sha256').update(original).digest('hex');
+      const archivePath = `${this.configPath}.pre-migration-${digest}.json`;
+      if (existsSync(archivePath)) {
+        if (!readFileSync(archivePath).equals(original)) throw new Error('Migration archive contents do not match');
+      } else {
+        atomicWriteConfig(archivePath, original);
+      }
+      this.pendingMigrationSource = null;
+    }
     const raw = JSON.stringify(config, null, 2);
     const previous = this.lastCommittedJson;
     if (previous !== null) {

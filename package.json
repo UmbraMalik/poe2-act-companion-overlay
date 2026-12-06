@@ -10,6 +10,7 @@
     "dist": "npm run typecheck:renderer && tsc -p tsconfig.electron.json && vite build && electron-builder",
     "start": "npm run build && set ELECTRON_RENDERER_MODE=production&& electron .",
     "check:release": "node scripts/check-release-files.cjs",
+    "release:install": "node scripts/launch-release-installer.cjs",
     "dist:check": "npm run dist && npm run check:release",
     "clean:release": "node scripts/clean-release.cjs",
     "dist:clean": "npm run clean:release && npm run dist && npm run check:release",

@@ -132,19 +132,18 @@ export function runOpenUpdateWindow(this: any, updateInfo: any = null) {
 
 export async function runInstallAutoUpdate(this: any) {
         const state = this.autoUpdateService.getState();
-        if (state.status !== 'downloaded') {
+        if (this.isQuitting || this.isQuitConfirmationInFlight || state.status !== 'downloaded') {
             return false;
         }
         try {
             if (this.config.runTimer.status === 'running') {
                 this.pauseRunTimerForQuit(Date.now());
             }
-            this.isQuittingConfirmed = true;
-            this.prepareForQuit();
-            setTimeout(() => {
-                this.autoUpdateService.quitAndInstall();
-            }, 50);
-            return true;
+            // Persist before invoking the installer. Let the normal before-quit
+            // handler tear down the app only when Electron actually quits.
+            this.persistOverlayBoundsImmediately();
+            this.persistCompanionBoundsImmediately();
+            return this.autoUpdateService.quitAndInstall();
         }
         catch (error) {
             console.error('[AutoUpdate] Failed to install update.', error);

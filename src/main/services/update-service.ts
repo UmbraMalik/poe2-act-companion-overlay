@@ -143,6 +143,7 @@ export async function checkForUpdates(
 
   try {
     const response = await fetch(requestUrl, {
+      signal: AbortSignal.timeout(15_000),
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'POE2 Act Companion Overlay'
@@ -159,6 +160,10 @@ export async function checkForUpdates(
     }
 
     const latestVersion = normalizeVersion(payload.tag_name);
+    // Missing assets on a same/older release are not an update error.
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
+      return { status: 'none', currentVersion, latestVersion };
+    }
     const installerAsset = findInstallerAsset(payload.assets);
 
     if (!installerAsset) {
@@ -170,19 +175,11 @@ export async function checkForUpdates(
       };
     }
 
-    if (compareVersions(latestVersion, currentVersion) > 0) {
-      return {
-        status: 'available',
-        currentVersion,
-        latestVersion,
-        update: buildUpdateInfo(currentVersion, latestVersion, payload, installerAsset)
-      };
-    }
-
     return {
-      status: 'none',
+      status: 'available',
       currentVersion,
-      latestVersion
+      latestVersion,
+      update: buildUpdateInfo(currentVersion, latestVersion, payload, installerAsset)
     };
   } catch {
     return toErrorResult(currentVersion, GENERIC_UPDATE_ERROR);

@@ -6,7 +6,7 @@ import type {
   HotkeySettings
 } from './types';
 
-export const CURRENT_CONFIG_SCHEMA_VERSION = 3;
+export const CURRENT_CONFIG_SCHEMA_VERSION = 4;
 
 export const DEFAULT_OVERLAY_BOUNDS = {
   width: 500,
