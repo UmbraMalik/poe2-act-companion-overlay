@@ -62,6 +62,12 @@ export type OverlayMode = 'full' | 'timer_only';
 export type AppLanguage = 'ru' | 'en';
 export type GameNamesLanguage = AppLanguage | 'auto';
 export type CampaignProfile = 'legacy-0.5' | 'release-1.0';
+export interface NewRunConfirmationDetails {
+  language: AppLanguage;
+  theme: AppTheme;
+  elapsedMs: number;
+}
+
 export type AppTheme = 'classic' | 'dark_fantasy';
 
 export interface OverlayVisibleSections {
@@ -782,6 +788,8 @@ export interface ElectronApi {
   openUpdateDownload: (url: string) => Promise<boolean>;
   openReleasePage: (url: string) => Promise<boolean>;
   openExternal: (url: string) => Promise<boolean>;
+  getNewRunConfirmation: () => Promise<NewRunConfirmationDetails | null>;
+  resolveNewRunConfirmation: (accept: boolean) => Promise<boolean>;
   cancelCloseConfirm: () => Promise<boolean>;
   confirmCloseAndSave: () => Promise<boolean>;
   onAutoUpdateChanged: (callback: (state: AutoUpdateState) => void) => () => void;

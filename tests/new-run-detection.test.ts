@@ -29,11 +29,12 @@ function setup() {
   let resolve!: (value: { response: number }) => void;
   let count = 0;
   let options: any;
-  app.showMessageBoxSafe = (opts: any) => {
+  app.showNewRunConfirmation = (details: any, signal: AbortSignal) => {
     count++;
-    options = opts;
+    options = { details, signal };
     return new Promise<{ response: number }>(r => { resolve = r; });
   };
+  app.showMessageBoxSafe = async () => { count++; return { response: 1 }; };
   return { app, get count() { return count; }, get options() { return options; }, respond: (response: number) => resolve({ response }) };
 }
 const settle = () => new Promise<void>(r => setImmediate(r));
@@ -47,8 +48,8 @@ test('live RU entry saves old timer before reset, keeps history and starts at Ri
   const priorBest = app.config.bestRunsByProfile;
   feed(app, [LOGIN, GENERATE, RIVER_RU]);
   assert.equal(t.count, 1);
-  assert.equal(t.options.defaultId, 1);
-  assert.equal(t.options.cancelId, 1);
+  assert.ok(t.options.details.elapsedMs >= 60_000);
+  assert.equal(t.options.signal.aborted, false);
   assert.equal(app.config.currentLevel, 30);
   assert.equal(app.config.runTimer.startedAt, oldStartedAt);
   assert.notEqual(app.currentZone.guide?.id, 'a0_riverbank_miller');
@@ -176,4 +177,59 @@ test('cancelled prompt cannot later reset a run', async () => {
   await settle();
   assert.equal(t.app.config.runHistory.length, 0);
   assert.equal(t.app.config.currentLevel, 30);
+});
+
+test('custom dialog accepts only its own window and archives on explicit confirmation', async () => {
+  const { app } = setup();
+  const { invokeIpcHandlerWithEvent, mockIpcEvent } = require('./helpers/electron-mock');
+  app.showNewRunConfirmation = Object.getPrototypeOf(app).showNewRunConfirmation;
+  app.registerIpc();
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  const window = app.newRunConfirmWindow;
+  assert.ok(window);
+  assert.equal(app.config.runHistory.length, 0);
+  const event = mockIpcEvent(window, 'new-run-confirm');
+  const details = await invokeIpcHandlerWithEvent('close-confirm:new-run-details', event);
+  assert.ok(details.elapsedMs >= 60_000);
+  assert.equal(details.theme, app.config.theme);
+  const { BrowserWindow } = require('electron');
+  await assert.rejects(invokeIpcHandlerWithEvent('close-confirm:new-run-resolve', mockIpcEvent(new BrowserWindow(), 'new-run-confirm'), true), /IPC request denied/);
+  await assert.rejects(invokeIpcHandlerWithEvent('close-confirm:close-and-save', event), /IPC request denied/);
+  assert.equal(await invokeIpcHandlerWithEvent('close-confirm:new-run-resolve', event, 'true'), false);
+  assert.equal(await invokeIpcHandlerWithEvent('close-confirm:new-run-resolve', event, true), true);
+  await settle();
+  assert.equal(app.config.runHistory.length, 1);
+  assert.equal(app.config.currentLevel, 1);
+  assert.equal(app.newRunConfirmWindow, null);
+  assert.equal(app.newRunConfirmationDetails, null);
+  assert.equal(window.isDestroyed(), true);
+});
+
+test('custom dialog abort destroys window, keeps run and rejects stale IPC', async () => {
+  const { app } = setup();
+  const { invokeIpcHandlerWithEvent, mockIpcEvent } = require('./helpers/electron-mock');
+  app.showNewRunConfirmation = Object.getPrototypeOf(app).showNewRunConfirmation;
+  app.registerIpc();
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  const window = app.newRunConfirmWindow;
+  const event = mockIpcEvent(window, 'new-run-confirm');
+  app.cancelPendingNewRun();
+  await settle();
+  assert.equal(window.isDestroyed(), true);
+  assert.equal(app.newRunConfirmWindow, null);
+  assert.equal(app.config.runHistory.length, 0);
+  assert.equal(app.config.currentLevel, 30);
+  await assert.rejects(invokeIpcHandlerWithEvent('close-confirm:new-run-resolve', event, true), /IPC request denied/);
+});
+
+test('custom dialog load failure keeps the previous run', async () => {
+  const { app } = setup();
+  app.showNewRunConfirmation = Object.getPrototypeOf(app).showNewRunConfirmation;
+  app.loadWindowPage = async () => { throw new Error('test load failure'); };
+  feed(app, [LOGIN, GENERATE, RIVER_RU]);
+  await settle();
+  assert.equal(app.pendingNewRun, null);
+  assert.equal(app.newRunConfirmWindow, null);
+  assert.equal(app.config.runHistory.length, 0);
+  assert.equal(app.config.currentLevel, 30);
 });

@@ -283,6 +283,12 @@ export function runRegisterIpc(this: any) {
             }
             return targetWindow.getBounds();
         });
+        ipcMain.handle('close-confirm:new-run-details', async () => this.newRunConfirmationDetails);
+        ipcMain.handle('close-confirm:new-run-resolve', async (_event: any, accept: unknown) => {
+            if (typeof accept !== 'boolean' || !this.resolveNewRunConfirmResult || !this.pendingNewRun) return false;
+            this.resolveNewRunConfirmResult(accept ? 0 : 1);
+            return true;
+        });
         ipcMain.handle('close-confirm:stay', async () => {
             this.settleCloseConfirm('stay');
             return true;

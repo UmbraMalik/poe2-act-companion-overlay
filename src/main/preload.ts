@@ -93,6 +93,8 @@ const api: ElectronApi = {
     ipcRenderer.invoke('app:open-update-download', url),
   openReleasePage: (url: string) => ipcRenderer.invoke('app:open-release-page', url),
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
+  getNewRunConfirmation: () => ipcRenderer.invoke('close-confirm:new-run-details'),
+  resolveNewRunConfirmation: (accept) => ipcRenderer.invoke('close-confirm:new-run-resolve', accept),
   cancelCloseConfirm: () => ipcRenderer.invoke('close-confirm:stay'),
   confirmCloseAndSave: () => ipcRenderer.invoke('close-confirm:close-and-save'),
   onAutoUpdateChanged: (callback: (state: AutoUpdateState) => void) => {

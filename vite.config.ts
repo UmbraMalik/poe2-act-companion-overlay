@@ -34,6 +34,7 @@ export default defineConfig({
         support: resolve(__dirname, 'support.html'),
         report: resolve(__dirname, 'report.html'),
         'close-confirm': resolve(__dirname, 'close-confirm.html'),
+        'new-run-confirm': resolve(__dirname, 'new-run-confirm.html'),
         update: resolve(__dirname, 'update.html')
       }
     }

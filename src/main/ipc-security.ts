@@ -21,13 +21,14 @@ allow(['settings', 'report', 'update'], ['app:auto-update-get-state']);
 allow(['settings', 'update'], ['app:auto-update-download', 'app:auto-update-install', 'app:open-release-page', 'app:open-update-download']);
 allow(['update'], ['app:get-startup-update-info']);
 allow(['close-confirm'], ['close-confirm:stay', 'close-confirm:close-and-save']);
+allow(['new-run-confirm'], ['close-confirm:new-run-details', 'close-confirm:new-run-resolve']);
 allow(utility, ['app:resize-settings-window']);
 allow(['companion', 'community', 'support', 'report'], ['app:open-external']);
 
 const roleWindowKeys: Record<string, string> = {
   overlay: 'overlayWindow', settings: 'settingsWindow', companion: 'companionWindow',
   info: 'infoWindow', community: 'communityWindow', support: 'supportWindow',
-  report: 'reportWindow', update: 'updateWindow', 'close-confirm': 'closeConfirmWindow'
+  report: 'reportWindow', update: 'updateWindow', 'close-confirm': 'closeConfirmWindow', 'new-run-confirm': 'newRunConfirmWindow'
 };
 export function isAuthorizedIpc(channel: string, event: IpcMainInvokeEvent, windows: Record<string, BrowserWindow | null | undefined>): boolean {
   try {

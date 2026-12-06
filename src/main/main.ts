@@ -13,7 +13,7 @@ import { ZoneMatchExtractor } from './services/zone-match-extractor';
 import { LogWatcher } from './services/log-watcher';
 import type { ExtractedZoneMatch } from './services/guide-service';
 import { NewRunDetector } from './new-run-detector';
-import { formatDuration } from '../shared/timers';
+import { showNewRunConfirmationWindow } from './new-run-confirmation-window';
 import { diagnosticWarn } from './diagnostic-logger';
 import { isLogActivityRecent } from '../shared/log-activity';
 import { AutoUpdateService } from './services/auto-update-service';
@@ -32,6 +32,7 @@ import type {
   OverlayDensity,
   OverlayScale,
   SavedRunHistoryEntry,
+  NewRunConfirmationDetails,
   UpdateCheckResult,
   UpdateInfo,
 } from '../shared/types';
@@ -245,6 +246,9 @@ export class PoeOverlayApp {
     private supportWindow: BrowserWindow | null;
     private reportWindow: BrowserWindow | null;
     private closeConfirmWindow: BrowserWindow | null;
+    private newRunConfirmWindow: BrowserWindow | null = null;
+    private newRunConfirmationDetails: NewRunConfirmationDetails | null = null;
+    private resolveNewRunConfirmResult: ((response: number) => void) | null = null;
     private updateWindow: BrowserWindow | null;
     private tray: Tray | null;
     private processedCampaignRewardLogLineKeys: Set<string>;
@@ -542,6 +546,9 @@ export class PoeOverlayApp {
         pending.abort.abort();
         for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
     }
+    showNewRunConfirmation(details: NewRunConfirmationDetails, signal: AbortSignal) {
+        return showNewRunConfirmationWindow.call(this, details, signal);
+    }
     resetNewRunDetection(): void {
         this.cancelPendingNewRun();
         this.newRunDetector.reset();
@@ -572,15 +579,9 @@ export class PoeOverlayApp {
         const oldStatus = this.config.runTimer.status;
         const oldProfile = this.config.campaignProfile;
         const ru = this.getCurrentLanguage() === 'ru';
-        void this.showMessageBoxSafe({
-            type: 'question', title: ru ? 'Новый забег' : 'New run',
-            message: ru ? 'Обнаружен вход на Берег реки. Начать новый забег?' : 'Riverbank entry detected. Start a new run?',
-            detail: ru
-                ? `Текущий забег: ${formatDuration(archive.totalElapsedMs)}. Сохраним его в истории, сбросим прогресс и запустим новый таймер. Если ты вернулся старым персонажем, выбери «Продолжить текущий». Подтверди до продолжения игры.`
-                : `Current run: ${formatDuration(archive.totalElapsedMs)}. Save it to history, reset progress and start a new timer. If you returned on the same character, keep the current run. Confirm before continuing to play.`,
-            buttons: ru ? ['Сохранить и начать новый', 'Продолжить текущий'] : ['Save and start new', 'Keep current run'],
-            defaultId: 1, cancelId: 1, noLink: true, signal: abort.signal
-        }).then(({ response }: { response: number }) => {
+        void this.showNewRunConfirmation({
+            language: this.getCurrentLanguage(), theme: this.config.theme, elapsedMs: archive.totalElapsedMs
+        }, abort.signal).then(({ response }: { response: number }) => {
             if (this.pendingNewRun !== pending) return;
             if (response !== 0 || this.isQuitting || this.config.runTimer.startedAt !== oldStartedAt ||
                 this.config.runTimer.status !== oldStatus || this.config.campaignProfile !== oldProfile) {

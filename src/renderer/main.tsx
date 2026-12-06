@@ -9,6 +9,7 @@ type RendererPage =
   | 'overlay'
   | 'settings'
   | 'close-confirm'
+  | 'new-run-confirm'
   | 'update'
   | 'companion'
   | 'info'
@@ -28,6 +29,7 @@ const pageLoaders: Record<RendererPage, PageLoader> = {
   overlay: async () => (await import('./pages/OverlayPage')).OverlayPage,
   settings: async () => (await import('./pages/SettingsPage')).SettingsPage,
   'close-confirm': async () => (await import('./pages/CloseConfirmPage')).CloseConfirmPage,
+  'new-run-confirm': async () => (await import('./pages/NewRunConfirmPage')).NewRunConfirmPage,
   update: async () => (await import('./pages/UpdatePage')).UpdatePage,
   companion: async () => (await import('./pages/CompanionPage')).CompanionPage,
   info: async () => (await import('./pages/InfoPage')).InfoPage,
