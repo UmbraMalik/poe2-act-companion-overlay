@@ -45,3 +45,7 @@
 .overlay-page .overlay-setup-choice-grid button { min-width: 0; overflow-wrap: anywhere; }
 .overlay-page .overlay-setup-ready-list > div > div, .overlay-page .overlay-setup-status-card > div { min-width: 0; overflow-wrap: anywhere; }
 .overlay-page .overlay-setup-wizard :is(button, input):focus-visible { outline: 2px solid #e5c58c; outline-offset: 2px; }
+
+/* Off means no continuous ambient timer paint; subtle keeps static styling. */
+.overlay-page:is(.fx-off, .fx-subtle) .timer-only-main-panel,
+.overlay-page:is(.fx-off, .fx-subtle) .timer-only-time { animation: none !important; }

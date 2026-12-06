@@ -189,7 +189,7 @@ test('run timer snapshot sync tracks act split content changes', () => {
 test('settings page memoizes repeated snapshot-derived option lists', () => {
   const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
 
-  assert.match(settingsPage, /import\s*\{\s*useEffect,\s*useMemo,\s*useState/);
+  assert.match(settingsPage, /import\s*\{\s*useEffect,\s*useMemo,\s*useRef,\s*useState/);
   assert.match(settingsPage, /const zoneOptions = useMemo\(/);
   assert.match(settingsPage, /\[snapshot\?\.guideEntries, snapshot\?\.config\.campaignProfile, language, snapshot\?\.config\.gameNamesLanguage, simulateAct\]/);
   assert.match(settingsPage, /const settingsQuickLinks = useMemo\(/);
@@ -793,7 +793,7 @@ test('overlay mode changes use one latest-layout resize without transition-shell
 
   assert.match(overlay, /scheduleAdaptiveOverlayHeightRef\.current = scheduleAdaptiveOverlayHeight/);
   assert.match(overlay, /window\.setTimeout\(\(\) => \{[\s\S]*scheduleAdaptiveOverlayHeightRef\.current\?\.\(\{ force: true, allowBelowMinimum \}\);[\s\S]*\}, 48\)/);
-  assert.match(overlay, /void Promise\.resolve\(commit\(\)\)[\s\S]*\.then\(\(\) => scheduleOverlayModeSettledResize\(allowBelowMinimum\)\)/);
+  assert.match(overlay, /generation === overlayModeTransitionGenerationRef\.current\) scheduleOverlayModeSettledResize\(allowBelowMinimum\)/);
   assert.doesNotMatch(overlay, /setOverlayModeTransition|OVERLAY_MODE_ENTER_MS|overlayModeTransitionClass/);
   assert.doesNotMatch(overlay, /setTimeout\(forceResize, (?:90|240)\)/);
 });

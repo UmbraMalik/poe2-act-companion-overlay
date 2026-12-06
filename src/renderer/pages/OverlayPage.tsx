@@ -438,6 +438,9 @@ export function OverlayPage() {
     frame: number | null;
   } | null>(null);
   const overlayModeTransitionTimersRef = useRef<number[]>([]);
+  const overlayModeTransitionGenerationRef = useRef(0);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
   const overlayMovementLockedRef = useRef(false);
   const overlayPageRef = useRef<HTMLElement | null>(null);
   const overlayShellRef = useRef<HTMLElement | null>(null);
@@ -531,6 +534,7 @@ export function OverlayPage() {
   }, []);
 
   useEffect(() => () => {
+    overlayModeTransitionGenerationRef.current++;
     clearOverlayModeTransitionTimers();
   }, [clearOverlayModeTransitionTimers]);
 
@@ -579,7 +583,7 @@ export function OverlayPage() {
       const shellBorderY =
         (Number.parseFloat(shellStyle.borderTopWidth) || 0) +
         (Number.parseFloat(shellStyle.borderBottomWidth) || 0);
-      const contentBottom = Array.from(shell.children).reduce((max, child) => {
+      const contentBottom = Array.from(shell.children).reduce<number>((max, child) => {
         if (!(child instanceof HTMLElement) || child.classList.contains('resize-grip')) {
           return max;
         }
@@ -692,11 +696,16 @@ export function OverlayPage() {
     scheduleAdaptiveOverlayHeight({ force: true, allowDuringManualResize: true });
   }, [language, snapshot?.config.overlayScale, snapshot?.config.overlayTextSize, scheduleAdaptiveOverlayHeight]);
 
+  useEffect(() => () => {
+    dragCleanupRef.current?.();
+    resizeCleanupRef.current?.();
+  }, []);
+
   const beginOverlayDrag = useCallback((event: ReactPointerEvent<HTMLElement>) => {
     const api = window.poe2Overlay;
 
     if (
-      overlayMovementLockedRef.current ||
+      overlayMovementLockedRef.current || overlayDragStateRef.current || resizeStateRef.current ||
       !api?.getOverlayBounds ||
       !api?.setOverlayPosition ||
       !shouldStartOverlayDrag(event.target, {
@@ -730,6 +739,7 @@ export function OverlayPage() {
       frame: null
     };
 
+    const dragSession = overlayDragStateRef.current;
     const flushAbsoluteMove = () => {
       const state = overlayDragStateRef.current;
       if (!state || state.startWindowX === null || state.startWindowY === null) {
@@ -780,6 +790,8 @@ export function OverlayPage() {
     };
 
     const stopOverlayDrag = () => {
+      if (overlayDragStateRef.current !== dragSession) return;
+      dragCleanupRef.current = null;
       const state = overlayDragStateRef.current;
 
       if (state && state.frame !== null) {
@@ -803,6 +815,7 @@ export function OverlayPage() {
       document.body.classList.remove('overlay-window-dragging');
     };
 
+    dragCleanupRef.current = stopOverlayDrag;
     document.body.classList.add('overlay-window-dragging');
     window.addEventListener('pointermove', handlePointerMove, true);
     window.addEventListener('pointerup', stopOverlayDrag, true);
@@ -812,7 +825,7 @@ export function OverlayPage() {
       .then((bounds) => {
         const state = overlayDragStateRef.current;
 
-        if (!state) {
+        if (!state || state !== dragSession) {
           return;
         }
 
@@ -826,7 +839,7 @@ export function OverlayPage() {
         scheduleMove();
       })
       .catch(() => {
-        stopOverlayDrag();
+        if (overlayDragStateRef.current === dragSession) stopOverlayDrag();
       });
   }, [releaseAdaptiveOverlayHeightSuspension, suspendAdaptiveOverlayHeight]);
 
@@ -903,6 +916,7 @@ export function OverlayPage() {
   // The settings iframe uses its own demo snapshot; never replay or mutate live progress.
   const eventFeedback: typeof liveEventFeedback = demoEvent ? {
     bonus: demoEvent === 'bonus' ? 1 : 0,
+    bonusIds: [],
     record: demoEvent === 'record' ? 1 : 0,
     xp: demoEvent === 'xp' ? 1 : 0,
     reminders: demoEvent === 'reminder' && overlayDerived?.upcomingOverlayReminders[0]
@@ -979,6 +993,7 @@ export function OverlayPage() {
     runHistory: config.runHistory,
     campaignProfile: config.campaignProfile,
     mixedCampaignProfiles: displayRunTimer.mixedCampaignProfiles,
+    currentRunStartedAt: displayRunTimer.startedAt,
     zoneId: guide?.id ?? null,
     currentRunElapsedMs: getRunElapsedMs(displayRunTimer, runtime.timerNowMs),
     currentAct: currentActTimerAct,
@@ -995,6 +1010,7 @@ export function OverlayPage() {
 
   const scheduleOverlayModeSettledResize = (allowBelowMinimum = false) => {
     const settleTimer = window.setTimeout(() => {
+      overlayModeTransitionTimersRef.current = overlayModeTransitionTimersRef.current.filter(timer => timer !== settleTimer);
       scheduleAdaptiveOverlayHeightRef.current?.({ force: true, allowBelowMinimum });
       releaseAdaptiveOverlayHeightSuspension(180);
     }, 48);
@@ -1009,9 +1025,10 @@ export function OverlayPage() {
     clearOverlayModeTransitionTimers();
     suspendAdaptiveOverlayHeight(320);
 
-    void Promise.resolve(commit())
-      .then(() => scheduleOverlayModeSettledResize(allowBelowMinimum))
-      .catch(() => releaseAdaptiveOverlayHeightSuspension(180));
+    const generation = ++overlayModeTransitionGenerationRef.current;
+    void Promise.resolve().then(commit)
+      .then(() => { if (generation === overlayModeTransitionGenerationRef.current) scheduleOverlayModeSettledResize(allowBelowMinimum); })
+      .catch(() => { if (generation === overlayModeTransitionGenerationRef.current) releaseAdaptiveOverlayHeightSuspension(180); });
   };
 
   const toggleTimerOnlyMode = () => {
@@ -1026,7 +1043,7 @@ export function OverlayPage() {
     event.preventDefault();
     event.stopPropagation();
 
-    if (overlayMovementLockedRef.current) {
+    if (overlayMovementLockedRef.current || resizeStateRef.current || overlayDragStateRef.current || event.button !== 0) {
       return;
     }
 
@@ -1064,6 +1081,7 @@ export function OverlayPage() {
     };
 
     const stopResize = () => {
+      resizeCleanupRef.current = null;
       const state = resizeStateRef.current;
       if (state && state.frame !== null) {
         cancelAnimationFrame(state.frame);
@@ -1081,6 +1099,7 @@ export function OverlayPage() {
       fitAfterWidth();
     };
 
+    resizeCleanupRef.current = stopResize;
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', stopResize);
     window.addEventListener('pointercancel', stopResize);

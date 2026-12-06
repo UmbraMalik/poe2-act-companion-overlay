@@ -16,6 +16,11 @@ function zone(zoneId: string, elapsedMs: number, act = 2): ZoneTimeEntry {
 }
 
 function savedRun(id: string, totalElapsedMs: number, status: SavedRunHistoryEntry['status'] = 'finished'): SavedRunHistoryEntry {
+  const actSplits = [
+    { act: 1, elapsedMs: 60 * 60_000, timestamp: 1 },
+    { act: 2, elapsedMs: 150 * 60_000, timestamp: 2 }
+  ];
+  if (status === 'finished') for (let act = 3; act <= 6; act++) actSplits.push({act,elapsedMs:150*60_000+(totalElapsedMs-150*60_000)*(act-2)/4,timestamp:act});
   return {
     campaignProfile: 'legacy-0.5',
     id,
@@ -24,10 +29,7 @@ function savedRun(id: string, totalElapsedMs: number, status: SavedRunHistoryEnt
     totalElapsedMs,
     currentAct: 2,
     status,
-    actSplits: [
-      { act: 1, elapsedMs: 60 * 60_000, timestamp: 1 },
-      { act: 2, elapsedMs: 150 * 60_000, timestamp: 2 }
-    ],
+    actSplits,
     longestZones: [],
     zoneTimeHistory: [
       zone('zone-1', 10 * 60_000),
@@ -37,7 +39,9 @@ function savedRun(id: string, totalElapsedMs: number, status: SavedRunHistoryEnt
     runTimer: {
       ...DEFAULT_CONFIG.runTimer,
       status,
-      elapsedMs: totalElapsedMs
+      elapsedMs: totalElapsedMs,
+      actSplits,
+      finishedAt: status === 'finished' ? 6 : null
     }
   };
 }

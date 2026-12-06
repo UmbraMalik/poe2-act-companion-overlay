@@ -1,6 +1,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode
 } from 'react';
@@ -153,6 +154,8 @@ export function SettingsPage() {
   const logHealthNow = useLiveNow(5000);
   const [autoSearchEmpty, setAutoSearchEmpty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const busyRef = useRef(false);
+  const [taskError, setTaskError] = useState(false);
   const [simulateZone, setSimulateZone] = useState('');
   const [simulateAct, setSimulateAct] = useState('');
   const [devLogLine, setDevLogLine] = useState(() => getDefaultDevLine('ru'));
@@ -315,10 +318,16 @@ export function SettingsPage() {
         ? 'is-warning'
           : 'is-pending';
   const runTask = async (name: string, action: () => Promise<unknown>) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setTaskError(false);
     try {
       setBusy(name);
       await action();
+    } catch {
+      setTaskError(true);
     } finally {
+      busyRef.current = false;
       setBusy(null);
     }
   };
@@ -595,7 +604,8 @@ export function SettingsPage() {
   })();
 
   return (
-    <main className={`settings-page settings-polish fx-${config.visualFxIntensity} ${getAppThemeClassName(config.theme)}`}>
+    <main className={`settings-page settings-polish fx-${config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} ${getAppThemeClassName(config.theme)}`}>
+      {taskError && <p className="helper-text" role="alert">{language === 'ru' ? 'Не удалось выполнить действие. Повтори попытку.' : 'Action failed. Please try again.'}</p>}
       <header className="settings-header window-drag-strip">
         <div className="settings-header-copy">
           <p className="eyebrow">{t('common.appName')}</p>

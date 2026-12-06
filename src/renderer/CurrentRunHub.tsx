@@ -461,6 +461,7 @@ export function CurrentRunHub({
       runHistory,
       campaignProfile: snapshot.config.campaignProfile,
       mixedCampaignProfiles: snapshot.config.runTimer.mixedCampaignProfiles,
+      currentRunStartedAt: snapshot.config.runTimer.startedAt,
       zoneId: guide?.id ?? null,
       currentRunElapsedMs: currentRunElapsed,
       currentAct: nowAct,
@@ -476,6 +477,7 @@ export function CurrentRunHub({
       runHistory,
       snapshot.config.campaignProfile,
       snapshot.config.runTimer.mixedCampaignProfiles,
+      snapshot.config.runTimer.startedAt,
       snapshot.config.runTimerSettings.targetRunTimeMs,
       timerStatus
     ]

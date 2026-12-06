@@ -1,3 +1,4 @@
+import { getConfirmedActSplits } from '../shared/run-completion';
 import { getCampaignActCount } from '../shared/campaign-profile';
 import type { CampaignProfile, RunTimerActSplit, RunTimerState, SavedRunHistoryEntry } from '../shared/types';
 
@@ -49,13 +50,13 @@ export function getOverlayFeedbackEvents(previous: OverlayFeedbackFrame | null, 
   if (!next.timer.mixedCampaignProfiles && next.timer.startedAt !== null && previous.timer.status === 'running' &&
       (next.timer.status === 'running' || next.timer.status === 'finished' || next.timer.status === 'paused')) {
     const oldActs = new Set(previous.timer.actSplits.map((split) => split.act));
-    for (const split of next.timer.actSplits) {
+    for (const split of getConfirmedActSplits(next.timer)) {
       if (oldActs.has(split.act) || split.act < 1 || split.act > getCampaignActCount(next.profile)) continue;
       const duration = getCompletedActDuration(next.timer.actSplits, split.act);
       if (duration === null) continue;
       const candidates = [previous.bestSplits, ...previous.history
         .filter((run) => run.campaignProfile === next.profile && !run.runTimer.mixedCampaignProfiles && run.runTimer.startedAt !== next.timer.startedAt)
-        .map((run) => run.actSplits)];
+        .map((run) => getConfirmedActSplits(run.runTimer, run.actSplits))];
       const comparable = candidates.map((splits) => getCompletedActDuration(splits, split.act))
         .filter((ms): ms is number => ms !== null);
       // No prior comparable act: establish a baseline rather than claim a PB.

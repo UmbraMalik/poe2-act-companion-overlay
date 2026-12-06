@@ -1,3 +1,5 @@
+import { DEFAULT_TOWN_TIMER } from '../shared/defaults';
+import { getConfirmedActSplits } from '../shared/run-completion';
 import { join } from 'node:path';
 import {
   app,
@@ -32,6 +34,7 @@ import type {
   OverlayDensity,
   OverlayScale,
   SavedRunHistoryEntry,
+  RunTimerState,
   NewRunConfirmationDetails,
   UpdateCheckResult,
   UpdateInfo,
@@ -1089,7 +1092,7 @@ export class PoeOverlayApp {
         return entry;
     }
     saveCurrentRunToHistory(label: string | null = null) {
-        const entry = this.buildSavedRunHistoryEntry(label);
+        const entry = this.buildSavedRunHistoryEntry(label, Date.now(), true);
         if (!entry) return;
         this.config = this.configStore.update({
             runHistory: [entry, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== entry.id)].slice(0, 20)
@@ -1117,6 +1120,8 @@ export class PoeOverlayApp {
             ignoreExistingLogOnNextStart: true,
             runTimer: {
                 ...entry.runTimer,
+                finishReason: undefined,
+                actSplits: getConfirmedActSplits(entry.runTimer, entry.actSplits),
                 status: 'paused',
                 elapsedMs: entry.totalElapsedMs,
                 resumedAt: null,
@@ -1126,6 +1131,7 @@ export class PoeOverlayApp {
                 pauseReason: 'manual'
             },
             zoneTimeHistory: [...entry.zoneTimeHistory],
+            townTimer: { ...DEFAULT_TOWN_TIMER },
             lastRunSummary: null
         });
         if (entry.progress) {
@@ -1159,8 +1165,8 @@ export class PoeOverlayApp {
         });
         this.broadcastState();
     }
-    finishRunTimer() {
-        return runFinishRunTimerMethod.apply(this, arguments as any);
+    finishRunTimer(reason?: RunTimerState['finishReason']) {
+        return runFinishRunTimerMethod.call(this, reason);
     }
     finalizeCurrentActSplit(runTimer: any, now: any) {
         return runFinalizeCurrentActSplitMethod.apply(this, arguments as any);

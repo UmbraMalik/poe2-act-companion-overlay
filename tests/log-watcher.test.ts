@@ -109,3 +109,16 @@ test('idle polling and bootstrap do not manufacture file activity or a live zone
     assert.equal(latest().lastLiveZoneAt, null);
   } finally { watcher.stop(); }
 });
+
+test('burst of 12000 appended lines preserves order and batches runtime metadata', async () => {
+  const tempDir = join(process.cwd(), '.tmp-tests', `log-burst-${process.pid}-${Date.now()}`);
+  mkdirSync(tempDir, {recursive:true}); const logPath=join(tempDir,'Client.txt'); writeFileSync(logPath,'');
+  const guide = new GuideService(); guide.load(); let updates=0; const lines:string[]=[];
+  const watcher=new LogWatcher(guide,{onLine:(line,source)=>{if(source==='append')lines.push(line)},onAppendLine:()=>{},onZoneDetected:()=>{},onStatusChange:()=>{},onRuntimeStateChange:()=>{updates++}});
+  try {
+    await watcher.start(logPath,{skipBootstrap:true}); updates=0;
+    const expected=Array.from({length:12000},(_,i)=>`test ${i} ${'x'.repeat(80)}`);
+    appendFileSync(logPath,expected.join('\n')+'\n'); await watcher.checkNow();
+    assert.deepEqual(lines,expected); assert.ok(updates<100,`too many metadata updates: ${updates}`);
+  } finally {watcher.stop()}
+});

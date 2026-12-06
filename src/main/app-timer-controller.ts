@@ -3,6 +3,7 @@ import { DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { getCampaignActCount, getEndgameT15Act, isCampaignStage } from '../shared/campaign-profile';
 import { getRunTimerDisplayElapsed, getZoneTimerDisplayElapsed } from '../shared/timers';
 import { inferActHintFromTownScene } from './scene-classifier';
+import { isComparableBestRun, isComparableFinishedRun } from '../shared/run-completion';
 import type { RunTimerState } from '../shared/types';
 import {
   TIMER_DIAGNOSTICS_TICK_DELAY_THRESHOLD_MS,
@@ -279,7 +280,7 @@ export function runCompleteEndgameT15Run(this: any, line: any) {
             this.recordActTransitionByHint(previousActHint, getEndgameT15Act(this.config.campaignProfile), now);
         }
 
-        this.finishRunTimer();
+        this.finishRunTimer('endgame_t15');
 
         if (this.config.runTimer.status !== 'finished') {
             return false;
@@ -544,7 +545,7 @@ export function runResetRunTimer(this: any) {
         this.broadcastState();
     }
 
-export function runFinishRunTimer(this: any) {
+export function runFinishRunTimer(this: any, finishReason: NonNullable<RunTimerState['finishReason']> = 'manual') {
         const runTimer = this.config.runTimer;
         if (runTimer.status !== 'running' &&
             runTimer.status !== 'paused') {
@@ -561,6 +562,7 @@ export function runFinishRunTimer(this: any) {
         const nextRunTimer: RunTimerState = {
             ...runTimer,
             status: 'finished',
+            finishReason,
             elapsedMs,
             resumedAt: null,
             pausedAt: runTimer.status === 'paused' ? runTimer.pausedAt : now,
@@ -572,7 +574,8 @@ export function runFinishRunTimer(this: any) {
         };
         const profile = this.config.campaignProfile;
         const previousPb = this.config.bestRunsByProfile[profile] ?? null;
-        const isNewPb = !runTimer.mixedCampaignProfiles && (previousPb === null || elapsedMs < previousPb.totalElapsedMs);
+        const isNewPb = finishReason === 'endgame_t15' && isComparableFinishedRun(nextRunTimer, profile) &&
+            (!isComparableBestRun(previousPb, profile) || elapsedMs < previousPb.totalElapsedMs);
         const nextBestRun = isNewPb
             ? {
                 totalElapsedMs: elapsedMs,

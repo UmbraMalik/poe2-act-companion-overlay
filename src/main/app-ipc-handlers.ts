@@ -1,4 +1,4 @@
-import { isCampaignBonusInProfile } from '../shared/campaign-profile';
+import { normalizeCampaignProfile, isCampaignBonusInProfile } from '../shared/campaign-profile';
 import { getCampaignBonusChoiceOptions, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { appendFile, writeFile } from 'node:fs/promises';
 import {
@@ -370,6 +370,10 @@ export function runRegisterIpc(this: any) {
                 }
                 this.persistOverlayBoundsForState(previousOverlayMode, previousOverlayDensity, previousOverlayBounds);
             }
+            // Resolve queued log events under the OLD profile before switching it.
+            if (patch.campaignProfile !== undefined && normalizeCampaignProfile(patch.campaignProfile) !== previousCampaignProfile) {
+                this.resetNewRunDetection();
+            }
             this.config = this.configStore.updateSettings({
                 ...patch,
                 ...(patch.overlayOpacity !== undefined
@@ -460,6 +464,10 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:set-campaign-bonus-done', async (_event: any, bonusId: any, done: any) => {
+            if (typeof bonusId !== 'string' || typeof done !== 'boolean' ||
+                !this.campaignBonuses.some((bonus: CampaignBonusDefinition) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, this.config.campaignProfile))) {
+                throw new Error('Invalid permanent bonus mark');
+            }
             this.setCampaignBonusDone(bonusId, done ? 'manual' : null, null);
             return this.getSnapshot();
         });
@@ -563,11 +571,13 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:restore-saved-run', async (_event: any, runId: any) => {
-            this.restoreSavedRun(String(runId ?? ''));
+            if (typeof runId !== 'string' || !this.config.runHistory.some((entry: { id: string }) => entry.id === runId)) throw new Error('Saved run not found');
+            this.restoreSavedRun(runId);
             return this.getSnapshot();
         });
         ipcMain.handle('app:delete-saved-run', async (_event: any, runId: any) => {
-            this.deleteSavedRun(String(runId ?? ''));
+            if (typeof runId !== 'string' || !this.config.runHistory.some((entry: { id: string }) => entry.id === runId)) throw new Error('Saved run not found');
+            this.deleteSavedRun(runId);
             return this.getSnapshot();
         });
         ipcMain.handle('app:finish-run-timer', async () => {

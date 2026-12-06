@@ -301,6 +301,8 @@ export type RunTimerPauseReason =
   | 'manual';
 
 export interface RunTimerState {
+  /** Absent in legacy saves; manual finish is never a full-run record. */
+  finishReason?: 'manual' | 'endgame_t15';
   /** A profile switch occurred after starting; retained for diagnostics, not PB comparisons. */
   mixedCampaignProfiles?: true;
   status: RunTimerStatus;

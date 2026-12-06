@@ -42,6 +42,7 @@ export class LogWatcher {
   private generation = 0;
   private activeRead: Promise<void> | null = null;
   private seeking = false;
+  private seekRequestId = 0;
   private fileIdentity: string | null = null;
   private historicalRemainder = false;
   private discardUntilNewline = false;
@@ -175,15 +176,17 @@ export class LogWatcher {
     }
 
     const generation = this.generation;
+    const requestId = ++this.seekRequestId;
+    const current = () => generation === this.generation && requestId === this.seekRequestId;
     const filePath = this.filePath;
     this.seeking = true;
     const readAt = new Date().toISOString();
 
     try {
       await this.activeRead;
-      if (generation !== this.generation) return;
+      if (!current()) return;
       const fileStat = await stat(filePath);
-      if (generation !== this.generation) return;
+      if (!current()) return;
       if (!fileStat.isFile()) {
         return;
       }
@@ -204,7 +207,7 @@ export class LogWatcher {
       });
       this.emitStatus('ready', translate('en', 'system.logWatcher.ready'));
     } catch {
-      if (generation !== this.generation) return;
+      if (!current()) return;
       this.updateRuntimeState({
         fileExists: false,
         lastFileSize: null,
@@ -214,7 +217,7 @@ export class LogWatcher {
         lastReadAt: readAt
       });
     } finally {
-      if (generation === this.generation) this.seeking = false;
+      if (current()) this.seeking = false;
     }
   }
 
@@ -293,9 +296,8 @@ export class LogWatcher {
   }
 
   private queueRead(delayMs = 125): void {
-    if (this.scheduledRead) {
-      clearTimeout(this.scheduledRead);
-    }
+    // Coalesce, not debounce: constant file changes must not postpone a read indefinitely.
+    if (this.scheduledRead) return;
 
     this.scheduledRead = setTimeout(() => {
       this.scheduledRead = null;
@@ -444,6 +446,7 @@ export class LogWatcher {
     let historical = this.historicalRemainder;
     if (lines.length) this.historicalRemainder = false;
 
+    const diagnosticPatch: Partial<LogWatcherRuntimeState> = {};
     for (const line of lines) {
       const live = isLiveAppend && !historical;
       historical = false;
@@ -454,26 +457,26 @@ export class LogWatcher {
 
       const zoneMatch = this.extractZoneMatch(cleanedLine);
       this.callbacks.onLine(cleanedLine, live ? 'append' : 'bootstrap', zoneMatch);
-      if (live) this.updateRuntimeState({
-        lastAppendedLine: cleanedLine,
-        currentOffset: this.filePosition,
-        lastReadAt: new Date().toISOString(),
-        lastMatcherReason: 'none'
-      });
+      if (live) {
+        diagnosticPatch.lastAppendedLine = cleanedLine;
+        diagnosticPatch.currentOffset = this.filePosition;
+        diagnosticPatch.lastMatcherReason = 'none';
+      }
 
       if (zoneMatch) {
-        if (live) {
-          this.updateRuntimeState({ lastLiveZoneAt: new Date().toISOString() });
-        }
-        this.updateRuntimeState({
-          lastMatchedZone: zoneMatch.guide?.zone_ru ?? zoneMatch.rawZoneName,
-          lastMatchedAt: new Date().toISOString(),
-          lastMatcherReason: zoneMatch.matcherReason
-        });
+        if (live) diagnosticPatch.lastLiveZoneAt = new Date().toISOString();
+        diagnosticPatch.lastMatchedZone = zoneMatch.guide?.zone_ru ?? zoneMatch.rawZoneName;
+        diagnosticPatch.lastMatchedAt = new Date().toISOString();
+        diagnosticPatch.lastMatcherReason = zoneMatch.matcherReason;
         this.callbacks.onZoneDetected(zoneMatch);
       }
 
       if (live) this.callbacks.onAppendLine(cleanedLine);
+    }
+    // Gameplay callbacks stay ordered and lossless; publish diagnostics once per chunk.
+    if (Object.keys(diagnosticPatch).length) {
+      if (diagnosticPatch.lastAppendedLine !== undefined) diagnosticPatch.lastReadAt = new Date().toISOString();
+      this.updateRuntimeState(diagnosticPatch);
     }
   }
 }

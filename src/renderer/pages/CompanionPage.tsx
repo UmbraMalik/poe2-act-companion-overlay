@@ -1,3 +1,4 @@
+import { getConfirmedActSplits, isComparableFinishedRun, isComparableSavedRun } from '../../shared/run-completion';
 import type { GameNamesLanguage } from '../../shared/types';
 import { resolveGameNamesLanguage } from '../../shared/game-names-language';
 import {
@@ -229,7 +230,7 @@ function getSavedRunActRows(entry: SavedRunHistoryEntry): ActTimeRow[] {
 }
 
 function getBestSavedRun(history: SavedRunHistoryEntry[], profile: CampaignProfile): SavedRunHistoryEntry | null {
-  const candidates = history.filter((entry) => entry.campaignProfile === profile && !entry.runTimer?.mixedCampaignProfiles && entry.totalElapsedMs > 0);
+  const candidates = history.filter((entry) => entry.campaignProfile === profile && isComparableSavedRun(entry));
   return candidates.length > 0
     ? [...candidates].sort((left, right) => left.totalElapsedMs - right.totalElapsedMs)[0]
     : null;
@@ -303,7 +304,8 @@ function renderBestComparison(
   currentElapsedMs: number,
   currentRows: ActTimeRow[],
   language: AppLanguage,
-  profile: CampaignProfile
+  profile: CampaignProfile,
+  completed: boolean
 ) {
   const bestRun = getBestSavedRun(history, profile);
 
@@ -313,9 +315,9 @@ function renderBestComparison(
 
   const bestRows = getSavedRunActRows(bestRun);
   const bestRowsByAct = new Map(bestRows.map((row) => [row.act, row]));
-  const currentRowsByAct = new Map(currentRows.map((row) => [row.act, row]));
+  const currentRowsByAct = new Map(currentRows.filter(row => row.status === 'finished' && row.timestamp !== null).map((row) => [row.act, row]));
   const acts = Array.from(new Set([...bestRowsByAct.keys(), ...currentRowsByAct.keys()])).sort((left, right) => left - right);
-  const totalDelta = currentElapsedMs - bestRun.totalElapsedMs;
+  const totalDelta = completed ? currentElapsedMs - bestRun.totalElapsedMs : null;
   const actDeltas = acts
     .map((act) => {
       const current = currentRowsByAct.get(act);
@@ -331,9 +333,9 @@ function renderBestComparison(
         <h3><UiIcon name="chart" />{translate(language, 'companion.bestComparisonTitle')}</h3>
         <span>{translate(language, 'companion.runCompareBestDate', { date: formatSavedRunDate(bestRun.savedAt, language) })}</span>
       </div>
-      <p className="recap-note">{language === 'ru' ? 'Сравнение с самым коротким сохранённым забегом того же профиля. Сохранения могут быть сделаны на разных этапах кампании.' : 'Compared with the shortest saved run of the same profile. Saves may represent different campaign stages.'}</p>
+      <p className="recap-note">{language === 'ru' ? 'Сравнение с завершённым забегом до T15 того же профиля. До завершения сравниваются только пройденные акты.' : 'Compared with a completed T15 run of the same profile. Only recorded act splits are compared before finishing.'}</p>
       <div className="summary-compare-lead">
-        <strong className={getDeltaClass(totalDelta)}>{formatBestDeltaLabel(totalDelta, language)}</strong>
+        <strong className={totalDelta === null ? '' : getDeltaClass(totalDelta)}>{totalDelta === null ? '—' : formatBestDeltaLabel(totalDelta, language)}</strong>
         <span>{translate(language, 'companion.currentRunTime')}: {formatDuration(currentElapsedMs)} · {translate(language, 'companion.bestSavedRun')}: {formatDuration(bestRun.totalElapsedMs)}</span>
         {biggestLoss && biggestLoss.delta > 0 && (
           <small>{translate(language, 'companion.biggestTimeLoss', { act: formatActLabel(biggestLoss.act, language, profile), time: formatDuration(biggestLoss.delta) })}</small>
@@ -405,12 +407,12 @@ function renderLiveSummary(
   );
 }
 
-function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHistoryEntry | null, language: AppLanguage, guides: GuideEntry[], profile: CampaignProfile, names?: GameNamesLanguage) {
+function renderFinishedResults(timer: RunTimerState, summary: RunSummary | null, bestRun: SavedRunHistoryEntry | null, language: AppLanguage, guides: GuideEntry[], profile: CampaignProfile, names?: GameNamesLanguage) {
   if (!summary) {
     return <p className="helper-text">{translate(language, 'companion.summaryEmpty')}</p>;
   }
 
-  const actTimeRows = getActTimeRowsFromSplits(summary.actSplits, summary.totalElapsedMs);
+  const actTimeRows = getActTimeRowsFromSplits(getConfirmedActSplits(timer, summary.actSplits), summary.totalElapsedMs);
   const completedActCount = getCompletedActCount(actTimeRows, profile);
   const slowestAct = getSlowestActRow(actTimeRows.filter((row) => row.status === 'finished' && row.timestamp !== null && isCampaignAct(row.act, profile)));
   const bestRows = bestRun ? getSavedRunActRows(bestRun) : [];
@@ -485,18 +487,6 @@ export function CompanionPage() {
   const { t, language } = useI18n(snapshot?.config.appLanguage);
   const names = snapshot?.config.gameNamesLanguage;
   const campaignProfile = snapshot?.config.campaignProfile ?? 'legacy-0.5';
-  const liveRunTimer = useLiveRunTimer(
-    snapshot?.config.runTimer,
-    snapshot?.config.runTimerSettings,
-    snapshot?.runtime.timerNowMs,
-    32,
-    snapshot ? {
-      overlayMode: snapshot.runtime.overlayMode,
-      zoneName: snapshot.currentGuideEntry?.zone_ru ?? snapshot.currentZone.rawZoneName ?? null,
-      act: snapshot.currentGuideEntry?.act ?? snapshot.currentZone.actHint ?? null,
-      component: 'companion-live-timer'
-    } : undefined
-  );
   const [navigationState, setNavigationState] = useState<CompanionNavigationState>(() => {
     try {
       const stored = window.localStorage.getItem(COMPANION_NAVIGATION_STORAGE_KEY);
@@ -507,8 +497,23 @@ export function CompanionPage() {
   });
   const activeTab = navigationState.activeTab;
   const activeSection = getCompanionSection(activeTab);
+  const liveRunTimer = useLiveRunTimer(
+    snapshot?.config.runTimer,
+    snapshot?.config.runTimerSettings,
+    snapshot?.runtime.timerNowMs,
+    32,
+    snapshot ? {
+      overlayMode: snapshot.runtime.overlayMode,
+      zoneName: snapshot.currentGuideEntry?.zone_ru ?? snapshot.currentZone.rawZoneName ?? null,
+      act: snapshot.currentGuideEntry?.act ?? snapshot.currentZone.actHint ?? null,
+      component: 'companion-live-timer'
+    } : undefined,
+    activeTab === 'zone' || activeTab === 'timer' || activeTab === 'actTimes' || activeTab === 'summary'
+  );
   const [selectedAct, setSelectedAct] = useState<ZoneAct | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const busyRef = useRef(false);
+  const [taskError, setTaskError] = useState(false);
   const [runSaveNotice, setRunSaveNotice] = useState<string | null>(null);
   const [runConfirmDialog, setRunConfirmDialog] = useState<RunConfirmDialog>(null);
   const [focusedRouteZoneId, setFocusedRouteZoneId] = useState<string | null>(null);
@@ -654,7 +659,7 @@ export function CompanionPage() {
   const needsActTimeRows = activeTab === 'timer' || activeTab === 'actTimes' || activeTab === 'summary';
   const actTimeRows = useMemo(
     () => displayRunTimer && needsActTimeRows
-      ? getActTimeRowsFromSplits(displayRunTimer.actSplits, currentRunElapsed, {
+      ? getActTimeRowsFromSplits(getConfirmedActSplits(displayRunTimer), currentRunElapsed, {
         currentAct: currentNumericAct,
         includeCurrentAct: displayRunTimer.status === 'running' || displayRunTimer.status === 'paused',
         currentStatus: displayRunTimer.status
@@ -773,7 +778,7 @@ export function CompanionPage() {
       bonuses: bonuses.length ? `${bonuses.filter(b => cfg.campaignBonusProgress[b.id]?.state === 'done').length}/${bonuses.length}` : undefined,
       reminders: reminders ? String(reminders) : undefined,
       timer: status === 'running' ? '▶' : status === 'paused' ? 'Ⅱ' : status === 'finished' ? '✓' : status === 'armed' ? '◷' : undefined,
-      actTimes: `${countRecordedCampaignActs(cfg.runTimer.actSplits, cfg.campaignProfile)}/${getCampaignActCount(cfg.campaignProfile)}`
+      actTimes: `${countRecordedCampaignActs(getConfirmedActSplits(cfg.runTimer), cfg.campaignProfile)}/${getCampaignActCount(cfg.campaignProfile)}`
     };
   }, [snapshot, nowAct, routeActProgress]);
 
@@ -820,10 +825,18 @@ export function CompanionPage() {
     : typeof act === 'number' && act >= 1 && act <= getCampaignActCount(campaignProfile) ? String(act) : undefined;
 
   const runTask = async (name: string, action: () => Promise<unknown>) => {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setTaskError(false);
     try {
       setBusy(name);
-      return await action();
+      await action();
+      return true;
+    } catch {
+      setTaskError(true);
+      return false;
     } finally {
+      busyRef.current = false;
       setBusy(null);
     }
   };
@@ -839,26 +852,26 @@ export function CompanionPage() {
     }
 
     const label = createDefaultRunLabel();
-    await runTask('save-run', async () => {
+    const success = await runTask('save-run', async () => {
       await window.poe2Overlay.saveCurrentRunToHistory(label);
     });
-    showRunSaveNotice(t('companion.runSavedNotice'));
+    if (success) showRunSaveNotice(t('companion.runSavedNotice'));
   };
 
   const resetRunWithoutSaving = async () => {
-    await runTask('reset-run', async () => {
+    const success = await runTask('reset-run', async () => {
       await window.poe2Overlay.resetRunTimer();
     });
-    showRunSaveNotice(t('companion.runResetNotice'));
+    if (success) showRunSaveNotice(t('companion.runResetNotice'));
   };
 
   const saveAndResetRun = async () => {
     const defaultLabel = createDefaultRunLabel();
-    await runTask('save-and-reset-run', async () => {
+    const success = await runTask('save-and-reset-run', async () => {
       await window.poe2Overlay.saveCurrentRunToHistory(defaultLabel);
       await window.poe2Overlay.resetRunTimer();
     });
-    showRunSaveNotice(t('companion.runSavedAndResetNotice'));
+    if (success) showRunSaveNotice(t('companion.runSavedAndResetNotice'));
   };
 
   const resetRunWithOptionalSave = async () => {
@@ -873,17 +886,17 @@ export function CompanionPage() {
   const closeRunConfirmDialog = () => setRunConfirmDialog(null);
 
   const confirmRestoreSavedRun = async (runId: string) => {
-    await runTask('restore-run', async () => {
+    const success = await runTask('restore-run', async () => {
       await window.poe2Overlay.restoreSavedRun(runId);
     });
-    showRunSaveNotice(t('companion.runRestoredNotice'));
+    if (success) showRunSaveNotice(t('companion.runRestoredNotice'));
   };
 
   const confirmDeleteSavedRun = async (runId: string) => {
-    await runTask('delete-run', async () => {
+    const success = await runTask('delete-run', async () => {
       await window.poe2Overlay.deleteSavedRun(runId);
     });
-    showRunSaveNotice(t('companion.runDeletedNotice'));
+    if (success) showRunSaveNotice(t('companion.runDeletedNotice'));
   };
 
   const openExternalLink = async (name: string, url: string) => {
@@ -1286,7 +1299,7 @@ export function CompanionPage() {
   ) : null;
 
   const summaryContent = activeTab === 'summary' && activeDisplayRunTimer.status === 'finished' ? (
-    renderFinishedResults(config.lastRunSummary, config.runTimer.mixedCampaignProfiles ? null : bestSavedRun, language, snapshot.guideEntries, campaignProfile, names)
+    renderFinishedResults(config.runTimer, config.lastRunSummary, isComparableFinishedRun(config.runTimer, campaignProfile) ? bestSavedRun : null, language, snapshot.guideEntries, campaignProfile, names)
   ) : activeTab === 'summary' ? (
     <div className="summary-results-dashboard">
       {renderLiveSummary(
@@ -1316,7 +1329,7 @@ export function CompanionPage() {
         {summaryContent}
         {config.runTimer.mixedCampaignProfiles
           ? <p className="helper-text">{language === 'ru' ? 'Профиль изменён во время забега. Время сохранено, но сравнение и рекорды отключены до нового забега.' : 'Campaign profile changed during the run. Time is preserved, but comparisons and records are disabled until a new run.'}</p>
-          : renderBestComparison(runHistory, currentRunElapsed, actTimeRows, language, campaignProfile)}
+          : renderBestComparison(runHistory, currentRunElapsed, actTimeRows.filter(row => getConfirmedActSplits(config.runTimer).some(split => split.act === row.act)), language, campaignProfile, isComparableFinishedRun(config.runTimer, campaignProfile))}
         <RunHistoryDetailPanel
           history={runHistory}
           historySignature={runHistorySignature}
@@ -1456,7 +1469,7 @@ export function CompanionPage() {
   } satisfies Record<CompanionTab, ReactNode>;
 
   return (
-    <main className={`settings-page companion-page fx-${config.visualFxIntensity} ${getAppThemeClassName(config.theme)}`}>
+    <main className={`settings-page companion-page fx-${config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} ${getAppThemeClassName(config.theme)}`}>
       <CompanionHeader
         appName={t('common.appName')}
         title={t('companion.title')}
@@ -1503,6 +1516,7 @@ export function CompanionPage() {
           onSectionChange={selectSection}
           onTabChange={selectTab}
         >
+          {taskError && <p className="helper-text" role="alert">{language === 'ru' ? 'Не удалось выполнить действие. Повтори попытку.' : 'Action failed. Please try again.'}</p>}
           <CompanionFeedback snapshot={snapshot} language={language} saveNotice={runSaveNotice} onResults={openResults} />
           <div
             className={`companion-tab-body${activeTab === 'zone' ? ' is-zone-run-hub' : ''}`}

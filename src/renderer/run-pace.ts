@@ -1,3 +1,4 @@
+import { isComparableSavedRun } from '../shared/run-completion';
 import type {
   CampaignProfile,
   RunTimerStatus,
@@ -28,6 +29,8 @@ interface ComparableRun {
 
 function getZoneEntryCheckpoint(entry: SavedRunHistoryEntry, zoneId: string): number | null {
   const history = Array.isArray(entry.zoneTimeHistory) ? entry.zoneTimeHistory : [];
+  // The saved history is a tail capped at 240 rows. Its origin is unknown at the cap.
+  if (history.length >= 240) return null;
   const currentZoneIndex = history.findIndex((zone) => zone.zoneId === zoneId);
 
   if (currentZoneIndex < 0) {
@@ -54,11 +57,11 @@ function getReferenceRun(
     return [{ run, checkpointMs }];
   });
 
-  const finished = comparable.filter(({ run }) => run.status === 'finished');
+  const finished = comparable.filter(({ run }) => isComparableSavedRun(run));
   const candidates = finished.length > 0 ? finished : comparable;
 
   return [...candidates].sort((left, right) => (
-    left.run.totalElapsedMs - right.run.totalElapsedMs ||
+    (finished.length ? left.run.totalElapsedMs - right.run.totalElapsedMs : 0) ||
     left.checkpointMs - right.checkpointMs ||
     right.run.savedAt - left.run.savedAt
   ))[0] ?? null;
@@ -98,6 +101,7 @@ export function getRunPaceSnapshot(options: {
   runHistory: SavedRunHistoryEntry[];
   campaignProfile?: CampaignProfile;
   mixedCampaignProfiles?: boolean;
+  currentRunStartedAt?: number | null;
   zoneId: string | null;
   currentRunElapsedMs: number;
   currentAct: ZoneAct | null;
@@ -138,17 +142,18 @@ export function getRunPaceSnapshot(options: {
     return empty;
   }
 
-  const reference = getReferenceRun(runHistory.filter(run => !run.runTimer?.mixedCampaignProfiles && run.campaignProfile === (options.campaignProfile ?? 'legacy-0.5')), zoneId);
+  const reference = getReferenceRun(runHistory.filter(run => !run.runTimer?.mixedCampaignProfiles && run.campaignProfile === (options.campaignProfile ?? 'legacy-0.5') &&
+    (options.currentRunStartedAt == null || run.runTimer?.startedAt !== options.currentRunStartedAt)), zoneId);
   if (!reference) {
     return empty;
   }
 
   const currentCheckpointMs = Math.max(0, currentRunElapsedMs);
   const checkpointDeltaMs = currentCheckpointMs - reference.checkpointMs;
-  const projectedFinishMs = Math.max(
+  const projectedFinishMs = isComparableSavedRun(reference.run) ? Math.max(
     currentRunElapsedMs,
     reference.run.totalElapsedMs + checkpointDeltaMs
-  );
+  ) : null;
   const bestActElapsedMs = typeof currentAct === 'number'
     ? getActCheckpointMs(reference.run, zoneId, currentAct)
     : null;
@@ -165,7 +170,7 @@ export function getRunPaceSnapshot(options: {
     currentCheckpointMs,
     checkpointDeltaMs,
     projectedFinishMs,
-    targetDeltaMs: targetRunTimeMs === null ? null : projectedFinishMs - targetRunTimeMs,
+    targetDeltaMs: targetRunTimeMs === null || projectedFinishMs === null ? null : projectedFinishMs - targetRunTimeMs,
     currentActElapsedMs,
     bestActElapsedMs,
     actDeltaMs,

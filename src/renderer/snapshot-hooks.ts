@@ -1,3 +1,4 @@
+import { subscribeWithInitialState } from './initial-state-subscription';
 import {
   useEffect,
   useState
@@ -56,16 +57,10 @@ export function useAppSnapshot(options: UseAppSnapshotOptions = {}) {
       };
     }
 
-    const initialSnapshotPromise = initialSnapshot === 'overlay' &&
+    const loadInitialSnapshot = () => initialSnapshot === 'overlay' &&
       typeof window.poe2Overlay.getOverlaySnapshot === 'function'
       ? window.poe2Overlay.getOverlaySnapshot()
       : window.poe2Overlay.getSnapshot();
-
-    void initialSnapshotPromise.then((nextSnapshot) => {
-      if (isMounted) {
-        setSnapshot(nextSnapshot);
-      }
-    });
 
     let pendingSnapshot: AppSnapshot | OverlaySnapshot | null = null;
     let pendingRenderTask: OverlayRenderTask | null = null;
@@ -137,12 +132,15 @@ export function useAppSnapshot(options: UseAppSnapshotOptions = {}) {
       });
     };
 
-    const unsubscribe = window.poe2Overlay.onStateChanged((nextSnapshot) => {
-      snapshotReceivedCount += 1;
-      lastSnapshotReceivedAtMs = Date.now();
-      pendingSnapshot = nextSnapshot;
-      schedulePendingSnapshotFlush();
-    });
+    const unsubscribe = subscribeWithInitialState<AppSnapshot | OverlaySnapshot>(
+      loadInitialSnapshot, listener => window.poe2Overlay.onStateChanged(listener), setSnapshot,
+      nextSnapshot => {
+        snapshotReceivedCount += 1;
+        lastSnapshotReceivedAtMs = Date.now();
+        pendingSnapshot = nextSnapshot;
+        schedulePendingSnapshotFlush();
+      }, error => console.warn('[snapshot] Initial state unavailable', error)
+    );
 
     return () => {
       isMounted = false;
@@ -171,7 +169,7 @@ export function useUiPreferencesSnapshot() {
         config: {
           appLanguage: previewSnapshot.config.appLanguage,
           theme: previewSnapshot.config.theme,
-          visualFxIntensity: previewSnapshot.config.visualFxIntensity
+          visualFxIntensity: previewSnapshot.config.overlayEffectsEnabled ? previewSnapshot.config.visualFxIntensity : 'off'
         }
       });
       return () => {
@@ -179,17 +177,11 @@ export function useUiPreferencesSnapshot() {
       };
     }
 
-    void window.poe2Overlay.getUiPreferencesSnapshot().then((nextSnapshot) => {
-      if (isMounted) {
-        setSnapshot(nextSnapshot);
-      }
-    });
-
-    const unsubscribe = window.poe2Overlay.onUiPreferencesChanged((nextSnapshot) => {
-      if (isMounted) {
-        setSnapshot(nextSnapshot);
-      }
-    });
+    const unsubscribe = subscribeWithInitialState<UiPreferencesSnapshot>(
+      () => window.poe2Overlay.getUiPreferencesSnapshot(),
+      listener => window.poe2Overlay.onUiPreferencesChanged(listener), setSnapshot, setSnapshot,
+      error => console.warn('[snapshot] Initial preferences unavailable', error)
+    );
 
     return () => {
       isMounted = false;

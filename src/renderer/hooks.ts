@@ -1,3 +1,4 @@
+import { subscribeWithInitialState } from './initial-state-subscription';
 import {
   useEffect,
   useRef,
@@ -578,6 +579,9 @@ export function useRunTimerState(
     runTimer?.currentZoneElapsedMs,
     runTimer?.currentZoneStartedAt,
     runTimer?.pauseCount,
+    runTimer?.pauseReason,
+    runTimer?.mixedCampaignProfiles,
+    runTimer?.finishReason,
     runTimerActSplitsSignature
   ]);
 
@@ -586,24 +590,11 @@ export function useRunTimerState(
       return;
     }
 
-    let isMounted = true;
-
-    void window.poe2Overlay.getRunTimerState().then((nextRunTimer) => {
-      if (isMounted) {
-        setIndependentRunTimer(nextRunTimer);
-      }
-    });
-
-    const unsubscribe = window.poe2Overlay.onRunTimerChanged((nextRunTimer) => {
-      if (isMounted) {
-        setIndependentRunTimer(nextRunTimer);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
+    return subscribeWithInitialState<RunTimerState>(
+      () => window.poe2Overlay.getRunTimerState(),
+      listener => window.poe2Overlay.onRunTimerChanged(listener), setIndependentRunTimer, setIndependentRunTimer,
+      error => console.warn('[timer] Initial state unavailable', error)
+    );
   }, []);
 
   return independentRunTimer ?? runTimer ?? null;
@@ -614,12 +605,13 @@ export function useLiveRunTimerDisplay(
   settings: RunTimerSettings | null | undefined,
   snapshotNowMs: number | null | undefined,
   minimumDelayMs = 32,
-  diagnostics?: LiveRunTimerDiagnostics
+  diagnostics?: LiveRunTimerDiagnostics,
+  tickEnabled = true
 ): LiveRunTimerState {
-  const resolvedSnapshotNowMs = snapshotNowMs ?? Date.now();
+  const resolvedSnapshotNowMs = snapshotNowMs ?? 0;
   const initialNowMs = Math.max(resolvedSnapshotNowMs, Date.now());
   const effectiveRunTimer = runTimer ?? null;
-  const shouldTick = shouldTickRunTimer(effectiveRunTimer, settings);
+  const shouldTick = tickEnabled && shouldTickRunTimer(effectiveRunTimer, settings);
   const latestTimerRef = useRef({
     runTimer: effectiveRunTimer,
     settings,
@@ -725,7 +717,11 @@ export function useLiveRunTimerDisplay(
     effectiveRunTimer?.currentZoneElapsedMs,
     effectiveRunTimer?.currentZoneStartedAt,
     effectiveRunTimer?.pauseCount,
-    effectiveRunTimer?.actSplits.length,
+    getRunTimerActSplitsSignature(effectiveRunTimer),
+    effectiveRunTimer?.mixedCampaignProfiles,
+    effectiveRunTimer?.finishReason,
+    effectiveRunTimer?.pauseReason,
+    tickEnabled,
     settings?.leagueStartAt
   ]);
 
@@ -1478,7 +1474,8 @@ export function useLiveRunTimer(
   settings: RunTimerSettings | null | undefined,
   snapshotNowMs: number | null | undefined,
   minimumDelayMs = 32,
-  diagnostics?: LiveRunTimerDiagnostics
+  diagnostics?: LiveRunTimerDiagnostics,
+  tickEnabled = true
 ): LiveRunTimerState {
   const effectiveRunTimer = useRunTimerState(runTimer);
 
@@ -1487,6 +1484,7 @@ export function useLiveRunTimer(
     settings,
     snapshotNowMs,
     minimumDelayMs,
-    diagnostics
+    diagnostics,
+    tickEnabled
   );
 }

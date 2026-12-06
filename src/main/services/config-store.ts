@@ -1,5 +1,6 @@
 import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
 import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
+import { isComparableBestRun } from '../../shared/run-completion';
 import { normalizeCampaignProfile } from '../../shared/campaign-profile';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
@@ -407,6 +408,7 @@ function normalizeRunTimer(value: unknown): RunTimerState {
   return {
     ...DEFAULT_RUN_TIMER,
     ...(source.mixedCampaignProfiles === true ? { mixedCampaignProfiles: true as const } : {}),
+    ...(source.finishReason === 'manual' || source.finishReason === 'endgame_t15' ? { finishReason: source.finishReason } : {}),
     status: normalizeEnum(source.status, RUN_TIMER_STATUSES, DEFAULT_RUN_TIMER.status),
     elapsedMs: nonNegativeMs(source.elapsedMs),
     startedAt: finiteTimestamp(source.startedAt),
@@ -610,7 +612,7 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
   const rawConfig = isRecord(config) ? config : {};
   const mergedZoneProgress = normalizeZoneProgress(rawConfig.zoneProgress);
 
-  const bestRun = isRecord(rawConfig.bestRun)
+  const legacyBestRun = isRecord(rawConfig.bestRun)
     ? {
         totalElapsedMs: nonNegativeMs(rawConfig.bestRun.totalElapsedMs),
         finishedAt: finiteTimestamp(rawConfig.bestRun.finishedAt) ?? 0,
@@ -620,18 +622,20 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
       }
     : DEFAULT_CONFIG.bestRun;
 
+  const bestRun = isComparableBestRun(legacyBestRun, 'legacy-0.5') ? legacyBestRun : null;
   const savedBestRuns = isRecord(rawConfig.bestRunsByProfile) ? rawConfig.bestRunsByProfile : {};
   const bestRunsByProfile: AppConfig['bestRunsByProfile'] = {};
   for (const profile of ['legacy-0.5', 'release-1.0'] as const) {
     const source = savedBestRuns[profile];
     if (isRecord(source)) {
-      bestRunsByProfile[profile] = {
+      const candidate = {
         totalElapsedMs: nonNegativeMs(source.totalElapsedMs),
         finishedAt: finiteTimestamp(source.finishedAt) ?? 0,
         actSplits: Array.isArray(source.actSplits)
           ? source.actSplits.map(normalizeRunTimerActSplit).filter((split): split is RunTimerActSplit => split !== null)
           : []
       };
+      if (isComparableBestRun(candidate, profile)) bestRunsByProfile[profile] = candidate;
     }
   }
   // Old configs have only bestRun. In the old data it always belongs to 0.5.
@@ -652,7 +656,9 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
         pauseCount: finiteInteger(rawConfig.lastRunSummary.pauseCount, 0, 100000) ?? 0,
         longestZones: normalizeZoneTimeHistory(rawConfig.lastRunSummary.longestZones),
         townTimeTotalMs: nonNegativeMs(rawConfig.lastRunSummary.townTimeTotalMs),
-        isNewPb: safeBoolean(rawConfig.lastRunSummary.isNewPb, false)
+        isNewPb: safeBoolean(rawConfig.lastRunSummary.isNewPb, false) &&
+          isComparableBestRun(bestRunsByProfile[normalizeCampaignProfile(rawConfig.campaignProfile)], normalizeCampaignProfile(rawConfig.campaignProfile)) &&
+          bestRunsByProfile[normalizeCampaignProfile(rawConfig.campaignProfile)]?.finishedAt === rawConfig.lastRunSummary.finishedAt
       }
     : DEFAULT_CONFIG.lastRunSummary;
 

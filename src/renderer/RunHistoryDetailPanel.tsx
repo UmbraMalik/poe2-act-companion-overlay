@@ -1,8 +1,10 @@
+import { isComparableSavedRun } from '../shared/run-completion';
 import type { GameNamesLanguage } from '../shared/types';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getDisplayZoneName } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
+import { getConfirmedActSplits } from '../shared/run-completion';
 import { countRecordedCampaignActs, getCampaignActCount } from '../shared/campaign-profile';
 import type { AppLanguage, SavedRunHistoryEntry } from '../shared/types';
 import { formatDuration } from './utils';
@@ -53,7 +55,7 @@ function formatActLabel(act: number, language: AppLanguage, profile: SavedRunHis
 }
 
 function getCompletedActCount(entry: SavedRunHistoryEntry): number {
-  return countRecordedCampaignActs(Array.isArray(entry.actSplits) ? entry.actSplits : [], entry.campaignProfile);
+  return countRecordedCampaignActs(Array.isArray(entry.actSplits) ? getConfirmedActSplits(entry.runTimer, entry.actSplits) : [], entry.campaignProfile);
 }
 
 function getLongestZoneLabel(entry: SavedRunHistoryEntry, language: AppLanguage, names?: GameNamesLanguage): string {
@@ -119,11 +121,11 @@ function RunHistoryDetailCard({
         </div>
         <div>
           <span>{translate(language, 'companion.previousRun')}</span>
-          <strong>{model.previousRun ? formatRunHistoryDelta(model.selectedRun.totalElapsedMs - model.previousRun.totalElapsedMs) : '—'}</strong>
+          <strong>{model.previousRun && isComparableSavedRun(model.selectedRun) && isComparableSavedRun(model.previousRun) ? formatRunHistoryDelta(model.selectedRun.totalElapsedMs - model.previousRun.totalElapsedMs) : '—'}</strong>
         </div>
         <div>
           <span>{translate(language, 'companion.bestSavedRun')}</span>
-          <strong>{model.bestRun ? formatRunHistoryDelta(model.selectedRun.totalElapsedMs - model.bestRun.totalElapsedMs) : '—'}</strong>
+          <strong>{model.bestRun && isComparableSavedRun(model.selectedRun) ? formatRunHistoryDelta(model.selectedRun.totalElapsedMs - model.bestRun.totalElapsedMs) : '—'}</strong>
         </div>
       </div>
 

@@ -168,7 +168,7 @@ test('static info community support pages use lightweight UI preferences snapsho
 
   assert.match(uiSnapshotBuilder, /appLanguage: this\.config\.appLanguage/);
   assert.match(uiSnapshotBuilder, /theme: this\.config\.theme/);
-  assert.match(uiSnapshotBuilder, /visualFxIntensity: this\.config\.visualFxIntensity/);
+  assert.match(uiSnapshotBuilder, /visualFxIntensity: this\.config\.overlayEffectsEnabled \? this\.config\.visualFxIntensity : 'off'/);
   assert.doesNotMatch(uiSnapshotBuilder, /guideEntries/);
   assert.doesNotMatch(uiSnapshotBuilder, /campaignBonuses/);
   assert.doesNotMatch(uiSnapshotBuilder, /runtime/);

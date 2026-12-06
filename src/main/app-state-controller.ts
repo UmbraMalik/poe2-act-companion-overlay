@@ -227,7 +227,7 @@ export function runGetUiPreferencesSnapshot(this: any) {
             config: {
                 appLanguage: this.config.appLanguage,
                 theme: this.config.theme,
-                visualFxIntensity: this.config.visualFxIntensity
+                visualFxIntensity: this.config.overlayEffectsEnabled ? this.config.visualFxIntensity : 'off'
             }
         };
     }

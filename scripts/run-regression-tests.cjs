@@ -54,10 +54,9 @@ const nodeHelp = spawnSync(process.execPath, ['--help'], {
   shell: false
 });
 const helpText = `${nodeHelp.stdout ?? ''}\n${nodeHelp.stderr ?? ''}`;
-const nodeMajorVersion = Number(process.versions.node.split('.')[0]);
-const testIsolationFlag = helpText.includes('--test-isolation') || nodeMajorVersion >= 22
+const testIsolationFlag = helpText.includes('--test-isolation')
   ? '--test-isolation=none'
-  : helpText.includes('--experimental-test-isolation') || nodeMajorVersion >= 20
+  : helpText.includes('--experimental-test-isolation')
     ? '--experimental-test-isolation=none'
     : null;
 
