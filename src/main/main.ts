@@ -1,3 +1,5 @@
+import { DiscordPresenceService } from './services/discord-presence-service';
+import { buildDiscordActivity } from '../shared/discord-presence';
 import { performanceMonitor } from './performance-monitor';
 import { bindWindowsCompatibility } from './windows-compatibility';
 import { DEFAULT_TOWN_TIMER } from '../shared/defaults';
@@ -233,6 +235,13 @@ import {
 configureElectronStartup();
 export class PoeOverlayApp {
     private configStore: ConfigStore;
+    private readonly discordPresence = new DiscordPresenceService(
+        () => buildDiscordActivity(this.config, this.currentZone, this.runtime.lastZoneSource, this.campaignBonuses),
+        (status) => {
+            this.runtime.discordPresenceStatus = status;
+            if (!this.isQuitting) runBroadcastStateMethod.call(this);
+        }
+    );
     private guideService: GuideService;
     readonly zoneMatchExtractor: ZoneMatchExtractor;
     private campaignBonuses: CampaignBonusDefinition[];
@@ -498,6 +507,7 @@ export class PoeOverlayApp {
             return;
         }
         this.isQuitting = true;
+        this.discordPresence.stop();
         this.disposeWindowsCompatibility?.();
         this.disposeWindowsCompatibility = null;
         this.resetNewRunDetection();
@@ -1234,6 +1244,7 @@ export class PoeOverlayApp {
         return runFlushBroadcastStateMethod.apply(this, arguments as any);
     }
     broadcastState() {
+        if (!this.isQuitting) this.discordPresence.setEnabled(this.config.discordPresence.enabled);
         return runBroadcastStateMethod.apply(this, arguments as any);
     }
 }

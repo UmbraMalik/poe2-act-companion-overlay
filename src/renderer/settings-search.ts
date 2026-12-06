@@ -21,6 +21,7 @@ export type SettingsSectionId =
   | 'settings-detail-panel'
   | 'settings-simulate'
   | 'settings-local-progress'
+  | 'settings-discord'
   | 'settings-advanced'
   | 'settings-developer';
 
@@ -129,6 +130,12 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     groupId: 'troubleshooting',
     label: { ru: 'Локальный прогресс', en: 'Local progress' },
     searchText: { ru: 'сброс прогресс маршрут бонусы история текущая зона', en: 'reset progress route bonuses history current zone' }
+  },
+  {
+    id: 'settings-discord',
+    groupId: 'advanced',
+    label: { ru: 'Discord Rich Presence', en: 'Discord Rich Presence' },
+    searchText: { ru: 'дискорд игровая активность статус профиль приватность', en: 'discord rich presence activity profile privacy' }
   },
   {
     id: 'settings-advanced',

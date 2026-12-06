@@ -1,3 +1,4 @@
+import type { DiscordPresenceSettings, DiscordPresenceStatus } from './discord-presence';
 import type { PerformanceReport } from './performance-monitor';
 
 export type ChecklistItemType =
@@ -444,6 +445,7 @@ export interface AppConfig {
   overlayOpacity: number;
   overlayMovementLocked: boolean;
   realtimePriorityEnabled: boolean;
+  discordPresence: DiscordPresenceSettings;
   overlayScale: OverlayScale;
   overlayTextSize: OverlayTextSize;
   overlayDensity: OverlayDensity;
@@ -513,6 +515,7 @@ export interface EndgameT15CompletionNotice {
 }
 
 export interface RuntimeState {
+  discordPresenceStatus?: DiscordPresenceStatus;
   timerNowMs: number;
   guideLoadedAt: string | null;
   lastLogLine: string | null;
@@ -639,6 +642,7 @@ export interface SettingsPatch {
   overlayOpacity?: number;
   overlayMovementLocked?: boolean;
   realtimePriorityEnabled?: boolean;
+  discordPresence?: Partial<DiscordPresenceSettings>;
   overlayScale?: OverlayScale;
   overlayTextSize?: OverlayTextSize;
   overlayDensity?: OverlayDensity;

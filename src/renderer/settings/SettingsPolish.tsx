@@ -19,6 +19,7 @@ export const SETTINGS_SECTION_ICONS: Record<SettingsSectionId, UiIconName> = {
   'settings-detail-panel': 'chart',
   'settings-simulate': 'compass',
   'settings-local-progress': 'shield',
+  'settings-discord': 'panel',
   'settings-advanced': 'zap',
   'settings-developer': 'settings',
 };

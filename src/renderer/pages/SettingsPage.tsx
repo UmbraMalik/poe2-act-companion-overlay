@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode
 } from 'react';
+import { DiscordPresencePanel } from '../settings/DiscordPresencePanel';
 import { PerformanceMonitorPanel } from '../settings/PerformanceMonitorPanel';
 import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
 import { isGuideInCampaign } from '../../shared/campaign-profile';
@@ -1484,6 +1485,11 @@ export function SettingsPage() {
         </section>
 
         {groupTitle('advanced')}
+        <section id="settings-discord" className="settings-card" hidden={!isSettingsSectionVisible('settings-discord')}>
+          <SettingsSectionTitle id="settings-discord">Discord Rich Presence</SettingsSectionTitle>
+          <DiscordPresencePanel language={appLanguage} settings={config.discordPresence} status={snapshot.runtime.discordPresenceStatus} />
+        </section>
+
         <section id="settings-advanced" className="settings-card" hidden={!isSettingsSectionVisible('settings-advanced')}>
           <SettingsSectionTitle id="settings-advanced">{getSettingsSectionLabel('settings-advanced', appLanguage)}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.realtimePriorityDescription')}</p>
