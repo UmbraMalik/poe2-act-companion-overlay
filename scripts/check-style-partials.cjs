@@ -111,6 +111,7 @@ const expected = [
   '55-companion-bonuses-polish.css',
   '56-companion-reminders-polish.css',
   '57-companion-timer-polish.css',
+  '58-companion-act-times-polish.css',
 ];
 const expectedCssFiles = [...expected, ...trackedNonNumberedPartials].sort();
 const expectedImports = [

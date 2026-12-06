@@ -120,6 +120,7 @@ import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
 import { CompanionBonuses } from '../CompanionBonuses';
 import { CompanionReminders } from '../CompanionReminders';
 import { CompanionTimer } from '../CompanionTimer';
+import { CompanionActTimes } from '../CompanionActTimes';
 
 const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
 
@@ -217,80 +218,8 @@ function getSlowestActRow(rows: ActTimeRow[]): ActTimeRow | null {
     : null;
 }
 
-function getAverageActElapsedMs(rows: ActTimeRow[], profile: CampaignProfile = 'legacy-0.5'): number | null {
-  const finishedRows = rows.filter((row) => row.status === 'finished' && row.elapsedMs > 0 && !isEndgameT15Act(row.act, profile));
-
-  if (finishedRows.length === 0) {
-    return null;
-  }
-
-  return Math.round(finishedRows.reduce((total, row) => total + row.elapsedMs, 0) / finishedRows.length);
-}
-
 function formatActLabel(act: number, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
   return formatCampaignActLabel(act, language, profile);
-}
-
-function formatCurrentSegmentMetric(row: ActTimeRow | null, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
-  if (!row) {
-    return translate(language, 'companion.noCurrentAct');
-  }
-
-  if (isLegacyInterludeAct(row.act, profile)) {
-    return translate(language, 'companion.currentInterludeMetric');
-  }
-
-  return isEndgameT15Act(row.act, profile)
-    ? translate(language, 'route.endgameToT15')
-    : translate(language, 'companion.currentActMetric', { act: row.act });
-}
-
-function renderMetricCard(
-  label: string,
-  value: string,
-  hint?: string | null,
-  variant?: 'accent' | 'muted'
-) {
-  return (
-    <div className={`run-metric-card ${variant ? `is-${variant}` : ''}`.trim()}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {hint && <small>{hint}</small>}
-    </div>
-  );
-}
-
-function renderActTimeCards(rows: ActTimeRow[], emptyMessage: string, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5') {
-  if (rows.length === 0) {
-    return <p className="helper-text">{emptyMessage}</p>;
-  }
-
-  return (
-    <div className="act-split-table" role="table" aria-label={translate(language, 'companion.actSplitCards')}>
-      <div className="act-split-table-head" role="row">
-        <span role="columnheader">{translate(language, 'companion.actColumn')}</span>
-        <span role="columnheader">{translate(language, 'companion.segmentTime')}</span>
-        <span role="columnheader">{translate(language, 'companion.cumulativeTime')}</span>
-        <span role="columnheader">{translate(language, 'common.status')}</span>
-      </div>
-      {rows.map((row, index) => {
-        const statusLabel = formatActTimeStatus(row.status, language);
-        const isCurrent = row.status === 'current';
-
-        return (
-          <div key={`act-time-row-${row.act}`} className={`act-split-row ${isCurrent ? 'is-current' : 'is-finished'}`} role="row">
-            <span className="act-split-act" role="cell">
-              <small>{String(index + 1).padStart(2, '0')}</small>
-              <strong>{formatActLabel(row.act, language, profile)}</strong>
-            </span>
-            <strong className="act-split-time" role="cell">{formatDuration(row.elapsedMs)}</strong>
-            <span className="act-split-total" role="cell">{formatDuration(row.totalElapsedMs)}</span>
-            <span className="act-time-status-pill" role="cell">{statusLabel}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 function renderLongestZoneList(
@@ -355,62 +284,6 @@ function formatBestDeltaLabel(deltaMs: number, language: AppLanguage): string {
   return deltaMs < 0
     ? translate(language, 'companion.bestDeltaFaster', { time: formatDuration(Math.abs(deltaMs)) })
     : translate(language, 'companion.bestDeltaSlower', { time: formatDuration(deltaMs) });
-}
-
-function renderActTimesDashboard(
-  rows: ActTimeRow[],
-  totalElapsedMs: number,
-  emptyMessage: string,
-  language: AppLanguage,
-  profile: CampaignProfile
-) {
-  const completedActCount = getCompletedActCount(rows, profile);
-  const slowestAct = getSlowestActRow(rows);
-  const averageActElapsedMs = getAverageActElapsedMs(rows, profile);
-  const currentAct = rows.find((row) => row.status === 'current') ?? rows[rows.length - 1] ?? null;
-
-  return (
-    <div className="act-times-dashboard">
-      <section className="companion-block act-times-hero-card">
-        <div>
-          <h3>{translate(language, 'companion.actTimesTitle')}</h3>
-          <p className="helper-text">{translate(language, 'companion.actTimesIntro')}</p>
-        </div>
-        <div className="run-metric-grid">
-          {renderMetricCard(
-            translate(language, 'companion.totalTime'),
-            formatDuration(totalElapsedMs),
-            translate(language, 'companion.totalTimeHint'),
-            'accent'
-          )}
-          {renderMetricCard(
-            translate(language, 'companion.completedActs'),
-            `${completedActCount} / ${getCampaignActCount(profile)}`,
-            formatCurrentSegmentMetric(currentAct, language, profile)
-          )}
-          {renderMetricCard(
-            translate(language, 'companion.longestAct'),
-            slowestAct ? formatDuration(slowestAct.elapsedMs) : '—',
-            slowestAct ? formatActLabel(slowestAct.act, language, profile) : translate(language, 'companion.noActSplits')
-          )}
-          {renderMetricCard(
-            translate(language, 'companion.averageAct'),
-            averageActElapsedMs !== null ? formatDuration(averageActElapsedMs) : '—',
-            translate(language, 'companion.finishedActsOnly'),
-            'muted'
-          )}
-        </div>
-      </section>
-
-      <section className="companion-block act-times-card-list">
-        <div className="summary-section-heading">
-          <h3>{translate(language, 'companion.actSplitCards')}</h3>
-          <span>{translate(language, 'companion.completedActs')}: {completedActCount} / {getCampaignActCount(profile)}</span>
-        </div>
-        {renderActTimeCards(rows, emptyMessage, language, profile)}
-      </section>
-    </div>
-  );
 }
 
 function renderActBreakdownTable(
@@ -1396,39 +1269,27 @@ export function CompanionPage() {
   ) : null;
 
   const actTimesTab = activeTab === 'actTimes' ? (
-    <div className="companion-tab-layout">
-      {renderActTimesDashboard(
-        actTimeRows,
-        currentRunElapsed,
-        activeDisplayRunTimer.status === 'finished'
-          ? t('companion.actTimesEmptyFinished')
-          : t('companion.actTimesEmptyRunning'),
-        language,
-        campaignProfile
-      )}
-      <section className="companion-block run-save-card">
-        <div>
-          <h3>{t('companion.runSaveTitle')}</h3>
-          <p className="helper-text">{t('companion.runSaveIntro')}</p>
-        </div>
-        <div className="run-save-actions">
-          <div className="button-row">
+    <CompanionActTimes language={language} profile={campaignProfile} rows={actTimeRows}
+      elapsedMs={currentRunElapsed} status={activeDisplayRunTimer.status} nowAct={nowAct}
+      actColors={config.overlayActColorsEnabled} effectsEnabled={config.overlayEffectsEnabled} feedback={timerSplitFeedback}
+      actions={(
+        <div className="cat-save-actions">
+          <div className="cat-save-buttons">
             <button
               type="button"
               className="button-primary"
               disabled={busy !== null || !hasRunDataToSave}
               onClick={saveCurrentRun}
             >
-              {busy === 'save-run' ? t('common.saving') : t('companion.saveCurrentRun')}
+              <UiIcon name="chest" />{busy === 'save-run' ? t('common.saving') : t('companion.saveCurrentRun')}
             </button>
             <button type="button" className="button-danger" disabled={busy !== null} onClick={resetRunWithOptionalSave}>
-              {t('overlay.resetTimer')}
+              <UiIcon name="alert-triangle" />{t('overlay.resetTimer')}
             </button>
           </div>
           {runSaveNotice ? <p className="helper-text run-save-notice">{runSaveNotice}</p> : null}
         </div>
-      </section>
-    </div>
+      )} />
   ) : null;
 
   const remindersTab = activeTab === 'reminders' ? (
