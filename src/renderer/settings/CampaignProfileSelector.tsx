@@ -24,8 +24,8 @@ export function CampaignProfileSelector({ language, value, onChange }: CampaignP
           onChange={(next) => onChange(next === 'release-1.0' ? 'release-1.0' : 'legacy-0.5')}
         />
         <small className="helper-text">{isRu
-          ? 'Новые акты пока без игровых зон. Профиль можно менять без остановки или сброса таймера.'
-          : 'New acts have no verified zones yet. Switching profiles does not stop or reset the timer.'}</small>
+          ? 'Новые акты пока без игровых зон. Смена профиля не сбрасывает таймер. Для чистой статистики 1.0 сохрани старый забег и начни новый: сплиты 0.5 и 1.0 имеют разный смысл.'
+          : 'New acts have no verified zones yet. Switching profiles does not reset the timer. For clean 1.0 statistics, save the old run and start a new one: 0.5 and 1.0 splits have different meanings.'}</small>
       </label>
     </div>
   );

@@ -961,6 +961,8 @@ export function OverlayPage() {
   // a delta if no comparable visited checkpoint exists in the run history.
   const ghostPace = getRunPaceSnapshot({
     runHistory: config.runHistory,
+    campaignProfile: config.campaignProfile,
+    mixedCampaignProfiles: displayRunTimer.mixedCampaignProfiles,
     zoneId: guide?.id ?? null,
     currentRunElapsedMs: getRunElapsedMs(displayRunTimer, runtime.timerNowMs),
     currentAct: currentActTimerAct,

@@ -76,7 +76,9 @@ for (const status of ['not_started', 'armed', 'running', 'paused', 'finished'] a
     for (const profile of ['release-1.0', 'legacy-0.5'] as const) {
       const snapshot = await invokeIpcHandlerWithEvent<AppSnapshot>('app:update-settings', event, { campaignProfile: profile });
       assert.equal(snapshot.config.campaignProfile, profile);
-      assert.deepEqual(snapshot.config.runTimer, before.runTimer);
+      const { mixedCampaignProfiles, ...unchangedTimer } = snapshot.config.runTimer;
+      assert.deepEqual(unchangedTimer, before.runTimer);
+      assert.equal(mixedCampaignProfiles, status === 'running' || status === 'paused' || status === 'finished' ? true : undefined);
       assert.deepEqual(snapshot.config.townTimer, before.townTimer);
       assert.deepEqual(snapshot.config.zoneProgress, before.zoneProgress);
       assert.deepEqual(snapshot.config.campaignBonusProgress, before.campaignBonusProgress);

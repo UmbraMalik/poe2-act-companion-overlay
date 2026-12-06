@@ -48,11 +48,10 @@ import {
 } from '../../i18n/translations';
 import { formatCampaignActLabel } from '../../i18n/campaign-labels';
 import {
-  getCampaignActCount
+  getCampaignActCount,
+  countRecordedCampaignActs,
+  isCampaignAct
 } from '../../shared/campaign-profile';
-import {
-  isEndgameT15Act
-} from '../../shared/timers';
 import {
   getZoneRecognitionView
 } from '../log-health';
@@ -172,45 +171,8 @@ function formatRunStatus(status: string, language: AppLanguage) {
   }
 }
 
-function formatActTimeStatus(status: ActTimeRow['status'], language: AppLanguage) {
-  return status === 'finished'
-    ? translate(language, 'companion.actStatusFinished')
-    : translate(language, 'companion.actStatusCurrent');
-}
-
-function renderActTimeTable(rows: ActTimeRow[], emptyMessage: string, language: AppLanguage) {
-  if (rows.length === 0) {
-    return <p className="helper-text">{emptyMessage}</p>;
-  }
-
-  return (
-    <div className="compact-table-wrap">
-      <table className="compact-table">
-        <thead>
-          <tr>
-            <th>{translate(language, 'route.act', { act: '' }).trim()}</th>
-            <th>{translate(language, 'companion.timerTitle')}</th>
-            <th>{translate(language, 'common.status')}</th>
-            <th>{translate(language, 'common.summary')} / {translate(language, 'companion.totalTime')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`act-time-${row.act}`}>
-              <td>{formatActLabel(row.act, language)}</td>
-              <td>{formatDuration(row.elapsedMs)}</td>
-              <td>{formatActTimeStatus(row.status, language)}</td>
-              <td>{formatDuration(row.totalElapsedMs)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function getCompletedActCount(rows: ActTimeRow[], profile: CampaignProfile = 'legacy-0.5'): number {
-  return rows.filter((row) => row.status === 'finished' && !isEndgameT15Act(row.act, profile)).length;
+  return countRecordedCampaignActs(rows.filter(row => row.status === 'finished' && row.timestamp !== null), profile);
 }
 
 function getSlowestActRow(rows: ActTimeRow[]): ActTimeRow | null {
@@ -261,7 +223,7 @@ function getSavedRunActRows(entry: SavedRunHistoryEntry): ActTimeRow[] {
 }
 
 function getBestSavedRun(history: SavedRunHistoryEntry[], profile: CampaignProfile): SavedRunHistoryEntry | null {
-  const candidates = history.filter((entry) => entry.campaignProfile === profile && entry.totalElapsedMs > 0);
+  const candidates = history.filter((entry) => entry.campaignProfile === profile && !entry.runTimer?.mixedCampaignProfiles && entry.totalElapsedMs > 0);
   return candidates.length > 0
     ? [...candidates].sort((left, right) => left.totalElapsedMs - right.totalElapsedMs)[0]
     : null;
@@ -444,7 +406,7 @@ function renderFinishedResults(summary: RunSummary | null, bestRun: SavedRunHist
 
   const actTimeRows = getActTimeRowsFromSplits(summary.actSplits, summary.totalElapsedMs);
   const completedActCount = getCompletedActCount(actTimeRows, profile);
-  const slowestAct = getSlowestActRow(actTimeRows.filter((row) => row.status === 'finished' && !isEndgameT15Act(row.act, profile)));
+  const slowestAct = getSlowestActRow(actTimeRows.filter((row) => row.status === 'finished' && row.timestamp !== null && isCampaignAct(row.act, profile)));
   const bestRows = bestRun ? getSavedRunActRows(bestRun) : [];
   const totalDelta = bestRun ? summary.totalElapsedMs - bestRun.totalElapsedMs : null;
   const displayEvidence = (value: string): string => {
@@ -953,7 +915,7 @@ export function CompanionPage() {
   const canLocateCurrentMap = Boolean(
     snapshot.currentGuideEntry &&
     typeof snapshot.currentGuideEntry.act === 'number' &&
-    snapshot.currentGuideEntry.act >= 1 && snapshot.currentGuideEntry.act <= 5 &&
+    isCampaignAct(snapshot.currentGuideEntry.act, campaignProfile) &&
     routeActs.some((group) => group.act === snapshot.currentGuideEntry?.act &&
       group.zones.some((zone) => zone.guide.id === snapshot.currentGuideEntry?.id))
   );
@@ -1320,7 +1282,7 @@ export function CompanionPage() {
   ) : null;
 
   const summaryContent = activeTab === 'summary' && activeDisplayRunTimer.status === 'finished' ? (
-    renderFinishedResults(config.lastRunSummary, bestSavedRun, language, snapshot.guideEntries, campaignProfile, names)
+    renderFinishedResults(config.lastRunSummary, config.runTimer.mixedCampaignProfiles ? null : bestSavedRun, language, snapshot.guideEntries, campaignProfile, names)
   ) : activeTab === 'summary' ? (
     <div className="summary-results-dashboard">
       {renderLiveSummary(
@@ -1348,7 +1310,9 @@ export function CompanionPage() {
     <div className="companion-tab-layout companion-summary-layout recap-dashboard" data-act={actColor(nowAct)} data-fx={config.overlayEffectsEnabled ? undefined : 'off'}>
       <div className="summary-scroll-body summary-scroll-body--full">
         {summaryContent}
-        {renderBestComparison(runHistory, currentRunElapsed, actTimeRows, language, campaignProfile)}
+        {config.runTimer.mixedCampaignProfiles
+          ? <p className="helper-text">{language === 'ru' ? 'Профиль изменён во время забега. Время сохранено, но сравнение и рекорды отключены до нового забега.' : 'Campaign profile changed during the run. Time is preserved, but comparisons and records are disabled until a new run.'}</p>
+          : renderBestComparison(runHistory, currentRunElapsed, actTimeRows, language, campaignProfile)}
         <RunHistoryDetailPanel
           history={runHistory}
           historySignature={runHistorySignature}

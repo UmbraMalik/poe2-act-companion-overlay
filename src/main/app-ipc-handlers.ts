@@ -377,7 +377,12 @@ export function runRegisterIpc(this: any) {
                 this.companionWindow?.setAlwaysOnTop(this.config.companionAlwaysOnTop);
             }
             if (patch.campaignProfile !== undefined && this.config.campaignProfile !== previousCampaignProfile) {
-                this.config = this.configStore.update({ lastRunSummary: null });
+                const timer = this.config.runTimer;
+                this.config = this.configStore.update({ lastRunSummary: null,
+                    ...(timer.status === 'running' || timer.status === 'paused' || timer.status === 'finished'
+                        ? { runTimer: { ...timer, mixedCampaignProfiles: true } } : {})
+                });
+                this.zoneMatchExtractor.reset();
                 this.rebindCurrentZoneAfterGuideReload();
                 this.runtime.lastGameplayAct = this.currentZone.guide && typeof this.currentZone.guide.act === 'number'
                     ? this.currentZone.guide.act

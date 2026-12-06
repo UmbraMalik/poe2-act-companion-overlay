@@ -107,6 +107,11 @@ export interface GuideEntry {
   act: number | 'interlude';
   /** Optional opt-in; required for new 1.0 Act 5–6 guide entries. */
   campaignProfiles?: CampaignProfile[];
+  /** Profile-specific route text, without changing stable identity or area IDs. */
+  campaignOverrides?: Partial<Record<CampaignProfile, Partial<Pick<GuideEntry,
+    'checklist' | 'priority' | 'rewards' | 'skip' | 'important' | 'after' | 'boss_tips' | 'xp_notes' | 'crafting_tips' | 'details' | 'next_zone_ru' | 'recommended_level' | 'recommended_level_label' | 'is_good_xp_zone'>>>>;
+  /** Optional authored coordinates (0–100) for a schematic route map. */
+  routeMapPosition?: [number, number];
   zone_en: string;
   zone_ru: string;
   recommended_level: number | null;
@@ -207,6 +212,11 @@ export type CampaignBonusRewardType =
   | 'fire_resistance'
   | 'lightning_resistance'
   | 'all_elemental_resistance'
+  | 'charm_slots'
+  | 'strength'
+  | 'dexterity'
+  | 'intelligence'
+  | 'all_attributes'
   | 'spirit'
   | 'flat_life'
   | 'increased_life'
@@ -240,6 +250,10 @@ export interface CampaignBonusDefinition {
   source: string;
   details: string[];
   reward: CampaignBonusReward;
+  /** Optional data-driven choices, with globally unique bonus IDs across profiles. */
+  choices?: { value: string; ru: string; en: string; reward?: CampaignBonusReward }[];
+  /** Guaranteed effects independent of the chosen variant. */
+  sharedRewards?: CampaignBonusReward[];
   eventRules: CampaignBonusEventRule[];
   needsVerification?: boolean;
 }
@@ -281,6 +295,8 @@ export type RunTimerPauseReason =
   | 'manual';
 
 export interface RunTimerState {
+  /** A profile switch occurred after starting; retained for diagnostics, not PB comparisons. */
+  mixedCampaignProfiles?: true;
   status: RunTimerStatus;
   elapsedMs: number;
   startedAt: number | null;

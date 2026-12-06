@@ -46,7 +46,7 @@ export function getOverlayFeedbackEvents(previous: OverlayFeedbackFrame | null, 
     : [];
 
   let record = false;
-  if (next.timer.startedAt !== null && previous.timer.status === 'running' &&
+  if (!next.timer.mixedCampaignProfiles && next.timer.startedAt !== null && previous.timer.status === 'running' &&
       (next.timer.status === 'running' || next.timer.status === 'finished' || next.timer.status === 'paused')) {
     const oldActs = new Set(previous.timer.actSplits.map((split) => split.act));
     for (const split of next.timer.actSplits) {
@@ -54,7 +54,7 @@ export function getOverlayFeedbackEvents(previous: OverlayFeedbackFrame | null, 
       const duration = getCompletedActDuration(next.timer.actSplits, split.act);
       if (duration === null) continue;
       const candidates = [previous.bestSplits, ...previous.history
-        .filter((run) => run.campaignProfile === next.profile && run.runTimer.startedAt !== next.timer.startedAt)
+        .filter((run) => run.campaignProfile === next.profile && !run.runTimer.mixedCampaignProfiles && run.runTimer.startedAt !== next.timer.startedAt)
         .map((run) => run.actSplits)];
       const comparable = candidates.map((splits) => getCompletedActDuration(splits, split.act))
         .filter((ms): ms is number => ms !== null);

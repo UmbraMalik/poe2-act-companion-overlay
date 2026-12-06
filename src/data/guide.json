@@ -6870,6 +6870,65 @@
     },
     {
       "id": "a4_heart_of_the_tribe",
+      "campaignOverrides": {
+        "release-1.0": {
+          "checklist": [
+            {
+              "id": "a4_heart_of_the_tribe_task_1",
+              "text": "Найти арену и победить Тавакаи, вождя племени.",
+              "type": "route_task",
+              "required": false,
+              "autoCompleteKeywords": [],
+              "autoCompleteMode": "manual_or_zone_leave_infer"
+            },
+            {
+              "id": "a4_heart_of_the_tribe_task_2",
+              "text": "Поговорить с Тавакаи после боя.",
+              "type": "route_task",
+              "required": false,
+              "autoCompleteKeywords": [],
+              "autoCompleteMode": "manual_or_zone_leave_infer"
+            },
+            {
+              "id": "a4_heart_of_the_tribe_task_3",
+              "text": "Вернуться в Кингсмарш, поговорить со Скрытым и сдать оставшиеся награды.",
+              "type": "route_task",
+              "required": false,
+              "autoCompleteKeywords": [],
+              "autoCompleteMode": "manual_or_zone_leave_infer"
+            }
+          ],
+          "rewards": [],
+          "important": [
+            "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи."
+          ],
+          "details": {
+            "route": [
+              "Найти арену и победить Тавакаи, вождя племени.",
+              "Поговорить с Тавакаи после боя.",
+              "Вернуться в Кингсмарш, поговорить со Скрытым и сдать оставшиеся награды."
+            ],
+            "rewards": [],
+            "skip": [],
+            "important": [
+              "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи."
+            ],
+            "after": [],
+            "boss_tips": [
+              "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+              "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов."
+            ],
+            "xp_notes": [],
+            "crafting_tips": [],
+            "navigation": [
+              "При встрече можно открыть сундуки в доме собраний; основная цель — арена вождя."
+            ],
+            "town_plan": [],
+            "overlay_speedrun": []
+          },
+          "next_zone_ru": "Акт 5 — маршрут уточняется"
+        }
+      },
       "act": 4,
       "zone_en": "Heart of the Tribe",
       "zone_ru": "Сердце племени",

@@ -604,3 +604,9 @@
   .companion-page .act-atlas-node.is-live .act-atlas-node-ring { animation: none !important; }
   .companion-page .act-atlas-node-ring { transition: none; }
 }
+
+/* Future acts use a neutral diagram until their own artwork is available. */
+.companion-page .act-atlas.is-act-release .act-atlas-canvas {
+  background-image: radial-gradient(ellipse at center, rgba(105, 115, 140, .18), transparent 78%),
+    linear-gradient(135deg, #171c25, #10151c);
+}

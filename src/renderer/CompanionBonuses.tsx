@@ -20,6 +20,7 @@ function rewardVisual(bonus: CampaignBonusDefinition): { icon: UiIconName; tone:
     case 'cold_resistance': return { icon: 'snowflake', tone: 'cold' };
     case 'fire_resistance': return { icon: 'flame', tone: 'fire' };
     case 'lightning_resistance': return { icon: 'zap', tone: 'lightning' };
+    case 'charm_slots': return { icon: 'shield', tone: 'green' };
     case 'spirit': return { icon: 'diamond', tone: 'spirit' };
     case 'flat_life': case 'increased_life': return { icon: 'heart', tone: 'life' };
     case 'increased_mana': return { icon: 'droplet', tone: 'mana' };

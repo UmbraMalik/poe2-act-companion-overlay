@@ -3,8 +3,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getDisplayZoneName } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
-import { getCampaignActCount } from '../shared/campaign-profile';
-import { isEndgameT15Act } from '../shared/timers';
+import { countRecordedCampaignActs, getCampaignActCount } from '../shared/campaign-profile';
 import type { AppLanguage, SavedRunHistoryEntry } from '../shared/types';
 import { formatDuration } from './utils';
 import { UiIcon } from './UiIcon';
@@ -54,15 +53,7 @@ function formatActLabel(act: number, language: AppLanguage, profile: SavedRunHis
 }
 
 function getCompletedActCount(entry: SavedRunHistoryEntry): number {
-  const acts = new Set<number>();
-
-  for (const split of Array.isArray(entry.actSplits) ? entry.actSplits : []) {
-    if (Number.isFinite(split.act) && !isEndgameT15Act(split.act, entry.campaignProfile)) {
-      acts.add(split.act);
-    }
-  }
-
-  return acts.size;
+  return countRecordedCampaignActs(Array.isArray(entry.actSplits) ? entry.actSplits : [], entry.campaignProfile);
 }
 
 function getLongestZoneLabel(entry: SavedRunHistoryEntry, language: AppLanguage, names?: GameNamesLanguage): string {
@@ -136,7 +127,7 @@ function RunHistoryDetailCard({
         </div>
       </div>
 
-      <p className="recap-note">{language === 'ru' ? 'Сравнение сохранений одного профиля. Для зон используется лучший записанный визит в соответствующем забеге; этапы сохранений могут различаться.' : 'Compares saves within one profile. Zones use the best recorded visit in the reference run; saved stages may differ.'}</p>
+      <p className="recap-note">{model.selectedRun.runTimer?.mixedCampaignProfiles ? (language === 'ru' ? 'Смешанный профиль: номера записанных сплитов сохранены, но могут иметь разный смысл. Сравнение отключено.' : 'Mixed profile: recorded split numbers are preserved but may have different meanings. Comparisons are disabled.') : language === 'ru' ? 'Сравнение сохранений одного профиля. Для зон используется лучший записанный визит в соответствующем забеге; этапы сохранений могут различаться.' : 'Compares saves within one profile. Zones use the best recorded visit in the reference run; saved stages may differ.'}</p>
       <div className="run-history-detail-grid">
         <div className="run-history-detail-table" role="table" aria-label={translate(language, 'companion.actBreakdownTitle')}>
           <h4 className="recap-table-title"><UiIcon name="flag" />{translate(language, 'companion.actBreakdownTitle')}</h4>
@@ -150,7 +141,7 @@ function RunHistoryDetailCard({
             <p className="helper-text">{translate(language, 'companion.noActSplits')}</p>
           ) : model.actRows.map((row) => (
             <div key={`run-detail-act-${row.act}`} className="run-history-detail-table-row" role="row">
-              <strong role="cell">{formatActLabel(row.act, language, campaignProfile)}</strong>
+              <strong role="cell">{model.selectedRun?.runTimer?.mixedCampaignProfiles ? `${language === 'ru' ? 'Сплит' : 'Split'} ${row.act}` : formatActLabel(row.act, language, campaignProfile)}</strong>
               <span role="cell"><small className="recap-mobile-label">{translate(language, 'companion.segmentTime')}</small>{formatDuration(row.elapsedMs)}</span>
               <span role="cell"><small className="recap-mobile-label">{translate(language, 'companion.previousRunShort')}</small>{renderDeltaCell(row.previousDeltaMs)}</span>
               <span role="cell"><small className="recap-mobile-label">{translate(language, 'companion.bestRunShort')}</small>{renderDeltaCell(row.bestDeltaMs)}</span>
@@ -268,11 +259,11 @@ function RunHistoryDetailPanelInner({
                 <article key={entry.id} className={`summary-history-row ${isSelected ? 'is-selected' : ''}`}>
                   <div className="summary-history-main">
                     <strong>{entry.label || translate(language, 'companion.savedRunFallback')}</strong>
-                    <span>{formatSavedRunDate(entry.savedAt, language)} · {entry.campaignProfile === 'release-1.0' ? '1.0' : '0.5'}</span>
+                    <span>{formatSavedRunDate(entry.savedAt, language)} · {entry.campaignProfile === 'release-1.0' ? '1.0' : '0.5'}{entry.runTimer?.mixedCampaignProfiles ? (language === 'ru' ? ' · смешанный профиль' : ' · mixed profile') : ''}</span>
                   </div>
                   <div className="summary-history-stats">
                     <span><b>{formatDuration(entry.totalElapsedMs)}</b></span>
-                    <span className="recap-history-progress"><span>{completedActCount} / {getCampaignActCount(entry.campaignProfile)} {language === 'ru' ? 'актов' : 'acts'}</span><span className="recap-duration-track" aria-hidden="true"><span style={{ width: `${Math.min(100, completedActCount / getCampaignActCount(entry.campaignProfile) * 100)}%` }} /></span></span>
+                    <span className="recap-history-progress"><span>{entry.runTimer?.mixedCampaignProfiles ? '—' : completedActCount} / {getCampaignActCount(entry.campaignProfile)} {language === 'ru' ? 'актов' : 'acts'}</span><span className="recap-duration-track" aria-hidden="true"><span style={{ width: `${Math.min(100, (entry.runTimer?.mixedCampaignProfiles ? 0 : completedActCount) / getCampaignActCount(entry.campaignProfile) * 100)}%` }} /></span></span>
                     <span>{longestZoneLabel}</span>
                   </div>
                   <div className="button-row summary-history-actions">

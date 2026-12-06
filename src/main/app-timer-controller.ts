@@ -1,6 +1,6 @@
 import { parseLevelUp } from './services/log-parser';
 import { DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
-import { getCampaignActCount, getEndgameT15Act } from '../shared/campaign-profile';
+import { getCampaignActCount, getEndgameT15Act, isCampaignStage } from '../shared/campaign-profile';
 import { getRunTimerDisplayElapsed, getZoneTimerDisplayElapsed } from '../shared/timers';
 import { inferActHintFromTownScene } from './scene-classifier';
 import type { RunTimerState } from '../shared/types';
@@ -258,7 +258,7 @@ export function runIsEndgameT15CompletionLogLine(this: any, line: any) {
         // never interpret release Act 6 itself as endgame slot 6.
         return this.currentZone.actHint === endgameAct ||
             this.runtime.lastGameplayAct === endgameAct ||
-            runTimer.actSplits.some((split: any) => split.act === getCampaignActCount(this.config.campaignProfile));
+            (!runTimer.mixedCampaignProfiles && runTimer.actSplits.some((split: any) => split.act === getCampaignActCount(this.config.campaignProfile)));
     }
 
 export function runCompleteEndgameT15Run(this: any, line: any) {
@@ -271,6 +271,8 @@ export function runCompleteEndgameT15Run(this: any, line: any) {
         if (previousActHint !== getEndgameT15Act(this.config.campaignProfile)) {
             this.currentZone = {
                 ...this.currentZone,
+                guide: null,
+                areaLevel: null,
                 actHint: getEndgameT15Act(this.config.campaignProfile)
             };
             this.runtime.lastGameplayAct = getEndgameT15Act(this.config.campaignProfile);
@@ -570,7 +572,7 @@ export function runFinishRunTimer(this: any) {
         };
         const profile = this.config.campaignProfile;
         const previousPb = this.config.bestRunsByProfile[profile] ?? null;
-        const isNewPb = previousPb === null || elapsedMs < previousPb.totalElapsedMs;
+        const isNewPb = !runTimer.mixedCampaignProfiles && (previousPb === null || elapsedMs < previousPb.totalElapsedMs);
         const nextBestRun = isNewPb
             ? {
                 totalElapsedMs: elapsedMs,
@@ -580,8 +582,10 @@ export function runFinishRunTimer(this: any) {
             : previousPb;
         this.config = this.configStore.update({
             runTimer: nextRunTimer,
-            bestRun: profile === 'legacy-0.5' ? nextBestRun : this.config.bestRun,
-            bestRunsByProfile: { ...this.config.bestRunsByProfile, [profile]: nextBestRun },
+            ...(isNewPb ? {
+                bestRun: profile === 'legacy-0.5' ? nextBestRun : this.config.bestRun,
+                bestRunsByProfile: { ...this.config.bestRunsByProfile, [profile]: nextBestRun }
+            } : {}),
             lastRunSummary: {
                 ...this.buildRunSummary(nextRunTimer, elapsedMs, now),
                 isNewPb
@@ -601,7 +605,7 @@ export function runFinishRunTimer(this: any) {
 
 export function runFinalizeCurrentActSplit(this: any, runTimer: any, now: any) {
         const currentAct = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
-        if (typeof currentAct !== 'number') {
+        if (!isCampaignStage(currentAct, this.config.campaignProfile)) {
             return [...runTimer.actSplits];
         }
         if (runTimer.actSplits.some((split: any) => split.act === currentAct)) {
@@ -625,8 +629,8 @@ export function runFinalizeCurrentActSplit(this: any, runTimer: any, now: any) {
 export function runTryRecordActSplitByAct(this: any, previousAct: any, nextAct: any, now: any) {
         const runTimer = this.config.runTimer;
         if (runTimer.status !== 'running' ||
-            typeof previousAct !== 'number' ||
-            typeof nextAct !== 'number' ||
+            !isCampaignStage(previousAct, this.config.campaignProfile) ||
+            !isCampaignStage(nextAct, this.config.campaignProfile) ||
             nextAct === previousAct ||
             nextAct < previousAct ||
             runTimer.actSplits.some((split: any) => split.act === previousAct)) {
@@ -663,8 +667,8 @@ export function runTryRecordActSplit(this: any, previousGuide: any, nextGuide: a
         if (runTimer.status !== 'running' ||
             !previousGuide ||
             !nextGuide ||
-            typeof previousGuide.act !== 'number' ||
-            typeof nextGuide.act !== 'number' ||
+            !isCampaignStage(previousGuide.act, this.config.campaignProfile) ||
+            !isCampaignStage(nextGuide.act, this.config.campaignProfile) ||
             nextGuide.act === previousGuide.act ||
             nextGuide.act < previousGuide.act ||
             runTimer.actSplits.some((split: any) => split.act === previousGuide.act)) {

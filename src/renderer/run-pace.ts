@@ -1,4 +1,5 @@
 import type {
+  CampaignProfile,
   RunTimerStatus,
   SavedRunHistoryEntry,
   ZoneAct
@@ -95,6 +96,8 @@ function getPaceTone(deltaMs: number | null): RunPaceTone {
 
 export function getRunPaceSnapshot(options: {
   runHistory: SavedRunHistoryEntry[];
+  campaignProfile?: CampaignProfile;
+  mixedCampaignProfiles?: boolean;
   zoneId: string | null;
   currentRunElapsedMs: number;
   currentAct: ZoneAct | null;
@@ -126,6 +129,7 @@ export function getRunPaceSnapshot(options: {
   };
 
   if (
+    options.mixedCampaignProfiles ||
     !zoneId ||
     timerStatus === 'not_started' ||
     timerStatus === 'armed' ||
@@ -134,7 +138,7 @@ export function getRunPaceSnapshot(options: {
     return empty;
   }
 
-  const reference = getReferenceRun(runHistory, zoneId);
+  const reference = getReferenceRun(runHistory.filter(run => !run.runTimer?.mixedCampaignProfiles && run.campaignProfile === (options.campaignProfile ?? 'legacy-0.5')), zoneId);
   if (!reference) {
     return empty;
   }

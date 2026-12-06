@@ -10,7 +10,7 @@ export function LeagueRewardCard({ reward, language, showHeadingIcon = false }: 
       <div className="league-reward-line league-reward-text-only">
         <span>{reward.text}</span>
       </div>
-      <p className="league-reward-note" title={`VULKK · ${reward.publishedAt}`}>{translate(language, 'overlay.leagueRewardsArchive')}</p>
+      <p className="league-reward-note" title={`${reward.source} · ${reward.publishedAt}`}>{reward.isFallback ? translate(language, 'overlay.leagueRewardsArchive') : language === 'ru' ? `Данные ${reward.profile === 'release-1.0' ? '1.0' : '0.5'}` : `${reward.profile === 'release-1.0' ? '1.0' : '0.5'} data`}</p>
     </>
   );
 }

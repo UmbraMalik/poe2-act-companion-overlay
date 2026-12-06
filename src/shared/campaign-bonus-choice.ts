@@ -1,4 +1,6 @@
-import type { CampaignBonusDefinition, CampaignBonusProgress, CampaignBonusReward } from './types';
+import type { CampaignBonusDefinition, CampaignBonusProgress, CampaignBonusReward, CampaignBonusesDataFile } from './types';
+import bonusData from '../data/campaign-bonuses.json';
+const DATA_CHOICES = new Map((bonusData as CampaignBonusesDataFile).bonuses.filter(b => b.choices?.length).map(b => [b.id, b.choices!]));
 
 // Permanent Qimah pillar choices. Never assume one reward when only completion is known.
 export const QIMAH_BONUS_ID = 'int2_kima_pillar_choice';
@@ -49,31 +51,35 @@ const CHOICE_OPTIONS: Readonly<Record<string, readonly CampaignBonusChoiceOption
     { value: 'rakiata', ru: 'Урок Ракиаты', en: "Rakiata's Lesson" }
   ],
   act4_halls_dead_fire_choice: [
-    { value: 'strength', ru: '+5 силы', en: '+5 Strength' },
+    { value: 'strength', ru: '+5 силы', en: '+5 Strength', reward: { type: 'strength', value: 5 } },
     { value: 'fire_resistance', ru: '+5% сопротивления огню', en: '+5% Fire Resistance', reward: { type: 'fire_resistance', value: 5 } }
   ],
   act4_halls_dead_cold_choice: [
-    { value: 'intelligence', ru: '+5 интеллекта', en: '+5 Intelligence' },
+    { value: 'intelligence', ru: '+5 интеллекта', en: '+5 Intelligence', reward: { type: 'intelligence', value: 5 } },
     { value: 'cold_resistance', ru: '+5% сопротивления холоду', en: '+5% Cold Resistance', reward: { type: 'cold_resistance', value: 5 } }
   ],
   act4_halls_dead_lightning_choice: [
-    { value: 'dexterity', ru: '+5 ловкости', en: '+5 Dexterity' },
+    { value: 'dexterity', ru: '+5 ловкости', en: '+5 Dexterity', reward: { type: 'dexterity', value: 5 } },
     { value: 'lightning_resistance', ru: '+5% сопротивления молнии', en: '+5% Lightning Resistance', reward: { type: 'lightning_resistance', value: 5 } }
   ],
   [QIMAH_BONUS_ID]: QIMAH_CHOICE_OPTIONS.map((option) => option.value === 'resistances'
     ? { ...option, reward: { type: 'all_elemental_resistance', value: 5 } }
-    : option)
+    : option.value === 'attributes'
+      ? { ...option, reward: { type: 'all_attributes', value: 5 } }
+      : option)
 };
 
-export function getCampaignBonusChoiceOptions(bonusId: string): readonly CampaignBonusChoiceOption[] {
-  return Object.prototype.hasOwnProperty.call(CHOICE_OPTIONS, bonusId) ? CHOICE_OPTIONS[bonusId] : [];
+export function getCampaignBonusChoiceOptions(bonus: string | CampaignBonusDefinition): readonly CampaignBonusChoiceOption[] {
+  const bonusId = typeof bonus === 'string' ? bonus : bonus.id;
+  const dataOptions = typeof bonus === 'string' ? DATA_CHOICES.get(bonusId) : bonus.choices ?? DATA_CHOICES.get(bonusId);
+  return dataOptions ?? (Object.prototype.hasOwnProperty.call(CHOICE_OPTIONS, bonusId) ? CHOICE_OPTIONS[bonusId] : []);
 }
 
 export function isCampaignBonusChoice(bonusId: string, value: unknown): value is string {
   return getCampaignBonusChoiceOptions(bonusId).some((option) => option.value === value);
 }
 
-export function getSelectedCampaignBonusChoice(bonusId: string, progress: CampaignBonusProgress | undefined) {
+export function getSelectedCampaignBonusChoice(bonusId: string | CampaignBonusDefinition, progress: CampaignBonusProgress | undefined) {
   return getCampaignBonusChoiceOptions(bonusId).find((option) => option.value === progress?.selectedChoice);
 }
 
@@ -81,8 +87,8 @@ export function getSelectedCampaignBonusChoice(bonusId: string, progress: Campai
 // A completion mark alone must never contribute an unconfirmed alternative to totals.
 export function getEarnedCampaignBonusReward(bonus: CampaignBonusDefinition, progress: CampaignBonusProgress | undefined): CampaignBonusReward | undefined {
   if (!progress) return undefined;
-  if (getCampaignBonusChoiceOptions(bonus.id).length > 0 || bonus.category === 'choice') {
-    return getSelectedCampaignBonusChoice(bonus.id, progress)?.reward;
+  if (getCampaignBonusChoiceOptions(bonus).length > 0 || bonus.category === 'choice') {
+    return getSelectedCampaignBonusChoice(bonus, progress)?.reward;
   }
   return bonus.reward;
 }
@@ -115,6 +121,7 @@ export function getCampaignBonusTotals(
     choiceDone: 0,
     choiceTotal: 0,
     choiceUnknown: 0,
+    charmSlots: 0,
     strength: 0,
     intelligence: 0,
     dexterity: 0,
@@ -123,12 +130,12 @@ export function getCampaignBonusTotals(
   };
 
   for (const bonus of bonuses) {
-    const done = Boolean(progress[bonus.id]);
+    const done = progress[bonus.id]?.state === 'done';
 
-    if (getCampaignBonusChoiceOptions(bonus.id).length > 0 || bonus.category === 'choice') {
+    if (getCampaignBonusChoiceOptions(bonus).length > 0 || bonus.category === 'choice') {
       totals.choiceTotal += 1;
       if (done) {
-        if (getSelectedCampaignBonusChoice(bonus.id, progress[bonus.id])) totals.choiceDone += 1;
+        if (getSelectedCampaignBonusChoice(bonus, progress[bonus.id])) totals.choiceDone += 1;
         else totals.choiceUnknown += 1;
       }
     }
@@ -138,15 +145,16 @@ export function getCampaignBonusTotals(
     }
 
     totals.done += 1;
-    const selected = getSelectedCampaignBonusChoice(bonus.id, progress[bonus.id]);
-    if (selected?.value === 'strength' || (bonus.id === QIMAH_BONUS_ID && selected?.value === 'attributes')) totals.strength += 5;
-    if (selected?.value === 'intelligence' || (bonus.id === QIMAH_BONUS_ID && selected?.value === 'attributes')) totals.intelligence += 5;
-    if (selected?.value === 'dexterity' || (bonus.id === QIMAH_BONUS_ID && selected?.value === 'attributes')) totals.dexterity += 5;
     const reward = getEarnedCampaignBonusReward(bonus, progress[bonus.id]);
-    if (!reward) continue;
-    const value = Number(reward.value) || 0;
-
-    switch (reward.type) {
+    const earned = [...(bonus.sharedRewards ?? []), ...(reward ? [reward] : [])];
+    for (const reward of earned) {
+      const value = Number(reward.value) || 0;
+      switch (reward.type) {
+      case 'charm_slots': totals.charmSlots += value; break;
+      case 'strength': totals.strength += value; break;
+      case 'dexterity': totals.dexterity += value; break;
+      case 'intelligence': totals.intelligence += value; break;
+      case 'all_attributes': totals.strength += value; totals.dexterity += value; totals.intelligence += value; break;
       case 'weapon_set_passive_points':
         totals.weaponSetPassivePoints += value;
         break;
@@ -176,6 +184,7 @@ export function getCampaignBonusTotals(
       case 'increased_mana':
         totals.increasedMana += value;
         break;
+      }
     }
   }
 

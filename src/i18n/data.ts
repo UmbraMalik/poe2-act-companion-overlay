@@ -15,6 +15,7 @@ import type { CommunityLinkDefinition } from '../shared/community-links';
 const CLEAN_DATA_TRANSLATIONS = cleanDataTranslations as Record<string, string>;
 
 const DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
+  'Акт 5 — маршрут уточняется': 'Act 5 — route pending verification',
   'мортимер: отличная работа': 'Mortimer: excellent work',
   'камень умения': 'skill gem',
   бейра: 'Beira',

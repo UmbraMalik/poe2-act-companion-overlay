@@ -16,9 +16,23 @@ export function getEndgameT15Act(profile: CampaignProfile): number {
   return getCampaignActCount(profile) + 1;
 }
 
+export function isCampaignAct(act: unknown, profile: CampaignProfile): act is number {
+  return typeof act === 'number' && Number.isInteger(act) && act >= 1 && act <= getCampaignActCount(profile);
+}
+
+export function isCampaignStage(act: unknown, profile: CampaignProfile): act is number {
+  return isCampaignAct(act, profile) || act === getEndgameT15Act(profile);
+}
+
+export function countRecordedCampaignActs(splits: readonly { act: number }[], profile: CampaignProfile): number {
+  return new Set(splits.filter(split => isCampaignAct(split.act, profile)).map(split => split.act)).size;
+}
+
 export function isGuideInCampaign(guide: Pick<GuideEntry, 'act' | 'campaignProfiles'>, profile: CampaignProfile): boolean {
   // Act 5 entries in the 0.6.1 dataset represent the OLD interludes,
   // never Act 5 of the new campaign. They must not leak into the 1.0 route.
+  if (guide.act === 'interlude' && profile === RELEASE_CAMPAIGN_PROFILE) return false;
+  if (typeof guide.act === 'number' && !isCampaignAct(guide.act, profile)) return false;
   if (guide.campaignProfiles?.length) {
     return guide.campaignProfiles.includes(profile);
   }
@@ -35,6 +49,8 @@ export function isCampaignBonusInProfile(
   bonus: Pick<CampaignBonusDefinition, 'act' | 'campaignProfiles'>,
   profile: CampaignProfile
 ): boolean {
+  if (bonus.act === 'interlude' && profile === RELEASE_CAMPAIGN_PROFILE) return false;
+  if (typeof bonus.act === 'number' && !isCampaignAct(bonus.act, profile)) return false;
   if (bonus.campaignProfiles?.length) {
     return bonus.campaignProfiles.includes(profile);
   }

@@ -44,3 +44,18 @@ export function buildRoutePath(from: Point, to: Point, withMidpoint = false): st
   const center = midpoint(abc, bcd);
   return `M${a} C${ab} ${abc} ${center} C${bcd} ${cd} ${d}`;
 }
+
+/** Data-driven schematic for new acts. No geographic claims or invented edges. */
+export function buildReleaseActPositions(guides: readonly Pick<GuideEntry, 'id' | 'routeMapPosition'>[]): Record<string, Point> {
+  const cols = Math.max(1, Math.ceil(Math.sqrt(guides.length * 1.35)));
+  const rows = Math.max(1, Math.ceil(guides.length / cols));
+  return Object.fromEntries(guides.map((guide, index) => {
+    const authored = guide.routeMapPosition;
+    if (authored && authored.length === 2 && authored.every(n => Number.isFinite(n) && n >= 0 && n <= 100)) {
+      return [guide.id, authored];
+    }
+    const row = Math.floor(index / cols);
+    const column = row % 2 ? cols - 1 - index % cols : index % cols;
+    return [guide.id, [cols === 1 ? 50 : 13 + 74 * column / (cols - 1), rows === 1 ? 50 : 13 + 74 * row / (rows - 1)] as Point];
+  }));
+}

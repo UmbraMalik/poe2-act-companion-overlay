@@ -80,6 +80,7 @@ export function resolveContextualGuide(
 
 export function runLoadGuide(this: any) {
         try {
+            this.guideService.setCampaignProfile(this.config.campaignProfile);
             this.guideService.load();
             const persistedFinalBonus = this.config.campaignBonusProgress[FINAL_INTERLUDE_BONUS_ID];
             const persistedRewardItem = this.config.zoneProgress[POST_INTERLUDES_KINGSMARCH_GUIDE_ID]
@@ -134,6 +135,7 @@ export function runRestoreLastZoneFromConfig(this: any) {
     }
 
 export function runRebindCurrentZoneAfterGuideReload(this: any) {
+        this.guideService.setCampaignProfile(this.config.campaignProfile);
         const currentGuideId = this.currentZone.guide?.id ?? this.runtime.lastMatchedGuideId;
         const reboundGuide = resolveContextualGuide(
             this,
@@ -267,6 +269,7 @@ export function runSetCurrentZone(
     actHint: any = null,
     options: SetCurrentZoneOptions = {}
 ) {
+        if (guide && !isGuideInCampaign(guide, this.config.campaignProfile)) guide = null;
         if (!options.preserveExplicitGuide) {
             guide = resolveContextualGuide(this, guide);
         }
@@ -276,6 +279,7 @@ export function runSetCurrentZone(
         }
         const now = Date.now();
         const previousGuide = this.currentZone.guide;
+        const previousActHint = this.currentZone.actHint ?? this.runtime.lastGameplayAct;
         const previousGuideId = previousGuide?.id ?? null;
         const nextGuideId = guide.id;
         const sceneChanged = this.currentZone.sceneKind !== 'gameplay' ||
@@ -305,6 +309,7 @@ export function runSetCurrentZone(
         });
         if (sceneChanged) {
             this.recordVisitedZone(guide, now);
+            if (!previousGuide) this.recordActTransitionByHint(previousActHint, guide.act, now);
             this.handleRunTimerAfterZoneEntered(previousGuide, guide, now);
         }
         this.broadcastState();
@@ -481,7 +486,7 @@ export function runCollectVisitedGuides(this: any) {
         const visitedIds = new Set(this.config.visitedZones.map((entry: any) => entry.zoneId));
         return this.guideService
             .getAll()
-            .filter((guide: any) => guide.id === this.currentZone.guide?.id || visitedIds.has(guide.id));
+            .filter((guide: any) => isGuideInCampaign(guide, this.config.campaignProfile) && (guide.id === this.currentZone.guide?.id || visitedIds.has(guide.id)));
     }
 
 export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any, finishedAt: any) {
@@ -489,7 +494,7 @@ export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any
             .sort((left: any, right: any) => right.elapsedMs - left.elapsedMs)
             .slice(0, 5);
         const previousPb = this.config.bestRunsByProfile[this.config.campaignProfile] ?? null;
-        const isNewPb = previousPb === null || totalElapsedMs < previousPb.totalElapsedMs;
+        const isNewPb = !runTimer.mixedCampaignProfiles && (previousPb === null || totalElapsedMs < previousPb.totalElapsedMs);
         // Only recorded zones are considered. An absent log event is not proof that
         // a player skipped a quest or permanent bonus.
         const visitedIds = new Set(this.config.visitedZones.map((zone: any) => zone.zoneId));
@@ -499,7 +504,7 @@ export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any
         const missedRequiredRewards: string[] = [];
         const unfinishedChecklistItems: string[] = [];
         for (const guide of this.guideService.getAll()) {
-            if (!visitedIds.has(guide.id)) continue;
+            if (!isGuideInCampaign(guide, this.config.campaignProfile) || !visitedIds.has(guide.id)) continue;
             const progress = this.config.zoneProgress[guide.id]?.itemStates ?? {};
             for (const item of buildChecklistDefinition(guide)) {
                 if (!item.required) continue;

@@ -16,8 +16,8 @@ export function buildCompanionBonusModel(
   const rows = bonuses.map((bonus) => {
     const mark = progress[bonus.id];
     const done = mark?.state === 'done';
-    const choices = getCampaignBonusChoiceOptions(bonus.id);
-    const selected = getSelectedCampaignBonusChoice(bonus.id, mark);
+    const choices = getCampaignBonusChoiceOptions(bonus);
+    const selected = getSelectedCampaignBonusChoice(bonus, mark);
     const choicePending = done && choices.length > 0 && !selected;
     const needsReview = !done && Boolean(bonus.zoneId && bonus.zoneId !== currentId && visitedIds.has(bonus.zoneId));
     return { bonus, mark, done, choices, selected, choicePending, needsReview, group: getCampaignBonusGroupKey(bonus.act, profile) };
@@ -29,9 +29,9 @@ export function buildCompanionBonusModel(
   });
   const totals = getCampaignBonusTotals(bonuses, progress);
   const knownTarget = (type: 'weapon_set_passive_points' | 'spirit') => bonuses.reduce((sum, bonus) =>
-    sum + (bonus.reward.type === type && getCampaignBonusChoiceOptions(bonus.id).length === 0 ? bonus.reward.value : 0), 0);
+    sum + (bonus.reward.type === type && getCampaignBonusChoiceOptions(bonus).length === 0 && bonus.category !== 'choice' ? bonus.reward.value : 0) + (bonus.sharedRewards ?? []).filter(reward => reward.type === type).reduce((total, reward) => total + reward.value, 0), 0);
   return { groups, rows, totals, passiveTarget: knownTarget('weapon_set_passive_points'), spiritTarget: knownTarget('spirit'),
-    charmSlots: rows.some((row) => row.bonus.id === ANCIENT_VOWS_ID && row.done) ? 1 : 0,
+    charmSlots: totals.charmSlots,
     reviewCount: rows.filter((row) => row.needsReview).length, choiceCount: rows.filter((row) => row.choicePending).length };
 }
 

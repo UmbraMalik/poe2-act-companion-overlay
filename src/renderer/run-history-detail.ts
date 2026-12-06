@@ -1,4 +1,5 @@
 import { getActTimeRowsFromSplits, type ActTimeRow } from './companion-helpers';
+import { isCampaignStage } from '../shared/campaign-profile';
 import { formatDuration } from '../shared/timers';
 import type { SavedRunHistoryEntry, ZoneTimeEntry } from '../shared/types';
 
@@ -35,10 +36,10 @@ export function getRunHistoryActRows(entry: SavedRunHistoryEntry | null): ActTim
   }
 
   return getActTimeRowsFromSplits(
-    Array.isArray(entry.actSplits) ? entry.actSplits : [],
+    Array.isArray(entry.actSplits) ? entry.actSplits.filter(split => entry.runTimer?.mixedCampaignProfiles || isCampaignStage(split.act, entry.campaignProfile)) : [],
     isFiniteNumber(entry.totalElapsedMs) ? entry.totalElapsedMs : 0,
     {
-      currentAct: typeof entry.currentAct === 'number' ? entry.currentAct : null,
+      currentAct: (entry.runTimer?.mixedCampaignProfiles || isCampaignStage(entry.currentAct, entry.campaignProfile)) ? entry.currentAct : null,
       includeCurrentAct: entry.status !== 'finished',
       currentStatus: entry.status
     }
@@ -152,6 +153,8 @@ export function getRunHistorySignature(history: SavedRunHistoryEntry[]): string 
         entry.savedAt,
         entry.totalElapsedMs,
         entry.currentAct,
+        entry.campaignProfile,
+        entry.runTimer?.mixedCampaignProfiles ? 1 : 0,
         entry.status,
         actSplits.length,
         lastActSplit?.act ?? '',
@@ -198,8 +201,8 @@ export function buildRunHistoryDetailModel(
     ? sortedHistory.find((entry) => entry.id === selectedRunId) ?? sortedHistory[0] ?? null
     : sortedHistory[0] ?? null;
   const selectedIndex = selectedRun ? sortedHistory.findIndex((entry) => entry.id === selectedRun.id) : -1;
-  const comparableRuns = selectedRun
-    ? sortedHistory.filter((entry) => entry.campaignProfile === selectedRun.campaignProfile)
+  const comparableRuns = selectedRun && !selectedRun.runTimer?.mixedCampaignProfiles
+    ? sortedHistory.filter((entry) => entry.campaignProfile === selectedRun.campaignProfile && !entry.runTimer?.mixedCampaignProfiles)
     : [];
   const comparableIndex = selectedRun ? comparableRuns.findIndex((entry) => entry.id === selectedRun.id) : -1;
   const previousRun = comparableIndex >= 0 ? comparableRuns[comparableIndex + 1] ?? null : null;

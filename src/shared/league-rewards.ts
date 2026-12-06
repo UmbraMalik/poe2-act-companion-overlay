@@ -14,6 +14,8 @@ export interface LeagueRewardContent {
   category: string;
   source: string;
   publishedAt: string;
+  profile: CampaignProfile;
+  isFallback: boolean;
 }
 
 const normalize = (value: string | null) => (value ?? '').trim().toLowerCase().replace(/ё/g, 'е');
@@ -35,5 +37,5 @@ export function getLeagueReward(
   if (!campaign || !reward) return null;
   // Utzaal and Aggorat share a route card. Only show the reward in Utzaal.
   if (reward.rawZoneNames && !reward.rawZoneNames.some((name) => normalize(name) === normalize(zone.rawZoneName))) return null;
-  return { text: reward[language], category: reward.category, source: campaign.source, publishedAt: campaign.publishedAt };
+  return { text: reward[language], category: reward.category, source: campaign.source, publishedAt: campaign.publishedAt, profile: campaign.profile as CampaignProfile, isFallback: campaign.profile !== profile };
 }

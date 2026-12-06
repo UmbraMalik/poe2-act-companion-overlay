@@ -406,6 +406,7 @@ function normalizeRunTimer(value: unknown): RunTimerState {
   const source = isRecord(value) ? value : {};
   return {
     ...DEFAULT_RUN_TIMER,
+    ...(source.mixedCampaignProfiles === true ? { mixedCampaignProfiles: true as const } : {}),
     status: normalizeEnum(source.status, RUN_TIMER_STATUSES, DEFAULT_RUN_TIMER.status),
     elapsedMs: nonNegativeMs(source.elapsedMs),
     startedAt: finiteTimestamp(source.startedAt),

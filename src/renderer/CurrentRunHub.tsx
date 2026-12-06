@@ -459,6 +459,8 @@ export function CurrentRunHub({
   const paceSnapshot = useMemo(
     () => getRunPaceSnapshot({
       runHistory,
+      campaignProfile: snapshot.config.campaignProfile,
+      mixedCampaignProfiles: snapshot.config.runTimer.mixedCampaignProfiles,
       zoneId: guide?.id ?? null,
       currentRunElapsedMs: currentRunElapsed,
       currentAct: nowAct,
@@ -472,6 +474,8 @@ export function CurrentRunHub({
       guide?.id,
       nowAct,
       runHistory,
+      snapshot.config.campaignProfile,
+      snapshot.config.runTimer.mixedCampaignProfiles,
       snapshot.config.runTimerSettings.targetRunTimeMs,
       timerStatus
     ]

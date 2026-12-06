@@ -7,7 +7,7 @@ import { RouteCardBonusPanel, type RouteCardBonusModel } from './RouteCardBonuse
 import { UiIcon, type UiIconName } from './UiIcon';
 import { getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from './route-list-polish';
 import { INTERLUDE_CHAPTERS, type InterludeChapterId } from './interlude-atlas-data';
-import { buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from './act-route-direction';
+import { buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from './act-route-direction';
 
 type RouteMapStatus = 'current' | 'missed' | 'completed' | 'visited' | 'pending';
 
@@ -142,7 +142,7 @@ function getMapGuideList(guide: GuideEntry, language: AppLanguage, key: string, 
 export function ActRouteMap({ language, names, act, interludeChapter, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList, visitedIds, bonusPulse }: ActRouteMapProps) {
   const nameLanguage = resolveGameNamesLanguage(language, names);
   const chapter = act === 5 && interludeChapter ? INTERLUDE_CHAPTERS.find((entry) => entry.id === interludeChapter) : undefined;
-  const mapPositions = chapter ? chapter.positions : act >= 5 ? {} : act === 4 ? ACT_FOUR_POSITIONS : act === 3 ? ACT_THREE_POSITIONS : act === 2 ? ACT_TWO_POSITIONS : ACT_ONE_POSITIONS;
+  const mapPositions = chapter ? chapter.positions : act >= 5 ? buildReleaseActPositions(zones.map(zone => zone.entry.guide)) : act === 4 ? ACT_FOUR_POSITIONS : act === 3 ? ACT_THREE_POSITIONS : act === 2 ? ACT_TWO_POSITIONS : ACT_ONE_POSITIONS;
   const activeZone = zones.find(({ entry }) => entry.guide.id === currentGuideId)
     ?? zones.find(({ entry }) => entry.status === 'current')
     ?? null;
@@ -257,7 +257,7 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
   ];
 
   return (
-    <section className={`companion-block act-atlas ${chapter ? `is-interlude is-interlude-${interludeChapter ?? 'khari'}` : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={chapter ? mapLabel(language, `Схема Интерлюдии «${chapter.titleRu}»`, `Interlude route diagram: ${chapter.titleEn}`) : mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
+    <section className={`companion-block act-atlas ${chapter ? `is-interlude is-interlude-${interludeChapter ?? 'khari'}` : act >= 5 ? 'is-act-release' : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={chapter ? mapLabel(language, `Схема Интерлюдии «${chapter.titleRu}»`, `Interlude route diagram: ${chapter.titleEn}`) : mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
       <div className="act-atlas-header">
         <div>
           <strong>{chapter ? mapLabel(language, `Интерлюдии · ${mapLabel(nameLanguage, chapter.titleRu, chapter.titleEn)}`, `Interludes · ${mapLabel(nameLanguage, chapter.titleRu, chapter.titleEn)}`) : mapLabel(language, `Карта маршрута · Акт ${act}`, `Route map · Act ${act}`)}</strong>
