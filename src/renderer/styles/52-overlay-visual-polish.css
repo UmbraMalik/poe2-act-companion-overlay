@@ -135,6 +135,56 @@
   border-color: #e5a94f;
   background: rgba(220, 151, 52, 0.13);
 }
+
+/* Keep the XP pill visually centered in the timer-only status row.
+ * The level text can wrap, but the badge itself should stay compact and aligned. */
+.overlay-page .overlay-status-level-row {
+  align-items: center;
+}
+
+.overlay-page .overlay-status-xp {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  min-height: 18px;
+  line-height: 1.1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* In timer-only mode reserve a slightly wider right-side slot for the play/pause
+ * button and scale the timer text down a touch so long values like 14:02:04 do
+ * not visually run into the control button. */
+.overlay-page.overlay-page-timer-only .timer-only-main-panel .timer-only-time-control-row {
+  grid-template-columns: 34px minmax(0, 1fr) 34px !important;
+  column-gap: 6px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-time-control-row .timer-only-time {
+  font-size: clamp(30px, 16.2cqi, 52px) !important;
+  letter-spacing: -0.065em;
+  padding-inline: 2px;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-time-control-row .timer-only-controls-row {
+  justify-self: end !important;
+  width: 34px;
+  min-width: 34px;
+}
+
+@media (max-width: 280px) {
+  .overlay-page.overlay-page-timer-only .timer-only-main-panel .timer-only-time-control-row {
+    grid-template-columns: 32px minmax(0, 1fr) 32px !important;
+    column-gap: 4px !important;
+  }
+
+  .overlay-page.overlay-page-timer-only .timer-only-time-control-row .timer-only-time {
+    font-size: clamp(28px, 15.5cqi, 44px) !important;
+    letter-spacing: -0.07em;
+  }
+}
+
 .overlay-page .overlay-event-glow.is-bonus {
   --event-color: #fbd38a;
   --event-fill: rgba(255, 187, 74, 0.15);
