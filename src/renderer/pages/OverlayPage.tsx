@@ -584,7 +584,7 @@ export function OverlayPage() {
         (Number.parseFloat(shellStyle.borderTopWidth) || 0) +
         (Number.parseFloat(shellStyle.borderBottomWidth) || 0);
       const contentBottom = Array.from(shell.children).reduce<number>((max, child) => {
-        if (!(child instanceof HTMLElement) || child.classList.contains('resize-grip')) {
+        if (!(child instanceof HTMLElement) || child.classList.contains('resize-grip') || child.classList.contains('overlay-orbit-layer')) {
           return max;
         }
 
@@ -1389,6 +1389,7 @@ export function OverlayPage() {
           className="overlay-shell overlay-hud overlay-setup-shell"
           onPointerDownCapture={beginOverlayDrag}
         >
+          <span className="overlay-orbit-layer" aria-hidden="true" />
           <FirstRunWizard snapshot={snapshot} language={language} />
           <div
             className={getResizeGripClassName(config.overlayMovementLocked)}
@@ -1449,6 +1450,7 @@ export function OverlayPage() {
         className={`overlay-page overlay-page-timer-only density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
       >
         <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-timer-only-card" onPointerDownCapture={beginOverlayDrag}>
+          <span className="overlay-orbit-layer" aria-hidden="true" />
           <header className="timer-only-header">
             <div className="timer-only-heading">
               <p className="timer-only-kicker">{overlayTitle}</p>
@@ -1527,6 +1529,7 @@ export function OverlayPage() {
         className={`overlay-page is-overlay-collapsed density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
       >
         <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-main-compact overlay-collapsed-shell" onPointerDownCapture={beginOverlayDrag}>
+          <span className="overlay-orbit-layer" aria-hidden="true" />
           <header className="hud-collapsed-bar overlay-event-surface">
             {eventGlow}
             <div className="hud-collapsed-main">
@@ -1549,6 +1552,7 @@ export function OverlayPage() {
       className={`overlay-page density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
     >
       <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-main-compact" onPointerDownCapture={beginOverlayDrag}>
+        <span className="overlay-orbit-layer" aria-hidden="true" />
         <header className="hud-header">
           <div className="hud-title-row">
             <div className="hud-zone-title-card">

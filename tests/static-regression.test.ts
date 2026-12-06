@@ -934,3 +934,19 @@ test('Interlude route atlas keeps three independent chapters, actual guide IDs a
   assert.match(component, /is-interlude-/);
   assert.match(companion, /hasConfirmedInterludeBranch/);
 });
+
+test('overlay frame rotates a static texture without entering adaptive layout or changing FX settings', () => {
+  const frames = readText('src/renderer/styles/49-overlay-preview-width-border.css');
+  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  assert.equal((overlay.match(/className="overlay-orbit-layer" aria-hidden="true"/g) ?? []).length, 4);
+  assert.match(overlay, /child\.classList\.contains\('overlay-orbit-layer'\)/);
+  assert.match(frames, /@supports \(container-type: size\) and \(width: 1cqh\)/);
+  assert.match(frames, /\.overlay-hud > \.overlay-orbit-layer \{\s*display: none;/);
+  assert.match(frames, /animation: poe2-ambient-edge-orbit-composited var\(--overlay-local-orbit-duration\) linear infinite;/);
+  assert.match(frames, /@keyframes poe2-ambient-edge-orbit-composited \{\s*from \{ transform: translate\(-50%, -50%\) rotate\(0deg\); \}\s*to \{ transform: translate\(-50%, -50%\) rotate\(360deg\); \}/);
+  assert.match(frames, /mask-composite: exclude;/);
+  assert.match(frames, /pointer-events: none;/);
+  assert.match(frames, /--overlay-local-orbit-duration: 12s;/);
+  assert.match(frames, /--overlay-local-orbit-duration: 8\.8s;/);
+  assert.match(frames, /--overlay-local-orbit-duration: 6\.2s;/);
+});

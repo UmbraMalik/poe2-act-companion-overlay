@@ -83,6 +83,87 @@
   }
 }
 
+
+/* Keep the original gradient as a fallback. On modern Chromium, rotate a
+ * static conic texture inside the original stationary rounded ring instead
+ * of animating the gradient angle (which invalidates paint on every tick).
+ * Only the decorative child is promoted, not the transparent native shell. */
+.overlay-page .overlay-hud > .overlay-orbit-layer {
+  display: none;
+}
+
+@supports (container-type: size) and (width: 1cqh) {
+  @media (prefers-reduced-motion: no-preference) {
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.theme-dark-fantasy):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell:has(> .overlay-orbit-layer)::after,
+    .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell:has(> .overlay-orbit-layer)::before,
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich).overlay-page-timer-only .overlay-timer-only-card:has(> .overlay-orbit-layer)::after,
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich).is-overlay-collapsed .overlay-collapsed-shell:has(> .overlay-orbit-layer)::after {
+      content: none !important;
+      animation: none !important;
+    }
+
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-hud > .overlay-orbit-layer {
+      display: block;
+      position: absolute;
+      inset: 0;
+      padding: 2px;
+      margin: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      overflow: hidden;
+      container-type: size;
+      z-index: 0;
+      opacity: var(--overlay-local-orbit-opacity);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-hud > .overlay-orbit-layer {
+      z-index: 2;
+    }
+
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      /* A square larger than the ring's diagonal covers every angle, including
+       * very narrow and tall overlays. CQ units resolve on the ring itself. */
+      width: calc(max(142cqw, 142cqh) + 8px);
+      height: calc(max(142cqw, 142cqh) + 8px);
+      /* Tight diagonal on browsers supporting CSS math, to avoid allocating
+       * a needlessly large square for very tall overlays. */
+      width: calc(hypot(100cqw, 100cqh) + 8px);
+      height: calc(hypot(100cqw, 100cqh) + 8px);
+      background: conic-gradient(from 0deg,
+        transparent 0deg 38deg,
+        rgba(112, 190, 255, 0.72) 48deg,
+        rgba(255, 230, 166, 0.96) 58deg,
+        rgba(177, 147, 255, 0.56) 72deg,
+        transparent 92deg 360deg);
+      transform: translate(-50%, -50%) rotate(0deg);
+      animation: poe2-ambient-edge-orbit-composited var(--overlay-local-orbit-duration) linear infinite;
+      will-change: transform;
+    }
+
+    .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
+      background: conic-gradient(from 0deg,
+        transparent 0deg 34deg,
+        rgba(167, 123, 255, 0.68) 46deg,
+        rgba(217, 167, 95, 0.72) 58deg,
+        rgba(122, 83, 222, 0.54) 74deg,
+        rgba(82, 170, 255, 0.22) 88deg,
+        transparent 108deg 360deg);
+    }
+  }
+}
+
+@keyframes poe2-ambient-edge-orbit-composited {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
 /* A width below the mode's minimum can be simulated but not forced on Electron. */
 #settings-overlay .settings-overlay-preview-width-status {
   display: block;

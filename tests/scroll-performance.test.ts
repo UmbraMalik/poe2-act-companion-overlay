@@ -43,6 +43,7 @@ function fixture(animations: Animation[]) {
 test('scroll pauses decorative infinite animations only, not clicks, progress or pre-paused effects', () => {
   for (const [name, iterations, state, expected] of [
     ['poe2-ambient-edge-orbit', Infinity, 'running', true],
+    ['poe2-ambient-edge-orbit-composited', Infinity, 'running', true],
     ['poe2-dark-fx-field-sweep', Infinity, 'running', true],
     ['poe2-ambient-route-focus-flash', 1, 'running', false],
     ['poe2-click-feedback-burst', 1, 'running', false],
