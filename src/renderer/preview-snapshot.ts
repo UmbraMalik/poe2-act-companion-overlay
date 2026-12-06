@@ -180,6 +180,7 @@ export function getPreviewSnapshot(): AppSnapshot {
         mainOverlaySettings: { ...DEFAULT_CONFIG.mainOverlaySettings, ...mainFlagOverrides, overlayTimerOnlyMode: false },
         setupWizardCompleted: true,
         overlayEffectsEnabled: effectsEnabled,
+        overlayActColorsEnabled: params.get('previewActColors') !== '0',
         visualFxIntensity: previewFx === 'subtle' || previewFx === 'normal' || previewFx === 'rich' ? previewFx : 'off' as const
       } : {}),
       currentLevel,

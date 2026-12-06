@@ -673,6 +673,7 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
     overlayDensity: normalizeOverlayDensity(rawConfig.overlayDensity),
     visualFxIntensity: normalizeVisualFxIntensity(rawConfig.visualFxIntensity),
     overlayEffectsEnabled: safeBoolean(rawConfig.overlayEffectsEnabled, DEFAULT_CONFIG.overlayEffectsEnabled),
+    overlayActColorsEnabled: safeBoolean(rawConfig.overlayActColorsEnabled, DEFAULT_CONFIG.overlayActColorsEnabled),
     theme: normalizeAppTheme(rawConfig.theme),
     themePreferencePrompted: safeBoolean(rawConfig.themePreferencePrompted, DEFAULT_CONFIG.themePreferencePrompted),
     setupWizardCompleted: safeBoolean(
@@ -790,6 +791,9 @@ export class ConfigStore {
         : {}),
       ...(patch.overlayEffectsEnabled !== undefined
         ? { overlayEffectsEnabled: patch.overlayEffectsEnabled }
+        : {}),
+      ...(patch.overlayActColorsEnabled !== undefined
+        ? { overlayActColorsEnabled: patch.overlayActColorsEnabled }
         : {}),
       ...(patch.theme !== undefined
         ? { theme: patch.theme }

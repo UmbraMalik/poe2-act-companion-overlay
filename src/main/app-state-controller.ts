@@ -189,6 +189,7 @@ export function runGetOverlaySnapshot(this: any): import('../shared/types').Over
                 overlayDensity: config.overlayDensity,
                 visualFxIntensity: config.visualFxIntensity,
                 overlayEffectsEnabled: config.overlayEffectsEnabled,
+                overlayActColorsEnabled: config.overlayActColorsEnabled,
                 theme: config.theme,
                 setupWizardCompleted: config.setupWizardCompleted,
                 overlayDebugLayoutEnabled: config.overlayDebugLayoutEnabled,
@@ -198,6 +199,7 @@ export function runGetOverlaySnapshot(this: any): import('../shared/types').Over
                 hotkeys: config.hotkeys,
                 lastRunSummary: config.lastRunSummary,
                 runHistory: config.runHistory,
+                bestRunsByProfile: config.bestRunsByProfile,
                 runTimer: config.runTimer,
                 runTimerSettings: config.runTimerSettings,
                 campaignBonusProgress: config.campaignBonusProgress

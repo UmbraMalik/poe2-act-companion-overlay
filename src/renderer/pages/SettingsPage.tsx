@@ -1257,6 +1257,17 @@ export function SettingsPage() {
               <span>{t('settings.overlayEffectsEnabledTitle')}</span>
             </label>
             <p className="helper-text">{t('settings.overlayEffectsEnabledDescription')}</p>
+            <label className="toggle-card">
+              <input
+                type="checkbox"
+                checked={config.overlayActColorsEnabled}
+                onChange={(event) => {
+                  void window.poe2Overlay.updateSettings({ overlayActColorsEnabled: event.target.checked });
+                }}
+              />
+              <span>{t('settings.overlayActColorsTitle')}</span>
+            </label>
+            <p className="helper-text">{t('settings.overlayActColorsDescription')}</p>
           </div>
 
           <div className="settings-subsection">

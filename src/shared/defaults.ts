@@ -92,6 +92,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   overlayDensity: 'normal',
   visualFxIntensity: 'normal',
   overlayEffectsEnabled: true,
+  overlayActColorsEnabled: true,
   theme: 'classic',
   themePreferencePrompted: false,
   setupWizardCompleted: false,

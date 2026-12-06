@@ -81,12 +81,13 @@ export function OverlayLivePreview({
       previewTextSize: String(config.overlayTextSize),
       previewFx: config.visualFxIntensity,
       previewEffects: config.overlayEffectsEnabled ? '1' : '0',
+      previewActColors: config.overlayActColorsEnabled ? '1' : '0',
       previewMainFlags: Object.keys(config.mainOverlaySettings).filter((key) => config.mainOverlaySettings[key as keyof typeof config.mainOverlaySettings] === true).join(','),
       previewSections: Object.keys(config.overlayVisibleSections).filter((key) => config.overlayVisibleSections[key as keyof typeof config.overlayVisibleSections]).join(','),
       previewOrder: config.overlayLayoutOrder.join(',')
     });
     return `./overlay.html?${params.toString()}`;
-  }, [config.gameNamesLanguage, config.theme, config.overlayDensity, config.overlayScale, config.overlayTextSize, config.visualFxIntensity, config.overlayEffectsEnabled, config.mainOverlaySettings, config.overlayVisibleSections, config.overlayLayoutOrder, mode, previewLanguage, zone]);
+  }, [config.gameNamesLanguage, config.theme, config.overlayDensity, config.overlayScale, config.overlayTextSize, config.visualFxIntensity, config.overlayEffectsEnabled, config.overlayActColorsEnabled, config.mainOverlaySettings, config.overlayVisibleSections, config.overlayLayoutOrder, mode, previewLanguage, zone]);
 
   return (
     <aside className="settings-overlay-preview" aria-label={en ? 'Overlay live preview' : 'Предпросмотр оверлея'}>

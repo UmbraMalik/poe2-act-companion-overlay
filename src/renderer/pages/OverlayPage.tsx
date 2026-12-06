@@ -54,6 +54,7 @@ import {
 import {
   getAppThemeClassName
 } from '../theme';
+import { useOverlayEventFeedback } from '../use-overlay-event-feedback';
 import {
   buildOverlayContentPlan
 } from '../overlay-display-intent';
@@ -881,6 +882,7 @@ export function OverlayPage() {
     };
   }, [snapshot, language]);
 
+  const eventFeedback = useOverlayEventFeedback(snapshot, overlayDerived, isEmbeddedPreview);
   useDocumentTitle(t('titles.overlay'));
 
   if (!snapshot || !overlayDerived) {
@@ -1060,6 +1062,12 @@ export function OverlayPage() {
     timerOnlyShowsCountdown ? t('overlay.timerOnlyCountdownLabel') : t('companion.totalTime');
   // Keep the route-level recommendation independent of the actual XP gap.
   // Unknown area levels stay in the detailed panel, not in the compact HUD.
+  const eventGlow = (
+    <>
+      {eventFeedback.bonus > 0 && <span key={`bonus-${eventFeedback.bonus}`} className="overlay-event-glow is-bonus" aria-hidden="true" />}
+      {eventFeedback.record > 0 && <span key={`record-${eventFeedback.record}`} className="overlay-event-glow is-record" aria-hidden="true" />}
+    </>
+  );
   const overlayLevelStatus = (
     <div className="overlay-status-level-row">
       <span className={`overlay-status-level is-${levelState.state}`}>
@@ -1068,6 +1076,7 @@ export function OverlayPage() {
       {xpGapStatus && xpGapStatus.penalty !== null && (
         <span className={`overlay-status-xp ${xpGapStatus.penalty ? 'is-penalty' : 'is-safe'}`} title={xpGapStatus.longLabel}>
           {xpGapStatus.shortLabel}
+          {xpGapStatus.penalty && eventFeedback.xp > 0 && <span key={eventFeedback.xp} className="overlay-event-glow is-xp" aria-hidden="true" />}
         </span>
       )}
     </div>
@@ -1388,7 +1397,7 @@ export function OverlayPage() {
     return (
       <main
         ref={overlayPageRef}
-        data-act-accent={overlayActAccent}
+        data-act-accent={config.overlayActColorsEnabled ? overlayActAccent : undefined}
         className={`overlay-page overlay-page-timer-only density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
       >
         <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-timer-only-card" onPointerDownCapture={beginOverlayDrag}>
@@ -1416,7 +1425,8 @@ export function OverlayPage() {
             </div>
           </header>
 
-          <section className="timer-only-main-panel" aria-label={t('overlay.mainTimer')}>
+          <section className="timer-only-main-panel overlay-event-surface" aria-label={t('overlay.mainTimer')}>
+            {eventGlow}
             <p className="timer-only-main-label">{timerOnlyPrimaryLabel}</p>
             <div className="timer-only-time-control-row">
               <div className="timer-only-time">
@@ -1465,11 +1475,12 @@ export function OverlayPage() {
     return (
       <main
         ref={overlayPageRef}
-        data-act-accent={overlayActAccent}
+        data-act-accent={config.overlayActColorsEnabled ? overlayActAccent : undefined}
         className={`overlay-page is-overlay-collapsed density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
       >
         <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-main-compact overlay-collapsed-shell" onPointerDownCapture={beginOverlayDrag}>
-          <header className="hud-collapsed-bar">
+          <header className="hud-collapsed-bar overlay-event-surface">
+            {eventGlow}
             <div className="hud-collapsed-main">
               <span className="hud-zone-act-pill">{overlayActLabel}</span>
               <h1 className="hud-collapsed-zone-name" title={overlayZoneName}>{overlayZoneName}</h1>
@@ -1486,7 +1497,7 @@ export function OverlayPage() {
   return (
     <main
       ref={overlayPageRef}
-      data-act-accent={overlayActAccent}
+      data-act-accent={config.overlayActColorsEnabled ? overlayActAccent : undefined}
       className={`overlay-page density-${config.overlayDensity} scale-${config.overlayScale} text-size-${config.overlayTextSize} ${overlayFxClass} ${overlayThemeClass}${overlayDebugClass}${overlayLockClass}`}
     >
       <section ref={overlayShellRef} className="overlay-shell overlay-hud overlay-main-compact" onPointerDownCapture={beginOverlayDrag}>
@@ -1503,7 +1514,8 @@ export function OverlayPage() {
             </div>
           </div>
           <div className="hud-header-divider" aria-hidden="true" />
-          <div className="hud-meta overlay-status-meta">
+          <div className="hud-meta overlay-status-meta overlay-event-surface">
+            {eventGlow}
             <div className="overlay-status-timer">
               <LiveTimerMeta
                 runTimer={displayRunTimer}
@@ -1611,8 +1623,9 @@ export function OverlayPage() {
               {upcomingOverlayReminders.map((entry) => (
                 <li
                   key={entry.id}
-                  className={`overlay-upcoming-item ${entry.level === config.currentLevel ? 'is-current-level' : ''}`}
+                  className={`overlay-upcoming-item overlay-event-surface ${entry.level === config.currentLevel ? 'is-current-level' : ''}`}
                 >
+                  {eventFeedback.reminders[entry.id] && <span key={eventFeedback.reminders[entry.id]} className="overlay-event-glow is-reminder" aria-hidden="true" />}
                   <div className="overlay-upcoming-line">
                     <span className="overlay-upcoming-level">{t('common.level')} {entry.level}</span>
                     <span className="overlay-upcoming-title">{entry.title}</span>

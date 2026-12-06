@@ -14,6 +14,7 @@ test('normalizeAppConfig keeps defaults, custom settings and strips legacy unkno
     overlayDensity: 'compact',
     visualFxIntensity: 'rich',
     overlayEffectsEnabled: false,
+    overlayActColorsEnabled: false,
     theme: 'dark_fantasy',
     themePreferencePrompted: true,
     setupWizardCompleted: true,
@@ -34,6 +35,7 @@ test('normalizeAppConfig keeps defaults, custom settings and strips legacy unkno
   assert.equal(normalized.overlayDensity, 'compact');
   assert.equal(normalized.visualFxIntensity, 'rich');
   assert.equal(normalized.overlayEffectsEnabled, false);
+  assert.equal(normalized.overlayActColorsEnabled, false);
   assert.equal(normalized.theme, 'dark_fantasy');
   assert.equal(normalized.themePreferencePrompted, true);
   assert.equal(normalized.setupWizardCompleted, true);
@@ -76,6 +78,7 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
     overlayDensity: 'gigantic',
     visualFxIntensity: 'casino',
     overlayEffectsEnabled: 'no',
+    overlayActColorsEnabled: 'no',
     theme: 'neon',
     themePreferencePrompted: 'yes',
     setupWizardCompleted: 'yes',
@@ -151,6 +154,7 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
   assert.equal(normalized.overlayDensity, DEFAULT_CONFIG.overlayDensity);
   assert.equal(normalized.visualFxIntensity, DEFAULT_CONFIG.visualFxIntensity);
   assert.equal(normalized.overlayEffectsEnabled, DEFAULT_CONFIG.overlayEffectsEnabled);
+  assert.equal(normalized.overlayActColorsEnabled, DEFAULT_CONFIG.overlayActColorsEnabled);
   assert.equal(normalized.theme, DEFAULT_CONFIG.theme);
   assert.equal(normalized.themePreferencePrompted, DEFAULT_CONFIG.themePreferencePrompted);
   assert.equal(normalized.setupWizardCompleted, DEFAULT_CONFIG.setupWizardCompleted);
@@ -367,6 +371,7 @@ test('ConfigStore persists log path and merges settings safely', () => {
     overlayScale: 110,
     overlayMovementLocked: true,
     overlayEffectsEnabled: false,
+    overlayActColorsEnabled: false,
     theme: 'dark_fantasy',
     themePreferencePrompted: true,
     setupWizardCompleted: true,
@@ -384,6 +389,9 @@ test('ConfigStore persists log path and merges settings safely', () => {
   assert.equal(reloaded.overlayScale, 110);
   assert.equal(reloaded.overlayMovementLocked, true);
   assert.equal(reloaded.overlayEffectsEnabled, false);
+  assert.equal(reloaded.overlayActColorsEnabled, false);
+  store.updateSettings({ overlayActColorsEnabled: true });
+  assert.equal(new ConfigStore(configPath).load().overlayActColorsEnabled, true);
   assert.equal(reloaded.theme, 'dark_fantasy');
   assert.equal(reloaded.themePreferencePrompted, true);
   assert.equal(reloaded.setupWizardCompleted, true);

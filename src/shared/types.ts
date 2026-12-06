@@ -421,6 +421,7 @@ export interface AppConfig {
   overlayDensity: OverlayDensity;
   visualFxIntensity: VisualFxIntensity;
   overlayEffectsEnabled: boolean;
+  overlayActColorsEnabled: boolean;
   theme: AppTheme;
   themePreferencePrompted: boolean;
   setupWizardCompleted: boolean;
@@ -537,9 +538,9 @@ export interface AppSnapshot {
 export type OverlayConfig = Pick<AppConfig,
   'campaignProfile' | 'appLanguage' | 'gameNamesLanguage' | 'logFilePath' | 'currentLevel'
   | 'overlayOpacity' | 'overlayMovementLocked' | 'overlayScale' | 'overlayTextSize'
-  | 'overlayDensity' | 'visualFxIntensity' | 'overlayEffectsEnabled' | 'theme'
+  | 'overlayDensity' | 'visualFxIntensity' | 'overlayEffectsEnabled' | 'overlayActColorsEnabled' | 'theme'
   | 'setupWizardCompleted' | 'overlayDebugLayoutEnabled' | 'overlayVisibleSections' | 'overlayLayoutOrder'
-  | 'mainOverlaySettings' | 'hotkeys' | 'lastRunSummary' | 'runHistory'
+  | 'mainOverlaySettings' | 'hotkeys' | 'lastRunSummary' | 'runHistory' | 'bestRunsByProfile'
   | 'runTimer' | 'runTimerSettings' | 'campaignBonusProgress'
 >;
 
@@ -615,6 +616,7 @@ export interface SettingsPatch {
   overlayDensity?: OverlayDensity;
   visualFxIntensity?: VisualFxIntensity;
   overlayEffectsEnabled?: boolean;
+  overlayActColorsEnabled?: boolean;
   theme?: AppTheme;
   themePreferencePrompted?: boolean;
   setupWizardCompleted?: boolean;
