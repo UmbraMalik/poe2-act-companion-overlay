@@ -97,7 +97,7 @@ test('failed config flush blocks installer; rejected install never shuts down th
     autoUpdateService: { getState: () => ({ status: 'downloaded' }), quitAndInstall: () => { calls.push('install'); return false; } },
     pauseRunTimerForQuit: () => { calls.push('pause'); },
     persistOverlayBoundsImmediately: () => { calls.push('overlay'); },
-    persistCompanionBoundsImmediately: () => { calls.push('companion'); throw new Error('disk full'); },
+    persistCompanionBoundsImmediately: (): void => { calls.push('companion'); throw new Error('disk full'); },
     prepareForQuit: () => { calls.push('teardown'); }
   };
   assert.equal(await runInstallAutoUpdate.call(fake), false);
