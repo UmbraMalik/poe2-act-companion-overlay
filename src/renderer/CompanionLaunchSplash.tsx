@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { AppLanguage, VisualFxIntensity } from '../shared/types';
 import { AchievementSeal } from './RunAchievement';
-import { createCompanionLaunchLifecycle, getCompanionLaunchDuration } from './companion-launch-lifecycle';
+import { createCompanionLaunchLifecycle, getCompanionLaunchDuration, shouldMaskCompanionLaunch } from './companion-launch-lifecycle';
 
 type LaunchIntensity = Exclude<VisualFxIntensity, 'off'>;
 
@@ -10,6 +10,8 @@ export function CompanionLaunchSplash({ language, intensity }: { language: AppLa
   const intensityRef = useRef(intensity);
   const cancelRef = useRef<(() => void) | null>(null);
   const sequence = useRef(0);
+  const [nativeVisible, setNativeVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [active, setActive] = useState<{ intensity: LaunchIntensity; id: number } | null>(null);
 
   useLayoutEffect(() => {
@@ -17,7 +19,8 @@ export function CompanionLaunchSplash({ language, intensity }: { language: AppLa
     if (intensity === 'off') cancelRef.current?.();
   }, [intensity]);
 
-  useEffect(() => {
+  // The cached native state must be consumed before React paints the full page.
+  useLayoutEffect(() => {
     const api = window.poe2Overlay;
     if (!api?.onCompanionVisibilityChanged) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,12 +32,21 @@ export function CompanionLaunchSplash({ language, intensity }: { language: AppLa
     });
     cancelRef.current = lifecycle.cancel;
     const onPreferenceChange = (event: MediaQueryListEvent) => {
+      setReducedMotion(event.matches);
       if (event.matches) lifecycle.cancel();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') lifecycle.cancel();
     };
-    const unsubscribe = api.onCompanionVisibilityChanged(lifecycle.onVisibilityChanged);
+    const unsubscribe = api.onCompanionVisibilityChanged(visible => {
+      // Arm the guard as soon as the window hides. On show, keep it armed
+      // until the layout effect below commits the opaque splash into the DOM.
+      if (!visible) {
+        document.body.toggleAttribute('data-companion-launch-pending', shouldMaskCompanionLaunch(false, intensityRef.current, preference.matches));
+      }
+      lifecycle.onVisibilityChanged(visible);
+      setNativeVisible(visible);
+    });
     preference.addEventListener('change', onPreferenceChange);
     window.addEventListener('pointerdown', lifecycle.cancel, true);
     window.addEventListener('keydown', onKeyDown);
@@ -45,10 +57,16 @@ export function CompanionLaunchSplash({ language, intensity }: { language: AppLa
       window.removeEventListener('keydown', onKeyDown);
       lifecycle.cancel();
       cancelRef.current = null;
+      document.body.removeAttribute('data-companion-launch-pending');
     };
   }, []);
 
-  if (!active || intensity === 'off') return null;
+  useLayoutEffect(() => {
+    const hasNativeVisibility = Boolean(window.poe2Overlay?.onCompanionVisibilityChanged);
+    document.body.toggleAttribute('data-companion-launch-pending', hasNativeVisibility && shouldMaskCompanionLaunch(nativeVisible, intensity, reducedMotion));
+  }, [nativeVisible, intensity, reducedMotion]);
+
+  if (!active || intensity === 'off' || reducedMotion) return null;
   return createPortal(
     <div key={active.id} className="companion-launch-splash" data-intensity={active.intensity} aria-hidden="true" style={{ animationDuration: `${getCompanionLaunchDuration(active.intensity)}ms` }}>
       <div className="companion-launch-artwork">

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCompanionLaunchLifecycle, getCompanionLaunchDuration } from '../src/renderer/companion-launch-lifecycle';
+import { createCompanionLaunchLifecycle, getCompanionLaunchDuration, shouldMaskCompanionLaunch } from '../src/renderer/companion-launch-lifecycle';
 import type { VisualFxIntensity } from '../src/shared/types';
 import { readText } from './helpers/loadJson';
 
@@ -68,4 +68,37 @@ test('native visibility is cached before mount; splash is isolated and respects 
   assert.match(css, /prefers-reduced-motion:reduce\) \{ \.companion-launch-splash \{ display:none/);
   assert.match(readText('src/renderer/pages/CompanionPage.tsx'), /<CompanionLaunchSplash language=\{language\}/);
   assert.doesNotMatch(readText('src/renderer/pages/OverlayPage.tsx'), /CompanionLaunchSplash/);
+});
+
+
+test('cold opening keeps the content masked until native show starts the splash, then permits the fade', () => {
+  const f = setup();
+  assert.equal(shouldMaskCompanionLaunch(false, 'normal', false), true);
+  f.lifecycle.onVisibilityChanged(false);
+  assert.equal(f.active(), null);
+  assert.equal(f.timers.size, 0);
+  f.lifecycle.onVisibilityChanged(true);
+  assert.equal(f.active(), 'normal');
+  assert.equal(shouldMaskCompanionLaunch(true, 'normal', false), false);
+  f.finish();
+  assert.equal(f.active(), null);
+  assert.equal(shouldMaskCompanionLaunch(true, 'normal', false), false);
+  f.lifecycle.onVisibilityChanged(false);
+  assert.equal(shouldMaskCompanionLaunch(false, 'normal', false), true);
+});
+
+test('startup mask is bypassed for disabled effects and reduced motion', () => {
+  assert.equal(shouldMaskCompanionLaunch(false, 'off', false), false);
+  assert.equal(shouldMaskCompanionLaunch(false, 'rich', true), false);
+  assert.equal(shouldMaskCompanionLaunch(false, 'subtle', false), true);
+});
+
+test('Companion subscribes and releases the cold-start mask in layout effects before paint', () => {
+  const splash = readText('src/renderer/CompanionLaunchSplash.tsx');
+  const css = readText('src/renderer/styles/62-run-share.css');
+  assert.match(splash, /useLayoutEffect\(\(\) => \{\s*const api = window\.poe2Overlay/);
+  assert.match(splash, /lifecycle\.onVisibilityChanged\(visible\);\s*setNativeVisible\(visible\);/);
+  assert.match(splash, /useLayoutEffect\(\(\) => \{\s*const hasNativeVisibility[\s\S]*?shouldMaskCompanionLaunch\(nativeVisible, intensity, reducedMotion\)/);
+  assert.match(splash, /removeAttribute\('data-companion-launch-pending'\)/);
+  assert.match(css, /body\[data-companion-launch-pending\] #root \{[^}]*visibility:hidden; opacity:0; pointer-events:none/);
 });

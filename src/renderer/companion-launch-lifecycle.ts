@@ -6,6 +6,11 @@ export function getCompanionLaunchDuration(intensity: LaunchIntensity): number {
   return intensity === 'subtle' ? 900 : 1800;
 }
 
+/** Keep the Companion content unpainted until its native opening is acknowledged. */
+export function shouldMaskCompanionLaunch(visible: boolean, intensity: VisualFxIntensity, reducedMotion: boolean): boolean {
+  return !visible && intensity !== 'off' && !reducedMotion;
+}
+
 /** Only a native hidden -> shown transition starts a splash. No recurring work. */
 export function createCompanionLaunchLifecycle(options: {
   getIntensity: () => VisualFxIntensity;

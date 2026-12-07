@@ -57,6 +57,12 @@
 .rive-file-label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rive-file-label input { max-width: 100%; }
 
+/* Before native show reaches React, never expose a frame of the full Companion. */
+body[data-companion-launch-pending] {
+  background:radial-gradient(ellipse at 50% 43%, #3a291c 0%, #17131a 38%, #0c0e14 76%);
+}
+body[data-companion-launch-pending] #root { visibility:hidden; opacity:0; pointer-events:none; }
+
 /* A short, non-interactive splash only mounted by the Companion renderer. */
 .companion-launch-splash {
   position:fixed; inset:0; z-index:100010; pointer-events:none; overflow:hidden;
