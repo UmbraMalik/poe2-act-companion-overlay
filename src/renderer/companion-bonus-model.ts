@@ -1,5 +1,5 @@
 import { getCampaignBonusGroupKey } from '../i18n/campaign-labels';
-import { getCampaignActCount, isCampaignBonusInProfile, isLegacyInterludeAct } from '../shared/campaign-profile';
+import { getCampaignActCount, isCampaignBonusInProfile, isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { getCampaignBonusChoiceOptions, getSelectedCampaignBonusChoice, getCampaignBonusTotals } from '../shared/campaign-bonus-choice';
 import type { CampaignBonusDefinition, CampaignBonusProgress, CampaignProfile, ZoneAct } from '../shared/types';
 
@@ -11,21 +11,21 @@ export function buildCompanionBonusModel(
   profile: CampaignProfile, visitedIds: ReadonlySet<string>, currentId: string | null
 ) {
   const bonuses = definitions.filter((bonus) => isCampaignBonusInProfile(bonus, profile));
-  const keys = Array.from({ length: getCampaignActCount(profile) }, (_, index) =>
-    isLegacyInterludeAct(index + 1, profile) ? 'interlude' : String(index + 1));
+  const keys = [...new Set(Array.from({ length: getCampaignActCount(profile) }, (_, index) =>
+    getCampaignBonusGroupKey(index + 1, profile)))];
   const rows = bonuses.map((bonus) => {
     const mark = progress[bonus.id];
     const done = mark?.state === 'done';
     const choices = getCampaignBonusChoiceOptions(bonus);
     const selected = getSelectedCampaignBonusChoice(bonus, mark);
     const choicePending = done && choices.length > 0 && !selected;
-    const needsReview = !done && Boolean(bonus.zoneId && bonus.zoneId !== currentId && visitedIds.has(bonus.zoneId));
+    const needsReview = !isProvisionalCampaignBonus(bonus, profile) && !done && Boolean(bonus.zoneId && bonus.zoneId !== currentId && visitedIds.has(bonus.zoneId));
     return { bonus, mark, done, choices, selected, choicePending, needsReview, group: getCampaignBonusGroupKey(bonus.act, profile) };
   });
   for (const row of rows) if (!keys.includes(row.group)) keys.push(row.group);
   const groups = keys.map((key) => {
     const items = rows.filter((row) => row.group === key);
-    return { key, act: (key === 'interlude' ? 'interlude' : Number(key)) as ZoneAct, items, done: items.filter((row) => row.done).length };
+    return { key, act: (key === 'interlude' ? 'interlude' : key === '5-6' ? 5 : Number(key)) as ZoneAct, items, done: items.filter((row) => row.done).length };
   });
   const totals = getCampaignBonusTotals(bonuses, progress);
   const knownTarget = (type: 'weapon_set_passive_points' | 'spirit') => bonuses.reduce((sum, bonus) =>

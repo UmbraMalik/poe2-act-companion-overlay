@@ -63,7 +63,7 @@
 .companion-page .cb-dashboard [data-act="2"] { --cb-act: #e2b17a; }
 .companion-page .cb-dashboard [data-act="3"] { --cb-act: #9bcea8; }
 .companion-page .cb-dashboard [data-act="4"] { --cb-act: #9fc9e3; }
-.companion-page .cb-dashboard [data-act="5"] { --cb-act: #c9b4e3; }
+.companion-page .cb-dashboard [data-act="5"], .companion-page .cb-dashboard [data-act="5-6"] { --cb-act: #c9b4e3; }
 .companion-page .cb-dashboard [data-act="6"] { --cb-act: #ead4a2; }
 .companion-page .cb-dashboard [data-act="interlude"] { --cb-act: #b9b2c7; }
 .companion-page .cb-act-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(112px,100%),1fr)); gap: 7px; }

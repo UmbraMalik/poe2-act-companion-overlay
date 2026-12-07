@@ -42,8 +42,9 @@ test('older configs and saved history entries get the original campaign profile'
   assert.equal(entry?.campaignProfile, 'legacy-0.5');
 });
 
-test('new Act 5 bonuses are allowed when tagged for 1.0, while old Interludes stay hidden', () => {
+test('new Act 5 bonuses and explicit provisional rewards are allowed; other legacy rewards stay hidden', () => {
   assert.equal(isCampaignBonusInProfile({ act: 5 }, 'release-1.0'), false);
+  assert.equal(isCampaignBonusInProfile({ act: 5, releaseActs56Preview: true }, 'release-1.0'), true);
   assert.equal(isCampaignBonusInProfile({ act: 'interlude' }, 'release-1.0'), false);
   assert.equal(isCampaignBonusInProfile({ act: 5, campaignProfiles: ['release-1.0'] }, 'release-1.0'), true);
   assert.equal(isCampaignBonusInProfile({ act: 5, campaignProfiles: ['release-1.0'] }, 'legacy-0.5'), false);

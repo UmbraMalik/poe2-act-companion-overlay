@@ -4,7 +4,7 @@ import {
   getXpStatus
 } from '../companion-helpers';
 import {
-  isLegacyInterludeAct
+  isLegacyInterludeAct, isProvisionalCampaignBonus
 } from '../../shared/campaign-profile';
 import {
   isEndgameT15Act
@@ -280,6 +280,7 @@ export function getCurrentZoneCampaignBonuses(snapshot: OverlayPageSnapshot) {
     : new Set([normalizeZoneBonusName(guide?.zone_ru), normalizeZoneBonusName(rawZoneName)].filter(Boolean));
 
   const matchedBonuses = snapshot.campaignBonuses.filter((bonus) => {
+    if (isProvisionalCampaignBonus(bonus, snapshot.config.campaignProfile)) return false;
     const isKhariBonus = isKhariCrossingCampaignBonus(bonus);
 
     // The Galai Gates / Ворота Галаи do not own the Khari Crossing campaign bonuses.

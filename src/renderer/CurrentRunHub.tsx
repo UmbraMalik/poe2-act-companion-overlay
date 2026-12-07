@@ -2,7 +2,7 @@ import type { GameNamesLanguage } from '../shared/types';
 import { Fragment, useMemo, useState } from 'react';
 import { getCampaignBonusView, getGuideView, translateDataText, type LocalizedGuideEntryView } from '../i18n/data';
 import { translate } from '../i18n/translations';
-import { getCampaignActCount, isLegacyInterludeAct } from '../shared/campaign-profile';
+import { getCampaignActCount, isLegacyInterludeAct, isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { isEndgameT15Act } from '../shared/timers';
 import type {
   AppLanguage,
@@ -274,6 +274,7 @@ function getCurrentZoneCampaignBonuses(snapshot: AppSnapshot) {
     : new Set([normalizeZoneBonusName(guide?.zone_ru), normalizeZoneBonusName(rawZoneName)].filter(Boolean));
 
   const matchedBonuses = snapshot.campaignBonuses.filter((bonus) => {
+    if (isProvisionalCampaignBonus(bonus, snapshot.config.campaignProfile)) return false;
     const isKhariBonus = isKhariCrossingCampaignBonus(bonus);
 
     if (isGalaiGates && isKhariBonus) {
@@ -359,6 +360,7 @@ export function CurrentRunHub({
       snapshot.currentGuideEntry,
       snapshot.currentZone.rawZoneName,
       snapshot.campaignBonuses,
+      snapshot.config.campaignProfile,
       snapshot.config.campaignBonusProgress,
       language, names
     ]

@@ -1,4 +1,4 @@
-import { isCampaignBonusInProfile } from '../shared/campaign-profile';
+import { isCampaignBonusAutoTrackable, isCampaignBonusInProfile, isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { QIMAH_BONUS_ID, getLoggedCampaignBonusChoice, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import {
   normalizeText,
@@ -88,7 +88,7 @@ export function runSetCampaignBonusDone(
     ) {
         const app = this as CampaignBonusDoneContext;
         const matchedBonus = app.campaignBonuses.find((bonus) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, app.config.campaignProfile)) ?? null;
-        if (!matchedBonus) {
+        if (!matchedBonus || (detectedBy === 'log' && !isCampaignBonusAutoTrackable(matchedBonus, app.config.campaignProfile))) {
             return false;
         }
         const existing = app.config.campaignBonusProgress[bonusId];
@@ -154,7 +154,7 @@ export function runCampaignBonusMatchesChecklistItem(this: any, bonus: any, item
     }
 
 export function runSyncCampaignBonusWithChecklist(this: any, bonus: any, detectedBy: any, line: any) {
-        if (!bonus.zoneId) {
+        if (!bonus.zoneId || isProvisionalCampaignBonus(bonus, this.config.campaignProfile)) {
             return;
         }
         const guide = this.guideService.findById(bonus.zoneId);
@@ -363,7 +363,7 @@ export function runFindCampaignBonusFromParsedReward(this: any, line: any, parse
             return null;
         }
         const candidates = this.campaignBonuses
-            .filter((bonus: CampaignBonusDefinition) => isCampaignBonusInProfile(bonus, this.config.campaignProfile))
+            .filter((bonus: CampaignBonusDefinition) => isCampaignBonusAutoTrackable(bonus, this.config.campaignProfile))
             .map((bonus: any, index: any) => ({ bonus, index, score: this.getCampaignBonusRewardFallbackScore(bonus) }))
             .filter(({ bonus }: any) => !this.config.campaignBonusProgress[bonus.id])
             .filter(({ bonus }: any) => this.campaignBonusRewardMatchesParsedReward(bonus, reward))
@@ -424,7 +424,7 @@ export function runApplyCampaignBonusMatchesFromLogLine(this: any, line: any, so
             return;
         }
         const matchedByExplicitRule = this.campaignBonuses.find((bonus: any) => {
-            if (!isCampaignBonusInProfile(bonus, this.config.campaignProfile)) {
+            if (!isCampaignBonusAutoTrackable(bonus, this.config.campaignProfile)) {
                 return false;
             }
             if (this.config.campaignBonusProgress[bonus.id]) {

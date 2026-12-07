@@ -1,3 +1,4 @@
+import { isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { getCampaignBonusView } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { getCampaignBonusProvenanceView } from '../shared/campaign-bonus-provenance';
@@ -44,13 +45,14 @@ export function getRouteCampaignBonusModels(
   snapshot: RouteBonusSnapshot,
   language: AppLanguage
 ): RouteCardBonusModel[] {
-  const bonusIds = new Set(getStructuredRouteBonusIds(guide, snapshot.campaignBonuses));
+  const eligible = snapshot.campaignBonuses.filter(bonus => !isProvisionalCampaignBonus(bonus, snapshot.config.campaignProfile));
+  const bonusIds = new Set(getStructuredRouteBonusIds(guide, eligible));
 
   if (bonusIds.size === 0) {
     return [];
   }
 
-  return snapshot.campaignBonuses
+  return eligible
     .filter((bonus) => bonusIds.has(bonus.id))
     .map((bonus) => {
       const bonusView = getCampaignBonusView(bonus, language, snapshot.config.gameNamesLanguage);

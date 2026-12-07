@@ -855,6 +855,7 @@
     {
       "id": "int1_wolvenholt_olswin_weapon_points",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "i_final_wolvenholt",
       "zone_ru": "Вольфенхолд",
       "title": "+2 пассивных очка набора оружия",
@@ -924,6 +925,7 @@
     {
       "id": "int2_khari_crossing_life_percent",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "interlude_khari_crossing",
       "zone_ru": "Кхарийский перевал",
       "title": "+5% максимум здоровья",
@@ -975,6 +977,7 @@
     {
       "id": "int2_khari_crossing_aktu_anundr_weapon_points",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "interlude_khari_crossing",
       "zone_ru": "Кхарийский перевал",
       "title": "+2 пассивных очка набора оружия",
@@ -1023,6 +1026,7 @@
     {
       "id": "int2_kima_pillar_choice",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "i2_kima",
       "zone_ru": "Кима",
       "title": "Кимах: выбор одного из 7 бонусов",
@@ -1062,6 +1066,7 @@
     {
       "id": "int3_mount_cryer_lythara_spirit",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "i2_mount_cryer",
       "zone_ru": "Деревня Криар",
       "title": "+40 духа",
@@ -1091,6 +1096,7 @@
     {
       "id": "int3_howling_caves_yeti_weapon_points",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "i2_glacial_tarn",
       "zone_ru": "Воющие пещеры",
       "title": "+2 пассивных очка за бивни Йети",
@@ -1143,6 +1149,7 @@
     {
       "id": "int3_final_zolin_zelina_weapon_points",
       "act": 5,
+      "releaseActs56Preview": true,
       "zoneId": "post_interludes_kingsmarch",
       "zone_ru": "Кингсмарш — финал интерлюдий",
       "title": "+2 пассивных очка за завершение всех интерлюдий",

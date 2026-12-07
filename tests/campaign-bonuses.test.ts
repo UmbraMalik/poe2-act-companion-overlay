@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { getCurrentZoneCampaignBonuses } from '../src/renderer/pages/overlay-content';
 import assert from 'node:assert/strict';
 import {
   getBonusesByAct,
@@ -255,4 +256,27 @@ test('manual campaign bonus marking ignores unknown bonus ids', () => {
 
   assert.equal(JSON.stringify((app as any).config.campaignBonusProgress), beforeProgress);
   assert.deepEqual(getDoneBonusIds(app), []);
+});
+
+
+test('release preview rewards are manually markable but never inferred from old scene rules', () => {
+  const app = createTestAppInstance() as any;
+  app.config = app.configStore.update({ campaignProfile: 'release-1.0' });
+  app.loadGuide();
+  const id = 'int2_khari_crossing_life_percent';
+  assert.equal(app.getSnapshot().campaignBonuses.length, 32);
+  assert.equal(app.getOverlaySnapshot().campaignBonuses.length, 32);
+  app.currentZone = { guide: null, rawZoneName: 'The Khari Crossing', sceneKind: 'gameplay', actHint: 5 };
+  const before = JSON.stringify(app.config.zoneProgress);
+  assert.equal(getCurrentZoneCampaignBonuses(app.getOverlaySnapshot()).some(row => row.bonus.id === id), false);
+  const line = ': Player received +5% maximum life.';
+  assert.equal(app.campaignBonusRuleMatches({ all: ['received', '+5%', 'maximum life'], sceneNames: ['The Khari Crossing'] }, line), true);
+  app.applyCampaignBonusMatchesFromLogLine(line, 'append');
+  assert.equal(getBonusProgress(app, id), null);
+  assert.equal(app.setCampaignBonusDone(id, 'log', line), false);
+  assert.equal(app.setCampaignBonusDone(id, 'manual'), true);
+  assert.equal(getBonusProgress(app, id)?.detectedBy, 'manual');
+  assert.equal(JSON.stringify(app.config.zoneProgress), before);
+  assert.equal(app.setCampaignBonusDone(id, null), true);
+  assert.equal(getBonusProgress(app, id), null);
 });

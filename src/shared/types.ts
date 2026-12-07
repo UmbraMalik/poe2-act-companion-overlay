@@ -252,6 +252,8 @@ export interface CampaignBonusDefinition {
   act: ZoneAct;
   /** Explicit campaign membership for release-only bonuses (especially Act 5). */
   campaignProfiles?: CampaignProfile[];
+  /** Historical reward provisionally listed in release Acts 5–6; no release log mapping yet. */
+  releaseActs56Preview?: boolean;
   zoneId?: string;
   zone_ru: string;
   title: string;

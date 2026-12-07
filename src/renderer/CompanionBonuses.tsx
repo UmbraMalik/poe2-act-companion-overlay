@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
-import { formatCampaignActLabel, getCampaignBonusGroupKey } from '../i18n/campaign-labels';
+import { formatCampaignBonusGroupLabel, getCampaignBonusGroupKey } from '../i18n/campaign-labels';
 import { getCampaignBonusView } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { getCampaignBonusProvenanceView } from '../shared/campaign-bonus-provenance';
 import type { AppLanguage, AppSnapshot, CampaignBonusDefinition, GameNamesLanguage, ZoneAct } from '../shared/types';
 import { ANCIENT_VOWS_ID, buildCompanionBonusModel, matchesBonusFilter, type BonusFilter } from './companion-bonus-model';
@@ -81,7 +82,7 @@ export function CompanionBonuses({ snapshot, language, names, nowAct, busy, puls
       <h3><UiIcon name="map" /> {tr('Бонусы по актам', 'Bonuses by act')}</h3>
       <div className="cb-act-grid" role="group" aria-label={tr('Выбор акта','Select act')}>
         {model.groups.map((group) => <button key={group.key} type="button" className="button-secondary cb-act" data-act={config.overlayActColorsEnabled ? group.key : undefined} aria-pressed={selected === group.key} onClick={() => chooseAct(group.key)}>
-          <span>{formatCampaignActLabel(group.act, language, profile)}<b>{group.items.length ? `${group.done}/${group.items.length}` : '—'}</b></span>
+          <span>{formatCampaignBonusGroupLabel(group.act, language, profile)}<b>{group.items.length ? `${group.done}/${group.items.length}` : '—'}</b></span>
           <span className="cb-mini" aria-hidden="true"><i style={{width: `${group.items.length ? group.done / group.items.length * 100 : 0}%`}} /></span>
         </button>)}
       </div>
@@ -92,8 +93,8 @@ export function CompanionBonuses({ snapshot, language, names, nowAct, busy, puls
       const rows = group.items.filter((row) => matchesBonusFilter(row, filter));
       if (!rows.length && selected === 'all' && filter !== 'all') return null;
       return <section className="companion-block cb-act-section" key={group.key} data-act={config.overlayActColorsEnabled ? group.key : undefined}>
-        <div className="cb-heading"><h3>{formatCampaignActLabel(group.act, language, profile)}</h3><span>{group.done} / {group.items.length}</span></div>
-        {group.items.length > 0 && <Progress value={group.done} total={group.items.length} label={formatCampaignActLabel(group.act, language, profile)} />}
+        <div className="cb-heading"><h3>{formatCampaignBonusGroupLabel(group.act, language, profile)}</h3><span>{group.done} / {group.items.length}</span></div>
+        {group.items.length > 0 && <Progress value={group.done} total={group.items.length} label={formatCampaignBonusGroupLabel(group.act, language, profile)} />}
         {!rows.length ? <p className="cb-empty">{group.items.length ? tr('Нет наград по выбранному фильтру.', 'No rewards match this filter.') : tr('Данные о наградах пока не добавлены.', 'Reward data has not been added yet.')}</p> : <div className="cb-card-grid">{rows.map((row) => {
           const { bonus, done, mark, choices, selected: choice, choicePending, needsReview } = row;
           const view = getCampaignBonusView(bonus, language, names);
@@ -105,6 +106,7 @@ export function CompanionBonuses({ snapshot, language, names, nowAct, busy, puls
           return <article className={`cb-reward${done && pulseIds.includes(bonus.id) ? ' cb-pulse' : ''}`} key={bonus.id} data-state={state}>
             <div className="cb-reward-head"><div className="cb-reward-icon" data-tone={visual.tone}><UiIcon name={visual.icon} /></div><div><h4>{view?.displayTitle ?? bonus.title}</h4><p>{view?.displayZoneName ?? bonus.zone_ru} · {view?.displaySource ?? bonus.source}</p><small className="cb-category">{t(`companion.bonusCategories.${choices.length ? 'choice' : ['weapon_set_passive','resistance','spirit','life','mana','utility'].includes(bonus.category) ? bonus.category : 'default'}`)}</small></div></div>
             <div className="cb-reward-status"><UiIcon name={choicePending ? 'branch' : done ? 'check' : needsReview ? 'alert-triangle' : 'circle'} /> {status}</div>
+            {isProvisionalCampaignBonus(bonus, profile) && <small className="cb-verification">{tr('Предварительная награда: источник и условия в 1.0 не подтверждены. Пока только ручная отметка.', 'Provisional reward: source and conditions in 1.0 are unconfirmed. Manual marking only for now.')}</small>}
             {bonus.needsVerification && <small className="cb-verification">{t('companion.verify')}</small>}
             {details.length > 0 && (done ? <details className="cb-instructions"><summary>{tr('Инструкция', 'Instructions')}</summary><ul>{details.map((line, index) => <li key={index}>{line}</li>)}</ul></details> : <ul className="cb-instructions">{details.map((line, index) => <li key={index}>{line}</li>)}</ul>)}
             {bonus.id === ANCIENT_VOWS_ID && <div className="cb-shared-reward"><UiIcon name="shield" /> {tr('+1 ячейка оберега — общая награда', '+1 Charm slot — shared reward')}</div>}

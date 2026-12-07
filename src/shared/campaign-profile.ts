@@ -44,9 +44,16 @@ export function isLegacyInterludeAct(act: number | 'interlude' | null, profile: 
   return profile === LEGACY_CAMPAIGN_PROFILE && (act === 5 || act === 'interlude');
 }
 
-/** Untagged Act 5 bonuses are from legacy Interludes, not release Act 5. */
+export function isProvisionalCampaignBonus(
+  bonus: Pick<CampaignBonusDefinition, 'act' | 'releaseActs56Preview'>,
+  profile: CampaignProfile
+): boolean {
+  return profile === RELEASE_CAMPAIGN_PROFILE && bonus.act === 5 && bonus.releaseActs56Preview === true;
+}
+
+/** Untagged Act 5 bonuses remain legacy-only unless explicitly listed as a release preview. */
 export function isCampaignBonusInProfile(
-  bonus: Pick<CampaignBonusDefinition, 'act' | 'campaignProfiles'>,
+  bonus: Pick<CampaignBonusDefinition, 'act' | 'campaignProfiles' | 'releaseActs56Preview'>,
   profile: CampaignProfile
 ): boolean {
   if (bonus.act === 'interlude' && profile === RELEASE_CAMPAIGN_PROFILE) return false;
@@ -54,6 +61,14 @@ export function isCampaignBonusInProfile(
   if (bonus.campaignProfiles?.length) {
     return bonus.campaignProfiles.includes(profile);
   }
-  return profile === LEGACY_CAMPAIGN_PROFILE ||
+  return isProvisionalCampaignBonus(bonus, profile) || profile === LEGACY_CAMPAIGN_PROFILE ||
     (typeof bonus.act === 'number' && bonus.act >= 1 && bonus.act <= 4);
+}
+
+/** Do not apply historical zone/reward rules to unverified release content. */
+export function isCampaignBonusAutoTrackable(
+  bonus: Pick<CampaignBonusDefinition, 'act' | 'campaignProfiles' | 'releaseActs56Preview'>,
+  profile: CampaignProfile
+): boolean {
+  return isCampaignBonusInProfile(bonus, profile) && !isProvisionalCampaignBonus(bonus, profile);
 }

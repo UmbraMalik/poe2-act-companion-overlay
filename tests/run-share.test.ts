@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { getCampaignBonuses } from './helpers/bonusTestUtils';
 import assert from 'node:assert/strict';
 import { DEFAULT_CONFIG, DEFAULT_RUN_TIMER } from '../src/shared/defaults';
 import { buildRunShareData, isSharePngDataUrl } from '../src/shared/run-share';
@@ -77,4 +78,12 @@ test('share date and individual times derive from recorded history, not current 
   const timer: RunTimerState = {...finished,finishReason:'manual',finishedAt:6000,actSplits:splits.slice(0,3),elapsedMs:3000};
   const partial = buildRunShareData({...config,runTimer:timer,lastRunSummary:{...config.lastRunSummary!,actSplits:timer.actSplits,totalElapsedMs:3000}},bonuses,null)!;
   assert.deepEqual(partial.actTimes,[{act:1,durationMs:1000},{act:2,durationMs:1000}]);
+});
+
+
+test('release share cards count all 32 listed rewards using the real dataset', () => {
+  const actual = getCampaignBonuses();
+  const previewId = actual.find(b => b.releaseActs56Preview)!.id;
+  const data = buildRunShareData({ ...config, campaignProfile: 'release-1.0', campaignBonusProgress: { [previewId]: progress.one } }, actual, null)!;
+  assert.deepEqual(data.bonuses, { done: 1, total: 32 });
 });

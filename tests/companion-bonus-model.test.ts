@@ -8,12 +8,20 @@ const bonuses = getCampaignBonuses();
 const beira = 'act1_clearfell_beira_cold_res';
 const mark = (selectedChoice?: string): CampaignBonusProgress => ({ state: 'done', timestamp: '2026-12-06T00:00:00Z', detectedBy: 'manual', selectedChoice });
 
-test('release placeholders do not inherit old Interlude bonuses', () => {
+test('release groups seven provisional rewards under Acts 5–6 without duplicating them', () => {
   const model = buildCompanionBonusModel(bonuses, {}, 'release-1.0', new Set(), null);
-  assert.deepEqual(model.groups.map(g => g.key), ['1','2','3','4','5','6']);
-  assert.equal(model.groups[4].items.length, 0);
-  assert.equal(model.groups[5].items.length, 0);
+  assert.deepEqual(model.groups.map(g => g.key), ['1','2','3','4','5-6']);
+  assert.equal(model.groups[4].items.length, 7);
+  assert.equal(model.totals.total, 32);
   assert.equal(model.totals.total, model.rows.length);
+  assert.equal(model.passiveTarget, 24);
+  assert.equal(model.spiritTarget, 100);
+  const id = model.groups[4].items[0].bonus.id;
+  const marked = buildCompanionBonusModel(bonuses, {[id]:mark()}, 'release-1.0', new Set(), null);
+  assert.equal(marked.groups[4].done, 1);
+  assert.equal(marked.totals.done, 1);
+  const oldZone = model.groups[4].items[0].bonus.zoneId!;
+  assert.equal(buildCompanionBonusModel(bonuses, {}, 'release-1.0', new Set([oldZone]), null).reviewCount, 0);
   const legacy = buildCompanionBonusModel(bonuses, {}, 'legacy-0.5', new Set(), null);
   assert.deepEqual(legacy.groups.map(g => g.key), ['1','2','3','4','interlude']);
   assert.equal(legacy.passiveTarget, 24);
