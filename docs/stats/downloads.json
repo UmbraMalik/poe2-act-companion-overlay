@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "totalDownloads": 1259,
+  "totalDownloads": 1262,
   "latestVersion": "0.6.1",
-  "updatedAt": "2026-12-07T04:29:52.550Z",
+  "updatedAt": "2026-12-07T16:00:12.017Z",
   "source": "monotonic-github-releases-snapshot",
   "countsOnly": "installer .exe assets; latest.yml, .blockmap and source archives are excluded",
-  "currentInstallerDownloads": 168,
-  "githubCurrentInstallerDownloads": 1259,
+  "currentInstallerDownloads": 171,
+  "githubCurrentInstallerDownloads": 1262,
   "manualAdjustmentDownloads": 0,
   "installerDownloadsByVersion": {
     "0.1.0": 2,
@@ -50,7 +50,7 @@
     "0.5.5b": 24,
     "0.5.5c": 46,
     "0.6.0": 14,
-    "0.6.1": 168
+    "0.6.1": 171
   },
   "trackedInstallerAssets": 43,
   "visibleInstallerAssets": 42,
@@ -63,7 +63,7 @@
       "version": "0.4.1",
       "file": "POE2-Act-Companion-Overlay-Setup-0.4.1.exe",
       "countedDownloads": 0,
-      "detectedAt": "2026-12-07T04:29:52.550Z"
+      "detectedAt": "2026-12-07T16:00:12.017Z"
     }
   ]
 }
