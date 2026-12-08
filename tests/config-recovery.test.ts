@@ -215,3 +215,62 @@ test('primary rename failure leaves the validated prior commit recoverable', () 
   rmSync(path, { recursive: true });
   assert.deepEqual(new ConfigStore(path).load(), previous);
 }));
+
+// Inject filesystem failures deterministically rather than depending on Windows AV timing.
+test('transient backup and primary rename locks retry without rewriting synced data', () => temp(path => {
+  const store = new ConfigStore(path); store.load();
+  const before = store.update({ currentLevel: 25 });
+  const fs = require('node:fs') as typeof import('node:fs');
+  const realRename = fs.renameSync;
+  const realOpen = fs.openSync;
+  const renames = new Map<string, number>();
+  const writes = new Map<string, number>();
+  const rename = test.mock.method(fs, 'renameSync', (from: Parameters<typeof fs.renameSync>[0], to: Parameters<typeof fs.renameSync>[1]) => {
+    const key = String(to);
+    if (key === path || key === `${path}.bak`) {
+      const count = (renames.get(key) ?? 0) + 1;
+      renames.set(key, count);
+      if (count < 3) throw Object.assign(new Error('simulated lock'), { code: 'EPERM' });
+    }
+    realRename(from, to);
+  });
+  const open = test.mock.method(fs, 'openSync', (...args: Parameters<typeof fs.openSync>) => {
+    const key = String(args[0]);
+    if (key === `${path}.tmp` || key === `${path}.bak.tmp`) writes.set(key, (writes.get(key) ?? 0) + 1);
+    return realOpen(...args);
+  });
+  try {
+    assert.equal(store.update({ currentLevel: 26 }).currentLevel, 26);
+    assert.deepEqual(read(`${path}.bak`), before);
+    assert.equal(read(path).currentLevel, 26);
+    for (const target of [path, `${path}.bak`]) {
+      assert.equal(renames.get(target), 3);
+      assert.equal(writes.get(`${target}.tmp`), 1);
+      assert.equal(existsSync(`${target}.tmp`), false);
+    }
+  } finally { open.mock.restore(); rename.mock.restore(); }
+}));
+
+for (const [code, expectedAttempts] of [['EPERM', 5], ['ENOSPC', 1], ['ENOENT', 1]] as const) {
+  test(`persistent ${code} during primary rename fails closed and cleans temp`, () => temp(path => {
+    const store = new ConfigStore(path); store.load();
+    const before = store.update({ currentLevel: 25 });
+    const fs = require('node:fs') as typeof import('node:fs');
+    const realRename = fs.renameSync;
+    const failure = Object.assign(new Error('simulated failure'), { code });
+    let attempts = 0;
+    const rename = test.mock.method(fs, 'renameSync', (from: Parameters<typeof fs.renameSync>[0], to: Parameters<typeof fs.renameSync>[1]) => {
+      if (to === path) { attempts++; throw failure; }
+      realRename(from, to);
+    });
+    try {
+      assert.throws(() => store.update({ currentLevel: 26 }), error => error === failure);
+      assert.equal(attempts, expectedAttempts);
+      assert.deepEqual(store.get(), before);
+      assert.deepEqual(read(path), before);
+      assert.deepEqual(read(`${path}.bak`), before);
+      assert.equal(existsSync(`${path}.tmp`), false);
+    } finally { rename.mock.restore(); }
+    assert.equal(store.update({ currentLevel: 26 }).currentLevel, 26);
+  }));
+}

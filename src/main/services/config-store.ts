@@ -785,11 +785,31 @@ function writeSyncedFile(path: string, raw: string | Buffer, flags: 'w' | 'wx'):
   }
 }
 
+// A short, bounded retry tolerates transient file locks, notably on Windows.
+// Retry the rename independently: the already synced temp file stays intact.
+const CONFIG_WRITE_RETRY_ATTEMPTS = 5;
+
+function retryConfigWrite(operation: () => void): void {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      operation();
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (attempt + 1 >= CONFIG_WRITE_RETRY_ATTEMPTS ||
+          (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+        throw error;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5 * 2 ** attempt);
+    }
+  }
+}
+
 function atomicWriteConfig(path: string, raw: string | Buffer): void {
   const tempPath = `${path}.tmp`;
   try {
-    writeSyncedFile(tempPath, raw, 'w');
-    renameSync(tempPath, path);
+    retryConfigWrite(() => writeSyncedFile(tempPath, raw, 'w'));
+    retryConfigWrite(() => renameSync(tempPath, path));
   } catch (error) {
     try { rmSync(tempPath, { force: true }); } catch { /* Preserve the original failure. */ }
     throw error;
