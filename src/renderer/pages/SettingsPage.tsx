@@ -624,7 +624,7 @@ export function SettingsPage() {
         </button>
         <SettingsOverview items={[
           { label: t('settings.currentVersion'), value: appVersion || autoUpdateState?.currentVersion || '—', icon: 'chest' },
-          { label: getSettingsSectionLabel('settings-campaign', appLanguage), value: '1.0 · ' + (appLanguage === 'ru' ? 'Заготовка' : 'Preview'), icon: 'map' },
+          { label: appLanguage === 'ru' ? 'Кампания' : 'Campaign', value: '1.0', icon: 'map' },
           { label: t('settings.logFileTitle'), value: logFileStatusText, icon: 'panel', tone: logFileStatusTone },
           { label: t('settings.theme'), value: formatAppTheme(config.theme, appLanguage), icon: 'settings' }
         ]} />
@@ -705,10 +705,6 @@ export function SettingsPage() {
               <small className="helper-text">{t('settings.gameNamesLanguageDescription')}</small>
             </div>
           </div>
-        </section>
-        <section id="settings-campaign" className="settings-card" hidden={!isSettingsSectionVisible('settings-campaign')}>
-          <SettingsSectionTitle id="settings-campaign">{getSettingsSectionLabel('settings-campaign', appLanguage)}</SettingsSectionTitle>
-          <p className="helper-text">{appLanguage === 'ru' ? 'PoE 2 1.0 · 6 актов. Маршруты актов 5–6 уточняются.' : 'PoE 2 1.0 · 6 acts. Act 5–6 routes pending verification.'}</p>
         </section>
         <section id="settings-updates" className="settings-card" hidden={!isSettingsSectionVisible('settings-updates')}>
           <div className="settings-card-header">

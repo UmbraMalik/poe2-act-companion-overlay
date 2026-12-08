@@ -9,7 +9,6 @@ import type { SettingsSelectOption } from './SettingsSelect';
 export const SETTINGS_SECTION_ICONS: Record<SettingsSectionId, UiIconName> = {
   'settings-first-run': 'play',
   'settings-language': 'branch',
-  'settings-campaign': 'map',
   'settings-updates': 'arrow-right',
   'settings-log-file': 'panel',
   'settings-live-update': 'zap',

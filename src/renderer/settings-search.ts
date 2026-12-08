@@ -11,7 +11,6 @@ export type SettingsGroupId =
 export type SettingsSectionId =
   | 'settings-first-run'
   | 'settings-language'
-  | 'settings-campaign'
   | 'settings-updates'
   | 'settings-log-file'
   | 'settings-live-update'
@@ -65,12 +64,6 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     groupId: 'first_run',
     label: { ru: 'Язык', en: 'Language' },
     searchText: { ru: 'русский английский ru en локализация названия локаций боссов', en: 'russian english ru en localization location boss names' }
-  },
-  {
-    id: 'settings-campaign',
-    groupId: 'first_run',
-    label: { ru: 'Кампания', en: 'Campaign' },
-    searchText: { ru: 'профиль версия кампании акты 1.0', en: 'profile campaign version acts 1.0' }
   },
   {
     id: 'settings-updates',
