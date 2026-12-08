@@ -1,6 +1,6 @@
 // Chromium's native middle-click autoscroll has no renderer-side lifecycle API.
 // Own the gesture only in scrollable content; leave map and editable controls alone.
-const EXCLUDED_TARGETS = 'a[href], input, textarea, select, [contenteditable]:not([contenteditable="false"]), .act-atlas-scroll, .interlude-atlas';
+const EXCLUDED_TARGETS = 'a[href], input, textarea, select, [contenteditable]:not([contenteditable="false"]), .act-atlas-scroll';
 const DEAD_ZONE_PX = 10;
 const MAX_SPEED_PX_PER_SECOND = 1500;
 

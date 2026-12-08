@@ -65,7 +65,6 @@
 .companion-page .cb-dashboard [data-act="4"] { --cb-act: #9fc9e3; }
 .companion-page .cb-dashboard [data-act="5"], .companion-page .cb-dashboard [data-act="5-6"] { --cb-act: #c9b4e3; }
 .companion-page .cb-dashboard [data-act="6"] { --cb-act: #ead4a2; }
-.companion-page .cb-dashboard [data-act="interlude"] { --cb-act: #b9b2c7; }
 .companion-page .cb-act-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(112px,100%),1fr)); gap: 7px; }
 .companion-page .cb-act-grid > .cb-act { display: grid !important; gap: 7px; padding: 9px !important; border-color: color-mix(in srgb,var(--cb-act) 25%,transparent) !important; }
 .companion-page .cb-act > span:first-child { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; color: var(--cb-act); font-size: 12px; }

@@ -43,18 +43,16 @@ test('legacy reward groups retain Interludes and explicitly restored rewards app
   assert.equal(isCampaignBonusInProfile({ act: 5, campaignProfiles: ['release-1.0'] }, 'release-1.0'), true);
 });
 
-test('manual zone selection uses the campaign profile for every legacy Interlude zone', () => {
-  const legacyGuides = guides.filter(g => g.act === 5 || g.act === 'interlude');
-  assert.ok(legacyGuides.length > 0);
-  for (const guide of legacyGuides) {
-    assert.equal(isGuideInCampaign(guide, 'release-1.0'), false);
-    assert.match(formatZoneOption(guide, 'ru', 'legacy-0.5'), /^Интерлюдии · /);
-    assert.match(formatZoneOption(guide, 'en', 'legacy-0.5'), /^Interludes · /);
+test('manual zone selection labels future Act 5 and 6 in both languages', () => {
+  for (const act of [5, 6] as const) {
+    const future = { ...guides[0], act } as GuideEntry;
+    assert.equal(isGuideInCampaign(future, 'release-1.0'), true);
+    assert.equal(isGuideInCampaign(future, 'legacy-0.5'), false);
+    assert.match(formatZoneOption(future, 'ru', 'release-1.0'), new RegExp(`^Акт ${act} · `));
+    assert.match(formatZoneOption(future, 'en', 'release-1.0'), new RegExp(`^Act ${act} · `));
   }
-  const future = { ...legacyGuides[0], act: 5, campaignProfiles: ['release-1.0'] } as GuideEntry;
-  assert.match(formatZoneOption(future, 'ru', 'release-1.0'), /^Акт 5 · /);
-  assert.match(formatZoneOption(future, 'en', 'release-1.0'), /^Act 5 · /);
 });
+
 
 test('settings current-route label renders for every guide and both campaign profiles', () => {
   for (const language of ['ru', 'en'] as const) {

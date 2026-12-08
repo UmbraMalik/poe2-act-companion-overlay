@@ -20,7 +20,7 @@ test('scene classifier normalizes scene text consistently', () => {
 test('scene classifier infers campaign act from internal area ids', () => {
   assert.equal(inferActHintFromInternalAreaId('G1_1'), 1);
   assert.equal(inferActHintFromInternalAreaId('c_G4_2'), 4);
-  assert.equal(inferActHintFromInternalAreaId('P3_EndgameBridge'), 5);
+  assert.equal(inferActHintFromInternalAreaId('P3_EndgameBridge'), null);
   assert.equal(inferActHintFromInternalAreaId('unknown'), null);
 });
 

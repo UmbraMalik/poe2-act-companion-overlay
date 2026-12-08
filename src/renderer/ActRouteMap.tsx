@@ -1,12 +1,10 @@
 import type { GameNamesLanguage } from '../shared/types';
-import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getGuideView } from '../i18n/data';
 import type { AppLanguage, GuideEntry } from '../shared/types';
 import { RouteCardBonusPanel, type RouteCardBonusModel } from './RouteCardBonuses';
 import { UiIcon, type UiIconName } from './UiIcon';
 import { getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from './route-list-polish';
-import { INTERLUDE_CHAPTERS, type InterludeChapterId } from './interlude-atlas-data';
 import { buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from './act-route-direction';
 
 type RouteMapStatus = 'current' | 'missed' | 'completed' | 'visited' | 'pending';
@@ -23,7 +21,6 @@ interface ActRouteMapProps {
   language: AppLanguage;
   names?: GameNamesLanguage;
   act: 1 | 2 | 3 | 4 | 5 | 6;
-  interludeChapter?: InterludeChapterId;
   zones: RouteMapZone[];
   currentGuideId: string | null;
   matchingIds: string[];
@@ -139,10 +136,8 @@ function getMapGuideList(guide: GuideEntry, language: AppLanguage, key: string, 
   return Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string') : [];
 }
 
-export function ActRouteMap({ language, names, act, interludeChapter, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList, visitedIds, bonusPulse }: ActRouteMapProps) {
-  const nameLanguage = resolveGameNamesLanguage(language, names);
-  const chapter = act === 5 && interludeChapter ? INTERLUDE_CHAPTERS.find((entry) => entry.id === interludeChapter) : undefined;
-  const mapPositions = chapter ? chapter.positions : act >= 5 ? buildReleaseActPositions(zones.map(zone => zone.entry.guide)) : act === 4 ? ACT_FOUR_POSITIONS : act === 3 ? ACT_THREE_POSITIONS : act === 2 ? ACT_TWO_POSITIONS : ACT_ONE_POSITIONS;
+export function ActRouteMap({ language, names, act, zones, currentGuideId, matchingIds, canLocateCurrent, onLocateCurrent, onShowList, visitedIds, bonusPulse }: ActRouteMapProps) {
+  const mapPositions = act >= 5 ? buildReleaseActPositions(zones.map(zone => zone.entry.guide)) : act === 4 ? ACT_FOUR_POSITIONS : act === 3 ? ACT_THREE_POSITIONS : act === 2 ? ACT_TWO_POSITIONS : ACT_ONE_POSITIONS;
   const activeZone = zones.find(({ entry }) => entry.guide.id === currentGuideId)
     ?? zones.find(({ entry }) => entry.status === 'current')
     ?? null;
@@ -257,10 +252,10 @@ export function ActRouteMap({ language, names, act, interludeChapter, zones, cur
   ];
 
   return (
-    <section className={`companion-block act-atlas ${chapter ? `is-interlude is-interlude-${interludeChapter ?? 'khari'}` : act >= 5 ? 'is-act-release' : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={chapter ? mapLabel(language, `Схема Интерлюдии «${chapter.titleRu}»`, `Interlude route diagram: ${chapter.titleEn}`) : mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
+    <section className={`companion-block act-atlas ${act >= 5 ? 'is-act-release' : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
       <div className="act-atlas-header">
         <div>
-          <strong>{chapter ? mapLabel(language, `Интерлюдии · ${mapLabel(nameLanguage, chapter.titleRu, chapter.titleEn)}`, `Interludes · ${mapLabel(nameLanguage, chapter.titleRu, chapter.titleEn)}`) : mapLabel(language, `Карта маршрута · Акт ${act}`, `Route map · Act ${act}`)}</strong>
+          <strong>{mapLabel(language, `Карта маршрута · Акт ${act}`, `Route map · Act ${act}`)}</strong>
           <small>{mapLabel(language, 'Схема прохождения — расположение условное, не игровой атлас', 'Progression diagram — positions are illustrative, not the in-game atlas')}</small>
         </div>
         <div className="act-atlas-header-actions">

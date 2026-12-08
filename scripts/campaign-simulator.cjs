@@ -30,9 +30,8 @@ function buildScenario({ profile = 'release-1.0', language = 'ru', chaos = false
   add('client-login', ['***** LOG FILE OPENING *****', '[DEBUG Client 12345] Got Instance Details from login server']);
   for (const zone of guide.zones) {
     // The virtual finale has no own area ID. It requires explicit branch completion.
-    if (zone.id === 'post_interludes_kingsmarch') continue;
     if (zone.campaignProfiles?.length && !zone.campaignProfiles.includes(profile)) continue;
-    if (profile === 'release-1.0' && (zone.act === 'interlude' || (zone.act > 4 && !zone.campaignProfiles?.includes(profile)))) continue;
+    if (typeof zone.act !== 'number' || zone.act < 1 || zone.act > 6) continue;
     // Levels are synthetic, NOT authoritative zone levels or a speedrun route.
     const areaLevel = zone.id === 'a0_riverbank_miller' ? 1 : Math.max(1, Math.min(78, Math.round(zone.recommended_level || level)));
     level = Math.max(level, areaLevel);

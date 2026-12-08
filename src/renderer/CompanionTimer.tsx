@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AppLanguage, CampaignProfile, RunTimerState, ZoneAct } from '../shared/types';
-import { getEndgameT15Act, isLegacyInterludeAct } from '../shared/campaign-profile';
+import { getEndgameT15Act } from '../shared/campaign-profile';
 import { formatDuration } from '../shared/timers';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
 import { translate } from '../i18n/translations';
@@ -24,7 +24,7 @@ export function CompanionTimer({ language, profile, timer, elapsedMs, countdownM
   const split = getTimerSplitOverview(rows, profile);
   const status = timer.status === 'not_started' ? 'idle' : timer.status;
   const statusIcon: UiIconName = status === 'running' ? 'play' : status === 'paused' ? 'pause' : status === 'finished' ? 'check' : 'timer';
-  const accent = (act: ZoneAct | null) => actColors && act !== null ? isLegacyInterludeAct(act, profile) ? 'legacy-interlude' : act === getEndgameT15Act(profile) ? 'endgame' : String(act) : undefined;
+  const accent = (act: ZoneAct | null) => actColors && act !== null ? act === getEndgameT15Act(profile) ? 'endgame' : String(act) : undefined;
   const metric = (icon: UiIconName, title: string, value: string | number, note?: string, tone?: string) => <div className="ct-metric" data-tone={tone}><span><UiIcon name={icon} />{title}</span><strong>{value}</strong>{note && <small>{note}</small>}</div>;
   function splitCard(act: number, row: ActTimeRow | null) {
     const state = row?.status ?? 'missing';

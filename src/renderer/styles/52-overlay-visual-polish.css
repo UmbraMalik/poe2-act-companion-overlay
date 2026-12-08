@@ -7,7 +7,6 @@
 .overlay-page[data-act-accent="5"] { --overlay-act-accent: #c9b4e3; }
 .overlay-page[data-act-accent="6"] { --overlay-act-accent: #ead4a2; }
 /* Legacy campaign only; not a substitute for release Act 5. */
-.overlay-page[data-act-accent="legacy-interlude"] { --overlay-act-accent: #b9b2c7; }
 
 /* Act accent is opt-in/out via the root attribute. Semantic status colors remain independent. */
 .overlay-page[data-act-accent] .hud-zone-act-pill,

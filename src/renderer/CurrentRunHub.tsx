@@ -2,13 +2,12 @@ import type { GameNamesLanguage } from '../shared/types';
 import { Fragment, useMemo, useState } from 'react';
 import { getCampaignBonusView, getGuideView, translateDataText, type LocalizedGuideEntryView } from '../i18n/data';
 import { translate } from '../i18n/translations';
-import { getCampaignActCount, isLegacyInterludeAct, isProvisionalCampaignBonus } from '../shared/campaign-profile';
+import { getCampaignActCount, isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { isEndgameT15Act } from '../shared/timers';
 import type {
   AppLanguage,
   CampaignProfile,
   AppSnapshot,
-  CampaignBonusDefinition,
   GuideEntry,
   RunTimerStatus,
   SavedRunHistoryEntry,
@@ -71,8 +70,8 @@ interface CurrentRunHubProps {
   onOpenCurrentActRoute: () => void;
 }
 
-function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5') {
-  if (act === null) {
+function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'release-1.0') {
+  if (act === null || act === 'interlude') {
     return translate(language, 'companion.routeTitleFallback');
   }
 
@@ -80,9 +79,7 @@ function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: Cam
     return translate(language, 'route.endgameToT15');
   }
 
-  return isLegacyInterludeAct(act, profile)
-    ? translate(language, 'companion.interludes')
-    : translate(language, 'route.act', { act });
+  return translate(language, 'route.act', { act });
 }
 
 function formatRunStatus(status: RunTimerStatus, language: AppLanguage) {
@@ -212,79 +209,18 @@ function getGuideCampaignBonusIds(guide: GuideEntry | null): Set<string> {
   return new Set(ids.map((id) => String(id ?? '').trim()).filter(Boolean));
 }
 
-function isKhariCrossingGuide(guide: GuideEntry | null, rawZoneName: string | null | undefined): boolean {
-  const values = [guide?.id, guide?.zone_ru, guide?.zone_en, rawZoneName].map(normalizeZoneBonusName);
-  return values.some((value) => (
-    value === 'interlude_khari_crossing' ||
-    value === 'кхарийский перевал' ||
-    value === 'the khari crossing' ||
-    value === 'khari crossing'
-  ));
-}
-
-function isGalaiGatesGuide(guide: GuideEntry | null, rawZoneName: string | null | undefined): boolean {
-  const values = [guide?.id, guide?.zone_ru, guide?.zone_en, rawZoneName].map(normalizeZoneBonusName);
-  return values.some((value) => (
-    value === 'interlude_galai_gates' ||
-    value === 'ворота галаи' ||
-    value === 'врата голай' ||
-    value === 'the galai gates' ||
-    value === 'galai gates'
-  ));
-}
-
-function isKhariCrossingCampaignBonus(bonus: CampaignBonusDefinition): boolean {
-  const id = normalizeZoneBonusName(bonus.id);
-  const zoneId = normalizeZoneBonusName(bonus.zoneId);
-  const zoneRu = normalizeZoneBonusName(bonus.zone_ru);
-  const title = normalizeZoneBonusName(bonus.title);
-  const source = normalizeZoneBonusName(bonus.source);
-  const details = normalizeZoneBonusName((bonus.details ?? []).join(' '));
-
-  if (zoneId === 'interlude_khari_crossing' || zoneRu === 'кхарийский перевал') {
-    return true;
-  }
-
-  const isLifeBonus = title.includes('+5') && title.includes('здоров');
-  const isWeaponBonus = title.includes('+2') && title.includes('пассив') && title.includes('оруж');
-  const mentionsKhariSource =
-    source.includes('кхарийский перевал') ||
-    details.includes('расплавленн') ||
-    details.includes('актхи') ||
-    details.includes('анундр') ||
-    details.includes('рису');
-
-  return (
-    id.includes('khari_crossing') ||
-    (id.includes('galai_gates') && (isLifeBonus || isWeaponBonus) && mentionsKhariSource) ||
-    ((isLifeBonus || isWeaponBonus) && mentionsKhariSource)
-  );
-}
-
 function getCurrentZoneCampaignBonuses(snapshot: AppSnapshot) {
   const guide = snapshot.currentGuideEntry;
   const rawZoneName = snapshot.currentZone.rawZoneName;
   const guideId = guide?.id ?? null;
   const explicitBonusIds = getGuideCampaignBonusIds(guide);
   const progress = snapshot.config.campaignBonusProgress ?? {};
-  const isKhariCrossing = isKhariCrossingGuide(guide, rawZoneName);
-  const isGalaiGates = isGalaiGatesGuide(guide, rawZoneName);
   const zoneNames = guideId
     ? new Set<string>()
     : new Set([normalizeZoneBonusName(guide?.zone_ru), normalizeZoneBonusName(rawZoneName)].filter(Boolean));
 
   const matchedBonuses = snapshot.campaignBonuses.filter((bonus) => {
     if (isProvisionalCampaignBonus(bonus, snapshot.config.campaignProfile)) return false;
-    const isKhariBonus = isKhariCrossingCampaignBonus(bonus);
-
-    if (isGalaiGates && isKhariBonus) {
-      return false;
-    }
-
-    if (isKhariCrossing && isKhariBonus) {
-      return true;
-    }
-
     if (guideId) {
       return bonus.zoneId === guideId || explicitBonusIds.has(bonus.id);
     }
@@ -346,8 +282,7 @@ export function CurrentRunHub({
   }, [nearestReminder?.id, nearestReminder?.level, snapshot.config.currentLevel]);
   const feedbackInput = useMemo(() => ({ xpGapStatus: null, upcomingOverlayReminders: nearReminders }), [nearReminders]);
   const feedback = useOverlayEventFeedback(snapshot, feedbackInput, !window.poe2Overlay);
-  const actAccent = isLegacyInterludeAct(nowAct, snapshot.config.campaignProfile) ? 'legacy-interlude'
-    : typeof nowAct === 'number' && nowAct >= 1 && nowAct <= getCampaignActCount(snapshot.config.campaignProfile) ? String(nowAct) : undefined;
+  const actAccent = typeof nowAct === 'number' && nowAct >= 1 && nowAct <= getCampaignActCount(snapshot.config.campaignProfile) ? String(nowAct) : undefined;
   const ru = language === 'ru';
   const text = (r: string, e: string) => ru ? r : e;
   const localizedCurrentZoneBonuses = useMemo(

@@ -104,7 +104,6 @@ const expected = [
   '48-settings-overlay-live-preview.css',
   '49-overlay-preview-width-border.css',
   '50-act-route-atlas.css',
-  '51-interlude-atlas.css',
   '52-overlay-visual-polish.css',
   '53-companion-now-polish.css',
   '54-companion-route-list-polish.css',

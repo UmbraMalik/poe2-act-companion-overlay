@@ -351,24 +351,6 @@ function getRouteZoneStatus(
 }
 
 
-function orderActFiveForRecommendedPowerRoute(zones: RouteZoneStatus[]): RouteZoneStatus[] {
-  const khariStart = zones.findIndex((entry) => entry.guide.id === 'interlude_khari_bazaar');
-  const kriarStart = zones.findIndex((entry) => entry.guide.id === 'interlude_the_glade');
-  const oghamStart = zones.findIndex((entry) => entry.guide.id === 'interlude_refuge');
-  const finaleStart = zones.findIndex((entry) => entry.guide.id === 'post_interludes_kingsmarch');
-
-  if (khariStart < 0 || kriarStart <= khariStart || oghamStart <= kriarStart || finaleStart <= oghamStart) {
-    return zones;
-  }
-
-  return [
-    ...zones.slice(kriarStart, oghamStart),
-    ...zones.slice(oghamStart, finaleStart),
-    ...zones.slice(khariStart, kriarStart),
-    ...zones.slice(finaleStart)
-  ];
-}
-
 export function getRouteActs(
   snapshot: AppSnapshot,
   language: AppLanguage = 'ru'
@@ -377,10 +359,9 @@ export function getRouteActs(
   const visitedZoneIds = new Set(snapshot.config.visitedZones.map((entry) => entry.zoneId));
 
   for (const guide of snapshot.guideEntries.filter((entry) => isGuideInCampaign(entry, snapshot.config.campaignProfile))) {
-    const key = guide.act === 'interlude' ? 'interlude' : `act-${guide.act}`;
-    const label = guide.act === 'interlude' || (guide.act === 5 && snapshot.config.campaignProfile === 'legacy-0.5')
-      ? translate(language, 'route.interludes')
-      : translate(language, 'route.act', { act: guide.act });
+    if (typeof guide.act !== 'number') continue;
+    const key = `act-${guide.act}`;
+    const label = translate(language, 'route.act', { act: guide.act });
 
     if (!grouped.has(key)) {
       grouped.set(key, {
@@ -392,11 +373,6 @@ export function getRouteActs(
     }
 
     grouped.get(key)!.zones.push(getRouteZoneStatus(guide, snapshot, visitedZoneIds));
-  }
-
-  const actFive = snapshot.config.campaignProfile === 'legacy-0.5' ? grouped.get('act-5') : null;
-  if (actFive) {
-    actFive.zones = orderActFiveForRecommendedPowerRoute(actFive.zones);
   }
 
   if (snapshot.config.campaignProfile === 'release-1.0') {

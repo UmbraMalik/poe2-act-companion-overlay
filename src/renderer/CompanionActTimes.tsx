@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AppLanguage, CampaignProfile, RunTimerStatus, ZoneAct } from '../shared/types';
-import { getEndgameT15Act, isLegacyInterludeAct } from '../shared/campaign-profile';
+import { getEndgameT15Act } from '../shared/campaign-profile';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
 import { translate } from '../i18n/translations';
 import { formatDuration } from '../shared/timers';
@@ -21,7 +21,7 @@ export function CompanionActTimes({ language, profile, rows, elapsedMs, status, 
   const model = getActTimesPresentation(rows, profile);
   const endgame = getEndgameT15Act(profile);
   const label = (act: ZoneAct) => formatCampaignActLabel(act, language, profile);
-  const accent = (act: ZoneAct | null) => !actColors || act === null ? undefined : isLegacyInterludeAct(act, profile) ? 'legacy-interlude' : act === endgame ? 'endgame' : String(act);
+  const accent = (act: ZoneAct | null) => !actColors || act === null ? undefined : act === endgame ? 'endgame' : String(act);
   const time = (ms: number | null) => ms === null ? '—' : formatDuration(ms);
   const names = (items: ActTimeRow[]) => items.length ? items.map(row => label(row.act)).join(' · ') : t('companion.noActSplits');
   const liveStatus = status === 'not_started' ? 'idle' : status;

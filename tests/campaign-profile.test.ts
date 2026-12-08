@@ -19,10 +19,10 @@ test('legacy act 5 and endgame 6 stay intact while 1.0 separates act 6 from endg
   assert.equal(isEndgameT15Act(6, 'legacy-0.5'), true);
 });
 
-test('old interlude guides do not masquerade as new act 5', () => {
-  assert.equal(isGuideInCampaign({ act: 5 }, 'legacy-0.5'), true);
+test('new Act 5 guides are active and retired profile is rejected', () => {
+  assert.equal(isGuideInCampaign({ act: 5 }, 'legacy-0.5'), false);
   assert.equal(isGuideInCampaign({ act: 'interlude' }, 'release-1.0'), false);
-  assert.equal(isGuideInCampaign({ act: 5 }, 'release-1.0'), false);
+  assert.equal(isGuideInCampaign({ act: 5 }, 'release-1.0'), true);
   assert.equal(isGuideInCampaign({ act: 4 }, 'release-1.0'), true);
   assert.equal(isGuideInCampaign({ act: 5, campaignProfiles: ['release-1.0'] }, 'release-1.0'), true);
 });
@@ -30,7 +30,7 @@ test('old interlude guides do not masquerade as new act 5', () => {
 test('area inference routes new release act 6 but never repurposes old P3 areas', () => {
   assert.equal(inferActHintFromInternalAreaId('C_G6_1', 'release-1.0'), 6);
   assert.equal(inferActHintFromInternalAreaId('P3_2', 'release-1.0'), null);
-  assert.equal(inferActHintFromInternalAreaId('P3_2', 'legacy-0.5'), 5);
+  assert.equal(inferActHintFromInternalAreaId('P3_2', 'legacy-0.5'), null);
   assert.equal(inferActHintFromTownScene('ziggurat refuge', 'release-1.0'), 7);
 });
 

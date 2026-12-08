@@ -6,9 +6,6 @@ import type { GameNamesLanguage } from '../../shared/types';
 import { resolveGameNamesLanguage } from '../../shared/game-names-language';
 import { useEntranceMotion } from '../use-entrance-motion';
 import {
-  isLegacyInterludeAct
-} from '../../shared/campaign-profile';
-import {
   useCallback,
   useEffect,
   useMemo,
@@ -75,12 +72,6 @@ import {
 import {
   ActRouteMap
 } from '../ActRouteMap';
-import {
-  InterludeAtlas
-} from '../InterludeAtlas';
-import {
-  hasConfirmedInterludeBranch
-} from '../../shared/interlude-completion';
 import {
   filterRouteCards,
   getRouteFilterEmptyText,
@@ -182,7 +173,7 @@ function formatRunStatus(status: string, language: AppLanguage) {
   }
 }
 
-function getCompletedActCount(rows: ActTimeRow[], profile: CampaignProfile = 'legacy-0.5'): number {
+function getCompletedActCount(rows: ActTimeRow[], profile: CampaignProfile = 'release-1.0'): number {
   return countRecordedCampaignActs(rows.filter(row => row.status === 'finished' && row.timestamp !== null), profile);
 }
 
@@ -192,7 +183,7 @@ function getSlowestActRow(rows: ActTimeRow[]): ActTimeRow | null {
     : null;
 }
 
-function formatActLabel(act: number, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
+function formatActLabel(act: number, language: AppLanguage, profile: CampaignProfile = 'release-1.0'): string {
   return formatCampaignActLabel(act, language, profile);
 }
 
@@ -490,7 +481,7 @@ export function CompanionPage() {
   const snapshot = useAppSnapshot();
   const { t, language } = useI18n(snapshot?.config.appLanguage);
   const names = snapshot?.config.gameNamesLanguage;
-  const campaignProfile = snapshot?.config.campaignProfile ?? 'legacy-0.5';
+  const campaignProfile = snapshot?.config.campaignProfile ?? 'release-1.0';
   const [navigationState, setNavigationState] = useState<CompanionNavigationState>(() => {
     try {
       const stored = window.localStorage.getItem(COMPANION_NAVIGATION_STORAGE_KEY);
@@ -613,7 +604,7 @@ export function CompanionPage() {
     ]
   );
   const selectedRouteAct = routeFilterMode === 'current_act' || routeFilterMode === 'current_zone' ? nowAct : selectedAct ?? nowAct;
-  // A non-empty route query searches ALL acts and interludes, regardless
+  // A non-empty route query searches ALL acts, regardless
   // of the act currently selected in the navigation toolbar.
   const globalRouteSearch = routeSearchQuery.trim().length > 0;
   const routeZones = useMemo(
@@ -713,7 +704,7 @@ export function CompanionPage() {
     const split = recorded[recorded.length - 1];
     if (!split) return;
     const elapsed = getCompletedActDuration(splitRunTimer.actSplits, split.act);
-    const splitText = translate(language, isLegacyInterludeAct(split.act, campaignProfile) ? 'companion.interludeSplitFeedback' : 'companion.actSplitFeedback', {
+    const splitText = translate(language, 'companion.actSplitFeedback', {
       act: formatActTitle(split.act, language, campaignProfile),
       time: elapsed === null ? translate(language, 'common.notAvailable') : formatDuration(elapsed)
     });
@@ -829,7 +820,6 @@ export function CompanionPage() {
         : t('companion.routeProgressNotStarted');
   const routeText = (ru: string, en: string) => language === 'ru' ? ru : en;
   const actColor = (act: ZoneAct | null) => !config.overlayActColorsEnabled ? undefined
-    : isLegacyInterludeAct(act, campaignProfile) ? 'legacy-interlude'
     : typeof act === 'number' && act >= 1 && act <= getCampaignActCount(campaignProfile) ? String(act) : undefined;
 
   const runTask = async (name: string, action: () => Promise<unknown>) => {
@@ -953,7 +943,6 @@ export function CompanionPage() {
     setRouteSearchQuery('');
     setRouteViewMode('map');
     // Remount the displayed map to clear any manually selected node;
-    // Interludes will expand the parchment matching this guide ID.
     setMapLocateRequest((request) => request + 1);
     selectTab('route');
   };
@@ -1060,26 +1049,7 @@ export function CompanionPage() {
         {globalRouteSearch && <small className="route-map-unavailable">{language === 'ru' ? 'Для карты очистите поиск' : 'Clear search to view the map'}</small>}
       </div>
 
-      {useRouteMap && selectedRouteAct === 5 && campaignProfile === 'legacy-0.5' ? (
-        <InterludeAtlas
-          key={`interludes-${mapLocateRequest}`}
-          language={language}
-          names={names}
-          zones={routeCardModels}
-          currentGuideId={selectedRouteAct === nowAct ? snapshot.currentGuideEntry?.id ?? null : null}
-          visitedGuideIds={snapshot.config.visitedZones.map((entry) => entry.zoneId)}
-          matchingIds={visibleRouteCardModels.map((model) => model.entry.guide.id)}
-          confirmedChapters={{
-            khari: hasConfirmedInterludeBranch(snapshot.config, 'khari'),
-            kriar: hasConfirmedInterludeBranch(snapshot.config, 'kriar'),
-            ogham: hasConfirmedInterludeBranch(snapshot.config, 'ogham')
-          }}
-          canLocateCurrent={canLocateCurrentMap}
-          onLocateCurrent={locateCurrentMapZone}
-          focusCurrentGuideId={mapLocateRequest > 0 ? snapshot.currentGuideEntry?.id : null}
-          onShowList={() => setRouteViewMode('list')}
-        />
-      ) : useRouteMap ? (
+      {useRouteMap ? (
         <ActRouteMap
           key={`${selectedRouteAct}-${mapLocateRequest}`}
           act={selectedRouteAct as 1 | 2 | 3 | 4 | 5 | 6}

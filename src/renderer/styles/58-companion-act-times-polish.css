@@ -23,7 +23,6 @@
 .companion-page .cat-dashboard [data-act="4"], .companion-page .cat-dashboard[data-act="4"] { --cat-accent: #9fc9e3; }
 .companion-page .cat-dashboard [data-act="5"], .companion-page .cat-dashboard[data-act="5"] { --cat-accent: #c9b4e3; }
 .companion-page .cat-dashboard [data-act="6"], .companion-page .cat-dashboard[data-act="6"] { --cat-accent: #ead4a2; }
-.companion-page .cat-dashboard [data-act="legacy-interlude"], .companion-page .cat-dashboard[data-act="legacy-interlude"] { --cat-accent: #b9b2c7; }
 .companion-page .cat-dashboard [data-act="endgame"] { --cat-accent: #a9b6cb; }
 .companion-page .cat-dashboard > * { min-width: 0; flex: 0 0 auto; }
 .companion-page .cat-dashboard .cat-section { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; padding: 15px !important; min-height: 0 !important; overflow: visible !important; }

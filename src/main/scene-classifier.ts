@@ -80,7 +80,7 @@ export function normalizeSceneText(input: unknown): string {
 
 export function inferActHintFromInternalAreaId(
   areaId: unknown,
-  profile: CampaignProfile = 'legacy-0.5'
+  profile: CampaignProfile = 'release-1.0'
 ): number | null {
   const normalized = normalizeSceneText(areaId).replace(/^c_/, '');
 
@@ -106,7 +106,6 @@ export function inferActHintFromInternalAreaId(
 
   if (/^g5(?:_|$)/.test(normalized)) return 5;
   if (/^g6(?:_|$)/.test(normalized) && profile === 'release-1.0') return 6;
-  if (/^p[123](?:_|$)/.test(normalized)) return profile === 'legacy-0.5' ? 5 : null;
 
   return null;
 }
@@ -128,7 +127,7 @@ export function isLoginLikeScene(rawSceneSource: unknown): boolean {
 
 export function inferActHintFromTownScene(
   rawSceneSource: unknown,
-  profile: CampaignProfile = 'legacy-0.5'
+  profile: CampaignProfile = 'release-1.0'
 ): number | null {
   const hint = TOWN_ACT_HINTS.get(normalizeSceneText(rawSceneSource));
   return hint === -1 ? getEndgameT15Act(profile) : hint ?? null;

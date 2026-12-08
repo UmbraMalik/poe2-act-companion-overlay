@@ -25,15 +25,9 @@ export function countRecordedCampaignActs(splits: readonly { act: number }[], pr
 }
 
 export function isGuideInCampaign(guide: Pick<GuideEntry, 'act' | 'campaignProfiles'>, profile: CampaignProfile): boolean {
-  // Act 5 entries in the 0.6.1 dataset represent the OLD interludes,
-  // never Act 5 of the new campaign. They must not leak into the 1.0 route.
-  if (guide.act === 'interlude' && profile === RELEASE_CAMPAIGN_PROFILE) return false;
-  if (typeof guide.act === 'number' && !isCampaignAct(guide.act, profile)) return false;
-  if (guide.campaignProfiles?.length) {
-    return guide.campaignProfiles.includes(profile);
-  }
-  return profile === LEGACY_CAMPAIGN_PROFILE ||
-    (typeof guide.act === 'number' && guide.act >= 1 && guide.act <= 4);
+  return typeof guide.act === 'number' && isCampaignAct(guide.act, RELEASE_CAMPAIGN_PROFILE) &&
+    (!guide.campaignProfiles?.length || guide.campaignProfiles.includes(RELEASE_CAMPAIGN_PROFILE)) &&
+    profile === RELEASE_CAMPAIGN_PROFILE;
 }
 
 export function isLegacyInterludeAct(act: number | 'interlude' | null, profile: CampaignProfile): boolean {

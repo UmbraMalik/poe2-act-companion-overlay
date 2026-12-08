@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getRouteOverviewForAct } from '../src/renderer/companion-helpers';
-import { FINAL_INTERLUDE_BONUS_ID, INTERLUDE_BRANCH_COMPLETION_RULES, POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID } from '../src/shared/interlude-completion';
+const FINAL_INTERLUDE_BONUS_ID = 'int3_final_zolin_zelina_weapon_points';
+const POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID = 'post_interludes_kingsmarch_task_2';
+const INTERLUDE_BRANCH_COMPLETION_RULES = [
+  { guideId: 'i2_kima_reservoir', completionChecklistItemId: 'i2_kima_reservoir_task_2' },
+  { guideId: 'interlude_cuachic_vault', completionChecklistItemId: 'interlude_cuachic_vault_task_2' },
+  { guideId: 'i_final_holten_estate', completionChecklistItemId: 'i_final_holten_estate_task_3' }
+];
 import { applyAppLogLine, createTestAppInstance } from './helpers/zoneTestUtils';
 import { invokeIpcHandler, resetElectronMockState } from './helpers/electron-mock';
 import type { AppSnapshot } from '../src/shared/types';

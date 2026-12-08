@@ -7,13 +7,14 @@ import { getLeagueReward } from '../src/shared/league-rewards';
 const gameplay = { sceneKind: 'gameplay', rawZoneName: 'Clearfell' } as const;
 const clearfell = { id: 'a1_clearfell' };
 
-test('all 76 historical rewards have unique, existing zone IDs and both languages', () => {
+test('all 76 historical rewards have unique archive zone IDs and both languages', () => {
   const zones = new Set(guideData.zones.map((zone) => zone.id));
   const rewards = data.campaigns[0].rewards;
   assert.equal(rewards.length, 76);
   assert.equal(new Set(rewards.map((reward) => reward.zoneId)).size, 76);
+  assert.equal(rewards.filter(reward => zones.has(reward.zoneId)).length, 57);
+  assert.equal(rewards.filter(reward => !zones.has(reward.zoneId)).length, 19);
   for (const reward of rewards) {
-    assert.ok(zones.has(reward.zoneId), reward.zoneId);
     assert.ok(reward.ru && reward.en && !/[а-яё]/i.test(reward.en));
     assert.ok(getLeagueReward('legacy-0.5', true, { id: reward.zoneId }, { ...gameplay, rawZoneName: reward.rawZoneNames?.[0] ?? 'zone' }, 'ru'));
     assert.equal(getLeagueReward('release-1.0', true, { id: reward.zoneId }, { ...gameplay, rawZoneName: reward.rawZoneNames?.[0] ?? 'zone' }, 'en')?.text, reward.en);

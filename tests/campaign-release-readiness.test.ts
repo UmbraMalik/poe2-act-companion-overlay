@@ -31,38 +31,31 @@ test('campaign slots distinguish old Interludes, real act 6 and T15; duplicates 
   assert.match(formatCampaignActLabel(5, 'en', legacy), /Interlude/i);
 });
 
-test('profile-specific Act 4 instructions do not leak old Interludes into 1.0, and switch back intact', () => {
+test('Act 4 handoff uses only the verified 1.0 instructions; retired profile cannot restore old cards', () => {
   const service = loadGuideService() as unknown as import('../src/main/services/guide-service').GuideService;
-  const id = 'a4_heart_of_the_tribe';
-  assert.equal(service.findById(id)?.next_zone_ru, 'Опушка');
-  service.setCampaignProfile(release);
-  const guide = service.findById(id)!;
+  const guide = service.findById('a4_heart_of_the_tribe')!;
   assert.equal(guide.checklist?.length, 3);
   assert.equal(getGuideView(guide, 'en')?.nextZoneName, 'Act 5 — route pending verification');
-  assert.doesNotMatch(JSON.stringify({checklist:guide.checklist,details:guide.details,important:guide.important,rewards:guide.rewards}), /интерлюд/i);
+  assert.doesNotMatch(JSON.stringify(guide), /интерлюд/i);
   assert.equal(service.findById('interlude_the_glade'), null);
-  assert.equal(service.findByZoneName('P3_2'), null);
   service.setCampaignProfile(legacy);
-  assert.equal(service.findById(id)?.next_zone_ru, 'Опушка');
-  assert.ok(service.findById('interlude_the_glade'));
+  assert.equal(service.findById('a4_heart_of_the_tribe')?.next_zone_ru, 'Акт 5 — маршрут уточняется');
+  assert.equal(service.findById('interlude_the_glade'), null);
 });
 
-test('synthetic colliding area/name matches resolve by active profile, not insertion order', () => {
+
+test('future Act 5 and 6 guide entries need no retired campaign tags', () => {
   const service = loadGuideService() as unknown as import('../src/main/services/guide-service').GuideService;
-  const base = service.findById('interlude_the_glade')!;
-  const future: GuideEntry = { ...base, id: 'fixture_release_act6', act: 6, campaignProfiles: [release] };
-  // Test-only fixture. No invented area IDs or guide entries are shipped in production data.
+  const base = service.findById('a1_grelwood')!;
+  const entries: GuideEntry[] = [5, 6].map(act => ({ ...base, id: `fixture-act-${act}`, act, zone_en: `Fixture ${act}`, zone_ru: `Тест ${act}`, aliases: [], area_ids: [`G${act}_999`] }));
   const internal = service as unknown as { entries: GuideEntry[]; rebuildCampaignIndexes: () => void };
-  internal.entries = [base, future]; internal.rebuildCampaignIndexes();
-  assert.equal(service.findByZoneName(base.zone_en)?.id, base.id);
-  service.setCampaignProfile(release);
-  assert.equal(service.findByZoneName(base.zone_en)?.id, future.id);
-  const area = base.area_ids?.[0];
-  assert.ok(area);
-  assert.equal(service.resolveZoneMatch({extractedInternalAreaId:area,extractedZoneName:base.zone_en})?.guide?.id, future.id);
-  service.setCampaignProfile(legacy);
-  assert.equal(service.findByZoneName(base.zone_en)?.id, base.id);
+  internal.entries = entries; internal.rebuildCampaignIndexes();
+  for (const entry of entries) {
+    assert.equal(service.findById(entry.id)?.act, entry.act);
+    assert.equal(service.resolveZoneMatch({extractedInternalAreaId: entry.area_ids?.[0], extractedZoneName: entry.zone_en})?.guide?.id, entry.id);
+  }
 });
+
 
 test('future maps use only actual supplied zones, with neutral automatic positions and optional overrides', () => {
   assert.deepEqual(buildReleaseActPositions([]), {});

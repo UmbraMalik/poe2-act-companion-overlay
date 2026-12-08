@@ -99,7 +99,7 @@ export function loadGuideService(): {
   installElectronMock();
   const { GuideService } = require('../../src/main/services/guide-service') as typeof import('../../src/main/services/guide-service');
   const service = new GuideService();
-  service.setCampaignProfile('legacy-0.5'); // Historical dataset fixtures, removed in iteration 02.
+  service.setCampaignProfile('release-1.0');
   service.load();
   return service;
 }

@@ -17,38 +17,12 @@ import {
 import { diagnosticInfo } from './diagnostic-logger';
 import type { AppConfig, GuideEntry } from '../shared/types';
 import { buildChecklistDefinition } from '../shared/checklist';
-import {
-    FINAL_INTERLUDE_BONUS_ID,
-    POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID,
-    hasCompletedAllInterludeBranches
-} from '../shared/interlude-completion';
-
-export {
-    FINAL_INTERLUDE_BONUS_ID,
-    INTERLUDE_BRANCH_COMPLETION_RULES,
-    INTERLUDE_BRANCH_ENDPOINT_GUIDE_IDS,
-    POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID,
-    hasCompletedAllInterludeBranches
-} from '../shared/interlude-completion';
-
 type ZoneMatchExtractionContext = {
     zoneMatchExtractor: ZoneMatchExtractor;
 };
 
-export const POST_INTERLUDES_KINGSMARCH_GUIDE_ID = 'post_interludes_kingsmarch';
-
 type ContextualGuideApp = {
-    config: Pick<AppConfig, 'zoneProgress' | 'campaignBonusProgress' | 'campaignProfile'>;
-    currentZone?: {
-        guide?: Pick<GuideEntry, 'act'> | null;
-        actHint?: number | null;
-    };
-    guideService: {
-        findById: (id: string | null | undefined) => GuideEntry | null;
-    };
-    runtime?: {
-        lastGameplayAct?: number | null;
-    };
+    config: Pick<AppConfig, 'campaignProfile'>;
 };
 
 type SetCurrentZoneOptions = Readonly<{
@@ -63,18 +37,7 @@ export function resolveContextualGuide(
     if (guide && !isGuideInCampaign(guide, app.config.campaignProfile)) {
         return null;
     }
-    if (guide?.id !== 'a4_kingsmarch' && guide?.id !== POST_INTERLUDES_KINGSMARCH_GUIDE_ID) {
-        return guide;
-    }
-
-    const campaignAct = app.runtime?.lastGameplayAct ??
-        app.currentZone?.guide?.act ??
-        app.currentZone?.actHint ??
-        null;
-    const contextualGuideId = app.config.campaignProfile === 'legacy-0.5' && campaignAct === 5 && hasCompletedAllInterludeBranches(app.config)
-        ? POST_INTERLUDES_KINGSMARCH_GUIDE_ID
-        : 'a4_kingsmarch';
-    return app.guideService.findById(contextualGuideId) ?? guide;
+    return guide;
 }
 
 
@@ -82,21 +45,6 @@ export function runLoadGuide(this: any) {
         try {
             this.guideService.setCampaignProfile(this.config.campaignProfile);
             this.guideService.load();
-            const persistedFinalBonus = this.config.campaignBonusProgress[FINAL_INTERLUDE_BONUS_ID];
-            const persistedRewardItem = this.config.zoneProgress[POST_INTERLUDES_KINGSMARCH_GUIDE_ID]
-                ?.itemStates[POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID];
-            if (persistedFinalBonus?.state === 'done' && persistedRewardItem?.state !== 'done') {
-                const finalBonus = this.campaignBonuses.find((bonus: any) => (
-                    bonus.id === FINAL_INTERLUDE_BONUS_ID
-                ));
-                if (finalBonus) {
-                    this.syncCampaignBonusWithChecklist(
-                        finalBonus,
-                        'linked_reward',
-                        persistedFinalBonus.logLine ?? ''
-                    );
-                }
-            }
             this.guideService.setContextResolver(({ guide }: { guide: GuideEntry | null }) => (
                 resolveContextualGuide(this, guide)
             ));
@@ -115,11 +63,7 @@ export function runRestoreLastZoneFromConfig(this: any) {
             return;
         }
         const matchedGuide = this.guideService.matchByZoneName(this.config.lastZoneName).guide;
-        const shouldPreserveRestoredKingsmarch = matchedGuide?.id === 'a4_kingsmarch' ||
-            matchedGuide?.id === POST_INTERLUDES_KINGSMARCH_GUIDE_ID;
-        const guide = shouldPreserveRestoredKingsmarch && matchedGuide && isGuideInCampaign(matchedGuide, this.config.campaignProfile)
-            ? matchedGuide
-            : resolveContextualGuide(this, matchedGuide);
+        const guide = resolveContextualGuide(this, matchedGuide);
         this.currentZone = {
             rawZoneName: this.config.lastZoneName,
             guide,
@@ -392,9 +336,7 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any) {
         this.runtime.lastZoneSource = source;
         this.updateZoneProgress(this.currentZone.guide);
         this.config = this.configStore.update({
-            lastZoneName: nextTownGuide?.id === POST_INTERLUDES_KINGSMARCH_GUIDE_ID
-                ? nextTownGuide.zone_ru
-                : rawZoneName
+            lastZoneName: rawZoneName
         });
         const runTimer = this.config.runTimer;
         if (sceneChanged) {

@@ -53,7 +53,7 @@ test('all area ids are unique and map to exactly one guide zone', () => {
     }
   }
 
-  assert.ok(seen.size >= 75, 'expected full normalized campaign area-id coverage');
+  assert.ok(seen.size >= 70, 'expected verified normalized campaign area-id coverage');
 });
 
 test('every guide areaId infers the expected act across guide-covered prefixes', () => {
@@ -79,12 +79,12 @@ test('every guide areaId infers the expected act across guide-covered prefixes',
 
   assert.deepEqual(
     [...seenPrefixes].sort(),
-    ['g1', 'g2', 'g3', 'g4', 'p1', 'p2', 'p3'],
+    ['g1', 'g2', 'g3', 'g4'],
     'expected guide data to cover all shipped gameplay prefixes; G5 is covered by explicit act-hint cases and no-guide fixtures'
   );
 });
 
-test('inferActHintFromInternalAreaId covers G1-G5 and P1-P3 prefixes', () => {
+test('inferActHintFromInternalAreaId covers active G1-G5 prefixes and rejects retired P1-P3', () => {
   const { inferActHintFromInternalAreaId } = loadMainModule();
 
   const cases = [
@@ -93,10 +93,11 @@ test('inferActHintFromInternalAreaId covers G1-G5 and P1-P3 prefixes', () => {
     ['G3_17', 3],
     ['G4_11_2', 4],
     ['G5_demo', 5],
-    ['G_Endgame_Town', 6],
-    ['P1_4', 5],
-    ['P2_6', 5],
-    ['P3_5', 5]
+    ['G6_demo', 6],
+    ['G_Endgame_Town', 7],
+    ['P1_4', null],
+    ['P2_6', null],
+    ['P3_5', null]
   ] as const;
 
   for (const [areaId, act] of cases) {
@@ -165,11 +166,6 @@ test('release mapping smoke cases resolve to canonical Russian guide names', () 
     ['G4_3_2', 'Поющие пещеры'],
     ['G4_4_1', 'Глаз Хинекоры'],
     ['G4_11_1b', 'Нгакану'],
-    ['P2_5', 'Ворота Галаи'],
-    ['P2_6', 'Кима'],
-    ['P3_3', 'Ледниковое озеро'],
-    ['P3_4', 'Воющие пещеры'],
-    ['P3_5', 'Пики Криар']
   ] as const;
 
   for (const [areaId, expectedZoneRu] of cases) {
@@ -192,31 +188,13 @@ test('areaId takes priority over fuzzy/name matching for ambiguous zones', () =>
   });
   assert.equal(huntingVsFarmlands?.guide?.id, 'a1_hunting_grounds');
 
-  const khariVsGalai = service.resolveZoneMatch({
-    rawLine: 'P2_1',
-    extractedInternalAreaId: 'P2_1',
-    extractedZoneName: 'Ворота Галаи'
-  });
-  assert.equal(khariVsGalai?.guide?.id, 'interlude_khari_crossing');
 });
 
 test('known regression pairs stay separated and do not cross-map', () => {
   const service = loadGuideService();
   const cases = [
-    ['P2_6', 'Qimah'],
-    ['P2_7', 'Qimah Reservoir'],
-    ['P2_Town', 'Khari Bazaar'],
-    ['P1_Town', 'The Refuge'],
-    ['P1_4', 'Holten'],
-    ['P1_6', 'Holten Estate'],
-    ['P3_Town', 'The Glade'],
-    ['P3_1', 'Ashen Forest'],
-    ['P3_2', 'Kriar Village'],
-    ['P3_5', 'Kriar Peaks'],
-    ['P3_4', 'Howling Caves'],
     ['G1_11', 'Hunting Grounds'],
     ['G1_13_1', 'Ogham Farmlands'],
-    ['P2_1', 'The Khari Crossing']
   ] as const;
 
   for (const [areaId, expectedZoneEn] of cases) {
@@ -232,17 +210,12 @@ test('known regression pairs stay separated and do not cross-map', () => {
     service.findByZoneName('Охотничьи угодья')?.id,
     service.findByZoneName('Фермерские земли Огама')?.id
   );
-  assert.notEqual(
-    service.findByZoneName('Ворота Галаи')?.id,
-    service.findByZoneName('Кхарийский перевал')?.id
-  );
-  assert.equal(service.findByZoneName('The Galai Gates')?.id, 'interlude_galai_gates');
 });
 
 test('automatically detected similar zones still resolve correctly by exact area id', () => {
   const service = loadGuideService();
   const pairs = findPotentiallySimilarZones();
-  assert.ok(pairs.length >= 4, 'expected similar-zone pairs across the campaign');
+  assert.ok(pairs.length >= 1, 'expected similar-zone pairs across the active campaign');
 
   for (const pair of pairs) {
     for (const zone of [pair.left, pair.right]) {
@@ -254,28 +227,223 @@ test('automatically detected similar zones still resolve correctly by exact area
 });
 
 
-test('Interlude route keeps the recommended Kriar -> Ogham -> Khari order', () => {
-  const zonesById = new Map(getGuideZones().map((zone) => [zone.id, zone]));
-  const route = [
-    ['a4_heart_of_the_tribe', 'Опушка'],
-    ['interlude_the_glade', 'Пепельный лес'],
-    ['interlude_ashen_forest', 'Деревня Криар'],
-    ['i2_mount_cryer', 'Ледниковое озеро'],
-    ['interlude_glacial_tarn', 'Воющие пещеры'],
-    ['i2_glacial_tarn', 'Пики Криар'],
-    ['i2_kriar_peaks', 'Высеченное ущелье'],
-    ['interlude_etched_ravine', 'Убежище Куачик'],
-    ['interlude_cuachic_vault', 'Пристанище'],
-    ['interlude_refuge', 'Выжженные фермерские земли'],
-    ['i_final_holten_estate', 'Кхарийский базар'],
-    ['interlude_khari_bazaar', 'Кхарийский перевал'],
-    ['i2_kima_reservoir', 'Кингсмарш']
-  ] as const;
-
-  for (const [guideId, nextZoneRu] of route) {
-    assert.equal(zonesById.get(guideId)?.next_zone_ru, nextZoneRu, `${guideId} must point to ${nextZoneRu}`);
+test('all 23 retired cards, their names and area IDs are absent from active mapping', () => {
+  const service = loadGuideService();
+  const retired: ReadonlyArray<{ id: string; zone_ru: string; zone_en: string; area_ids?: readonly string[] }> = [
+  {
+    "id": "interlude_khari_bazaar",
+    "zone_ru": "Кхарийский базар",
+    "zone_en": "Khari Bazaar",
+    "area_ids": [
+      "C_P2_Town",
+      "P2_Town"
+    ]
+  },
+  {
+    "id": "interlude_khari_crossing",
+    "zone_ru": "Кхарийский перевал",
+    "zone_en": "The Khari Crossing",
+    "area_ids": [
+      "C_P2_1",
+      "P2_1"
+    ]
+  },
+  {
+    "id": "interlude_pools_of_khatal",
+    "zone_ru": "Воды Хаталя",
+    "zone_en": "Pools of Khatal",
+    "area_ids": [
+      "C_P2_2",
+      "P2_2"
+    ]
+  },
+  {
+    "id": "interlude_selvari_sanctuary",
+    "zone_ru": "Храм Селари",
+    "zone_en": "Sel Khari Sanctuary",
+    "area_ids": [
+      "C_P2_3",
+      "P2_3"
+    ]
+  },
+  {
+    "id": "interlude_galai_gates",
+    "zone_ru": "Ворота Галаи",
+    "zone_en": "The Galai Gates",
+    "area_ids": [
+      "C_P2_5",
+      "P2_5"
+    ]
+  },
+  {
+    "id": "i2_kima",
+    "zone_ru": "Кима",
+    "zone_en": "Qimah",
+    "area_ids": [
+      "C_P2_6",
+      "P2_6"
+    ]
+  },
+  {
+    "id": "i2_kima_reservoir",
+    "zone_ru": "Водохранилище Кима",
+    "zone_en": "Qimah Reservoir",
+    "area_ids": [
+      "C_P2_7",
+      "P2_7"
+    ]
+  },
+  {
+    "id": "interlude_the_glade",
+    "zone_ru": "Опушка",
+    "zone_en": "The Glade",
+    "area_ids": [
+      "C_P3_Town",
+      "P3_Town"
+    ]
+  },
+  {
+    "id": "interlude_ashen_forest",
+    "zone_ru": "Пепельный лес",
+    "zone_en": "Ashen Forest",
+    "area_ids": [
+      "C_P3_1",
+      "P3_1"
+    ]
+  },
+  {
+    "id": "i2_mount_cryer",
+    "zone_ru": "Деревня Криар",
+    "zone_en": "Kriar Village",
+    "area_ids": [
+      "C_P3_2",
+      "P3_2"
+    ]
+  },
+  {
+    "id": "interlude_glacial_tarn",
+    "zone_ru": "Ледниковое озеро",
+    "zone_en": "Glacial Tarn",
+    "area_ids": [
+      "C_P3_3",
+      "P3_3"
+    ]
+  },
+  {
+    "id": "i2_glacial_tarn",
+    "zone_ru": "Воющие пещеры",
+    "zone_en": "Howling Caves",
+    "area_ids": [
+      "C_P3_4",
+      "P3_4"
+    ]
+  },
+  {
+    "id": "i2_kriar_peaks",
+    "zone_ru": "Пики Криар",
+    "zone_en": "Kriar Peaks",
+    "area_ids": [
+      "C_P3_5",
+      "P3_5"
+    ]
+  },
+  {
+    "id": "interlude_etched_ravine",
+    "zone_ru": "Высеченное ущелье",
+    "zone_en": "Etched Ravine",
+    "area_ids": [
+      "C_P3_6",
+      "P3_6"
+    ]
+  },
+  {
+    "id": "interlude_cuachic_vault",
+    "zone_ru": "Убежище Куачик",
+    "zone_en": "The Cuachic Vault",
+    "area_ids": [
+      "C_P3_7",
+      "P3_7"
+    ]
+  },
+  {
+    "id": "interlude_refuge",
+    "zone_ru": "Пристанище",
+    "zone_en": "The Refuge",
+    "area_ids": [
+      "C_P1_Town",
+      "P1_Town"
+    ]
+  },
+  {
+    "id": "interlude_scorched_farmlands",
+    "zone_ru": "Выжженные фермерские земли",
+    "zone_en": "Scorched Farmlands",
+    "area_ids": [
+      "C_P1_1",
+      "P1_1"
+    ]
+  },
+  {
+    "id": "interlude_stones_of_serle",
+    "zone_ru": "Камни Серли",
+    "zone_en": "Stones of Serle",
+    "area_ids": [
+      "C_P1_2",
+      "P1_2"
+    ]
+  },
+  {
+    "id": "i_final_blackwood",
+    "zone_ru": "Чернолесье",
+    "zone_en": "The Blackwood",
+    "area_ids": [
+      "C_P1_3",
+      "P1_3"
+    ]
+  },
+  {
+    "id": "i_final_holten",
+    "zone_ru": "Холтен",
+    "zone_en": "Holten",
+    "area_ids": [
+      "C_P1_4",
+      "P1_4"
+    ]
+  },
+  {
+    "id": "i_final_wolvenholt",
+    "zone_ru": "Вольфенхолд",
+    "zone_en": "Wolvenhold",
+    "area_ids": [
+      "C_P1_5",
+      "P1_5"
+    ]
+  },
+  {
+    "id": "i_final_holten_estate",
+    "zone_ru": "Поместье Холтен",
+    "zone_en": "Holten Estate",
+    "area_ids": [
+      "C_P1_6",
+      "P1_6"
+    ]
+  },
+  {
+    "id": "post_interludes_kingsmarch",
+    "zone_ru": "Кингсмарш — финал интерлюдий",
+    "zone_en": "Kingsmarch — Interlude Finale"
+  }
+] as const;
+  for (const zone of retired) {
+    assert.equal(service.findById(zone.id), null, zone.id);
+    assert.equal(service.findByZoneName(zone.zone_ru), null, zone.zone_ru);
+    assert.equal(service.findByZoneName(zone.zone_en), null, zone.zone_en);
+    for (const areaId of zone.area_ids ?? []) {
+      assert.equal(service.resolveZoneMatch({extractedInternalAreaId: areaId, extractedZoneName: zone.zone_en})?.guide ?? null, null, areaId);
+    }
   }
 });
+
 
 test('explicit no-guide English names stay unmapped to guide cards', () => {
   const service = loadGuideService();

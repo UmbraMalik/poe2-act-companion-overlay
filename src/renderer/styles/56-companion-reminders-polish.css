@@ -12,7 +12,6 @@
 .companion-page .cr-dashboard[data-act="4"] { --cr-act:#9fc9e3; }
 .companion-page .cr-dashboard[data-act="5"] { --cr-act:#c9b4e3; }
 .companion-page .cr-dashboard[data-act="6"] { --cr-act:#ead4a2; }
-.companion-page .cr-dashboard[data-act="interlude"] { --cr-act:#b9b2c7; }
 .companion-page .cr-dashboard > * { flex:0 0 auto; min-width:0; }
 .companion-page .cr-dashboard .cr-section { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:12px !important; padding:14px !important; min-height:0 !important; min-width:0; overflow:visible !important; }
 .companion-page .cr-dashboard :is(h3,h4,p) { margin:0; }

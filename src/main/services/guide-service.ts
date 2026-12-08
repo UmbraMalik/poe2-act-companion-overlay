@@ -288,7 +288,7 @@ export class GuideService {
   }
 
   setCampaignProfile(profile: CampaignProfile): void {
-    if (profile === this.campaignProfile) return;
+    if (profile !== RELEASE_CAMPAIGN_PROFILE || profile === this.campaignProfile) return;
     this.campaignProfile = profile;
     this.rebuildCampaignIndexes();
   }

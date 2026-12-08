@@ -41,7 +41,6 @@ Those used to exist as duplicate sources and made it too easy to edit a CSS file
 49. `49-overlay-preview-width-border.css` — live width preset feedback and restored masked edge orbit without animating the Electron shell.
 50. `50-act-route-atlas.css` — responsive Act 1 route map with fixed marker anchors, route states, bonus badges and the details panel.
 
-51. `51-interlude-atlas.css` — three-branch Interlude parchment selector, miniature bonus markers, finale, and responsive per-chapter maps.
 52. `52-overlay-visual-polish.css` — overlay-only hierarchy, contextual icons, timer typography and campaign act accents.
 53. `53-companion-now-polish.css` — current run hub hierarchy, route segments, XP and shared event feedback.
 54. `54-companion-route-list-polish.css` — route list and atlas polish.

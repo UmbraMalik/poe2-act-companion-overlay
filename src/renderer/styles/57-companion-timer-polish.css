@@ -22,7 +22,6 @@
 .companion-page .ct-dashboard [data-act="4"], .companion-page .ct-dashboard[data-act="4"] { --ct-accent: #9fc9e3; }
 .companion-page .ct-dashboard [data-act="5"], .companion-page .ct-dashboard[data-act="5"] { --ct-accent: #c9b4e3; }
 .companion-page .ct-dashboard [data-act="6"], .companion-page .ct-dashboard[data-act="6"] { --ct-accent: #ead4a2; }
-.companion-page .ct-dashboard [data-act="legacy-interlude"], .companion-page .ct-dashboard[data-act="legacy-interlude"] { --ct-accent: #b9b2c7; }
 .companion-page .ct-dashboard > * { flex: 0 0 auto; min-width: 0; }
 .companion-page .ct-dashboard .ct-section { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; min-height: 0 !important; padding: 15px !important; overflow: visible !important; }
 .companion-page .ct-dashboard :is(h3,p) { margin: 0; }

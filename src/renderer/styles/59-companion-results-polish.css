@@ -12,7 +12,6 @@
 .recap-dashboard[data-act='4'] { --recap-accent: #9fc9e3; }
 .recap-dashboard[data-act='5'] { --recap-accent: #c9b4e3; }
 .recap-dashboard[data-act='6'] { --recap-accent: #ead4a2; }
-.recap-dashboard[data-act='legacy-interlude'] { --recap-accent: #c9b4e3; }
 .companion-page .recap-dashboard :is(.summary-results-dashboard, .summary-result-panel, .summary-result-main, .summary-result-facts, .summary-breakdown-grid, .summary-history-panel, .run-history-detail-card, .run-history-detail-grid, .run-history-detail-table) { min-width: 0; }
 .companion-page .recap-dashboard .summary-result-panel {
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) !important;

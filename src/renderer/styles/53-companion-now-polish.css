@@ -11,7 +11,6 @@
 .companion-page .now-polish[data-act-accent="4"] { --now-accent: #9fc9e3; }
 .companion-page .now-polish[data-act-accent="5"] { --now-accent: #c9b4e3; }
 .companion-page .now-polish[data-act-accent="6"] { --now-accent: #ead4a2; }
-.companion-page .now-polish[data-act-accent="legacy-interlude"] { --now-accent: #b9b2c7; }
 .companion-page .now-polish[data-now-fx="subtle"] { --now-tint: 10%; --event-peak: .65; }
 .companion-page .now-polish[data-now-fx="rich"] { --now-tint: 20%; }
 .companion-page .now-polish[data-act-accent] .zone-command-center {

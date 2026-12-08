@@ -111,7 +111,7 @@ test('unknown interlude zones stay no-guide while preserving act timers', () => 
   assert.equal(getCurrentActElapsedMsForAct((app as any).config.runTimer, 5, 3_000), 2_000);
 });
 
-test('similar-zone regression pairs stay separated by exact area id', () => {
+test('retired similar-zone regression pairs are all unmapped', () => {
   const service = loadGuideService();
   const cases = [
     ['P2_6', 'Qimah'],
@@ -134,12 +134,12 @@ test('similar-zone regression pairs stay separated by exact area id', () => {
         rawLine: areaId,
         extractedInternalAreaId: areaId,
         extractedZoneName: expectedZoneEn
-      })?.guide?.zone_en,
-      expectedZoneEn
+      })?.guide ?? null,
+      null
     );
   }
 
-  assert.equal(service.findByZoneName('The Galai Gates')?.id, 'interlude_galai_gates');
+  assert.equal(service.findByZoneName('The Galai Gates'), null);
 });
 
 test('overlay/main/settings regressions stay fixed statically', () => {

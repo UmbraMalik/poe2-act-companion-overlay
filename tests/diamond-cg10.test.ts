@@ -58,6 +58,11 @@ test('CG-10 compact guide and details remain aligned across all four acts', () =
 
 test('CG-10 English next-zone and bonus labels agree with canonical guide names', () => {
   for (const zone of zones) {
+    if (zone.id === 'a4_heart_of_the_tribe') {
+      assert.equal(zone.next_zone_ru, 'Акт 5 — маршрут уточняется');
+      assert.equal(getGuideView(zone, 'en')!.nextZoneName, 'Act 5 — route pending verification');
+      continue;
+    }
     const target = byName.get(zone.next_zone_ru);
     assert.ok(target && target.id !== zone.id, zone.id);
     assert.equal(getGuideView(zone, 'en')!.nextZoneName, getGuideZoneName(target, 'en'), zone.id);
@@ -144,7 +149,7 @@ test('CG-10 route recommendations match handoffs and optional quest prerequisite
   const end = byId.get('a4_journeys_end')!;
   assert.match(end.important.join(' '), /только после сбора четырёх частей/);
   assert.match(getGuideView(end, 'en')!.important.join(' '), /only after collecting all four map fragments/);
-  // The current campaign's actual return to the hub and Interlude handoff stay intact.
+  // The current campaign's actual return to the hub and pending Act 5 handoff stay intact.
   assert.equal(byId.get('a4_singing_caverns')!.next_zone_ru, 'Кингсмарш');
-  assert.equal(byId.get('a4_heart_of_the_tribe')!.next_zone_ru, 'Опушка');
+  assert.equal(byId.get('a4_heart_of_the_tribe')!.next_zone_ru, 'Акт 5 — маршрут уточняется');
 });

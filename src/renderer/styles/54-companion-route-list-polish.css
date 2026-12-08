@@ -12,7 +12,6 @@
 .companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="4"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="4"] { --route-act-accent: #9fc9e3; }
 .companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="5"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="5"] { --route-act-accent: #c9b4e3; }
 .companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="6"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="6"] { --route-act-accent: #ead4a2; }
-.companion-page :is(.route-list-polished,.route-map-polished) [data-route-act="legacy-interlude"], .companion-page :is(.route-list-polished,.route-map-polished)[data-route-act="legacy-interlude"] { --route-act-accent: #b9b2c7; }
 .companion-page .route-polish-layout:is(.route-list-polished,.route-map-polished) .companion-route-toolbar {
   display: grid !important;
   grid-template-columns: minmax(0,1fr) !important;

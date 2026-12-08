@@ -4,7 +4,7 @@ import {
   getXpStatus
 } from '../companion-helpers';
 import {
-  isLegacyInterludeAct, isProvisionalCampaignBonus
+  isProvisionalCampaignBonus
 } from '../../shared/campaign-profile';
 import {
   isEndgameT15Act
@@ -20,7 +20,6 @@ import {
 import type {
   AppLanguage,
   CampaignProfile,
-  CampaignBonusDefinition,
   GuideEntry,
   LevelReminder,
   OverlaySnapshot,
@@ -30,8 +29,8 @@ import type {
 
 type OverlayPageSnapshot = OverlaySnapshot;
 
-export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5'): string {
-  if (act === null) {
+export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'release-1.0'): string {
+  if (act === null || act === 'interlude') {
     return translate(language, 'overlay.currentZoneFallback');
   }
 
@@ -39,9 +38,7 @@ export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profi
     return translate(language, 'route.endgameToT15');
   }
 
-  return isLegacyInterludeAct(act, profile)
-    ? translate(language, 'route.interludes')
-    : translate(language, 'route.act', { act });
+  return translate(language, 'route.act', { act });
 }
 
 export function formatHotkeyLabel(value: string | null | undefined, fallback: string): string {
@@ -205,94 +202,18 @@ function getGuideCampaignBonusIds(guide: GuideEntry | null): Set<string> {
   return new Set(ids.map((id) => String(id ?? '').trim()).filter(Boolean));
 }
 
-function isKhariCrossingGuide(guide: GuideEntry | null, rawZoneName: string | null | undefined): boolean {
-  const guideId = normalizeZoneBonusName(guide?.id);
-  const zoneRu = normalizeZoneBonusName(guide?.zone_ru);
-  const zoneEn = normalizeZoneBonusName(guide?.zone_en);
-  const raw = normalizeZoneBonusName(rawZoneName);
-
-  return (
-    guideId === 'interlude_khari_crossing' ||
-    zoneRu === 'кхарийский перевал' ||
-    zoneEn === 'the khari crossing' ||
-    raw === 'кхарийский перевал' ||
-    raw === 'the khari crossing'
-  );
-}
-
-function isGalaiGatesGuide(guide: GuideEntry | null, rawZoneName: string | null | undefined): boolean {
-  const guideId = normalizeZoneBonusName(guide?.id);
-  const zoneRu = normalizeZoneBonusName(guide?.zone_ru);
-  const zoneEn = normalizeZoneBonusName(guide?.zone_en);
-  const raw = normalizeZoneBonusName(rawZoneName);
-
-  return (
-    guideId === 'interlude_galai_gates' ||
-    zoneRu === 'ворота галаи' ||
-    zoneRu === 'врата голай' ||
-    zoneEn === 'the galai gates' ||
-    zoneEn === 'galai gates' ||
-    raw === 'ворота галаи' ||
-    raw === 'врата голай' ||
-    raw === 'the galai gates' ||
-    raw === 'galai gates'
-  );
-}
-
-function isKhariCrossingCampaignBonus(bonus: CampaignBonusDefinition): boolean {
-  const id = normalizeZoneBonusName(bonus.id);
-  const zoneId = normalizeZoneBonusName(bonus.zoneId);
-  const zoneRu = normalizeZoneBonusName(bonus.zone_ru);
-  const title = normalizeZoneBonusName(bonus.title);
-  const source = normalizeZoneBonusName(bonus.source);
-  const details = normalizeZoneBonusName((bonus.details ?? []).join(' '));
-
-  if (zoneId === 'interlude_khari_crossing' || zoneRu === 'кхарийский перевал') {
-    return true;
-  }
-
-  const isLifeBonus = title.includes('+5') && title.includes('здоров');
-  const isWeaponBonus = title.includes('+2') && title.includes('пассив') && title.includes('оруж');
-  const mentionsKhariSource =
-    source.includes('кхарийский перевал') ||
-    details.includes('расплавленн') ||
-    details.includes('актхи') ||
-    details.includes('анундр') ||
-    details.includes('рису');
-
-  return (
-    id.includes('khari_crossing') ||
-    (id.includes('galai_gates') && (isLifeBonus || isWeaponBonus) && mentionsKhariSource) ||
-    ((isLifeBonus || isWeaponBonus) && mentionsKhariSource)
-  );
-}
-
 export function getCurrentZoneCampaignBonuses(snapshot: OverlayPageSnapshot) {
   const guide = snapshot.currentGuideEntry;
   const rawZoneName = snapshot.currentZone.rawZoneName;
   const guideId = guide?.id ?? null;
   const explicitBonusIds = getGuideCampaignBonusIds(guide);
   const progress = snapshot.config.campaignBonusProgress ?? {};
-  const isKhariCrossing = isKhariCrossingGuide(guide, rawZoneName);
-  const isGalaiGates = isGalaiGatesGuide(guide, rawZoneName);
   const zoneNames = guideId
     ? new Set<string>()
     : new Set([normalizeZoneBonusName(guide?.zone_ru), normalizeZoneBonusName(rawZoneName)].filter(Boolean));
 
   const matchedBonuses = snapshot.campaignBonuses.filter((bonus) => {
     if (isProvisionalCampaignBonus(bonus, snapshot.config.campaignProfile)) return false;
-    const isKhariBonus = isKhariCrossingCampaignBonus(bonus);
-
-    // The Galai Gates / Ворота Галаи do not own the Khari Crossing campaign bonuses.
-    if (isGalaiGates && isKhariBonus) {
-      return false;
-    }
-
-    // Khari Crossing owns both +5% life and +2 weapon set passive points.
-    if (isKhariCrossing && isKhariBonus) {
-      return true;
-    }
-
     if (guideId) {
       return bonus.zoneId === guideId || explicitBonusIds.has(bonus.id);
     }

@@ -89,7 +89,7 @@ import type {
   RunTimerState
 } from '../../shared/types';
 import { getLeagueReward } from '../../shared/league-rewards';
-import { getCampaignActCount, isLegacyInterludeAct } from '../../shared/campaign-profile';
+import { getCampaignActCount } from '../../shared/campaign-profile';
 import { LeagueRewardCard } from '../LeagueRewardCard';
 import { formatActTitle, formatHotkeyLabel, getOverlayUpcomingReminders, getImportantOverlayLines, getCurrentZoneCampaignBonuses, getOverlaySpeedrunLines, getChecklistItemTone } from './overlay-content';
 
@@ -301,7 +301,7 @@ const LiveTimerMeta = memo(function LiveTimerMeta({
   const actPartNode = hasActTime ? (
     <>
       {' · '}
-      {currentActLabel ?? translate(language, 'route.interludes')}
+      {currentActLabel ?? translate(language, 'overlay.currentZoneFallback')}
       {' '}
       <LiveActTimeText
         runTimer={runTimer}
@@ -864,9 +864,7 @@ export function OverlayPage() {
     const currentActTimerLabel =
       currentActTimerAct !== null
         ? formatActTitle(currentActTimerAct, language, config.campaignProfile)
-        : guide?.act === 'interlude' || currentZone.actHint === 'interlude'
-          ? translate(language, 'route.interludes')
-          : null;
+        : null;
     const importantLines = getImportantOverlayLines(snapshot, language);
     const zoneBonusItems = getCurrentZoneCampaignBonuses(snapshot);
     const upcomingOverlayReminders = getOverlayUpcomingReminders(snapshot, language);
@@ -962,9 +960,7 @@ export function OverlayPage() {
   const overlayFxClass = config.overlayEffectsEnabled ? `fx-${config.visualFxIntensity}` : 'fx-off';
   const overlayThemeClass = getAppThemeClassName(config.theme);
   const visualAct = currentZone.actHint ?? guide?.act ?? null;
-  const overlayActAccent = isLegacyInterludeAct(visualAct, config.campaignProfile)
-    ? 'legacy-interlude'
-    : typeof visualAct === 'number' && visualAct >= 1 && visualAct <= getCampaignActCount(config.campaignProfile)
+  const overlayActAccent = typeof visualAct === 'number' && visualAct >= 1 && visualAct <= getCampaignActCount(config.campaignProfile)
       ? String(visualAct)
       : undefined;
   const overlayDebugClass = import.meta.env.DEV && config.overlayDebugLayoutEnabled ? ' debug-layout' : '';

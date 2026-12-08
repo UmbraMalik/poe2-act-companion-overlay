@@ -17,9 +17,6 @@ import {
   translate
 } from '../../i18n/translations';
 import {
-  isLegacyInterludeAct
-} from '../../shared/campaign-profile';
-import {
   isEndgameT15Act
 } from '../../shared/timers';
 import {
@@ -125,15 +122,11 @@ function getRouteFallbackLabels(guide: GuideEntry, language: AppLanguage, names?
 }
 
 export function formatRouteCardTitle(guide: GuideEntry, language: AppLanguage, names?: GameNamesLanguage): string {
-  if (guide.id === 'interlude_level_52_power_spike') {
-    return translate(language, 'companion.setup52');
-  }
-
   return getGuideView(guide, language, names)?.zoneName ?? (language === 'en' ? guide.zone_en : guide.zone_ru);
 }
 
-export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5') {
-  if (act === null) {
+export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profile: CampaignProfile = 'release-1.0') {
+  if (act === null || act === 'interlude') {
     return translate(language, 'companion.routeTitleFallback');
   }
 
@@ -141,9 +134,7 @@ export function formatActTitle(act: ZoneAct | null, language: AppLanguage, profi
     return translate(language, 'route.endgameToT15');
   }
 
-  return isLegacyInterludeAct(act, profile)
-    ? translate(language, 'companion.interludes')
-    : translate(language, 'route.act', { act });
+  return translate(language, 'route.act', { act });
 }
 
 export function getRouteOverviewFromActs(routeActs: RouteActOverview, act: ZoneAct | null) {
