@@ -68,7 +68,8 @@
       {
         "provider": "github",
         "owner": "UmbraMalik",
-        "repo": "poe2-act-companion-overlay"
+        "repo": "poe2-act-companion-overlay",
+        "vPrefixedTagName": false
       }
     ],
     "nsis": {

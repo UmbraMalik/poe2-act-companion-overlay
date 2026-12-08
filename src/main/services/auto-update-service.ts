@@ -8,7 +8,9 @@ import { checkForUpdates as checkGitHubReleaseUpdates } from './update-service';
 const GITHUB_UPDATE_FEED = {
   provider: 'github' as const,
   owner: 'UmbraMalik',
-  repo: 'poe2-act-companion-overlay'
+  repo: 'poe2-act-companion-overlay',
+  // The release workflow requires bare package-version tags (e.g. 0.9.0).
+  vPrefixedTagName: false
 };
 
 const GENERIC_AUTO_UPDATE_ERROR =
@@ -198,7 +200,11 @@ export class AutoUpdateService {
   }
 
   getState(): AutoUpdateState {
-    return { ...this.state, downloadProgress: this.state.downloadProgress ? { ...this.state.downloadProgress } : undefined };
+    return {
+      ...this.state,
+      downloadProgress: this.state.downloadProgress ? { ...this.state.downloadProgress } : undefined,
+      manualUpdateInfo: this.state.manualUpdateInfo ? { ...this.state.manualUpdateInfo } : undefined
+    };
   }
 
   onStateChanged(callback: (state: AutoUpdateState) => void): () => void {
@@ -309,6 +315,7 @@ export class AutoUpdateService {
           releaseName: fallbackResult.update.releaseName,
           releaseNotes: fallbackResult.update.body,
           releaseDate: fallbackResult.update.publishedAt,
+          manualUpdateInfo: fallbackResult.update,
           downloadProgress: undefined,
           errorMessage: fallbackMessage === LATEST_YML_AUTO_UPDATE_ERROR
             ? `${LATEST_YML_AUTO_UPDATE_ERROR} ${INSTALLER_FALLBACK_ERROR}`

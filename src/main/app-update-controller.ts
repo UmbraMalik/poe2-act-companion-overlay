@@ -3,10 +3,7 @@ import { app, BrowserWindow } from 'electron';
 
 import { checkForUpdates } from './services/update-service';
 import { createAppIcon } from './app-icons';
-import {
-  UPDATE_CHECK_DELAY_MS,
-  isDev
-} from './app-environment';
+import { UPDATE_CHECK_DELAY_MS } from './app-environment';
 import {
   attachWindowNavigationGuards,
   getSecureWebPreferences
@@ -59,17 +56,15 @@ export async function runRunStartupUpdateCheck(this: any) {
         this.isAutoUpdateCheckInFlight = true;
         try {
             const autoState = await this.autoUpdateService.checkForUpdates();
+            if (this.isQuitting) return;
             if (autoState.status === 'available') {
                 this.openUpdateWindow();
                 return;
             }
-            // Dev fallback: electron-updater usually cannot work without packaged update config.
-            // Keep the existing GitHub Releases checker useful for local testing.
-            if (autoState.status === 'error' && isDev) {
-                const result = await this.checkForUpdates(false);
-                if (result.status === 'available' && result.update) {
-                    this.openUpdateWindow(result.update);
-                }
+            // The updater already checked GitHub when the native check failed.
+            // Offer that verified manual release in packaged and dev runs alike.
+            if (autoState.status === 'error' && autoState.manualUpdateInfo) {
+                this.openUpdateWindow(autoState.manualUpdateInfo);
             }
         }
         finally {

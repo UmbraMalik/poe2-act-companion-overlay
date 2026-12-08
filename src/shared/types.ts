@@ -631,6 +631,8 @@ export interface AutoUpdateState {
   releaseNotes?: string;
   releaseDate?: string;
   downloadProgress?: AutoUpdateProgress;
+  /** Verified GitHub release for manual installation when native updates fail. */
+  manualUpdateInfo?: UpdateInfo;
   errorMessage?: string;
 }
 

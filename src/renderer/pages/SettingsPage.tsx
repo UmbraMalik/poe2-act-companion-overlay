@@ -7,6 +7,7 @@ import {
   Suspense,
   type ReactNode
 } from 'react';
+import { subscribeWithInitialState } from '../initial-state-subscription';
 import { DiscordPresencePanel } from '../settings/DiscordPresencePanel';
 import { PerformanceMonitorPanel } from '../settings/PerformanceMonitorPanel';
 import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
@@ -189,16 +190,15 @@ export function SettingsPage() {
       }
     });
 
-    void window.poe2Overlay.getAutoUpdateState().then((state) => {
-      if (isActive) {
+    const unsubscribeAutoUpdate = subscribeWithInitialState<AutoUpdateState>(
+      () => window.poe2Overlay.getAutoUpdateState(),
+      listener => window.poe2Overlay.onAutoUpdateChanged(listener),
+      setAutoUpdateState,
+      state => {
         setAutoUpdateState(state);
+        if (state.status === 'error') setUpdateActionBusy(null);
       }
-    });
-
-    const unsubscribeAutoUpdate = window.poe2Overlay.onAutoUpdateChanged((state) => {
-      setAutoUpdateState(state);
-      if (state.status === 'error') setUpdateActionBusy(null);
-    });
+    );
 
     return () => {
       isActive = false;

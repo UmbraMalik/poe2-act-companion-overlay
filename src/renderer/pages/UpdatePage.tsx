@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AutoUpdateState, UpdateInfo } from '../../shared/types';
+import type { AutoUpdateState } from '../../shared/types';
+import { PROJECT_RELEASES_URL } from '../../shared/community-links';
+import { isAllowedExternalUrl } from '../../shared/external-url-policy';
+import { subscribeWithInitialState } from '../initial-state-subscription';
 import { translateSystemText } from '../../i18n/runtime';
 import { formatFileSize, formatTimestamp, getReleaseNoteItems } from '../utils';
 import { useUiPreferencesSnapshot } from '../hooks';
@@ -17,7 +20,6 @@ function getSpeedLabel(bytesPerSecond: number | undefined): string {
 export function UpdatePage() {
   const preferences = useUiPreferencesSnapshot();
   const { t, language } = useI18n(preferences?.config.appLanguage);
-  const [manualUpdateInfo, setManualUpdateInfo] = useState<UpdateInfo | null>(null);
   const [autoUpdateState, setAutoUpdateState] = useState<AutoUpdateState | null>(null);
   const [actionBusy, setActionBusy] = useState<'download' | 'install' | 'manual' | null>(null);
   const laterButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -35,16 +37,15 @@ export function UpdatePage() {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    void window.poe2Overlay.getStartupUpdateInfo().then((info) => {
-      setManualUpdateInfo(info);
-    });
-    void window.poe2Overlay.getAutoUpdateState().then((state) => {
-      setAutoUpdateState(state);
-    });
-    const unsubscribe = window.poe2Overlay.onAutoUpdateChanged((state) => {
-      setAutoUpdateState(state);
-      if (state.status === 'error') setActionBusy(null);
-    });
+    const unsubscribe = subscribeWithInitialState<AutoUpdateState>(
+      () => window.poe2Overlay.getAutoUpdateState(),
+      listener => window.poe2Overlay.onAutoUpdateChanged(listener),
+      setAutoUpdateState,
+      state => {
+        setAutoUpdateState(state);
+        if (state.status === 'error') setActionBusy(null);
+      }
+    );
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
@@ -52,6 +53,8 @@ export function UpdatePage() {
     };
   }, []);
 
+  const manualUpdateInfo = autoUpdateState?.manualUpdateInfo;
+  const releasePageUrl = manualUpdateInfo?.releaseUrl ?? PROJECT_RELEASES_URL;
   const currentVersion = autoUpdateState?.currentVersion ?? manualUpdateInfo?.currentVersion ?? '—';
   const latestVersion = autoUpdateState?.latestVersion ?? manualUpdateInfo?.latestVersion ?? '—';
   const releaseName = autoUpdateState?.releaseName ?? manualUpdateInfo?.releaseName ?? `POE2 Act Companion Overlay ${latestVersion}`;
@@ -60,7 +63,7 @@ export function UpdatePage() {
   const progress = autoUpdateState?.downloadProgress;
   const canAutoDownload = autoUpdateState?.status === 'available';
   const canInstall = autoUpdateState?.status === 'downloaded';
-  const showManualDownload = Boolean(manualUpdateInfo?.downloadUrl) && autoUpdateState?.status === 'error';
+  const showManualDownload = isAllowedExternalUrl(manualUpdateInfo?.downloadUrl) && autoUpdateState?.status === 'error';
 
   const releaseNoteItems = useMemo(
     () => getReleaseNoteItems(releaseNotesSource),
@@ -108,19 +111,16 @@ export function UpdatePage() {
 
     setActionBusy('manual');
     try {
-      await window.poe2Overlay.openUpdateDownload(manualUpdateInfo.downloadUrl);
-      window.close();
+      if (await window.poe2Overlay.openUpdateDownload(manualUpdateInfo.downloadUrl)) {
+        window.close();
+      }
     } finally {
       setActionBusy(null);
     }
   };
 
   const handleOpenRelease = async () => {
-    if (!manualUpdateInfo?.releaseUrl) {
-      return;
-    }
-
-    await window.poe2Overlay.openReleasePage(manualUpdateInfo.releaseUrl);
+    await window.poe2Overlay.openReleasePage(isAllowedExternalUrl(releasePageUrl) ? releasePageUrl : PROJECT_RELEASES_URL);
   };
 
   return (
@@ -229,7 +229,7 @@ export function UpdatePage() {
               >
                 {t('common.later')}
               </button>
-              {manualUpdateInfo?.releaseUrl && (
+              {(manualUpdateInfo?.releaseUrl || autoUpdateState?.status === 'error') && (
                 <button
                   className="button-secondary"
                   type="button"
