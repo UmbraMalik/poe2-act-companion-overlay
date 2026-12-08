@@ -6,7 +6,7 @@ import { getEndgameT15Act, isGuideInCampaign } from '../shared/campaign-profile'
 import type { ZoneMatchExtractor } from './services/zone-match-extractor';
 import {
   inferActHintFromInternalAreaId as inferActHintFromInternalAreaIdFromScene,
-  inferActHintFromTownScene,
+  resolveTownActContext,
   isActLabelScene,
   isLoginLikeScene,
   isTownSceneWithGuide,
@@ -81,11 +81,14 @@ export function runRestoreLastZoneFromConfig(this: any) {
 export function runRebindCurrentZoneAfterGuideReload(this: any) {
         this.guideService.setCampaignProfile(this.config.campaignProfile);
         const currentGuideId = this.currentZone.guide?.id ?? this.runtime.lastMatchedGuideId;
-        const reboundGuide = resolveContextualGuide(
+        const candidate = resolveContextualGuide(
             this,
             this.guideService.findById(currentGuideId) ??
                 this.guideService.findByZoneName(this.currentZone.rawZoneName)
         );
+        // Do not rebind an unresolved release area to a name from a different act.
+        const reboundGuide = typeof this.currentZone.actHint === 'number' && candidate?.act !== this.currentZone.actHint
+            ? null : candidate;
         this.currentZone = {
             rawZoneName: this.currentZone.rawZoneName,
             guide: reboundGuide,
@@ -309,16 +312,18 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
         this.broadcastState();
     }
 
-export function runSetTownScene(this: any, rawZoneName: any, source: any, explicitActHint: number | null = null) {
+export function runSetTownScene(this: any, rawZoneName: any, source: any, explicitActHint: number | null = null, matchedGuide?: GuideEntry | null) {
         const now = Date.now();
         const previousActHint = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
         const sceneChanged = this.currentZone.rawZoneName !== rawZoneName ||
             this.currentZone.sceneKind !== 'town';
-        const matchedTownGuide = resolveContextualGuide(
+        const candidate = resolveContextualGuide(
             this,
-            rawZoneName ? this.guideService.findByZoneName(rawZoneName) : null
+            matchedGuide ?? (rawZoneName ? this.guideService.findByZoneName(rawZoneName) : null)
         );
-        const townActHint = matchedTownGuide?.act ?? inferActHintFromTownScene(rawZoneName, this.config.campaignProfile) ?? explicitActHint;
+        const { guide: matchedTownGuide, actHint: townActHint } = resolveTownActContext(
+            rawZoneName, candidate, explicitActHint, this.config.campaignProfile
+        );
         const shouldClearGuide = townActHint === getEndgameT15Act(this.config.campaignProfile) ||
             this.normalizeSceneSource(rawZoneName) === 'clearfell encampment' ||
             (townActHint !== null && this.currentZone.guide?.act !== townActHint);

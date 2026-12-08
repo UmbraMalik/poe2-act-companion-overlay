@@ -3,7 +3,7 @@ import { parseLevelUp } from './services/log-parser';
 import { DEFAULT_CONFIG, DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { getCampaignActCount, getEndgameT15Act, isCampaignStage } from '../shared/campaign-profile';
 import { getRunTimerDisplayElapsed, getZoneTimerDisplayElapsed } from '../shared/timers';
-import { inferActHintFromTownScene } from './scene-classifier';
+import { resolveTownActContext } from './scene-classifier';
 import { getConfirmedActSplits, isComparableBestRun, isComparableFinishedRun } from '../shared/run-completion';
 import type { RunTimerState, SavedRunHistoryEntry } from '../shared/types';
 import {
@@ -155,8 +155,10 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
         }
         if (source === 'bootstrap') {
             if (this.isTownSceneWithGuide(rawSceneSource, matchedGuide)) {
-                const matchedTownGuide = rawSceneSource ? this.guideService.findByZoneName(rawSceneSource) : null;
-                const townActHint = matchedTownGuide?.act ?? inferActHintFromTownScene(rawSceneSource, this.config.campaignProfile) ?? this.getZoneMatchActHint(zoneMatch);
+                const candidate = matchedGuide ?? (rawSceneSource ? this.guideService.findByZoneName(rawSceneSource) : null);
+                const { guide: matchedTownGuide, actHint: townActHint } = resolveTownActContext(
+                    rawSceneSource, candidate, this.getZoneMatchActHint(zoneMatch), this.config.campaignProfile
+                );
                 const shouldClearGuide = townActHint === getEndgameT15Act(this.config.campaignProfile) ||
                     this.normalizeSceneSource(rawSceneSource) === 'clearfell encampment' ||
                     (townActHint !== null && this.currentZone.guide?.act !== townActHint);
@@ -213,7 +215,7 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
             return;
         }
         if (this.isTownSceneWithGuide(rawSceneSource, matchedGuide)) {
-            this.setTownScene(rawSceneSource ?? 'Город', 'log', this.getZoneMatchActHint(zoneMatch));
+            this.setTownScene(rawSceneSource ?? 'Город', 'log', this.getZoneMatchActHint(zoneMatch), matchedGuide);
             this.logZoneEventDecision(zoneMatch, 'updated');
             return;
         }

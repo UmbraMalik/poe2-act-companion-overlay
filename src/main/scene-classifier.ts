@@ -133,6 +133,18 @@ export function inferActHintFromTownScene(
   return hint === -1 ? getEndgameT15Act(profile) : hint ?? null;
 }
 
+/** An area-id act hint takes precedence over a reused town name. */
+export function resolveTownActContext(
+  rawSceneSource: unknown,
+  candidate: GuideEntry | null,
+  explicitActHint: number | null,
+  profile: CampaignProfile
+): { guide: GuideEntry | null; actHint: number | null } {
+  const guide = candidate && (explicitActHint === null || candidate.act === explicitActHint) ? candidate : null;
+  const actHint = explicitActHint ?? (typeof guide?.act === 'number' ? guide.act : null) ?? inferActHintFromTownScene(rawSceneSource, profile);
+  return { guide, actHint };
+}
+
 export function isTownSceneWithGuide(rawSceneSource: unknown, guide: GuideEntry | null | undefined): boolean {
   const normalized = normalizeSceneText(rawSceneSource);
 

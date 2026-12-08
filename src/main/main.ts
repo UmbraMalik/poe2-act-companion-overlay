@@ -960,7 +960,7 @@ export class PoeOverlayApp {
     completeEndgameT15Run(line: any) {
         return runCompleteEndgameT15RunMethod.apply(this, arguments as any);
     }
-    setTownScene(rawZoneName: any, source: any, _explicitActHint: number | null = null) {
+    setTownScene(rawZoneName: any, source: any, _explicitActHint: number | null = null, _matchedGuide?: GuideEntry | null) {
         return runSetTownSceneMethod.apply(this, arguments as any);
     }
     recordVisitedZone(guide: any, enteredAt: any) {

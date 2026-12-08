@@ -182,3 +182,56 @@ test('older release save with an out-of-act guide name cannot restore that stale
   assert.equal(app.config.lastZoneName, null);
   assert.equal(app.config.runTimer.elapsedMs, 1000);
 });
+
+// Synthetic prefixes exercise the parser before real 1.0 area IDs are available.
+// A reused town name must never take precedence over a contradictory act hint.
+for (const source of ['append', 'bootstrap'] as const) {
+  for (const language of ['ru', 'en'] as const) {
+    test(`unmapped release town with reused name keeps the area act (${source}/${language})`, () => {
+      const app = createTestAppInstance();
+      const town = language === 'ru' ? 'Кингсмарш' : 'Kingsmarch';
+      withMockedNow(1000, () => {
+        applyAppLogLine(app, `[SCENE] Set Source [${town}]`, source);
+        app.startRunTimerNow();
+      });
+      assert.equal(app.getSnapshot().currentZone.actHint, 4);
+      for (const act of [5, 6]) {
+        withMockedNow(act * 1000, () => {
+          applyAppLogLine(app, `Generating level 55 area "G${act}_fixture_reused_town" with seed 1`, source);
+          applyAppLogLine(app, `[SCENE] Set Source [${town}]`, source);
+        });
+        const snapshot = app.getSnapshot();
+        assert.equal(snapshot.currentZone.sceneKind, 'town');
+        assert.equal(snapshot.currentZone.rawZoneName, town);
+        assert.equal(snapshot.currentZone.actHint, act);
+        assert.equal(snapshot.currentZone.guide, null);
+        assert.equal(snapshot.currentGuideEntry, null);
+        app.rebindCurrentZoneAfterGuideReload();
+        assert.equal(app.getSnapshot().currentZone.actHint, act);
+        assert.equal(app.getSnapshot().currentZone.guide, null);
+      }
+      const splits = app.getSnapshot().config.runTimer.actSplits;
+      assert.deepEqual(splits.map((split: { act: number }) => split.act), source === 'append' ? [4, 5] : []);
+      assert.equal(app.getSnapshot().config.runTimer.status, 'running');
+    });
+  }
+}
+
+for (const source of ['append', 'bootstrap'] as const) {
+  test(`known reused town name resolves to the matched area ID (${source})`, () => {
+    const app = createTestAppInstance() as any;
+    const service = app.guideService;
+    const base = service.findById('a4_kingsmarch');
+    const fixtures = [5, 6].map(act => ({ ...base, id: `fixture-town-${act}`, act, aliases: [], aliases_en: [], zone_aliases: [], area_ids: [`G${act}_fixture_town`], areaIds: [] }));
+    service.entries = [...service.entries, ...fixtures];
+    service.rebuildCampaignIndexes();
+    for (const act of [4, 5, 6]) {
+      const entry = act === 4 ? base : fixtures[act - 5];
+      applyAppLogLine(app, `Generating level 55 area "${entry.area_ids[0]}" with seed 1`, source);
+      applyAppLogLine(app, '[SCENE] Set Source [Kingsmarch]', source);
+      assert.equal(app.currentZone.sceneKind, 'town');
+      assert.equal(app.currentZone.guide?.id, entry.id);
+      assert.equal(app.currentZone.actHint, act);
+    }
+  });
+}
