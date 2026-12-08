@@ -294,3 +294,9 @@
   .companion-page .now-polish:is([data-now-fx="subtle"],[data-now-fx="normal"],[data-now-fx="rich"]) .zone-detail-drawer[open] > .zone-detail-drawer-body { animation: poe2-now-details-reveal 180ms ease-out both; }
 }
 .companion-page .now-polish[data-now-fx="off"] .zone-detail-drawer .settings-select-chevron > .ui-icon { transition: none !important; }
+
+/* The Now tab owns a single native scroller. Inner cards clip decoration,
+ * but must allow wheel/trackpad scrolling to chain to the tab body. */
+.companion-page .now-polish .companion-block {
+  overscroll-behavior: auto;
+}
