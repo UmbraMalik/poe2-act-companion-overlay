@@ -1,3 +1,4 @@
+import { DEFAULT_DISCORD_PRESENCE } from './discord-presence';
 import type {
   AppConfig,
   RunTimerSettings,
@@ -6,7 +7,7 @@ import type {
   HotkeySettings
 } from './types';
 
-export const CURRENT_CONFIG_SCHEMA_VERSION = 2;
+export const CURRENT_CONFIG_SCHEMA_VERSION = 6;
 
 export const DEFAULT_OVERLAY_BOUNDS = {
   width: 500,
@@ -53,8 +54,6 @@ export const DEFAULT_TOWN_TIMER: TownTimerState = {
 };
 
 export const DEFAULT_HOTKEYS: HotkeySettings = {
-  markChecklistDone: 'F6',
-  undoChecklistMark: 'F7',
   toggleTimerPause: 'F8',
   openCompanion: 'F9',
   toggleOverlayMode: 'F10'
@@ -73,7 +72,9 @@ export const DEFAULT_RUN_TIMER_SETTINGS: RunTimerSettings = {
 
 export const DEFAULT_CONFIG: AppConfig = {
   configSchemaVersion: CURRENT_CONFIG_SCHEMA_VERSION,
+  campaignProfile: 'release-1.0',
   appLanguage: 'ru',
+  gameNamesLanguage: 'auto',
   logFilePath: null,
   logFileSelectionMode: null,
   lastZoneName: null,
@@ -85,11 +86,13 @@ export const DEFAULT_CONFIG: AppConfig = {
   overlayOpacity: 0.96,
   overlayMovementLocked: false,
   realtimePriorityEnabled: false,
+  discordPresence: { ...DEFAULT_DISCORD_PRESENCE },
   overlayScale: 90,
   overlayTextSize: 0,
   overlayDensity: 'normal',
   visualFxIntensity: 'normal',
   overlayEffectsEnabled: true,
+  overlayActColorsEnabled: true,
   theme: 'classic',
   themePreferencePrompted: false,
   setupWizardCompleted: false,
@@ -98,7 +101,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     nearby: true,
     zoneInfo: true,
     zoneBonuses: true,
-    league: false,
+    league: true,
     next: true,
     skip: true,
     speedrun: true,
@@ -122,7 +125,6 @@ export const DEFAULT_CONFIG: AppConfig = {
     overlayTimerOnlyMode: false
   },
   devPanelEnabled: false,
-  manualHotkeysEnabled: false,
   hotkeys: {
     ...DEFAULT_HOTKEYS
   },
@@ -132,6 +134,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   visitedZones: [],
   zoneTimeHistory: [],
   bestRun: null,
+  bestRunsByProfile: {},
   lastRunSummary: null,
   runHistory: [],
   levelRemindersState: {

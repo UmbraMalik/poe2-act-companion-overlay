@@ -2,7 +2,7 @@ const LANGUAGE_STORAGE_KEY = 'poe2-act-companion-overlay-site-language';
 const SUPPORTED_LANGUAGES = ['ru', 'en'];
 const THEME_STORAGE_KEY = 'poe2-act-companion-overlay-site-theme';
 const SUPPORTED_THEMES = ['classic', 'dark-fantasy'];
-const SITE_ASSET_VERSION = '0.6.0-1';
+const SITE_ASSET_VERSION = '0.9.0-3';
 
 function withAssetVersion(path) {
   if (!path || /^(?:data:|blob:|https?:)/i.test(path) || /[?&]v=/.test(path)) return path;
@@ -11,6 +11,84 @@ function withAssetVersion(path) {
 }
 
 const TEXT_TRANSLATIONS_EN = {
+  "Ваш компаньон в Path of Exile 2": "Your Path of Exile 2 companion",
+  "Ваш прогресс в Discord": "Your progress in Discord",
+  "Акт, локация, уровень, бонусы и время забега в статусе активности. Выберите, какие данные показывать, или отключите интеграцию.": "Show your act, area, level, bonuses and run time in your Discord activity. Choose which details to share or disable the integration.",
+  "Поделитесь результатом": "Share your result",
+  "Создавайте карточки забегов, выбирайте статистику и оформление, сохраняйте PNG для Discord, Telegram или Reddit.": "Create run cards, choose statistics and themes, and export a PNG for Discord, Telegram or Reddit.",
+  "Вся рутина кампании собирается в один боевой HUD: что важно в зоне, что забрать, что скипнуть, куда идти дальше, когда добрать уровень, сколько времени ушло на акт и как быстро вы дошли до T15.": "Keep your entire campaign in one HUD: what matters in an area, what to pick up or skip, where to go next, when to catch up on levels, how long each act took and how quickly you reached T15.",
+  "Выбирайте видимые разделы, меняйте порядок групп, сохраняйте собственные макеты и переключайтесь между ними.": "Choose visible sections, reorder groups, save your own layouts and switch between them.",
+  "Смотрите прямо на сайте или откройте ролик на YouTube.": "Watch it here or open the video on YouTube.",
+  "Исходники POE2 Act Companion Overlay открыты на GitHub: вы можете посмотреть код, проверить, как работает приложение, и предложить свои правки.": "POE2 Act Companion Overlay is open source on GitHub: you can inspect the code, see how the app works and suggest changes.",
+  "Посмотрите, как выглядят основной оверлей, подробная панель, режим «Только таймер» и компактный режим.": "Explore the main overlay, Companion panel, Timer Only and compact modes.",
+  ". После установки выберите лог-файл игры в настройках. Дальше приложение само проверит новые версии и предложит вам обновиться через GitHub Releases.": "download. After installation, choose the game log file in settings. The app will then check for new versions and offer you updates through GitHub Releases.",
+  "Если вы откроете приложение, а затем включите VPN, проверка GitHub Releases может завершиться ошибкой. Если вы увидите статус «Не удалось проверить обновления», приложение предложит вам открыть релиз и скачать установщик вручную. Проверьте подключение к GitHub, нажмите «Проверить обновления» ещё раз или скачайте свежий установщик через кнопку «Последний релиз».": "If you open the app and then enable a VPN, the GitHub Releases check may fail. If you see “Could not check for updates”, the app will offer you a manual download. Check your connection to GitHub, click “Check for updates” again or download the installer using the “Latest release” button.",
+  "Скачайте установщик": "Download the installer",
+  "Нажмите «Скачать через GitHub» — сайт подставит установщик": "Click “Download from GitHub” — the site will select the installer",
+  "Запустите установщик": "Run the installer",
+  "Откройте скачанный файл и пройдите обычную установку в Windows.": "Open the downloaded file and follow the Windows installation steps.",
+  "Скачивайте установщик только из официального репозитория GitHub.": "Download the installer only from the official GitHub repository.",
+  "Выберите лог-файл": "Choose the log file",
+  "При первом запуске пройдите мастер настройки: язык, тема, игровой лог и горячие клавиши. При необходимости вы сможете изменить путь к логу в настройках.": "Complete the first-launch setup wizard: language, theme, game log and hotkeys. You can change the log path later in settings.",
+  "Играйте": "Play",
+  "и показывает вам подсказки поверх экрана. Он не читает память игры, не перехватывает сеть и не выполняет действия за вас.": "and shows you tips over the screen. It does not read game memory, intercept network traffic or perform actions on your behalf.",
+  "Не нажимает кнопки за вас": "Does not press buttons for you",
+  "— показывает ваш прогресс забега в Discord.": "— shows your run progress in Discord.",
+  "— создавайте карточки своих забегов для Discord, Telegram и Reddit.": "— create cards for your runs to share on Discord, Telegram and Reddit.",
+  "— отмечают ваши бонусы, завершение актов и личные рекорды.": "— highlight your rewards, act completions and personal records.",
+  "— меньше лишних перерисовок, плавнее интерфейс и аккуратнее поведение панели.": "— fewer unnecessary re-renders, a smoother interface and improved panel behavior.",
+  "Анимации достижений": "Achievement animations",
+  "Оптимизация": "Optimization",
+  "Я публикую все релизы через GitHub Releases. Скачивайте актуальную версию с пометкой": "I publish all releases through GitHub Releases. Download the current version marked",
+  "и избегайте перезаливов со сторонних сайтов.": "and avoid reuploads from third-party sites.",
+  "Для каждого релиза я могу указать SHA256-хэш установщика, чтобы вы смогли проверить, что файл не был подменён.": "For each release, I can provide the installer’s SHA256 hash so you can verify that the file has not been replaced.",
+  "Я — UmbraMalik, автор независимого проекта POE2 Act Companion Overlay.": "I’m UmbraMalik, the creator of the independent POE2 Act Companion Overlay project.",
+  "Я разрабатываю проект самостоятельно. Иногда использую AI-инструменты и вашу обратную связь, чтобы быстрее находить ошибки, править зоны, структурировать данные и улучшать оверлей.": "I develop the project independently. Sometimes I use AI tools and your feedback to find issues faster, fix zones, structure data and improve the overlay.",
+  "Если вы поддерживаете проект и хотите попасть сюда — укажите ник в комментарии к переводу или донату. Добавляю вручную после проверки. Формат в рамке: ник — сумма.": "If you support the project and want to appear here, include your nickname in the transfer or donation comment. I add entries manually after checking. Board format: nickname — amount.",
+  "Я не планирую закрывать доступ к приложению за донатом. Ваша поддержка — это просто «спасибо» за время, нервы, правки под русский клиент и вечную борьбу с Electron.": "I do not plan to put the app behind a donation paywall. Your support is simply a thank-you for the time, effort, Russian client fixes and ongoing work with Electron.",
+  "Отсканируйте QR-код в приложении банка — реквизиты подтянутся автоматически. Любая сумма добровольная.": "Scan the QR code in your banking app to fill in the payment details automatically. Any amount is voluntary.",
+  "Если вы хотите попасть в рамку поддержавших проект — укажите свой ник в комментарии к переводу или в сообщении к донату.": "If you want to appear on the supporters board, include your nickname in the transfer comment or donation message.",
+  "Я разрабатываю проект самостоятельно, иногда с помощью AI-инструментов и вашей обратной связи.": "I develop the project independently, sometimes with help from AI tools and your feedback.",
+  "Что нового в 0.9.0": "What’s new in 0.9.0",
+  "Главное в 0.9.0": "Highlights of 0.9.0",
+  "Discord Rich Presence, карточки забегов, анимации достижений и оптимизация. Плюс обновлённая кампания 1.0: без Интерлюдий, с новыми бонусами и подготовкой актов 5–6.": "Discord Rich Presence, shareable run cards, achievement animations and optimization. Plus an updated 1.0 campaign: no Interludes, refreshed permanent rewards, and preparation for Acts 5–6.",
+  "что особенно полезно в 0.9.0": "what is especially useful in 0.9.0",
+  "Новые возможности поверх кампании": "New features around the campaign",
+  "В версии 0.9.0 основной упор сделан не только на подготовку кампании 1.0, но и на новые удобные интеграции вокруг самого забега.": "Version 0.9.0 focuses not only on the 1.0 campaign update, but also on convenient new integrations around the run itself.",
+  "v0.9.0 · подготовка к PoE 2 1.0 · RU/EN": "v0.9.0 · PoE 2 1.0 preparation · RU/EN",
+  "Карты, маршрут, постоянные бонусы и статистика — в одном оверлее. В 0.9.0: Discord Rich Presence, карточки забегов, анимации достижений и оптимизация. Работает по логам игры, без инжекта.": "Maps, routes, permanent rewards and run statistics in one overlay. New in 0.9.0: Discord Rich Presence, shareable run cards, animated achievements and performance improvements. Reads game logs without injection.",
+  "Подготовка к кампании 1.0": "Preparing for the 1.0 campaign",
+  "Гайды и карты актов 1–4 доступны. Для актов 5–6 подготовлена структура; полноценные маршруты появятся после проверки игровых данных.": "Acts 1–4 guides and maps are available. The framework for Acts 5–6 is ready; full routes will follow once game data is verified.",
+  "Поиск по доступным гайдам: зоны, задания, боссы и постоянные награды на русском и английском языках.": "Search available guides for areas, quests, bosses and permanent rewards in Russian and English.",
+  "Интерактивные карты": "Interactive maps",
+  "Схемы маршрутов актов 1–4 с текущей зоной, следующими переходами и индикаторами постоянных бонусов.": "Acts 1–4 progression diagrams with the current area, upcoming transitions and permanent reward indicators.",
+  "Отдельный сегмент “До Т15” сохраняется после кампании. Условие завершения требует проверки на реальных логах версии 1.0.": "The separate To T15 segment is retained after the campaign. Its completion condition still needs verification against actual 1.0 logs.",
+  "Подробные итоги, история, время актов и зон, сравнение с личным рекордом и состояние постоянных наград.": "Detailed recaps, run history, act and area timings, personal-best comparisons and permanent reward status.",
+  "Новая кампания. Больше возможностей.": "A new campaign. More possibilities.",
+  "Крупное обновление компаньона: от подготовки к PoE 2 1.0 до новых способов анализировать забеги и делиться результатами.": "A major companion update, from preparing for PoE 2 1.0 to new ways to analyze and share your runs.",
+  "Новая структура кампании": "Updated campaign structure",
+  "70 карточек актов 1–4, обновлённые подсказки и постоянные бонусы. Старые Интерлюдии удалены; акты 5–6 пока без полных маршрутов.": "70 location cards across Acts 1–4, updated guidance and permanent rewards. Legacy Interludes have been removed; full Acts 5–6 routes are pending.",
+  "Достижения": "Achievements",
+  "Анимации важных событий": "Animated milestones",
+  "Анимированные эмблемы и эффекты получения бонусов, завершения актов и личных рекордов. Интенсивность эффектов настраивается.": "Animated seals and effects for rewards, act completion and personal records. Effect intensity is configurable.",
+  "Удобнее играть и настраивать": "Easier to play and customize",
+  "Обновлённая подробная панель, обе темы, плавные анимации Motion, выпадающие списки Floating UI и пресеты оверлея.": "Refined Companion panel, both themes, smooth Motion animations, Floating UI dropdowns and overlay presets.",
+  "Больше о каждом забеге": "More insight into every run",
+  "История, сравнение с лучшим сопоставимым результатом, прогноз времени, статистика актов и подробные итоги.": "Run history, comparable personal-best pacing, estimated finish time, act statistics and detailed recaps.",
+  "Оптимизация и диагностика": "Optimization and diagnostics",
+  "Меньше лишних обновлений интерфейса и фоновой работы. Встроенный монитор CPU, RAM, IPC и обработки логов.": "Reduced unnecessary interface updates and background activity. Built-in monitoring for CPU, RAM, IPC and log processing.",
+  "Язык игры отдельно": "Independent game-name language",
+  "Язык интерфейса и названий локаций и боссов можно выбирать независимо. Поиск по маршруту и настройкам поддерживает RU/EN.": "Choose the interface language separately from area and boss names. Route and settings search support RU/EN.",
+  "Надёжность и обновления": "Reliability and updates",
+  "Улучшены парсер логов, сохранения, миграция, восстановление забегов и ручное скачивание при сбое автообновления.": "Improved log parsing, saves, migration, run recovery and manual download fallback when automatic updates fail.",
+  "Перед обновлением": "Before updating",
+  "0.9.0 — подготовительный релиз. Полные карты и гайды актов 5–6, автоматическое распознавание новых наград и актуальные награды лиги будут уточняться по подтверждённым данным. Шесть предварительных постоянных бонусов доступны только для ручной отметки.": "0.9.0 is a preparation release. Complete Acts 5–6 maps and guides, automatic tracking of new rewards and current league rewards will be refined using verified data. Six provisional permanent rewards are manual-only.",
+  "При миграции устаревшие и несовместимые забеги раннего доступа удаляются из активной истории. Настройки сохраняются, исходная конфигурация резервируется.": "Migration removes obsolete and incompatible Early Access runs from active history. Settings are retained and the original configuration is backed up.",
+  "Полный список изменений на GitHub": "Full release notes on GitHub",
+  "Архивная видео-демонстрация: основной оверлей, таймер, компактный режим и подробная панель. Ролик записан до 0.9.0 и показывает предыдущий интерфейс.": "Earlier video demonstration of the main overlay, timer, compact mode and Companion panel. Recorded before 0.9.0, it shows the previous interface.",
+  "Канал в Telegram": "Telegram channel",
+  "Не захватывает экран игры": "Does not capture the game screen",
+  "Discord Rich Presence передаёт выбранную статистику забега настольному клиенту Discord; интеграцию можно отключить. Share Your Run создаёт локальное изображение карточки, а не скриншот игры, и не публикует его автоматически.": "Discord Rich Presence sends selected run statistics to the desktop Discord client and can be disabled. Share Your Run creates a local card image, not a game screenshot, and does not publish it automatically.",
   'POE2 Act Companion Overlay — оверлей для актов POE2': 'POE2 Act Companion Overlay — campaign overlay for POE2',
   'Overlay · RU/EN beta': 'Overlay · RU/EN beta',
   'Что умеет': 'Features',
@@ -60,10 +138,8 @@ const TEXT_TRANSLATIONS_EN = {
   'Короткая видео-демонстрация текущей версии POE2 Act Companion Overlay: как выглядит основной overlay, таймер, компактный режим и подробная панель прямо в работе.': 'A short video demo of the current POE2 Act Companion Overlay beta: the main overlay, timer, compact mode, and detailed panel in action.',
   'Демонстрация': 'Demo',
   'Видеообзор текущей beta-версии': 'Current beta video overview',
-  'Смотри прямо на сайте или открой ролик на YouTube.': 'Watch it here or open the video on YouTube.',
   'Смотреть на YouTube': 'Watch on YouTube',
   'Открытый исходный код': 'Open source',
-  'Исходники POE2 Act Companion Overlay открыты на GitHub: можно посмотреть код, проверить как работает приложение, предложить правки или просто убедиться, что оверлей читает только лог-файлы игры и не лезет в клиент.': 'POE2 Act Companion Overlay is open source on GitHub: you can inspect the code, see how the app works, suggest changes, or verify that the overlay only reads game log files and does not touch the client.',
   'Открыть GitHub': 'Open GitHub',
   'Про безопасность': 'Safety details',
   'как выглядит': 'screenshots',
@@ -76,7 +152,6 @@ const TEXT_TRANSLATIONS_EN = {
   'beta build': 'beta build',
   'Скачать POE2 Act Companion Overlay': 'Download POE2 Act Companion Overlay',
   'Все сборки публикуются на GitHub Releases. Основная кнопка ниже сама подставляет актуальный installer из последнего релиза и ведёт прямо на скачивание': 'All builds are published on GitHub Releases. The main button below automatically picks the latest installer from the newest release and links directly to the',
-  '. После установки выбери лог-файл игры в настройках. Дальше приложение само проверит новые версии и предложит обновиться через GitHub Releases.': 'download. After installation, choose the game log file in settings. The app will then check for new versions and offer updates through GitHub Releases.',
   'Последний релиз': 'Latest release',
   'Пост в Telegram': 'Telegram post',
   'обновления': 'updates',
@@ -88,19 +163,11 @@ const TEXT_TRANSLATIONS_EN = {
   'Обновление скачивается внутри приложения. Прогресс отображается в окне обновления и настройках.': 'The update is downloaded inside the app. Progress is shown in the update window and settings.',
   'Ничего не ставится молча: установка начинается только после кнопки “Установить и перезапустить”.': 'Nothing is installed silently: installation starts only after you click “Install and restart”.',
   'Важно про VPN': 'Important VPN note',
-  'Если открыть приложение, а потом включить VPN, проверка GitHub Releases может отвалиться. В этом случае в блоке обновлений может появиться статус “Не удалось проверить обновления”, а вместо автообновления приложение предложит открыть релиз и скачать установщик вручную. Это не проблема версии: обновлятор просто не смог стабильно достучаться до GitHub через текущий VPN-маршрут. Отключи VPN и нажми “Проверить обновления” ещё раз либо скачай свежий установщик вручную через кнопку “Последний релиз”.': 'If you open the app and then enable a VPN, the GitHub Releases check may fail. In that case, the updates block may show “Could not check for updates”, and instead of auto-updating the app will offer to open the release and download the installer manually. This is not a version issue: the updater simply could not reach GitHub reliably through the current VPN route. Disable the VPN and click “Check for updates” again, or download the fresh installer manually through the “Latest release” button.',
   'установка': 'installation',
   'Запуск за пару минут': 'Get started in a couple of minutes',
-  'Скачай установщик': 'Download the installer',
-  'Нажми “Скачать через GitHub” — сайт сам подставит installer': 'Click “Download from GitHub” — the site will automatically pick the installer',
   'из последнего GitHub Release.': 'from the latest GitHub Release.',
   'Рекомендуемый файл:': 'Recommended file:',
-  'Запусти установщик': 'Run the installer',
-  'Открой скачанный файл и пройди обычную установку в Windows.': 'Open the downloaded file and follow the regular Windows installation flow.',
-  'Windows SmartScreen может показать предупреждение, потому что приложение пока не подписано платным цифровым сертификатом. Запускай файл только если понимаешь, что скачал его с официального GitHub Releases.': 'Windows SmartScreen may show a warning because the app is not yet signed with a paid code-signing certificate. Run the file only if you understand that you downloaded it from the official GitHub Releases page.',
-  'Выбери лог-файл': 'Choose the log file',
   'После первого запуска открой настройки и укажи путь к игровому логу.': 'After the first launch, open settings and select the game log path.',
-  'Играй': 'Play',
   'Оверлей начнёт обновляться по логам и сразу покажет нужный контекст по текущей зоне.': 'The overlay will start updating from the logs and immediately show the relevant context for your current zone.',
   'Зоны RU/EN клиента, уровень, маршрут, подсказки, бонусы, таймер и время актов — всё в одном месте.': 'RU/EN client zones, level, route, tips, bonuses, timer, and act splits — all in one place.',
   'безопасность': 'safety',
@@ -109,11 +176,9 @@ const TEXT_TRANSLATIONS_EN = {
   'что приложение не делает': 'what the app does not do',
   'Без чтения памяти, инжекта и слежки за экраном': 'No memory reading, no injection, no screen watching',
   'Overlay определяет текущую зону по строкам из': 'The overlay detects the current zone from lines in',
-  'и показывает подсказки поверх экрана. Он не читает память игры, не перехватывает сеть и не выполняет действия за игрока.': 'and shows tips over the screen. It does not read game memory, intercept network traffic, or perform actions for the player.',
   'Не читает память игры': 'Does not read game memory',
   'Не делает инжект в клиент': 'Does not inject into the client',
   'Не перехватывает сетевой трафик': 'Does not intercept network traffic',
-  'Не нажимает кнопки за игрока': 'Does not press buttons for the player',
   'Не скринит экран': 'Does not screenshot the screen',
   'Не использует OCR': 'Does not use OCR',
   'Читает только Client.txt / LatestClient.txt': 'Reads only Client.txt / LatestClient.txt',
@@ -124,13 +189,8 @@ const TEXT_TRANSLATIONS_EN = {
   'Это не означает автоматически, что внутри вирус, но я не прошу отключать антивирус или запускать то, чему вы не доверяете. Если есть сомнения — лучше проверить файл самостоятельно, дождаться следующих версий или не использовать приложение.': 'That does not automatically mean there is a virus inside, but I do not ask anyone to disable antivirus software or run something they do not trust. If you have doubts, check the file yourself, wait for later versions, or do not use the app.',
   'откуда скачивать': 'where to download from',
   'Только GitHub Releases': 'GitHub Releases only',
-  'Все релизы публикуются через GitHub Releases. Лучше скачивать только верхний релиз с пометкой': 'All releases are published through GitHub Releases. It is better to download only the top release marked',
-  'и не использовать перезаливы со сторонних сайтов.': 'and avoid reuploads from third-party sites.',
-  'Для каждого релиза можно указывать SHA256-хэш installer-файла, чтобы пользователь мог проверить, что файл не был подменён.': 'Each release may include a SHA256 hash of the installer so users can verify that the file was not replaced.',
   'кто делает проект': 'who makes the project',
   'Один человек + фидбек сообщества': 'One person + community feedback',
-  'POE2 Act Companion Overlay — независимый community-проект от UmbraMalik.': 'POE2 Act Companion Overlay is an independent community project by UmbraMalik.',
-  'Проект делает один человек. В некоторых случаях я использую AI-инструменты и фидбек игроков, чтобы быстрее находить ошибки, править зоны, структурировать данные и улучшать overlay.': 'The project is made by one person. In some cases, I use AI tools and player feedback to find issues faster, fix zones, structure data, and improve the overlay.',
   'Это не официальный инструмент Grinding Gear Games и не коммерческий продукт.': 'This is not an official Grinding Gear Games tool and not a commercial product.',
   'Отдельное спасибо ♥': 'Special thanks ♥',
   'Твитч стример': 'Twitch streamer',
@@ -142,7 +202,6 @@ const TEXT_TRANSLATIONS_EN = {
   'Написать в Telegram': 'Message on Telegram',
   'поддержали проект': 'project supporters',
   'Рамка поддержавших донатом': 'Donation supporters board',
-  'Если отправляешь поддержку и хочешь попасть сюда — укажи ник в комментарии к переводу или донату. Добавляю вручную после проверки. Формат в рамке: ник — сумма.': 'If you support the project and want to appear here, include your nickname in the transfer or donation comment. I add entries manually after checking. Board format: nickname — amount.',
   'Ваш ник': 'Your nickname',
   'сумма': 'amount',
   'Новости, релизы и обновления проекта': 'News, releases, and project updates',
@@ -152,21 +211,17 @@ const TEXT_TRANSLATIONS_EN = {
   'Баги, фидбек и предложения': 'Bugs, feedback, and suggestions',
   'поддержка': 'support',
   'Если оверлей помог — можно поддержать': 'Support the project if the overlay helped',
-  'Доступ к beta не планируется закрывать за донатом. Поддержка — это просто “спасибо” за время, нервы, правки под русский клиент и вечную борьбу с Electron.': 'Beta access is not planned to be locked behind donations. Support is just a “thank you” for the time, nerves, Russian client fixes, and the eternal fight with Electron.',
   'добровольная поддержка': 'voluntary support',
   'Поддержать проект удобным способом': 'Support the project in a convenient way',
   'Можно перевести по QR через Альфа-Банк или отправить донат через DonationAlerts. Это не покупка доступа и не подписка — просто способ сказать “спасибо” и помочь развитию проекта.': 'You can support via Alfa-Bank QR transfer or DonationAlerts. This is not an access purchase or a subscription — just a way to say “thank you” and help the project grow.',
   'Альфа-Банк': 'Alfa-Bank',
   'Перевод по QR': 'QR transfer',
-  'Отсканируй QR-код в приложении банка — реквизиты подтянутся автоматически. Любая сумма добровольная.': 'Scan the QR code in your banking app — payment details will be filled in automatically. Any amount is voluntary.',
   'Комментарий:': 'Comment:',
   'Поддержать через донат': 'Support with a donation',
   'Подойдёт, если удобнее поддержать через DonationAlerts. Откроется отдельная страница доната.': 'Use this if DonationAlerts is more convenient. It opens a separate donation page.',
   'Открыть DonationAlerts ↗': 'Open DonationAlerts ↗',
-  'Если хочешь попасть в рамку поддержавших проект — укажи свой ник в комментарии к переводу или в сообщении к донату.': 'If you want to appear on the supporters board, include your nickname in the transfer comment or donation message.',
   'Добровольно': 'Voluntary',
   'QR-перевод': 'QR transfer',
-  'Проект делает один человек. В некоторых случаях — при поддержке AI-инструментов и фидбека игроков.': 'The project is made by one person. In some cases, with help from AI tools and player feedback.',
   'Неофициальный фанатский инструмент для Path of Exile 2. Проект не связан с Grinding Gear Games, не одобрен и не поддерживается ими.': 'Unofficial fan-made tool for Path of Exile 2. The project is not affiliated with, endorsed by, or supported by Grinding Gear Games.',
   'Path of Exile 2, Path of Exile и связанные названия принадлежат их правообладателям. Сайт и приложение не используют официальные ассеты игры.': 'Path of Exile 2, Path of Exile, and related names belong to their respective rights holders. The site and app do not use official game assets.',
   'POE2 Act Companion Overlay — оверлей для кампании и эндгейма POE2': 'POE2 Act Companion Overlay — campaign and endgame overlay for POE2',
@@ -175,7 +230,6 @@ const TEXT_TRANSLATIONS_EN = {
   'v0.5.0 · RU/EN клиент · кампания + Интерлюдии + До Т15 · работает по логам игры': 'v0.5.0 · RU/EN client · campaign + Interludes + To T15 · works from game logs',
   'POE2 Act Companion Overlay читает лог-файл игры, определяет текущую зону и показывает памятку “Что в локации”, следующий переход, скипы, бонусы, статус уровня, таймер забега, время актов, итоги и путь до T15 — без инжекта в клиент игры.': 'POE2 Act Companion Overlay reads the game log file, detects the current zone, and shows a zone checklist, next transition, skips, bonuses, level status, run timer, act splits, summary, and the path to T15 — without injecting into the game client.',
   'До Т15': 'To T15',
-  'Вся рутина кампании собирается в один боевой HUD: что важно в зоне, что забрать, что скипнуть, куда идти дальше, когда добрать уровень, сколько времени ушло на акт и как быстро ты дошёл до T15.': 'All campaign routine is gathered into one combat HUD: what matters in the zone, what to pick up, what to skip, where to go next, when to catch up on levels, how long each act took, and how fast you reached T15.',
   'Общее время, текущий акт, сплиты, итоги, история забегов, сравнение с лучшим результатом и отдельный сегмент “До Т15”.': 'Total time, current act, splits, summary, run history, comparison with your best result, and a separate “To T15” segment.',
   'Эндгейм до T15': 'Endgame to T15',
   'После кампании оверлей продолжает отдельный трек “До Т15”, а при входе в карту 79 уровня автоматически останавливает таймер и сохраняет результат.': 'After the campaign, the overlay continues a separate “To T15” track, and when you enter a level 79 map it automatically stops the timer and saves the result.',
@@ -220,7 +274,7 @@ const TEXT_TRANSLATIONS_EN = {
   'Подробная панель · Сейчас': 'Detailed panel · Now',
   'Вкладка “Сейчас”: карточка текущей зоны с подсказками, ближайшими уровнями, постоянными бонусами, следующим переходом и важными заметками.': 'The Now tab: current zone card with tips, nearby level reminders, permanent bonuses, the next transition, and important notes.',
   'Подробная панель · Маршрут': 'Detailed panel · Route',
-  'Вкладка “Маршрут”: полный путь по актам и интерлюдиям — порядок зон, опциональные точки, хабы и переходы между страницами.': 'The Route tab: the full path through acts and Interludes, including zone order, optional stops, hubs, and transitions between pages.',
+  'Вкладка “Маршрут”: порядок зон, необязательные точки, хабы и переходы.': 'The Route tab shows area order, optional stops, hubs and transitions.',
   'Подробная панель · Прогресс · Бонусы': 'Detailed panel · Progress · Bonuses',
   'Вкладка “Прогресс” → “Бонусы”: постоянные награды кампании, пассивки оружия, резисты, дух, здоровье, мана, выборные бонусы и ручные отметки.': 'The Progress → Bonuses tab: permanent campaign rewards, weapon passives, resistances, spirit, life, mana, selectable bonuses, and manual marks.',
   'Подробная панель · Прогресс · Напоминания': 'Detailed panel · Progress · Reminders',
@@ -238,25 +292,15 @@ const TEXT_TRANSLATIONS_EN = {
   'Подробная панель · Напоминания': 'Detailed panel · Reminders',
   'Ближайшие проверки торговцев, базы оружия/брони, фласки, камни и важные power-spike подсказки по уровню.': 'Upcoming vendor checks, weapon/armour bases, flasks, gems, and important level-based power-spike reminders.',
   'Финальное время, сравнение с личным рекордом, самые долгие зоны, история забегов и сохранённые результаты.': 'Final time, personal-best comparison, longest zones, run history, and saved results.',
-  // 0.6.0 website copy (RU/EN).
-  "v0.6.0 · RU/EN клиент · кампания + Интерлюдии + До Т15 · работает по логам игры": "v0.6.0 · RU/EN client · campaign + Interludes + To T15 · reads game logs",
-  "Что нового в 0.6.0": "What’s new in 0.6.0",
-  "POE2 Act Companion Overlay читает лог-файл игры, определяет текущую зону и показывает маршрут, постоянные бонусы, таймер и время актов. В 0.6.0 появились улучшенный интерфейс, поиск по кампании, гибкая настройка блоков и сравнение темпа забега — без инжекта в клиент игры.": "POE2 Act Companion Overlay reads the game log, detects your current zone, and displays the route, permanent bonuses, timer and act splits. Version 0.6.0 brings a refreshed interface, campaign search, configurable blocks and pace comparison — without injecting into the game client.",
-  "Выбирай видимые разделы, меняй порядок групп, сохраняй собственные макеты и переключайся между ними.": "Choose visible sections, reorder block groups, save custom layouts, and switch between them.",
+  // Shared website copy (RU/EN).
   "Маршрут, бонусы, напоминания и статистика забегов собраны в разделы с удобной боковой навигацией.": "Route, bonuses, reminders and run statistics are organized into sections with handy sidebar navigation.",
   "Ghost Pace": "Ghost Pace",
   "Сравнение темпа с лучшим сопоставимым забегом. Индикатор в оверлее появляется, когда есть подходящая история.": "Compare your pace with your best comparable run. The overlay indicator appears when matching run history is available.",
   "Поиск по кампании": "Campaign search",
-  "Поиск по зонам, заданиям, боссам и постоянным наградам всех актов и Интерлюдий с учётом RU/EN.": "Search zones, quests, bosses, and permanent rewards across all acts and Interludes in RU/EN.",
-  "Горячие клавиши чек-листа": "Checklist hotkeys",
-  "Ручная отметка и отмена отметки задач через F6/F7. Включаются и настраиваются отдельно.": "Mark and unmark checklist items with F6/F7. These hotkeys can be enabled and customized separately.",
   "Run Recap": "Run Recap",
   "Итоги забега дополняются проверкой заданий и наград, где подтверждённые пропуски отделены от непроверенных отметок.": "Run summaries now include quest and reward checks, separating confirmed misses from items whose completion is unverified.",
-  "v0.6.0 · обновление интерфейса и возможностей": "v0.6.0 · interface and feature update",
   "Новый интерфейс. Больше контроля над забегом.": "A new interface. More control over every run.",
-  "В 0.6.0 мы обновили подробную панель и оверлей для узких окон, улучшили русские и английские подсказки, а также добавили пять экспериментальных улучшений для маршрута, управления и статистики.": "In 0.6.0, we refreshed the companion panel and narrow-window overlay, improved RU/EN guidance, and introduced five experimental enhancements for routes, controls, and run statistics.",
   "Кнопки скачивания ведут на последний реально опубликованный установщик в GitHub Releases.": "Download buttons always lead to the latest actually published installer on GitHub Releases.",
-  "Интерфейс 0.6.0": "Interface 0.6.0",
   "Боковая навигация и удобная структура": "Sidebar navigation and a cleaner structure",
   "Подробная панель и настройки получили боковое меню. Вкладки, подсказки и элементы управления стали лучше сгруппированы.": "The companion panel and settings now have sidebar navigation. Tabs, tips, and controls are grouped more clearly.",
   "Узкие окна · RU/EN": "Narrow windows · RU/EN",
@@ -267,18 +311,18 @@ const TEXT_TRANSLATIONS_EN = {
   "Макеты": "Layouts",
   "Свой порядок блоков": "Your own block order",
   "Меняй порядок групп оверлея кнопками вверх/вниз и сохраняй до восьми собственных вариантов расположения.": "Reorder overlay groups with up/down buttons and save up to eight custom layouts.",
-  "Поиск + F6/F7": "Search + F6/F7",
   "Меньше кликов во время игры": "Fewer clicks during gameplay",
   "Поиск по кампании на RU/EN и настраиваемые ручные горячие клавиши для отметки задач чек-листа.": "RU/EN campaign search plus customizable manual hotkeys for marking checklist items.",
   "Итоги · Локализация": "Recap · Localization",
   "Понятнее отчёты и подсказки": "Clearer reports and guidance",
   "Run Recap различает подтверждённые пропуски и неподтверждённые задачи. Русские гайды очищены от лишних английских вставок.": "Run Recap distinguishes confirmed misses from unverified objectives. Russian guides have been cleaned up to avoid unnecessary English words.",
-  "Примеры интерфейса: основной оверлей, подробная панель, режим “Только таймер” и компактный режим. Некоторые скриншоты сделаны до обновления 0.6.0.": "Interface examples: the main overlay, companion panel, Timer Only, and Compact modes. Some screenshots were taken before the 0.6.0 update.",
-  "Короткая видео-демонстрация POE2 Act Companion Overlay: основной оверлей, таймер, компактный режим и подробная панель. Интерфейс в ролике может отличаться от версии 0.6.0.": "A short demo of POE2 Act Companion Overlay: main overlay, timer, compact mode, and companion panel. The interface in this video may differ from version 0.6.0.",
   "Видеообзор приложения": "App video overview",
 };
 
 const ATTRIBUTE_TRANSLATIONS_EN = {
+  "Спасибо за вашу поддержку проекта": "Thank you for supporting the project",
+  "POE2 Act Companion Overlay 0.9.0: подготовка к кампании 1.0, гайды и карты актов 1–4, постоянные бонусы, таймер, Discord Rich Presence и Share Your Run.": "POE2 Act Companion Overlay 0.9.0: preparation for the 1.0 campaign, Acts 1–4 guides and maps, permanent bonuses, run timer, Discord Rich Presence and Share Your Run.",
+  "POE2 Act Companion Overlay: подготовка к PoE 2 1.0, интерактивные карты, таймер, Discord Rich Presence и карточки результатов.": "POE2 Act Companion Overlay: PoE 2 1.0 preparation, interactive maps, run timer, Discord Rich Presence and shareable run cards.",
   'Безопасный оверлей для Path of Exile 2: адаптирован под русский и английский клиент, читает логи игры, показывает текущую зону, маршрут, таймер, время актов, подсказки и автообновления через GitHub Releases.': 'Safe Path of Exile 2 campaign overlay: supports Russian and English clients, reads game logs, shows the current zone, route, timer, act splits, tips, and auto-updates through GitHub Releases.',
   'Безопасный русский оверлей для кампании Path of Exile 2: подсказки по зонам, таймер, время актов и автообновления.': 'Safe campaign overlay for Path of Exile 2: zone tips, timer, act splits, and auto-updates.',
   'Навигация': 'Navigation',
@@ -310,7 +354,6 @@ const ATTRIBUTE_TRANSLATIONS_EN = {
   'Написать в Telegram, чтобы добавить свой канал или стрим': 'Message on Telegram to add your channel or stream',
   'Написать в Telegram': 'Message on Telegram',
   'Где уже показывали или упоминали проект': 'Where the project has already been shown or mentioned',
-  'Пользователи, поддержавшие проект переводом': 'Users who supported the project with a transfer',
   'Ссылки сообщества': 'Community links',
   'Способы поддержки проекта': 'Project support methods',
   'Открыть DonationAlerts для поддержки проекта': 'Open DonationAlerts to support the project',
@@ -352,7 +395,7 @@ const UI_MESSAGES = {
     downloadManualAria: 'Открыть GitHub Releases для ручного скачивания',
     releaseEmpty: 'Описание последнего релиза пока не заполнено.',
     releaseFallbackOne: 'Не удалось подтянуть данные последнего релиза.',
-    releaseFallbackTwo: 'Скачай актуальную сборку вручную через GitHub Releases.',
+    releaseFallbackTwo: 'Скачайте актуальную сборку вручную через GitHub Releases.',
     languageToggleLabel: 'Переключить язык сайта',
     languageToggleTitle: 'Переключить язык сайта',
     themeToggleLabel: 'Переключить тему сайта',
@@ -505,6 +548,7 @@ let currentLanguage = detectPreferredLanguage();
 let currentTheme = detectPreferredTheme();
 let latestReleaseCache = null;
 let publicStatsCache = null;
+let releaseFallbackActive = false;
 
 function getUiMessage(key, ...args) {
   const message = UI_MESSAGES[currentLanguage]?.[key] || UI_MESSAGES.ru[key];
@@ -583,6 +627,8 @@ function renderKnownReleaseState() {
 
   if (publicStatsCache) {
     renderPublicDownloadStats(publicStatsCache);
+  }
+  if (releaseFallbackActive) {
     renderReleaseFallback(publicStatsCache);
   }
 }
@@ -742,8 +788,8 @@ const SCREEN_GALLERIES = {
       altEn: 'Detailed panel: Route — campaign route',
       title: 'Подробная панель · Маршрут',
       titleEn: 'Detailed panel · Route',
-      text: 'Вкладка “Маршрут”: полный путь по актам и интерлюдиям — порядок зон, опциональные точки, хабы и переходы между страницами.',
-      textEn: 'The Route tab shows the full path through acts and Interludes, including zone order, optional stops, hubs, and transitions.'
+      text: 'Вкладка “Маршрут”: порядок зон, необязательные точки, хабы и переходы.',
+      textEn: 'The Route tab shows area order, optional stops, hubs and transitions.'
     },
     {
       groupKey: 'progress',
@@ -1099,6 +1145,7 @@ function normalizeReleaseLine(line) {
   return replaceLegacyBranding(line)
     .replace(/<[^>]*>/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
     .replace(/^#{1,6}\s+/g, '')
     .replace(/^[-*]\s+/g, '')
@@ -1117,7 +1164,7 @@ function extractReleaseNoteLines(markdown, maxLines = 4) {
   // selected language in the preview instead of mixing both descriptions.
   const headingLanguage = (line) => {
     const heading = line.trim();
-    if (/^#{1,6}\s*(?:Что изменено|Что изменилось|Изменения)\s*(?:[—–-]\s*RU)?\s*$/i.test(heading)) return 'ru';
+    if (/^#{1,6}\s*(?:Что нового|Что изменено|Что изменилось|Изменения)\s*(?:[—–-]\s*RU)?\s*$/i.test(heading)) return 'ru';
     if (/^#{1,6}\s*(?:What(?:'s| is) Changed|Changes)\s*(?:[—–-]\s*EN)?\s*$/i.test(heading)) return 'en';
     return null;
   };
@@ -1136,7 +1183,7 @@ function extractReleaseNoteLines(markdown, maxLines = 4) {
   const lines = candidates
     .map(normalizeReleaseLine)
     .filter(Boolean)
-    .filter((line) => !/^(?:Что изменено|Что изменилось|What's Changed|Changes)(?:\s*[—–-]\s*(?:RU|EN))?:?$/i.test(line));
+    .filter((line) => !/^(?:Что нового|Что изменено|Что изменилось|What's Changed|Changes)(?:\s*[—–-]\s*(?:RU|EN))?:?$/i.test(line));
 
   return lines.length ? lines.slice(0, maxLines) : [getUiMessage('releaseEmpty')];
 }
@@ -1195,6 +1242,7 @@ async function loadLatestReleaseDetails() {
 
 function renderLatestReleaseDetails(latestRelease) {
   latestReleaseCache = latestRelease;
+  releaseFallbackActive = false;
   const latestInstaller = (latestRelease.assets || []).find(isInstallerAsset);
   const versionLabel = normalizeVersionTag(latestRelease.tag_name || latestRelease.name);
 
@@ -1219,6 +1267,7 @@ function renderLatestReleaseDetails(latestRelease) {
 }
 
 function renderReleaseFallback(stats) {
+  releaseFallbackActive = true;
   const statsVersion = normalizeVersionTag(stats?.latestVersion);
 
   if (statsVersion !== '—') {

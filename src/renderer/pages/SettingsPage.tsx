@@ -1,19 +1,76 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { useAppSnapshot, useLiveRunTimer } from '../hooks';
-import { useDocumentTitle, useI18n } from '../useI18n';
-import { getCurrentActElapsedMs, getSceneDisplayName } from '../companion-helpers';
-import { formatDuration, formatFileSize, formatGuideLabel, getReleaseNoteItems, formatTimestamp, formatZoneOption } from '../utils';
-import { getLevelReminderView } from '../../i18n/data';
-import { formatZoneMatcherReason, translateSystemText } from '../../i18n/runtime';
-import { translate } from '../../i18n/translations';
-import { getAppThemeClassName } from '../theme';
-import { SettingsSelect } from '../settings/SettingsSelect';
-import { OverlayLayoutEditor } from '../settings/OverlayLayoutEditor';
-import { SettingsWindowResizeGrip } from '../settings/SettingsWindowResizeGrip';
-import { SettingsWindowShellEffects } from '../settings/SettingsWindowShellEffects';
-import { TimerTargetField } from '../settings/TimerTargetField';
-import { SettingsQuickNav } from '../settings/SettingsQuickNav';
-import { formatTargetRunTimeInput, parseTargetRunTimeInput } from '../run-target';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+  type ReactNode
+} from 'react';
+import { subscribeWithInitialState } from '../initial-state-subscription';
+import { DiscordPresencePanel } from '../settings/DiscordPresencePanel';
+import { PerformanceMonitorPanel } from '../settings/PerformanceMonitorPanel';
+import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
+import { isGuideInCampaign } from '../../shared/campaign-profile';
+import {
+  useAppSnapshot,
+  useLiveNow,
+  useLiveRunTimer
+} from '../hooks';
+import {
+  getLogFileStatus
+} from '../log-health';
+import {
+  useDocumentTitle,
+  useI18n
+} from '../useI18n';
+import {
+  getCurrentActElapsedMs,
+  getSceneDisplayName
+} from '../companion-helpers';
+import {
+  formatDuration,
+  formatFileSize,
+  formatGuideLabel,
+  getReleaseNoteItems,
+  formatTimestamp,
+  formatZoneOption
+} from '../utils';
+import {
+  getLevelReminderView
+} from '../../i18n/data';
+import {
+  formatZoneMatcherReason,
+  translateSystemText
+} from '../../i18n/runtime';
+import {
+  getAppThemeClassName
+} from '../theme';
+import {
+  SettingsSelect
+} from '../settings/SettingsSelect';
+import {
+  OverlayLayoutEditor
+} from '../settings/OverlayLayoutEditor';
+import {
+  OverlayLivePreview
+} from '../settings/OverlayLivePreview';
+import {
+  SettingsWindowResizeGrip
+} from '../settings/SettingsWindowResizeGrip';
+import {
+  SettingsWindowShellEffects
+} from '../settings/SettingsWindowShellEffects';
+import {
+  TimerTargetField
+} from '../settings/TimerTargetField';
+import {
+  SettingsQuickNav
+} from '../settings/SettingsQuickNav';
+import {
+  formatTargetRunTimeInput,
+  parseTargetRunTimeInput
+} from '../run-target';
 import {
   buildOverlayPresetPatch,
   formatOverlayPresetLabel,
@@ -35,7 +92,6 @@ import {
   type SettingsSectionId
 } from '../settings-search';
 import type {
-  AppTheme,
   AppLanguage,
   HotkeySettings,
   OverlayDensity,
@@ -43,14 +99,14 @@ import type {
   OverlayTextSize,
   OverlayVisibleSections,
   RunTimerAutoStartMode,
-  RunTimerStatus,
   VisualFxIntensity,
   UpdateCheckResult,
   AutoUpdateState
 } from '../../shared/types';
+import { formatDateTimeLocalInput, formatRunTimerStatus, formatOverlayDensity, formatOverlayTextSize, formatVisualFxIntensity, formatAppTheme, formatLogSelectionMode, hotkeyFromKeyboardEvent, DEFAULT_HOTKEYS, HOTKEY_LABELS, OVERLAY_SECTION_VISIBILITY_LABELS } from './settings-formatters';
 
 const SHOW_DEVELOPER_SETTINGS = import.meta.env.DEV;
-
+const VisualEffectsLab = import.meta.env.DEV ? lazy(() => import('../settings/VisualEffectsLab')) : null;
 function getDefaultDevLine(language: AppLanguage): string {
   return language === 'en'
     ? '2026/05/12 12:00:00 You have entered area: Grelwood'
@@ -61,159 +117,6 @@ function getDefaultRewardLine(language: AppLanguage): string {
   return language === 'en'
     ? 'Player has received +10% to [Resistances|Cold].'
     : 'Игрок получил +10% к сопротивлению [Resistances|холоду].';
-}
-
-const DEFAULT_HOTKEYS: HotkeySettings = {
-  markChecklistDone: 'F6',
-  undoChecklistMark: 'F7',
-  toggleTimerPause: 'F8',
-  openCompanion: 'F9',
-  toggleOverlayMode: 'F10'
-};
-
-const HOTKEY_LABELS: Array<{ key: keyof HotkeySettings; labelKey: string; noteKey: string }> = [
-  { key: 'markChecklistDone', labelKey: 'settings.hotkeyMarkChecklist', noteKey: 'settings.hotkeyManual' },
-  { key: 'undoChecklistMark', labelKey: 'settings.hotkeyUndoChecklist', noteKey: 'settings.hotkeyManual' },
-  { key: 'toggleTimerPause', labelKey: 'settings.hotkeyPause', noteKey: 'settings.hotkeyAlways' },
-  { key: 'openCompanion', labelKey: 'settings.hotkeyCompanion', noteKey: 'settings.hotkeyAlways' },
-  { key: 'toggleOverlayMode', labelKey: 'settings.hotkeyOverlayMode', noteKey: 'settings.hotkeyAlways' }
-];
-
-const OVERLAY_SECTION_VISIBILITY_LABELS = [
-  ['nearby', 'settings.overlayShowNearby'],
-  ['zoneInfo', 'settings.overlayShowZoneInfo'],
-  ['zoneBonuses', 'settings.overlayShowZoneBonuses'],
-  ['next', 'settings.overlayShowNext'],
-  ['skip', 'settings.overlayShowSkip'],
-  ['speedrun', 'settings.overlayShowSpeedrun'],
-  ['important', 'settings.overlayShowImportant']
-] as const;
-
-function hotkeyFromKeyboardEvent(event: KeyboardEvent<HTMLInputElement>): string | null {
-  const key = event.key;
-  if (!key || key === 'Control' || key === 'Shift' || key === 'Alt' || key === 'Meta') {
-    return null;
-  }
-
-  if (key === 'Escape') {
-    event.currentTarget.blur();
-    return null;
-  }
-
-  if (key === 'Backspace' || key === 'Delete') {
-    return '';
-  }
-
-  const parts: string[] = [];
-  if (event.ctrlKey || event.metaKey) {
-    parts.push('Ctrl');
-  }
-  if (event.altKey) {
-    parts.push('Alt');
-  }
-  if (event.shiftKey) {
-    parts.push('Shift');
-  }
-
-  let normalizedKey = key.length === 1 ? key.toUpperCase() : key;
-  if (normalizedKey === ' ') {
-    normalizedKey = 'Space';
-  }
-
-  const isFunctionKey = /^F(?:[1-9]|1[0-9]|2[0-4])$/.test(normalizedKey.toUpperCase());
-  const isSimpleKey = /^[A-Z0-9]$/.test(normalizedKey.toUpperCase()) || normalizedKey === 'Space';
-
-  if (!isFunctionKey && !isSimpleKey) {
-    return null;
-  }
-
-  if (!isFunctionKey && parts.length === 0) {
-    // Bare letters/numbers would hijack typing globally. Require Ctrl/Alt/Shift for them.
-    return null;
-  }
-
-  return [...parts, normalizedKey.toUpperCase()].join('+');
-}
-
-
-function formatDateTimeLocalInput(
-  timestamp: number | null,
-  fallbackLabel: string | null
-): string {
-  if (fallbackLabel) {
-    return fallbackLabel;
-  }
-
-  if (timestamp === null) {
-    return '';
-  }
-
-  const date = new Date(timestamp);
-  const pad = (value: number) => String(value).padStart(2, '0');
-
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function formatRunTimerStatus(status: RunTimerStatus, language: AppLanguage): string {
-  switch (status) {
-    case 'armed':
-      return translate(language, 'companion.runStatus.armed');
-    case 'running':
-      return translate(language, 'companion.runStatus.running');
-    case 'paused':
-      return translate(language, 'companion.runStatus.paused');
-    case 'finished':
-      return translate(language, 'companion.runStatus.finished');
-    default:
-      return translate(language, 'companion.runStatus.idle');
-  }
-}
-
-function formatOverlayDensity(value: OverlayDensity, language: AppLanguage): string {
-  switch (value) {
-    case 'compact':
-      return translate(language, 'overlayDensity.compact');
-    case 'detailed':
-      return translate(language, 'overlayDensity.detailed');
-    default:
-      return translate(language, 'overlayDensity.normal');
-  }
-}
-
-function formatOverlayTextSize(value: OverlayTextSize, language: AppLanguage): string {
-  if (value === 0) {
-    return translate(language, 'overlayTextSize.normal');
-  }
-
-  return translate(language, 'overlayTextSize.plus', { value });
-}
-
-function formatVisualFxIntensity(value: VisualFxIntensity, language: AppLanguage): string {
-  switch (value) {
-    case 'off':
-      return translate(language, 'visualFxIntensity.off');
-    case 'subtle':
-      return translate(language, 'visualFxIntensity.subtle');
-    case 'rich':
-      return translate(language, 'visualFxIntensity.rich');
-    default:
-      return translate(language, 'visualFxIntensity.normal');
-  }
-}
-
-function formatAppTheme(value: AppTheme, language: AppLanguage): string {
-  return translate(language, value === 'dark_fantasy' ? 'appTheme.darkFantasy' : 'appTheme.classic');
-}
-
-function formatLogSelectionMode(mode: 'auto' | 'manual' | null, language: AppLanguage): string {
-  switch (mode) {
-    case 'auto':
-      return translate(language, 'logSelectionMode.auto');
-    case 'manual':
-      return translate(language, 'logSelectionMode.manual');
-    default:
-      return translate(language, 'logSelectionMode.legacy');
-  }
 }
 
 function InfoGrid({
@@ -251,8 +154,13 @@ export function SettingsPage() {
       component: 'settings-live-timer'
     } : undefined
   );
+  const logHealthNow = useLiveNow(5000);
+  const [autoSearchEmpty, setAutoSearchEmpty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const busyRef = useRef(false);
+  const [taskError, setTaskError] = useState(false);
   const [simulateZone, setSimulateZone] = useState('');
+  const [simulateAct, setSimulateAct] = useState('');
   const [devLogLine, setDevLogLine] = useState(() => getDefaultDevLine('ru'));
   const [leagueStartDraft, setLeagueStartDraft] = useState('');
   const [targetRunTimeDraft, setTargetRunTimeDraft] = useState('');
@@ -282,15 +190,15 @@ export function SettingsPage() {
       }
     });
 
-    void window.poe2Overlay.getAutoUpdateState().then((state) => {
-      if (isActive) {
+    const unsubscribeAutoUpdate = subscribeWithInitialState<AutoUpdateState>(
+      () => window.poe2Overlay.getAutoUpdateState(),
+      listener => window.poe2Overlay.onAutoUpdateChanged(listener),
+      setAutoUpdateState,
+      state => {
         setAutoUpdateState(state);
+        if (state.status === 'error') setUpdateActionBusy(null);
       }
-    });
-
-    const unsubscribeAutoUpdate = window.poe2Overlay.onAutoUpdateChanged((state) => {
-      setAutoUpdateState(state);
-    });
+    );
 
     return () => {
       isActive = false;
@@ -308,8 +216,6 @@ export function SettingsPage() {
       ...(snapshot.config.hotkeys ?? {})
     });
   }, [
-    snapshot?.config.hotkeys?.markChecklistDone,
-    snapshot?.config.hotkeys?.undoChecklistMark,
     snapshot?.config.hotkeys?.toggleTimerPause,
     snapshot?.config.hotkeys?.openCompanion,
     snapshot?.config.hotkeys?.toggleOverlayMode
@@ -335,12 +241,13 @@ export function SettingsPage() {
     setTargetRunTimeDraft(formatTargetRunTimeInput(snapshot?.config.runTimerSettings.targetRunTimeMs ?? null));
   }, [snapshot?.config.runTimerSettings.targetRunTimeMs]);
 
+  useEffect(() => { setSimulateAct(''); setSimulateZone(''); }, [snapshot?.config.campaignProfile]);
   const zoneOptions = useMemo(
-    () => (snapshot?.guideEntries ?? []).map((entry) => ({
+    () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'release-1.0') && (!simulateAct || String(entry.act) === simulateAct)).map((entry) => ({
       value: entry.id,
-      label: formatZoneOption(entry, language)
+      label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'release-1.0', snapshot?.config.gameNamesLanguage)
     })),
-    [snapshot?.guideEntries, language]
+    [snapshot?.guideEntries, snapshot?.config.campaignProfile, language, snapshot?.config.gameNamesLanguage, simulateAct]
   );
   const settingsSearch = useMemo(
     () => getSettingsSearchResult(settingsSearchQuery, SHOW_DEVELOPER_SETTINGS),
@@ -371,21 +278,14 @@ export function SettingsPage() {
     liveRunTimer.nowMs
   );
   const currentCountdownMs = liveRunTimer.countdownMs;
-  const sceneName = getSceneDisplayName(snapshot, appLanguage);
+  const sceneName = getSceneDisplayName(snapshot, appLanguage, config.gameNamesLanguage);
   const activeOverlayPreset = getMatchingOverlayPreset(config);
   const overlayPresetTitle = formatOverlayPresetTitle(appLanguage);
-  const hasSelectedLogFile = Boolean(runtime.watchedLogPath ?? config.logFilePath);
-  const logFileStatusText = !hasSelectedLogFile
-    ? t('settings.logStatusPending')
-    : runtime.logFileExists
-      ? t('settings.logStatusReady')
-      : t('settings.logStatusMissing');
-  const logFileStatusTone = !hasSelectedLogFile
-    ? 'is-pending'
-    : runtime.logFileExists
-      ? 'is-success'
-      : 'is-warning';
+  const logHealth = getLogFileStatus(runtime, config.logFilePath, logHealthNow);
+  const logFileStatusText = t(logHealth.labelKey);
+  const logFileStatusTone = logHealth.tone;
   const autoUpdateStatus = autoUpdateState?.status ?? 'idle';
+  const isUpdateChecking = isCheckingUpdates || autoUpdateStatus === 'checking';
   const updateReleaseNoteItems = getReleaseNoteItems(autoUpdateState?.releaseNotes ?? '');
   const updateProgress = autoUpdateState?.downloadProgress ?? null;
   const updateErrorText =
@@ -394,7 +294,7 @@ export function SettingsPage() {
       : null) ??
     t('settings.updateErrorDetails');
   const logWatcherMessage = translateSystemText(runtime.logWatcherMessage, appLanguage);
-  const updateStatusText = isCheckingUpdates
+  const updateStatusText = isUpdateChecking
     ? t('settings.updateChecking')
     : autoUpdateStatus === 'available' && autoUpdateState?.latestVersion
       ? t('settings.updateAvailable', { version: autoUpdateState.latestVersion })
@@ -409,7 +309,7 @@ export function SettingsPage() {
             : autoUpdateStatus === 'error'
               ? t('settings.updateError')
               : t('settings.updateIdle');
-  const updateStatusTone = isCheckingUpdates
+  const updateStatusTone = isUpdateChecking
     ? 'is-pending'
     : autoUpdateStatus === 'available' || autoUpdateStatus === 'downloaded' || autoUpdateStatus === 'downloading'
       ? 'is-warning'
@@ -419,10 +319,16 @@ export function SettingsPage() {
         ? 'is-warning'
           : 'is-pending';
   const runTask = async (name: string, action: () => Promise<unknown>) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setTaskError(false);
     try {
       setBusy(name);
       await action();
+    } catch {
+      setTaskError(true);
     } finally {
+      busyRef.current = false;
       setBusy(null);
     }
   };
@@ -433,13 +339,17 @@ export function SettingsPage() {
     });
   };
 
-
   const checkForUpdates = async () => {
     try {
       setIsCheckingUpdates(true);
       const state = await window.poe2Overlay.checkAutoUpdate();
       setAutoUpdateState(state);
       setAppVersion(state.currentVersion);
+    } catch {
+      setAutoUpdateState({
+        status: 'error',
+        currentVersion: appVersion || autoUpdateState?.currentVersion || ''
+      });
     } finally {
       setIsCheckingUpdates(false);
     }
@@ -476,7 +386,6 @@ export function SettingsPage() {
     }
   };
 
-
   const updateHotkeyDraft = (key: keyof HotkeySettings, value: string) => {
     setHotkeySaveStatus('idle');
     setHotkeyDrafts((current) => ({
@@ -488,8 +397,6 @@ export function SettingsPage() {
   const saveHotkeys = async () => {
     await runTask('save-hotkeys', async () => {
       const normalizedHotkeys: HotkeySettings = {
-        markChecklistDone: String(hotkeyDrafts.markChecklistDone ?? '').trim(),
-        undoChecklistMark: String(hotkeyDrafts.undoChecklistMark ?? '').trim(),
         toggleTimerPause: String(hotkeyDrafts.toggleTimerPause ?? '').trim(),
         openCompanion: String(hotkeyDrafts.openCompanion ?? '').trim(),
         toggleOverlayMode: String(hotkeyDrafts.toggleOverlayMode ?? '').trim()
@@ -517,11 +424,15 @@ export function SettingsPage() {
     });
   };
 
-  const chooseLogFile = async () => {
-    await runTask('choose-log-file', async () => {
-      await window.poe2Overlay.chooseLogFile();
-    });
-  };
+  const chooseLogFile = () => runTask('choose-log-file', async () => {
+    setAutoSearchEmpty(false);
+    await window.poe2Overlay.chooseLogFile();
+  });
+
+  const autoDetectLogFile = () => runTask('auto-detect-log-file', async () => {
+    setAutoSearchEmpty(false);
+    setAutoSearchEmpty(!(await window.poe2Overlay.autoDetectLogFile()));
+  });
 
   const saveLeagueStartSettings = async () => {
     const leagueStartAt = leagueStartDraft ? new Date(leagueStartDraft).getTime() : null;
@@ -692,7 +603,8 @@ export function SettingsPage() {
   })();
 
   return (
-    <main className={`settings-page fx-${config.visualFxIntensity} ${getAppThemeClassName(config.theme)}`}>
+    <main className={`settings-page settings-polish fx-${config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} ${getAppThemeClassName(config.theme)}`}>
+      {taskError && <p className="helper-text" role="alert">{language === 'ru' ? 'Не удалось выполнить действие. Повтори попытку.' : 'Action failed. Please try again.'}</p>}
       <header className="settings-header window-drag-strip">
         <div className="settings-header-copy">
           <p className="eyebrow">{t('common.appName')}</p>
@@ -706,6 +618,12 @@ export function SettingsPage() {
         >
           {t('common.close')}
         </button>
+        <SettingsOverview items={[
+          { label: t('settings.currentVersion'), value: appVersion || autoUpdateState?.currentVersion || '—', icon: 'chest' },
+          { label: appLanguage === 'ru' ? 'Кампания' : 'Campaign', value: '1.0', icon: 'map' },
+          { label: t('settings.logFileTitle'), value: logFileStatusText, icon: 'panel', tone: logFileStatusTone },
+          { label: t('settings.theme'), value: formatAppTheme(config.theme, appLanguage), icon: 'settings' }
+        ]} />
       </header>
 
       <section className="settings-shell">
@@ -729,7 +647,7 @@ export function SettingsPage() {
         {groupTitle('first_run')}
         <section id="settings-first-run" className="settings-card first-run-card" hidden={!isSettingsSectionVisible('settings-first-run')}>
           <div className="settings-card-header">
-            <h2 className="settings-section-title">{t('settings.firstRunTitle')}</h2>
+            <SettingsSectionTitle id="settings-first-run">{t('settings.firstRunTitle')}</SettingsSectionTitle>
             <span className={`settings-status-pill ${logFileStatusTone}`}>{logFileStatusText}</span>
           </div>
           <p className="helper-text">{t('settings.firstRunWizardDescription')}</p>
@@ -747,12 +665,12 @@ export function SettingsPage() {
         </section>
 
         <section id="settings-language" className="settings-card i18n-language-card" data-i18n-language-card="true" hidden={!isSettingsSectionVisible('settings-language')}>
-          <h2 className="settings-section-title">{t('settings.languageTitle')}</h2>
+          <SettingsSectionTitle id="settings-language">{t('settings.languageTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.languageDescription')}</p>
           <div className="settings-grid">
-            <label className="settings-field">
+            <div className="settings-field">
               <span>{t('settings.languageField')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.languageField')}
                 value={appLanguage}
                 options={[
@@ -765,16 +683,31 @@ export function SettingsPage() {
                   });
                 }}
               />
-            </label>
+            </div>
+            <div className="settings-field">
+              <span>{t('settings.gameNamesLanguageField')}</span>
+              <SettingsSegments
+                ariaLabel={t('settings.gameNamesLanguageField')}
+                value={config.gameNamesLanguage ?? 'auto'}
+                options={[
+                  { value: 'auto', label: t('settings.gameNamesLanguageAuto') },
+                  { value: 'ru', label: t('common.russian') },
+                  { value: 'en', label: t('common.english') }
+                ]}
+                onChange={(value) => {
+                  void window.poe2Overlay.updateSettings({ gameNamesLanguage: value === 'ru' || value === 'en' ? value : 'auto' });
+                }}
+              />
+              <small className="helper-text">{t('settings.gameNamesLanguageDescription')}</small>
+            </div>
           </div>
         </section>
-
         <section id="settings-updates" className="settings-card" hidden={!isSettingsSectionVisible('settings-updates')}>
           <div className="settings-card-header">
             <div>
-              <h2 className="settings-section-title">{t('settings.updateTitle')}</h2>
+              <SettingsSectionTitle id="settings-updates">{t('settings.updateTitle')}</SettingsSectionTitle>
               <p className="helper-text">{t('settings.updateDescription')}</p>
-              <p className="helper-text">{t('update.vpnHint')}</p>
+              <details className="sp-disclosure"><summary>{appLanguage === 'ru' ? 'Если обновление не работает' : 'If updates fail'}</summary><p className="helper-text">{t('update.vpnHint')}</p></details>
             </div>
             <span className={`settings-status-pill ${updateStatusTone}`}>{updateStatusText}</span>
           </div>
@@ -794,12 +727,12 @@ export function SettingsPage() {
             <button
               type="button"
               className="button-primary"
-              disabled={isCheckingUpdates || autoUpdateStatus === 'downloading'}
+              disabled={isUpdateChecking || autoUpdateStatus === 'downloading'}
               onClick={() => {
                 void checkForUpdates();
               }}
             >
-              {isCheckingUpdates ? t('settings.updateChecking') : t('settings.checkUpdates')}
+              {isUpdateChecking ? t('settings.updateChecking') : t('settings.checkUpdates')}
             </button>
           </div>
 
@@ -927,9 +860,9 @@ export function SettingsPage() {
         </section>
         {groupTitle('log_detection')}
         <section id="settings-log-file" className="settings-card" hidden={!isSettingsSectionVisible('settings-log-file')}>
-          <h2 className="settings-section-title">{t('settings.logFileTitle')}</h2>
+          <SettingsSectionTitle id="settings-log-file">{t('settings.logFileTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.logFileDescription')}</p>
-          <div className="value-box">{config.logFilePath ?? t('settings.logFileNotSelected')}</div>
+          <div className="sp-log-path value-box">{config.logFilePath ?? t('settings.logFileNotSelected')}</div>
           <InfoGrid
             items={[
               { label: t('settings.selectedMode'), value: formatLogSelectionMode(config.logFileSelectionMode, appLanguage) },
@@ -937,27 +870,32 @@ export function SettingsPage() {
               { label: t('settings.fileAvailable'), value: runtime.logFileExists ? t('common.yes') : t('common.no') },
               { label: t('settings.fileSize'), value: formatFileSize(runtime.logFileSize) },
               { label: t('settings.readOffset'), value: `${runtime.currentLogOffset} B` },
-              { label: t('common.status'), value: logWatcherMessage }
+              { label: t('common.status'), value: logFileStatusText },
+              { label: t('settings.watcherStatus'), value: logWatcherMessage },
+              { label: t('settings.logLastActivity'), value: formatTimestamp(runtime.lastActivityAt, appLanguage) },
+              { label: t('settings.logLiveZone'), value: formatTimestamp(runtime.lastLiveZoneAt, appLanguage) },
+              { label: t('settings.lastKnownLevel'), value: config.currentLevel ?? '—' },
+              { label: appLanguage === 'ru' ? 'Уровень области' : 'Area level', value: currentZone.areaLevel ?? '—' },
+              { label: t('settings.lastMatchReason'), value: formatZoneMatcherReason(runtime.lastMatcherReason, appLanguage) }
             ]}
           />
           <div className="button-row">
-            <button
-              type="button"
-              className="button-primary"
-              disabled={busy !== null}
-              onClick={() => {
-                void chooseLogFile();
-              }}
-            >
+            <button type="button" className="button-primary" disabled={busy !== null} onClick={() => void chooseLogFile()}>
               {t('settings.chooseLogFile')}
             </button>
+            <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => void autoDetectLogFile()}>
+              {t('settings.autoDetectLogFile')}
+            </button>
           </div>
+          {!logHealth.active && <p className="helper-text">{t('settings.logActivityHint')}</p>}
+          {autoSearchEmpty && <p className="helper-text">{t('settings.autoDetectLogFileEmpty')}</p>}
         </section>
 
         {SHOW_DEVELOPER_SETTINGS && (
         <section id="settings-live-update" className="settings-card" hidden={!isSettingsSectionVisible('settings-live-update')}>
-          <h2 className="settings-section-title">{t('settings.liveUpdateTitle')}</h2>
+          <SettingsSectionTitle id="settings-live-update">{t('settings.liveUpdateTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.liveUpdateDescription')}</p>
+          <p className="sp-notice">{appLanguage === 'ru' ? 'Добавление тестовой строки записывает её в выбранный лог и может изменить текущий прогресс. Используй отдельный тестовый файл.' : 'Appending a test line writes to the selected log and may change run progress. Use a separate test file.'}</p>
           <textarea
             className="dev-log-textarea"
             value={devLogLine}
@@ -994,6 +932,8 @@ export function SettingsPage() {
             >
               {t('settings.exampleReward')}
             </button>
+            <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => setDevLogLine(appLanguage === 'ru' ? ': Umbra (Witch) достигает 3 уровня' : ': Umbra (Witch) is now level 3')}>{appLanguage === 'ru' ? 'Пример уровня' : 'Level example'}</button>
+            <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => setDevLogLine('Generating level 11 area "G1_11" with seed 123')}>{appLanguage === 'ru' ? 'Пример генерации области' : 'Area generation example'}</button>
           </div>
         </section>
 
@@ -1001,7 +941,7 @@ export function SettingsPage() {
 
         {groupTitle('timer')}
         <section id="settings-timer" className="settings-card" hidden={!isSettingsSectionVisible('settings-timer')}>
-          <h2 className="settings-section-title">{t('settings.timerTitle')}</h2>
+          <SettingsSectionTitle id="settings-timer">{t('settings.timerTitle')}</SettingsSectionTitle>
           <InfoGrid
             items={[
               { label: t('settings.timerStatus'), value: formatRunTimerStatus(displayRunTimer.status, appLanguage) },
@@ -1113,7 +1053,7 @@ export function SettingsPage() {
         </section>
 
         <section id="settings-level-reminders" className="settings-card" hidden={!isSettingsSectionVisible('settings-level-reminders')}>
-          <h2 className="settings-section-title">{t('settings.levelReminderTitle')}</h2>
+          <SettingsSectionTitle id="settings-level-reminders">{t('settings.levelReminderTitle')}</SettingsSectionTitle>
           <InfoGrid
             items={[
               { label: t('settings.currentLevel'), value: config.currentLevel ?? t('common.notAvailable') },
@@ -1152,9 +1092,10 @@ export function SettingsPage() {
 
         {groupTitle('overlay')}
         <section id="settings-overlay" className="settings-card" hidden={!isSettingsSectionVisible('settings-overlay')}>
-          <h2 className="settings-section-title">{t('settings.overlayTitle')}</h2>
+          <SettingsSectionTitle id="settings-overlay">{t('settings.overlayTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.overlayDescription')}</p>
-
+          <div className="settings-overlay-live-layout">
+            <div className="settings-overlay-live-controls">
           <div className="settings-subsection overlay-presets-subsection">
             <div className="settings-card-header settings-card-header-compact">
               <div>
@@ -1243,9 +1184,9 @@ export function SettingsPage() {
               />
             </label>
 
-            <label className="settings-field">
+            <div className="settings-field">
               <span>{t('settings.overlayDensity')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.overlayDensity')}
                 value={config.overlayDensity}
                 options={[
@@ -1259,11 +1200,11 @@ export function SettingsPage() {
                   });
                 }}
               />
-            </label>
+            </div>
 
-            <label className="settings-field visual-fx-intensity-field">
+            <div className="settings-field visual-fx-intensity-field">
               <span>{t('settings.visualFxIntensity')}</span>
-              <SettingsSelect
+              <SettingsSegments
                 ariaLabel={t('settings.visualFxIntensity')}
                 value={config.visualFxIntensity}
                 options={[
@@ -1278,24 +1219,10 @@ export function SettingsPage() {
                   });
                 }}
               />
-            </label>
+            </div>
             <div className="settings-field settings-field-full app-theme-field">
               <span>{t('settings.theme')}</span>
-              <div className="app-theme-choice" role="group" aria-label={t('settings.theme')}>
-                {(['classic', 'dark_fantasy'] as AppTheme[]).map((theme) => (
-                  <button
-                    key={theme}
-                    className={config.theme === theme ? 'button-primary' : 'button-secondary'}
-                    type="button"
-                    aria-pressed={config.theme === theme}
-                    onClick={() => {
-                      void window.poe2Overlay.updateSettings({ theme, themePreferencePrompted: true });
-                    }}
-                  >
-                    {formatAppTheme(theme, appLanguage)}
-                  </button>
-                ))}
-              </div>
+              <SettingsThemeChoices language={appLanguage} value={config.theme} onChange={(theme) => { void window.poe2Overlay.updateSettings({ theme, themePreferencePrompted: true }); }} />
               <p className="helper-text">{t('settings.themeDescription')}</p>
             </div>
           </div>
@@ -1314,6 +1241,18 @@ export function SettingsPage() {
               <span>{t('settings.overlayEffectsEnabledTitle')}</span>
             </label>
             <p className="helper-text">{t('settings.overlayEffectsEnabledDescription')}</p>
+            <label className="toggle-card">
+              <input
+                type="checkbox"
+                checked={config.overlayActColorsEnabled}
+                onChange={(event) => {
+                  void window.poe2Overlay.updateSettings({ overlayActColorsEnabled: event.target.checked });
+                }}
+              />
+              <span>{t('settings.overlayActColorsTitle')}</span>
+            </label>
+            <p className="helper-text">{t('settings.overlayActColorsDescription')}</p>
+            <SettingsActColors enabled={config.overlayActColorsEnabled} />
           </div>
 
           <div className="settings-subsection">
@@ -1335,6 +1274,16 @@ export function SettingsPage() {
                   <span>{t(labelKey)}</span>
                 </label>
               ))}
+              <label className="toggle-card">
+                <input
+                  type="checkbox"
+                  checked={config.mainOverlaySettings.showOverlayXpStatus}
+                  onChange={(event) => {
+                    void window.poe2Overlay.updateSettings({ mainOverlaySettings: { showOverlayXpStatus: event.target.checked } });
+                  }}
+                />
+                <span>{t('settings.overlayShowXp')}</span>
+              </label>
               <label className="toggle-card">
                 <input
                   type="checkbox"
@@ -1388,11 +1337,6 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <label className="toggle-card">
-              <input type="checkbox" checked={config.manualHotkeysEnabled}
-                onChange={(event) => void window.poe2Overlay.updateSettings({ manualHotkeysEnabled: event.target.checked })} />
-              <span>{t('settings.manualChecklistHotkeys')}</span>
-            </label>
             <div className="hotkey-grid">
               {HOTKEY_LABELS.map((item) => (
                 <label className="hotkey-field" key={item.key}>
@@ -1419,10 +1363,12 @@ export function SettingsPage() {
               ))}
             </div>
           </div>
+            </div>
+            <OverlayLivePreview config={config} settingsLanguage={appLanguage} overlayMode={runtime.overlayMode} />
+          </div>
         </section>
-
         <section id="settings-detail-panel" className="settings-card" hidden={!isSettingsSectionVisible('settings-detail-panel')}>
-          <h2 className="settings-section-title">{t('settings.detailPanelTitle')}</h2>
+          <SettingsSectionTitle id="settings-detail-panel">{t('settings.detailPanelTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.detailPanelDescription')}</p>
 
           <div className="checkbox-grid">
@@ -1459,9 +1405,10 @@ export function SettingsPage() {
         {groupTitle('troubleshooting')}
         {SHOW_DEVELOPER_SETTINGS && (
         <section id="settings-simulate" className="settings-card" hidden={!isSettingsSectionVisible('settings-simulate')}>
-          <h2 className="settings-section-title">{t('settings.simulateTitle')}</h2>
+          <SettingsSectionTitle id="settings-simulate">{t('settings.simulateTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.simulateDescription')}</p>
           <div className="settings-grid settings-grid-actions">
+            <div className="settings-field settings-field-full"><span>{appLanguage === 'ru' ? 'Акт' : 'Act'}</span><SettingsSegments ariaLabel={appLanguage === 'ru' ? 'Акт' : 'Act'} value={simulateAct} options={[{ value: '', label: appLanguage === 'ru' ? 'Все' : 'All' }, ...Array.from({ length: 6 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))]} onChange={act => { setSimulateAct(act); setSimulateZone(''); }} /></div>
             <label className="settings-field settings-field-full">
               <span>{t('settings.selectZone')}</span>
               <SettingsSelect
@@ -1478,7 +1425,7 @@ export function SettingsPage() {
               <button
                 type="button"
                 className="button-primary"
-                disabled={!simulateZone || busy !== null}
+                disabled={!simulateZone || !zoneOptions.some(option => option.value === simulateZone) || busy !== null}
                 onClick={() =>
                   runTask('simulate-zone', async () => {
                     await window.poe2Overlay.simulateZone(simulateZone);
@@ -1489,19 +1436,24 @@ export function SettingsPage() {
               </button>
             </div>
           </div>
+          {zoneOptions.length === 0 && <p className="helper-text">{appLanguage === 'ru' ? 'Нет подтверждённых локаций для выбранного акта.' : 'No verified zones for the selected act.'}</p>}
+          <SettingsXpSandbox language={appLanguage} />
         </section>
 
         )}
 
         <section id="settings-local-progress" className="settings-card danger-card" hidden={!isSettingsSectionVisible('settings-local-progress')}>
-          <h2 className="settings-section-title">{t('settings.localProgressTitle')}</h2>
+          <SettingsSectionTitle id="settings-local-progress">{t('settings.localProgressTitle')}</SettingsSectionTitle>
           <InfoGrid
             items={[
               { label: t('settings.currentScene'), value: sceneName },
-              { label: t('settings.currentRoute'), value: formatGuideLabel(currentGuide, appLanguage) },
+              { label: t('settings.currentRoute'), value: formatGuideLabel(currentGuide, appLanguage, config.campaignProfile, config.gameNamesLanguage) },
               { label: t('settings.totalTime'), value: formatDuration(displayElapsedMs) }
             ]}
           />
+          <p className="helper-text">{appLanguage === 'ru'
+            ? 'Текущий забег и его прогресс сохранятся в истории перед сбросом. Личные рекорды и предыдущие сохранения не удаляются.'
+            : 'The current run and its progress are saved to history before reset. Personal records and earlier saves are kept.'}</p>
           <div className="button-row">
             <button
               type="button"
@@ -1519,8 +1471,13 @@ export function SettingsPage() {
         </section>
 
         {groupTitle('advanced')}
+        <section id="settings-discord" className="settings-card" hidden={!isSettingsSectionVisible('settings-discord')}>
+          <SettingsSectionTitle id="settings-discord">Discord Rich Presence</SettingsSectionTitle>
+          <DiscordPresencePanel language={appLanguage} settings={config.discordPresence} status={snapshot.runtime.discordPresenceStatus} />
+        </section>
+
         <section id="settings-advanced" className="settings-card" hidden={!isSettingsSectionVisible('settings-advanced')}>
-          <h2 className="settings-section-title">{getSettingsSectionLabel('settings-advanced', appLanguage)}</h2>
+          <SettingsSectionTitle id="settings-advanced">{getSettingsSectionLabel('settings-advanced', appLanguage)}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.realtimePriorityDescription')}</p>
           <div className="settings-subsection">
             <label className="toggle-card">
@@ -1537,11 +1494,12 @@ export function SettingsPage() {
             </label>
             <p className="helper-text">{t('settings.realtimePriorityWarning')}</p>
           </div>
+          <PerformanceMonitorPanel language={appLanguage} />
         </section>
 
         {SHOW_DEVELOPER_SETTINGS && (
           <section id="settings-developer" className="settings-card" hidden={!isSettingsSectionVisible('settings-developer')}>
-            <h2 className="settings-section-title">{t('settings.developerTitle')}</h2>
+            <SettingsSectionTitle id="settings-developer">{t('settings.developerTitle')}</SettingsSectionTitle>
             <p className="helper-text">{t('settings.developerDescription')}</p>
             <div className="checkbox-grid">
               <label className="toggle-card">
@@ -1569,6 +1527,8 @@ export function SettingsPage() {
                 <span>{t('settings.overlayDebugLayout')}</span>
               </label>
             </div>
+
+            {VisualEffectsLab && isSettingsSectionVisible('settings-developer') && <Suspense fallback={<p className="helper-text">Visual Lab…</p>}><VisualEffectsLab language={appLanguage} /></Suspense>}
 
             {config.devPanelEnabled && (
               <div className="settings-subsection">

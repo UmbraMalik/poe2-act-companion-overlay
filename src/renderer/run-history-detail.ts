@@ -1,4 +1,6 @@
+import { getConfirmedActSplits, isComparableSavedRun } from '../shared/run-completion';
 import { getActTimeRowsFromSplits, type ActTimeRow } from './companion-helpers';
+import { isCampaignStage } from '../shared/campaign-profile';
 import { formatDuration } from '../shared/timers';
 import type { SavedRunHistoryEntry, ZoneTimeEntry } from '../shared/types';
 
@@ -35,12 +37,12 @@ export function getRunHistoryActRows(entry: SavedRunHistoryEntry | null): ActTim
   }
 
   return getActTimeRowsFromSplits(
-    Array.isArray(entry.actSplits) ? entry.actSplits : [],
+    Array.isArray(entry.actSplits) ? getConfirmedActSplits(entry.runTimer, entry.actSplits).filter(split => entry.runTimer?.mixedCampaignProfiles || isCampaignStage(split.act, entry.campaignProfile)) : [],
     isFiniteNumber(entry.totalElapsedMs) ? entry.totalElapsedMs : 0,
     {
-      currentAct: typeof entry.currentAct === 'number' ? entry.currentAct : null,
-      includeCurrentAct: entry.status !== 'finished',
-      currentStatus: entry.status
+      currentAct: typeof entry.currentAct === 'number' && (entry.runTimer?.mixedCampaignProfiles || isCampaignStage(entry.currentAct, entry.campaignProfile)) ? entry.currentAct : null,
+      includeCurrentAct: entry.status !== 'finished' || entry.runTimer?.finishReason === 'manual',
+      currentStatus: entry.runTimer?.finishReason === 'manual' ? 'paused' : entry.status
     }
   );
 }
@@ -124,7 +126,7 @@ export function getBestRunFromHistory(history: SavedRunHistoryEntry[]): SavedRun
   let bestRun: SavedRunHistoryEntry | null = null;
 
   for (const entry of history) {
-    if (!isFiniteNumber(entry.totalElapsedMs) || entry.totalElapsedMs <= 0) {
+    if (!isComparableSavedRun(entry)) {
       continue;
     }
 
@@ -152,6 +154,11 @@ export function getRunHistorySignature(history: SavedRunHistoryEntry[]): string 
         entry.savedAt,
         entry.totalElapsedMs,
         entry.currentAct,
+        entry.campaignProfile,
+        entry.runTimer?.mixedCampaignProfiles ? 1 : 0,
+        entry.runTimer?.finishReason ?? '',
+        entry.runTimer?.startedAt ?? '',
+        entry.runTimer?.finishedAt ?? '',
         entry.status,
         actSplits.length,
         lastActSplit?.act ?? '',
@@ -198,9 +205,13 @@ export function buildRunHistoryDetailModel(
     ? sortedHistory.find((entry) => entry.id === selectedRunId) ?? sortedHistory[0] ?? null
     : sortedHistory[0] ?? null;
   const selectedIndex = selectedRun ? sortedHistory.findIndex((entry) => entry.id === selectedRun.id) : -1;
-  const previousRun = selectedIndex >= 0 ? sortedHistory[selectedIndex + 1] ?? null : null;
-  const bestRun = getBestRunFromHistory(sortedHistory);
-  const previousRowsByAct = new Map(getRunHistoryActRows(previousRun).map((row) => [row.act, row]));
+  const comparableRuns = selectedRun && !selectedRun.runTimer?.mixedCampaignProfiles
+    ? sortedHistory.filter((entry) => entry.campaignProfile === selectedRun.campaignProfile && !entry.runTimer?.mixedCampaignProfiles)
+    : [];
+  const comparableIndex = selectedRun ? comparableRuns.findIndex((entry) => entry.id === selectedRun.id) : -1;
+  const previousRun = comparableIndex >= 0 ? comparableRuns[comparableIndex + 1] ?? null : null;
+  const bestRun = getBestRunFromHistory(comparableRuns);
+  const previousRowsByAct = new Map(getRunHistoryActRows(previousRun).filter(row => row.status === 'finished' && previousRun && getConfirmedActSplits(previousRun.runTimer, previousRun.actSplits).some(split => split.act === row.act)).map((row) => [row.act, row]));
   const bestRowsByAct = new Map(getRunHistoryActRows(bestRun).map((row) => [row.act, row]));
   const previousZonesById = getBestZoneById(previousRun);
   const bestZonesById = getBestZoneById(bestRun);
@@ -210,8 +221,8 @@ export function buildRunHistoryDetailModel(
     const bestRow = bestRowsByAct.get(row.act);
     return {
       ...row,
-      previousDeltaMs: previousRow ? row.elapsedMs - previousRow.elapsedMs : null,
-      bestDeltaMs: bestRow ? row.elapsedMs - bestRow.elapsedMs : null
+      previousDeltaMs: row.status === 'finished' && previousRow ? row.elapsedMs - previousRow.elapsedMs : null,
+      bestDeltaMs: row.status === 'finished' && bestRow ? row.elapsedMs - bestRow.elapsedMs : null
     };
   });
 

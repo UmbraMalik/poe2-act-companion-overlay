@@ -1,3 +1,4 @@
+import { UiIcon } from '../UiIcon';
 import { useDocumentTitle, useI18n } from '../useI18n';
 import { useUiPreferencesSnapshot } from '../hooks';
 import { getAppThemeClassName } from '../theme';
@@ -21,7 +22,7 @@ export function InfoPage() {
       shellClassName="info-shell"
     >
       <section className="settings-card support-card">
-        <h2 className="settings-section-title">{t('info.aboutTitle')}</h2>
+        <h2 className="settings-section-title"><UiIcon name="diamond" />{t('info.aboutTitle')}</h2>
         <div className="support-copy">
           <p className="helper-text">{t('info.aboutText1')}</p>
           <p className="helper-text">{t('info.aboutText2')}</p>

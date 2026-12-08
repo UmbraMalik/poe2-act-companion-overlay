@@ -1,5 +1,5 @@
 import type { GuideDataFile, GuideEntry } from '../../src/shared/types';
-import { createMockUserDataPath, installElectronMock } from './electron-mock';
+import { createMockUserDataPath, installElectronMock, setIpcTestApp } from './electron-mock';
 import { readJson } from './loadJson';
 
 export interface SimilarZonePair {
@@ -99,6 +99,7 @@ export function loadGuideService(): {
   installElectronMock();
   const { GuideService } = require('../../src/main/services/guide-service') as typeof import('../../src/main/services/guide-service');
   const service = new GuideService();
+  service.setCampaignProfile('release-1.0');
   service.load();
   return service;
 }
@@ -112,6 +113,7 @@ export function createTestAppInstance(): InstanceType<typeof import('../../src/m
   const { PoeOverlayApp } = loadMainModule();
   createMockUserDataPath();
   const app = new PoeOverlayApp();
+  setIpcTestApp(app as unknown as Record<string, any>);
   (app as unknown as { loadGuide: () => void }).loadGuide();
   return app as InstanceType<typeof PoeOverlayApp>;
 }

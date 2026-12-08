@@ -54,7 +54,7 @@ test('unknown zone does not reuse the previous guide card and keeps the act time
   const runTimer = (app as any).config.runTimer;
   assert.equal((app as any).currentZone.guide, null);
   assert.equal((app as any).currentZone.rawZoneName, 'Misty Side Zone');
-  assert.equal((app as any).runtime.lastGameplayGuideId, 'a1_hunting_grounds');
+  assert.equal((app as any).runtime.lastGameplayGuideId, null); // Unknown zone invalidates reward context, not the act timer.
   assert.equal(getCurrentActElapsedMsForAct(runTimer, 1, 2_000), 1_000);
 });
 
@@ -78,8 +78,7 @@ test('spirit rewards stay act-specific and do not chain into the next similar bo
   applyAppLogLines(app as never, loadLogFixtureLines('repeated-reward-lines.txt'));
 
   assert.deepEqual(getDoneBonusIds(app), [
-    'act1_freythorn_king_mists_spirit',
-    'int3_mount_cryer_lythara_spirit'
+    'act1_freythorn_king_mists_spirit'
   ]);
   assert.equal(getDoneBonusIds(app).includes('act3_azak_bog_ignagduk_spirit'), false);
 });
@@ -112,7 +111,7 @@ test('unknown interlude zones stay no-guide while preserving act timers', () => 
   assert.equal(getCurrentActElapsedMsForAct((app as any).config.runTimer, 5, 3_000), 2_000);
 });
 
-test('similar-zone regression pairs stay separated by exact area id', () => {
+test('retired similar-zone regression pairs are all unmapped', () => {
   const service = loadGuideService();
   const cases = [
     ['P2_6', 'Qimah'],
@@ -135,12 +134,12 @@ test('similar-zone regression pairs stay separated by exact area id', () => {
         rawLine: areaId,
         extractedInternalAreaId: areaId,
         extractedZoneName: expectedZoneEn
-      })?.guide?.zone_en,
-      expectedZoneEn
+      })?.guide ?? null,
+      null
     );
   }
 
-  assert.equal(service.findByZoneName('The Galai Gates')?.id, 'interlude_galai_gates');
+  assert.equal(service.findByZoneName('The Galai Gates'), null);
 });
 
 test('overlay/main/settings regressions stay fixed statically', () => {

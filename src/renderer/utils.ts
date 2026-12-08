@@ -1,12 +1,15 @@
-import type { AppLanguage, AppSnapshot, GuideEntry } from '../shared/types';
+import type { GameNamesLanguage } from '../shared/types';
+import type { AppLanguage, AppSnapshot, CampaignProfile, GuideEntry } from '../shared/types';
 import { getGuideView, translateDataText } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { formatCampaignActLabel } from '../i18n/campaign-labels';
+import { RELEASE_CAMPAIGN_PROFILE } from '../shared/campaign-profile';
 
 export { formatDuration } from '../shared/timers';
 
 export type LevelState = 'ok' | 'low' | 'unknown';
 
-type LevelStateSnapshot = Pick<AppSnapshot, 'config' | 'currentGuideEntry' | 'currentZone'>;
+type LevelStateSnapshot = Pick<AppSnapshot, 'currentGuideEntry' | 'currentZone'> & { config: Pick<AppSnapshot['config'], 'appLanguage' | 'currentLevel'> };
 
 function getRecommendedMinLevel(
   recommendedLevel: number | null | undefined
@@ -52,19 +55,10 @@ export function getLevelState(snapshot: LevelStateSnapshot | null): {
   };
 }
 
-export function formatZoneOption(entry: GuideEntry, language: AppLanguage): string {
-  const guideView = getGuideView(entry, language);
+export function formatZoneOption(entry: GuideEntry, language: AppLanguage, profile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE, names?: GameNamesLanguage): string {
+  const guideView = getGuideView(entry, language, names);
   const zoneName = guideView?.zoneName ?? entry.zone_ru;
-  return `${formatActLabel(entry, language)} · ${zoneName}`;
-}
-
-function formatActLabel(
-  entry: Pick<GuideEntry, 'act'>,
-  language: AppLanguage = 'ru'
-): string {
-  return entry.act === 'interlude'
-    ? translate(language, 'route.interludes')
-    : translate(language, 'route.act', { act: entry.act });
+  return `${formatCampaignActLabel(entry.act, language, profile)} · ${zoneName}`;
 }
 
 export function formatFileSize(size: number | null): string {
@@ -158,14 +152,15 @@ export function getReleaseNoteItems(body: unknown): ReleaseNoteItem[] {
 
 export function formatGuideLabel(
   guide: GuideEntry | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  profile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE,
+  names?: GameNamesLanguage
 ): string {
   if (!guide) {
     return translate(language, 'common.notAvailable');
   }
 
-  const guideView = getGuideView(guide, language);
-  return `${formatActLabel(guide, language)} · ${guideView?.zoneName ?? guide.zone_ru}`;
+  return formatZoneOption(guide, language, profile, names);
 }
 
 export function formatRecommendedLevelLabel(

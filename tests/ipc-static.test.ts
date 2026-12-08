@@ -37,7 +37,7 @@ test('debug bundle IPC reads bounded redacted log tail and exports preview text 
   const mainDebugBundle = readText('src/main/debug-bundle.ts');
   const sharedDebugBundle = readText('src/shared/debug-bundle.ts');
   const reportPage = readText('src/renderer/pages/ReportIssuePage.tsx');
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const logTailStart = main.indexOf("ipcMain.handle('app:get-debug-bundle-log-tail'");
   const logTailEnd = main.indexOf("ipcMain.handle('app:export-debug-bundle'", logTailStart);
   const exportStart = logTailEnd;
@@ -75,14 +75,14 @@ test('overlay initial snapshot uses trimmed overlay IPC while app pages keep ful
   const main = readMainProcessSource();
   const preload = readText('src/main/preload.ts');
   const types = readText('src/shared/types.ts');
-  const hooks = readText('src/renderer/hooks.ts');
+  const hooks = readText('src/renderer/snapshot-hooks.ts');
   const overlayPage = readText('src/renderer/pages/OverlayPage.tsx');
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const companionPage = readText('src/renderer/pages/CompanionPage.tsx');
   const useI18n = readText('src/renderer/useI18n.ts');
   const snapshotHook = hooks.slice(
     hooks.indexOf('export interface UseAppSnapshotOptions'),
-    hooks.indexOf('export function useLiveNow')
+    hooks.indexOf('export function useUiPreferencesSnapshot')
   );
 
   assert.match(main, /ipcMain\.handle\('app:get-overlay-snapshot', async \(\) => this\.getOverlaySnapshot\(\)\)/);
@@ -129,7 +129,7 @@ test('static info community support pages use lightweight UI preferences snapsho
   const stateController = readText('src/main/app-state-controller.ts');
   const preload = readText('src/main/preload.ts');
   const types = readText('src/shared/types.ts');
-  const hooks = readText('src/renderer/hooks.ts');
+  const hooks = readText('src/renderer/snapshot-hooks.ts');
   const infoPage = readText('src/renderer/pages/InfoPage.tsx');
   const communityPage = readText('src/renderer/pages/CommunityPage.tsx');
   const supportPage = readText('src/renderer/pages/SupportPage.tsx');
@@ -143,8 +143,7 @@ test('static info community support pages use lightweight UI preferences snapsho
     stateController.indexOf('export function runBroadcastState')
   );
   const uiSnapshotHook = hooks.slice(
-    hooks.indexOf('export function useUiPreferencesSnapshot'),
-    hooks.indexOf('export function useLiveNow')
+    hooks.indexOf('export function useUiPreferencesSnapshot')
   );
 
   assert.match(main, /ipcMain\.handle\('app:get-ui-preferences-snapshot', async \(\) => this\.getUiPreferencesSnapshot\(\)\)/);
@@ -169,7 +168,7 @@ test('static info community support pages use lightweight UI preferences snapsho
 
   assert.match(uiSnapshotBuilder, /appLanguage: this\.config\.appLanguage/);
   assert.match(uiSnapshotBuilder, /theme: this\.config\.theme/);
-  assert.match(uiSnapshotBuilder, /visualFxIntensity: this\.config\.visualFxIntensity/);
+  assert.match(uiSnapshotBuilder, /visualFxIntensity: this\.config\.overlayEffectsEnabled \? this\.config\.visualFxIntensity : 'off'/);
   assert.doesNotMatch(uiSnapshotBuilder, /guideEntries/);
   assert.doesNotMatch(uiSnapshotBuilder, /campaignBonuses/);
   assert.doesNotMatch(uiSnapshotBuilder, /runtime/);
@@ -260,12 +259,12 @@ test('overlay geometry IPC returns compact booleans instead of full snapshots', 
   assert.match(resizeHandler, /return true/);
   assert.match(heightHandler, /return false/);
   assert.match(heightHandler, /return true/);
-  assert.match(types, /resizeOverlay: \(width: number, height: number\) => Promise<boolean>/);
+  assert.match(types, /resizeOverlay: \(width: number, height\?: number\) => Promise<boolean>/);
   assert.match(types, /resizeOverlayHeight: \(height: number, options\?: \{ force\?: boolean; allowBelowMinimum\?: boolean \}\) => Promise<boolean>/);
-  assert.match(preload, /resizeOverlay: \(width: number, height: number\) =>\s*\n\s*ipcRenderer\.invoke\('app:resize-overlay', width, height\)/);
+  assert.match(preload, /resizeOverlay: \(width: number, height\?: number\) =>\s*\n\s*ipcRenderer\.invoke\('app:resize-overlay', width, height\)/);
   assert.match(preload, /resizeOverlayHeight: \(height: number, options\?: \{ force\?: boolean; allowBelowMinimum\?: boolean \}\) =>\s*\n\s*ipcRenderer\.invoke\('app:resize-overlay-height', height, options\)/);
-  assert.match(overlayPage, /resizeOverlay\(nextWidth, currentHeight\)\.then\(\(changed\)/);
-  assert.match(overlayPage, /if \(changed\) \{/);
+  assert.match(overlayPage, /resizeOverlay\(nextWidth\)\.then\(fitAfterWidth, fitAfterWidth\)/);
+  assert.match(overlayPage, /lastRequest\.viewportHeight === currentHeight/);
   assert.match(overlayPage, /resizeOverlayHeight\(nextHeight, \{ force, allowBelowMinimum \}\)\.catch\(\(\) => false\)/);
 });
 
@@ -282,7 +281,7 @@ test('update settings IPC normalizes unknown renderer payloads before reading fi
   const normalizePatchIndex = updateSettingsHandler.indexOf('patch = normalizeSettingsPatchInput(patch)');
   const normalizeOverlayModeIndex = updateSettingsHandler.indexOf('patch = normalizeOverlayModeSettingsPatch(patch)');
   const firstPatchFieldReadIndex = updateSettingsHandler.search(
-    /\bpatch\.(mainOverlaySettings|overlayDensity|overlayScale|overlayOpacity|companionAlwaysOnTop|realtimePriorityEnabled|hotkeys|manualHotkeysEnabled)/
+    /\bpatch\.(mainOverlaySettings|overlayDensity|overlayScale|overlayOpacity|companionAlwaysOnTop|realtimePriorityEnabled|hotkeys)/
   );
 
   assert.notEqual(normalizePatchIndex, -1);
@@ -297,7 +296,7 @@ test('update settings IPC normalizes unknown renderer payloads before reading fi
 test('dev log append IPC accepts bounded strings only and is gated outside dev mode', () => {
   const main = readMainProcessSource();
   const handlerStart = main.indexOf("ipcMain.handle('app:append-dev-log-line'");
-  const handlerEnd = main.indexOf("ipcMain.handle('app:mark-current-checklist-item-done'", handlerStart);
+  const handlerEnd = main.indexOf("ipcMain.handle('app:arm-run-timer'", handlerStart);
 
   assert.notEqual(handlerStart, -1);
   assert.notEqual(handlerEnd, -1);
@@ -312,40 +311,23 @@ test('dev log append IPC accepts bounded strings only and is gated outside dev m
   assert.match(appendHandler, /appendFile\(targetPath, payload, 'utf8'\)/);
 });
 
-test('manual checklist IPC exposes gated global F6/F7 hotkeys for manual items', () => {
+test('retired checklist actions are absent from hotkeys, settings and IPC; manual bonuses remain', () => {
   const main = readMainProcessSource();
   const preload = readText('src/main/preload.ts');
-  const stateController = readText('src/main/app-state-controller.ts');
   const appWindow = readText('src/main/app-window-controller.ts');
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const hotkeyUtils = readText('src/main/hotkey-utils.ts');
-
-  assert.match(main, /ipcMain\.handle\('app:mark-current-checklist-item-done'/);
-  assert.match(main, /ipcMain\.handle\('app:undo-last-checklist-mark'/);
-  assert.match(preload, /markCurrentChecklistItemDone: \(\) =>/);
-  assert.match(preload, /undoLastChecklistMark: \(\) =>/);
-  assert.match(stateController, /entry\.autoCompleteMode === 'manual'/);
-  assert.match(stateController, /detectedBy: 'manual'/);
-
-  const markStart = stateController.indexOf('export function runMarkCurrentChecklistItemDone');
-  const undoStart = stateController.indexOf('export function runUndoLastChecklistMark');
-  const nextStart = stateController.indexOf('export function runSetLogStatus');
-  assert.notEqual(markStart, -1);
-  assert.notEqual(undoStart, -1);
-  assert.notEqual(nextStart, -1);
-
-  const manualBodies = stateController.slice(markStart, nextStart);
-  assert.match(manualBodies, /configStore\.update/);
-  assert.match(manualBodies, /broadcastState/);
-  assert.match(manualBodies, /zoneProgress/);
-  assert.match(appWindow, /this\.config\.manualHotkeysEnabled/);
-  assert.match(appWindow, /matches\(hotkeys\.markChecklistDone\)/);
-  assert.match(appWindow, /matches\(hotkeys\.undoChecklistMark\)/);
-  assert.match(settingsPage, /key: 'markChecklistDone'/);
-  assert.match(settingsPage, /key: 'undoChecklistMark'/);
-  assert.match(settingsPage, /manualHotkeysEnabled/);
-  assert.match(hotkeyUtils, /markChecklistDone:/);
-  assert.match(hotkeyUtils, /undoChecklistMark:/);
+  const security = readText('src/main/ipc-security.ts');
+  for (const source of [main, preload, appWindow, settingsPage, hotkeyUtils, security]) {
+    assert.doesNotMatch(source, /markChecklistDone|undoChecklistMark|manualHotkeysEnabled|manualChecklistHotkeys|markCurrentChecklistItemDone|undoLastChecklistMark|app:mark-current-checklist-item-done|app:undo-last-checklist-mark/);
+  }
+  for (const key of ['toggleTimerPause', 'openCompanion', 'toggleOverlayMode']) {
+    assert.ok(settingsPage.includes(`key: '${key}'`));
+    assert.ok(appWindow.includes(`hotkeys.${key}`));
+  }
+  assert.match(main, /ipcMain\.handle\('app:set-campaign-bonus-done'/);
+  assert.match(preload, /setCampaignBonusDone:/);
+  assert.match(preload, /setCampaignBonusChoice:/);
 });
 
 test('default saved run labels use the configured app language outside timer controller', () => {

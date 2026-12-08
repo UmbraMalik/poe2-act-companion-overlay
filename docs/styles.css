@@ -1683,6 +1683,22 @@ h3 {
     linear-gradient(180deg, rgba(35, 27, 27, 0.88), rgba(10, 14, 18, 0.88));
 }
 
+.helpful-card {
+  border-color: rgba(var(--accent-rgb), 0.34);
+}
+
+.feature-bullet-list {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.feature-bullet-list li::marker {
+  color: var(--gold);
+}
+
 .github-card {
   border-color: rgba(159, 196, 255, 0.28);
   background:
@@ -2803,22 +2819,22 @@ html[data-lang="en"] .language-toggle:hover {
 }
 
 .theme-toggle {
-  width: 74px;
-  min-width: 74px;
-  grid-template-columns: repeat(2, 36px);
-  justify-items: center;
+  width: 78px;
+  min-width: 78px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: stretch;
   gap: 0;
-  padding: 0;
+  padding: 3px;
   overflow: hidden;
 }
 
 .theme-toggle-pill {
   position: absolute;
   z-index: 0;
-  top: 2px;
-  left: 2px;
-  width: 32px;
-  height: 32px;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
   border-radius: 999px;
   background:
     radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.22), transparent 58%),
@@ -2836,15 +2852,15 @@ html[data-lang="en"] .language-toggle:hover {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 100%;
+  height: 100%;
   border-radius: 999px;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .theme-toggle-icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   display: block;
   overflow: visible;
   opacity: 0.62;
@@ -2877,7 +2893,7 @@ html[data-theme="dark-fantasy"] .theme-toggle [data-theme-label="classic"] {
 }
 
 html[data-theme="dark-fantasy"] .theme-toggle-pill {
-  transform: translate3d(36px, 0, 0);
+  transform: translate3d(100%, 0, 0);
   background:
     radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.20), transparent 58%),
     linear-gradient(180deg, rgba(168, 112, 247, 0.68), rgba(72, 45, 126, 0.58));
@@ -2983,7 +2999,7 @@ html[data-theme="dark-fantasy"] .download-card {
 }
 
 html[data-theme="dark-fantasy"] .theme-toggle-pill {
-  transform: translate3d(36px, 0, 0);
+  transform: translate3d(100%, 0, 0);
 }
 
 .theme-toggle-option {
@@ -3017,4 +3033,39 @@ html[data-theme="dark-fantasy"] .theme-toggle-icon-moon {
 html[data-theme="classic"] .theme-toggle-icon-moon,
 html[data-theme="dark-fantasy"] .theme-toggle-icon-sun {
   opacity: 0.55;
+}
+
+/* 0.9.0 release preparation */
+.campaign-status-note,
+.campaign-release-note {
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  border-radius: var(--radius-lg);
+  background: rgba(var(--accent-rgb), 0.05);
+  color: var(--muted);
+}
+.campaign-status-note {
+  margin: 16px 0;
+  font-size: 0.92rem;
+  background:
+    radial-gradient(circle at 16% 0%, rgba(var(--accent-bright-rgb), 0.12), transparent 14rem),
+    rgba(var(--accent-rgb), 0.055);
+}
+.campaign-status-note strong,
+.campaign-status-note span {
+  display: block;
+}
+.campaign-status-note strong {
+  margin-bottom: 5px;
+  color: var(--gold);
+}
+.campaign-release-note {
+  margin-top: 16px;
+}
+.campaign-release-note h3 {
+  margin: 0 0 8px;
+  color: var(--gold);
+}
+.campaign-release-note p {
+  margin: 0 0 12px;
 }

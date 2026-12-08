@@ -14,6 +14,7 @@ test('normalizeAppConfig keeps defaults, custom settings and strips legacy unkno
     overlayDensity: 'compact',
     visualFxIntensity: 'rich',
     overlayEffectsEnabled: false,
+    overlayActColorsEnabled: false,
     theme: 'dark_fantasy',
     themePreferencePrompted: true,
     setupWizardCompleted: true,
@@ -34,6 +35,7 @@ test('normalizeAppConfig keeps defaults, custom settings and strips legacy unkno
   assert.equal(normalized.overlayDensity, 'compact');
   assert.equal(normalized.visualFxIntensity, 'rich');
   assert.equal(normalized.overlayEffectsEnabled, false);
+  assert.equal(normalized.overlayActColorsEnabled, false);
   assert.equal(normalized.theme, 'dark_fantasy');
   assert.equal(normalized.themePreferencePrompted, true);
   assert.equal(normalized.setupWizardCompleted, true);
@@ -71,11 +73,13 @@ test('normalizeAppConfig keeps the first-run wizard pending when the completion 
 
 test('normalizeAppConfig hardens corrupted user config values', () => {
   const normalized = normalizeAppConfig({
+    campaignProfile: 'release-1.0',
     currentLevel: -42,
     overlayScale: 999,
     overlayDensity: 'gigantic',
     visualFxIntensity: 'casino',
     overlayEffectsEnabled: 'no',
+    overlayActColorsEnabled: 'no',
     theme: 'neon',
     themePreferencePrompted: 'yes',
     setupWizardCompleted: 'yes',
@@ -104,8 +108,9 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
       overlayMode: 'floating',
       showOverlayBossTip: 'yes'
     },
+    manualHotkeysEnabled: true,
     hotkeys: {
-      markChecklistDone: 'A',
+      markChecklistDone: 'F6',
       undoChecklistMark: null,
       toggleTimerPause: 'Alt+Q',
       openCompanion: 'Ctrl+F9',
@@ -151,6 +156,7 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
   assert.equal(normalized.overlayDensity, DEFAULT_CONFIG.overlayDensity);
   assert.equal(normalized.visualFxIntensity, DEFAULT_CONFIG.visualFxIntensity);
   assert.equal(normalized.overlayEffectsEnabled, DEFAULT_CONFIG.overlayEffectsEnabled);
+  assert.equal(normalized.overlayActColorsEnabled, DEFAULT_CONFIG.overlayActColorsEnabled);
   assert.equal(normalized.theme, DEFAULT_CONFIG.theme);
   assert.equal(normalized.themePreferencePrompted, DEFAULT_CONFIG.themePreferencePrompted);
   assert.equal(normalized.setupWizardCompleted, DEFAULT_CONFIG.setupWizardCompleted);
@@ -175,8 +181,9 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
   assert.equal(normalized.overlayVisibleSections.league, DEFAULT_CONFIG.overlayVisibleSections.league);
   assert.equal(normalized.mainOverlaySettings.overlayMode, DEFAULT_CONFIG.mainOverlaySettings.overlayMode);
   assert.equal(normalized.mainOverlaySettings.showOverlayBossTip, DEFAULT_CONFIG.mainOverlaySettings.showOverlayBossTip);
-  assert.equal(normalized.hotkeys.markChecklistDone, DEFAULT_HOTKEYS.markChecklistDone);
-  assert.equal(normalized.hotkeys.undoChecklistMark, DEFAULT_HOTKEYS.undoChecklistMark);
+  assert.equal('markChecklistDone' in normalized.hotkeys, false);
+  assert.equal('undoChecklistMark' in normalized.hotkeys, false);
+  assert.equal('manualHotkeysEnabled' in normalized, false);
   assert.equal(normalized.hotkeys.toggleTimerPause, 'Alt+Q');
   assert.equal(normalized.hotkeys.openCompanion, 'Ctrl+F9');
   assert.equal(normalized.hotkeys.toggleOverlayMode, 'Shift+F8');
@@ -216,7 +223,9 @@ test('normalizeAppConfig trims saved run zone history payloads', () => {
   }));
 
   const normalized = normalizeAppConfig({
+    campaignProfile: 'release-1.0',
     runHistory: [{
+      campaignProfile: 'release-1.0',
       id: 'run-large-history',
       label: 'Large history',
       savedAt: 1_700_000_000_000,
@@ -237,6 +246,7 @@ test('normalizeAppConfig trims saved run zone history payloads', () => {
 
 test('normalizeAppConfig drops corrupted checklist and campaign bonus progress entries', () => {
   const normalized = normalizeAppConfig({
+    campaignProfile: 'release-1.0',
     zoneProgress: {
       a1_clearfell: {
         itemStates: {
@@ -367,6 +377,7 @@ test('ConfigStore persists log path and merges settings safely', () => {
     overlayScale: 110,
     overlayMovementLocked: true,
     overlayEffectsEnabled: false,
+    overlayActColorsEnabled: false,
     theme: 'dark_fantasy',
     themePreferencePrompted: true,
     setupWizardCompleted: true,
@@ -384,6 +395,9 @@ test('ConfigStore persists log path and merges settings safely', () => {
   assert.equal(reloaded.overlayScale, 110);
   assert.equal(reloaded.overlayMovementLocked, true);
   assert.equal(reloaded.overlayEffectsEnabled, false);
+  assert.equal(reloaded.overlayActColorsEnabled, false);
+  store.updateSettings({ overlayActColorsEnabled: true });
+  assert.equal(new ConfigStore(configPath).load().overlayActColorsEnabled, true);
   assert.equal(reloaded.theme, 'dark_fantasy');
   assert.equal(reloaded.themePreferencePrompted, true);
   assert.equal(reloaded.setupWizardCompleted, true);
@@ -460,14 +474,14 @@ test('settings defaults keep safe overlay bounds and hotkeys visible in user set
   }
 });
 
-test('saved Qimah permanent choice survives config normalization; invalid value is stripped', () => {
+test('retired Qimah progress is removed even from a release config', () => {
   const row = { state: 'done', timestamp: '2026-10-11T10:00:00.000Z', detectedBy: 'manual' };
-  const saved = normalizeAppConfig({ campaignBonusProgress: {
+  const saved = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: {
     int2_kima_pillar_choice: { ...row, selectedChoice: 'resistances' }
   }} as never);
-  assert.equal(saved.campaignBonusProgress.int2_kima_pillar_choice?.selectedChoice, 'resistances');
-  const invalid = normalizeAppConfig({ campaignBonusProgress: {
+  assert.equal(saved.campaignBonusProgress.int2_kima_pillar_choice, undefined);
+  const invalid = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: {
     int2_kima_pillar_choice: { ...row, selectedChoice: 'untrusted-value' }
   }} as never);
-  assert.equal(invalid.campaignBonusProgress.int2_kima_pillar_choice?.selectedChoice, undefined);
+  assert.equal(invalid.campaignBonusProgress.int2_kima_pillar_choice, undefined);
 });

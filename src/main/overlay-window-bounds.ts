@@ -154,3 +154,44 @@ export function shouldIgnoreOverlayAutoHeight(input: {
   const now = input.now ?? Date.now();
   return input.dragInProgress || now < input.suspendedUntil;
 }
+
+export function getOverlayVisibleWidth(width: number): number {
+  return Math.min(width, Math.max(120, Math.min(160, Math.round(width * 0.4))));
+}
+
+export function getOverlayVisibleHeight(height: number): number {
+  return Math.min(height, 120);
+}
+
+/** Work areas are DIPs. A virtual bounding rectangle also includes gaps between monitors. */
+export function hasReachableWindowTop(
+  bounds: OverlayBounds, area: WindowWorkArea, visibleWidth: number, visibleHeight: number
+): boolean {
+  const overlapWidth = Math.min(bounds.x + bounds.width, area.x + area.width) - Math.max(bounds.x, area.x);
+  return overlapWidth >= Math.min(bounds.width, area.width, visibleWidth) &&
+    bounds.y >= area.y &&
+    bounds.y + Math.min(bounds.height, area.height, visibleHeight) <= area.y + area.height;
+}
+
+/** Preserve intentionally partially offscreen windows. Reposition only when no real display
+ * contains enough of the top edge to operate the window. Never resize or change focus here. */
+export function recoverReachableWindowBounds(
+  bounds: OverlayBounds, areas: readonly WindowWorkArea[], visibleWidth: number, visibleHeight: number
+): OverlayBounds {
+  const usableAreas = areas.filter(area => area.width > 0 && area.height > 0);
+  if (!usableAreas.length || usableAreas.some(area => hasReachableWindowTop(bounds, area, visibleWidth, visibleHeight))) {
+    return bounds;
+  }
+  let best: OverlayBounds | null = null;
+  let bestDistance = Infinity;
+  for (const area of usableAreas) {
+    const x = Math.min(Math.max(bounds.x, area.x), area.x + Math.max(0, area.width - bounds.width));
+    const y = Math.min(Math.max(bounds.y, area.y), area.y + Math.max(0, area.height - bounds.height));
+    const distance = (x - bounds.x) ** 2 + (y - bounds.y) ** 2;
+    if (distance < bestDistance) {
+      best = { ...bounds, x, y };
+      bestDistance = distance;
+    }
+  }
+  return best ?? bounds;
+}

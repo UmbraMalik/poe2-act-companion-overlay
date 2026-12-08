@@ -1,3 +1,6 @@
+import type { DiscordPresenceSettings, DiscordPresenceStatus } from './discord-presence';
+import type { PerformanceReport } from './performance-monitor';
+
 export type ChecklistItemType =
   | 'route_task'
   | 'boss'
@@ -60,6 +63,14 @@ export type OverlayTextSize = 0 | 1 | 2 | 3;
 export type VisualFxIntensity = 'off' | 'subtle' | 'normal' | 'rich';
 export type OverlayMode = 'full' | 'timer_only';
 export type AppLanguage = 'ru' | 'en';
+export type GameNamesLanguage = AppLanguage | 'auto';
+export type CampaignProfile = 'legacy-0.5' | 'release-1.0';
+export interface NewRunConfirmationDetails {
+  language: AppLanguage;
+  theme: AppTheme;
+  elapsedMs: number;
+}
+
 export type AppTheme = 'classic' | 'dark_fantasy';
 
 export interface OverlayVisibleSections {
@@ -103,6 +114,13 @@ export interface GuideDetails {
 export interface GuideEntry {
   id: string;
   act: number | 'interlude';
+  /** Optional opt-in; required for new 1.0 Act 5–6 guide entries. */
+  campaignProfiles?: CampaignProfile[];
+  /** Profile-specific route text, without changing stable identity or area IDs. */
+  campaignOverrides?: Partial<Record<CampaignProfile, Partial<Pick<GuideEntry,
+    'checklist' | 'priority' | 'rewards' | 'skip' | 'important' | 'after' | 'boss_tips' | 'xp_notes' | 'crafting_tips' | 'details' | 'next_zone_ru' | 'recommended_level' | 'recommended_level_label' | 'is_good_xp_zone'>>>>;
+  /** Optional authored coordinates (0–100) for a schematic route map. */
+  routeMapPosition?: [number, number];
   zone_en: string;
   zone_ru: string;
   recommended_level: number | null;
@@ -203,6 +221,11 @@ export type CampaignBonusRewardType =
   | 'fire_resistance'
   | 'lightning_resistance'
   | 'all_elemental_resistance'
+  | 'charm_slots'
+  | 'strength'
+  | 'dexterity'
+  | 'intelligence'
+  | 'all_attributes'
   | 'spirit'
   | 'flat_life'
   | 'increased_life'
@@ -227,6 +250,10 @@ export interface CampaignBonusEventRule {
 export interface CampaignBonusDefinition {
   id: string;
   act: ZoneAct;
+  /** Explicit campaign membership for release-only bonuses (especially Act 5). */
+  campaignProfiles?: CampaignProfile[];
+  /** Historical reward provisionally listed in release Acts 5–6; no release log mapping yet. */
+  releaseActs56Preview?: boolean;
   zoneId?: string;
   zone_ru: string;
   title: string;
@@ -234,6 +261,10 @@ export interface CampaignBonusDefinition {
   source: string;
   details: string[];
   reward: CampaignBonusReward;
+  /** Optional data-driven choices, with globally unique bonus IDs across profiles. */
+  choices?: { value: string; ru: string; en: string; reward?: CampaignBonusReward }[];
+  /** Guaranteed effects independent of the chosen variant. */
+  sharedRewards?: CampaignBonusReward[];
   eventRules: CampaignBonusEventRule[];
   needsVerification?: boolean;
 }
@@ -275,6 +306,10 @@ export type RunTimerPauseReason =
   | 'manual';
 
 export interface RunTimerState {
+  /** Absent in legacy saves; manual finish is never a full-run record. */
+  finishReason?: 'manual' | 'endgame_t15';
+  /** A profile switch occurred after starting; retained for diagnostics, not PB comparisons. */
+  mixedCampaignProfiles?: true;
   status: RunTimerStatus;
   elapsedMs: number;
   startedAt: number | null;
@@ -344,8 +379,6 @@ export interface MainOverlaySettings {
 
 
 export interface HotkeySettings {
-  markChecklistDone: string;
-  undoChecklistMark: string;
   toggleTimerPause: string;
   openCompanion: string;
   toggleOverlayMode: string;
@@ -381,6 +414,7 @@ export interface RunSummary {
 
 
 export interface SavedRunHistoryEntry {
+  campaignProfile: CampaignProfile;
   id: string;
   label: string;
   savedAt: number;
@@ -391,11 +425,15 @@ export interface SavedRunHistoryEntry {
   longestZones: ZoneTimeEntry[];
   zoneTimeHistory: ZoneTimeEntry[];
   runTimer: RunTimerState;
+  /** Optional full campaign state for runs archived before starting a new character. */
+  progress?: Pick<AppConfig, 'lastZoneName' | 'currentLevel' | 'zoneProgress' | 'visitedZones' | 'campaignBonusProgress' | 'levelRemindersState'>;
 }
 
 export interface AppConfig {
   configSchemaVersion: number;
+  campaignProfile: CampaignProfile;
   appLanguage: AppLanguage;
+  gameNamesLanguage?: GameNamesLanguage;
   logFilePath: string | null;
   logFileSelectionMode: 'auto' | 'manual' | null;
   lastZoneName: string | null;
@@ -407,11 +445,13 @@ export interface AppConfig {
   overlayOpacity: number;
   overlayMovementLocked: boolean;
   realtimePriorityEnabled: boolean;
+  discordPresence: DiscordPresenceSettings;
   overlayScale: OverlayScale;
   overlayTextSize: OverlayTextSize;
   overlayDensity: OverlayDensity;
   visualFxIntensity: VisualFxIntensity;
   overlayEffectsEnabled: boolean;
+  overlayActColorsEnabled: boolean;
   theme: AppTheme;
   themePreferencePrompted: boolean;
   setupWizardCompleted: boolean;
@@ -421,7 +461,6 @@ export interface AppConfig {
   overlaySavedLayouts: OverlayLayoutPreset[];
   mainOverlaySettings: MainOverlaySettings;
   devPanelEnabled: boolean;
-  manualHotkeysEnabled: boolean;
   hotkeys: HotkeySettings;
   companionBounds: OverlayBounds | null;
   companionAlwaysOnTop: boolean;
@@ -429,6 +468,7 @@ export interface AppConfig {
   visitedZones: VisitedZoneEntry[];
   zoneTimeHistory: ZoneTimeEntry[];
   bestRun: BestRunSummary | null;
+  bestRunsByProfile: Partial<Record<CampaignProfile, BestRunSummary>>;
   lastRunSummary: RunSummary | null;
   runHistory: SavedRunHistoryEntry[];
   levelRemindersState: LevelRemindersState;
@@ -443,6 +483,8 @@ export type ZoneMatcherReason = 'zone_ru' | 'zone_en' | 'alias' | 'internal_area
 export type SceneKind = 'gameplay' | 'town' | 'login' | 'inactive' | 'unknown';
 
 export interface CurrentZoneState {
+  /** Area level from the matched generation log; absent when not observed. */
+  areaLevel?: number | null;
   rawZoneName: string | null;
   guide: GuideEntry | null;
   sceneKind: SceneKind;
@@ -459,6 +501,8 @@ export interface LogWatcherRuntimeState {
   lastMatchedZone: string | null;
   lastUpdateTimestamp: string | null;
   lastReadAt: string | null;
+  lastActivityAt: string | null;
+  lastLiveZoneAt: string | null;
   lastMatchedAt: string | null;
   lastMatcherReason: ZoneMatcherReason;
 }
@@ -470,6 +514,7 @@ export interface EndgameT15CompletionNotice {
 }
 
 export interface RuntimeState {
+  discordPresenceStatus?: DiscordPresenceStatus;
   timerNowMs: number;
   guideLoadedAt: string | null;
   lastLogLine: string | null;
@@ -488,6 +533,8 @@ export interface RuntimeState {
   watcherLastMatchedZone: string | null;
   lastWatcherUpdateAt: string | null;
   lastReadAt: string | null;
+  lastActivityAt: string | null;
+  lastLiveZoneAt: string | null;
   lastMatchedAt: string | null;
   lastMatcherReason: ZoneMatcherReason;
   lastLevelUpDetectedAt: string | null;
@@ -518,10 +565,19 @@ export interface AppSnapshot {
   runtime: RuntimeState;
 }
 
+export type OverlayConfig = Pick<AppConfig,
+  'campaignProfile' | 'appLanguage' | 'gameNamesLanguage' | 'logFilePath' | 'currentLevel'
+  | 'overlayOpacity' | 'overlayMovementLocked' | 'overlayScale' | 'overlayTextSize'
+  | 'overlayDensity' | 'visualFxIntensity' | 'overlayEffectsEnabled' | 'overlayActColorsEnabled' | 'theme'
+  | 'setupWizardCompleted' | 'overlayDebugLayoutEnabled' | 'overlayVisibleSections' | 'overlayLayoutOrder'
+  | 'mainOverlaySettings' | 'hotkeys' | 'lastRunSummary' | 'runHistory' | 'bestRunsByProfile'
+  | 'runTimer' | 'runTimerSettings' | 'campaignBonusProgress'
+>;
+
 export type OverlaySnapshot = Omit<
   AppSnapshot,
-  'currentZoneProgress' | 'currentChecklist' | 'guideEntries' | 'activeLevelReminder'
->;
+  'currentZoneProgress' | 'currentChecklist' | 'guideEntries' | 'activeLevelReminder' | 'config'
+> & { config: OverlayConfig };
 
 export interface UiPreferencesSnapshot {
   config: Pick<AppConfig, 'appLanguage' | 'theme' | 'visualFxIntensity'>;
@@ -575,19 +631,25 @@ export interface AutoUpdateState {
   releaseNotes?: string;
   releaseDate?: string;
   downloadProgress?: AutoUpdateProgress;
+  /** Verified GitHub release for manual installation when native updates fail. */
+  manualUpdateInfo?: UpdateInfo;
   errorMessage?: string;
 }
 
 export interface SettingsPatch {
+  campaignProfile?: CampaignProfile;
   appLanguage?: AppLanguage;
+  gameNamesLanguage?: GameNamesLanguage;
   overlayOpacity?: number;
   overlayMovementLocked?: boolean;
   realtimePriorityEnabled?: boolean;
+  discordPresence?: Partial<DiscordPresenceSettings>;
   overlayScale?: OverlayScale;
   overlayTextSize?: OverlayTextSize;
   overlayDensity?: OverlayDensity;
   visualFxIntensity?: VisualFxIntensity;
   overlayEffectsEnabled?: boolean;
+  overlayActColorsEnabled?: boolean;
   theme?: AppTheme;
   themePreferencePrompted?: boolean;
   setupWizardCompleted?: boolean;
@@ -597,7 +659,6 @@ export interface SettingsPatch {
   overlaySavedLayouts?: OverlayLayoutPreset[];
   mainOverlaySettings?: Partial<MainOverlaySettings>;
   devPanelEnabled?: boolean;
-  manualHotkeysEnabled?: boolean;
   hotkeys?: Partial<HotkeySettings>;
   companionAlwaysOnTop?: boolean;
   runTimerSettings?: Partial<RunTimerSettings>;
@@ -674,12 +735,16 @@ export interface TimerDiagnosticsPayload {
 }
 
 export interface ElectronApi {
+  onCompanionVisibilityChanged: (callback: (visible: boolean) => void) => () => void;
+  measurePerformance: () => Promise<PerformanceReport>;
   getSnapshot: () => Promise<AppSnapshot>;
   getOverlaySnapshot: () => Promise<OverlaySnapshot>;
   getUiPreferencesSnapshot: () => Promise<UiPreferencesSnapshot>;
   getAppVersion: () => Promise<string>;
   getDebugBundleLogTail: () => Promise<string[]>;
   exportDebugBundle: (text: string) => Promise<boolean>;
+  getRunShareData: (runId: string | null) => Promise<import('./run-share').RunShareData | null>;
+  exportRunShareCard: (png: string, action: 'copy' | 'save') => Promise<boolean>;
   getCachedUpdateCheckResult: () => Promise<UpdateCheckResult | null>;
   getStartupUpdateInfo: () => Promise<UpdateInfo | null>;
   checkForUpdates: () => Promise<UpdateCheckResult>;
@@ -688,6 +753,7 @@ export interface ElectronApi {
   downloadAutoUpdate: () => Promise<AutoUpdateState>;
   installAutoUpdate: () => Promise<boolean>;
   chooseLogFile: () => Promise<string | null>;
+  autoDetectLogFile: () => Promise<string | null>;
   updateSettings: (patch: SettingsPatch) => Promise<AppSnapshot>;
   simulateZone: (zoneSelector: string) => Promise<AppSnapshot>;
   reloadGuide: () => Promise<AppSnapshot>;
@@ -698,8 +764,6 @@ export interface ElectronApi {
   resetCampaignBonuses: () => Promise<AppSnapshot>;
   dismissActiveLevelReminder: () => Promise<AppSnapshot>;
   appendDevLogLine: (line: string) => Promise<AppSnapshot>;
-  markCurrentChecklistItemDone: () => Promise<AppSnapshot>;
-  undoLastChecklistMark: () => Promise<AppSnapshot>;
   armRunTimer: () => Promise<AppSnapshot>;
   startRunTimer: () => Promise<AppSnapshot>;
   pauseRunTimer: () => Promise<AppSnapshot>;
@@ -713,7 +777,7 @@ export interface ElectronApi {
   isTimerDiagnosticsEnabled: () => Promise<boolean>;
   sendTimerDiagnostics: (payload: TimerDiagnosticsPayload) => Promise<boolean>;
   getOverlayBounds: () => Promise<OverlayBounds | null>;
-  resizeOverlay: (width: number, height: number) => Promise<boolean>;
+  resizeOverlay: (width: number, height?: number) => Promise<boolean>;
   resizeSettingsWindow: (bounds: SettingsWindowBoundsPatch) => Promise<boolean>;
   resizeOverlayHeight: (height: number, options?: { force?: boolean; allowBelowMinimum?: boolean }) => Promise<boolean>;
   setOverlayAutoResizeSuspended: (suspended: boolean) => Promise<boolean>;
@@ -734,6 +798,8 @@ export interface ElectronApi {
   openUpdateDownload: (url: string) => Promise<boolean>;
   openReleasePage: (url: string) => Promise<boolean>;
   openExternal: (url: string) => Promise<boolean>;
+  getNewRunConfirmation: () => Promise<NewRunConfirmationDetails | null>;
+  resolveNewRunConfirmation: (accept: boolean) => Promise<boolean>;
   cancelCloseConfirm: () => Promise<boolean>;
   confirmCloseAndSave: () => Promise<boolean>;
   onAutoUpdateChanged: (callback: (state: AutoUpdateState) => void) => () => void;

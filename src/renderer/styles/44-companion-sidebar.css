@@ -386,3 +386,220 @@
     border-top: 0;
   }
 }
+
+/* UI-V2 experiment: an optional icon-only sidebar frees route/recap width.
+ * At <= 780px the original horizontal navigation is kept in full. */
+.companion-page .companion-sidebar-tools {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.companion-page .companion-sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--companion-panel-line-soft, var(--companion-border));
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--companion-muted);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.companion-page .companion-sidebar-toggle:hover {
+  border-color: var(--companion-border-strong);
+  background: var(--companion-panel-hover);
+  color: var(--companion-title);
+}
+
+.companion-page .companion-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--companion-gold);
+  outline-offset: 2px;
+}
+
+.companion-page .companion-sidebar-link {
+  gap: 9px;
+}
+
+.companion-page .companion-sidebar-tab-icon {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  opacity: 0.85;
+}
+
+.companion-page .companion-sidebar-link.is-active .companion-sidebar-tab-icon {
+  opacity: 1;
+}
+
+.companion-page .companion-sidebar-tab-text {
+  min-width: 0;
+}
+
+@media (min-width: 781px) {
+  .companion-page .companion-card.companion-sidebar-layout.is-sidebar-collapsed {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar {
+    align-items: stretch;
+    padding: 9px 6px;
+    gap: 8px;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-tools {
+    justify-content: center;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-toggle {
+    width: 40px;
+    padding: 5px;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-toggle-text,
+  .companion-page .is-sidebar-collapsed .companion-sidebar-heading,
+  .companion-page .is-sidebar-collapsed .companion-sidebar-tab-text {
+    display: none;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-group {
+    gap: 0;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-links {
+    gap: 5px;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-link {
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 5px;
+    overflow: hidden;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-tab-icon {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+
+  .companion-page .is-sidebar-collapsed .companion-sidebar-link.is-active {
+    box-shadow: inset 3px 0 0 var(--companion-gold), inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  }
+}
+
+@media (max-width: 780px) {
+  .companion-page .companion-sidebar-tools {
+    display: none;
+  }
+
+  .companion-page .companion-sidebar-link {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-page .companion-sidebar-toggle {
+    transition: none;
+  }
+}
+
+/* Collapsing the navigation makes the content pane wider. At medium desktop
+ * widths this used to cross the 1100px route-toolbar container breakpoint and
+ * re-enable a cramped two-column act/search layout. Keep those controls on
+ * separate rows until the content itself has ample room for both columns. */
+@container companion-route-pane (max-width: 1360px) {
+  .companion-page .is-sidebar-collapsed .route-polish-layout .companion-route-toolbar {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-toolbar-acts,
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-tab-tools {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .companion-route-toolbar .companion-tab-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .companion-route-toolbar .companion-tab-row button {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-tab-tools {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 1.1fr);
+    grid-template-areas: "route-search route-filters" "route-footer route-filters";
+    align-items: start;
+    gap: 7px 11px !important;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-search-field {
+    grid-area: route-search;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-filter-row {
+    grid-area: route-filters;
+    align-self: center;
+  }
+
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-tools-footer {
+    grid-area: route-footer;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+@container companion-route-pane (max-width: 620px) {
+  .companion-page .is-sidebar-collapsed .route-polish-layout .route-tab-tools {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "route-search" "route-filters" "route-footer";
+  }
+}
+
+/* A body portal keeps collapsed navigation hints outside the clipped sidebar.
+ * The label is already exposed by the trigger's accessible name. */
+.companion-floating-hint {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 24px));
+  padding: 7px 10px;
+  border: 1px solid rgba(214, 162, 84, 0.52);
+  border-radius: 8px;
+  background: #15181d;
+  color: #f7ead3;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  font: 600 12px/1.35 var(--font-ui);
+  overflow-wrap: anywhere;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.companion-floating-hint.is-dark-fantasy {
+  border-color: rgba(190, 162, 255, 0.48);
+  background: #1c142a;
+  color: #f4ecff;
+}

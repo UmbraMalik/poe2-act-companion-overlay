@@ -1,11 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type {
+  CampaignProfile,
   GuideDataFile,
   GuideEntry,
   LevelReminder,
   PowerSpike,
   ZoneMatcherReason
 } from '../../shared/types';
+import { isGuideInCampaign, RELEASE_CAMPAIGN_PROFILE } from '../../shared/campaign-profile';
 import { extractGeneratedAreaId, extractNamedZoneFromLine } from './log-parser';
 import { resolveRuntimePath } from './runtime-paths';
 import { diagnosticInfo, diagnosticWarn } from '../diagnostic-logger';
@@ -13,6 +15,7 @@ import { diagnosticInfo, diagnosticWarn } from '../diagnostic-logger';
 export type ZoneEventSource = 'internal-area-id' | 'entered-zone-name';
 
 export interface ExtractedZoneMatch {
+  areaLevel?: number | null;
   rawLine: string;
   rawZoneName: string;
   extractedInternalAreaId: string | null;
@@ -203,6 +206,7 @@ function normalizeEntry(
 
 export class GuideService {
   private entries: GuideEntry[] = [];
+  private campaignProfile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE;
   private powerSpikes: PowerSpike[] = [];
   private source: GuideDataFile = {
     zones: [],
@@ -252,13 +256,53 @@ export class GuideService {
     };
     this.entries = entries;
     this.loadedAt = new Date().toISOString();
+    this.rebuildCampaignIndexes();
+    this.knownTownAreaIds = new Set();
+
+    if (existsSync(internalAreaAliasesPath)) {
+      const aliases = JSON.parse(readFileSync(internalAreaAliasesPath, 'utf8')) as InternalAreaAliasesFile;
+      for (const townAreaId of aliases.knownTownAreaIds ?? []) {
+        const normalizedTownAreaId = normalizeInternalAreaId(townAreaId);
+        if (normalizedTownAreaId) {
+          this.knownTownAreaIds.add(normalizedTownAreaId);
+        }
+      }
+    }
+
+    this.vendorCheckpointMap = new Map(vendorCheckpoints.map((entry) => [entry.id, entry]));
+    this.vendorCheckpointByLevel = new Map(
+      vendorCheckpoints.map((entry) => [entry.level, entry])
+    );
+    this.powerSpikes = existsSync(powerSpikesPath)
+      ? ((JSON.parse(readFileSync(powerSpikesPath, 'utf8')) as unknown[]) ?? [])
+          .filter((entry): entry is PowerSpike => Boolean((entry as PowerSpike | null)?.id))
+          .map((entry) => ({
+            id: entry.id,
+            level: Number(entry.level) || 0,
+            title: entry.title ?? `Скачок силы на ${entry.level} уровне`,
+            items: Array.isArray(entry.items) ? entry.items.filter(Boolean) : []
+          }))
+      : [];
+
+    return this.getAll();
+  }
+
+  setCampaignProfile(profile: CampaignProfile): void {
+    if (profile !== RELEASE_CAMPAIGN_PROFILE || profile === this.campaignProfile) return;
+    this.campaignProfile = profile;
+    this.rebuildCampaignIndexes();
+  }
+
+  private rebuildCampaignIndexes(): void {
+    // Filter BEFORE indexing. A release zone may reuse a legacy name or area ID.
+    const entries = this.entries.filter(entry => isGuideInCampaign(entry, this.campaignProfile))
+      .map(entry => ({ ...entry, ...entry.campaignOverrides?.[this.campaignProfile] }));
     this.idMap = new Map(entries.map((entry) => [entry.id, entry]));
     this.zoneRuMap = new Map(entries.map((entry) => [normalizeText(entry.zone_ru), entry]));
     this.zoneEnMap = new Map(entries.map((entry) => [normalizeText(entry.zone_en), entry]));
     this.aliasMap = new Map();
     this.internalAreaMap = new Map();
     this.internalAreaTargetMap = new Map();
-    this.knownTownAreaIds = new Set();
 
     for (const entry of entries) {
       for (const alias of [
@@ -293,36 +337,13 @@ export class GuideService {
       }
     }
 
-    if (existsSync(internalAreaAliasesPath)) {
-      const aliases = JSON.parse(readFileSync(internalAreaAliasesPath, 'utf8')) as InternalAreaAliasesFile;
-      for (const townAreaId of aliases.knownTownAreaIds ?? []) {
-        const normalizedTownAreaId = normalizeInternalAreaId(townAreaId);
-        if (normalizedTownAreaId) {
-          this.knownTownAreaIds.add(normalizedTownAreaId);
-        }
-      }
-    }
-
-    this.vendorCheckpointMap = new Map(vendorCheckpoints.map((entry) => [entry.id, entry]));
-    this.vendorCheckpointByLevel = new Map(
-      vendorCheckpoints.map((entry) => [entry.level, entry])
-    );
-    this.powerSpikes = existsSync(powerSpikesPath)
-      ? ((JSON.parse(readFileSync(powerSpikesPath, 'utf8')) as unknown[]) ?? [])
-          .filter((entry): entry is PowerSpike => Boolean((entry as PowerSpike | null)?.id))
-          .map((entry) => ({
-            id: entry.id,
-            level: Number(entry.level) || 0,
-            title: entry.title ?? `Скачок силы на ${entry.level} уровне`,
-            items: Array.isArray(entry.items) ? entry.items.filter(Boolean) : []
-          }))
-      : [];
-
-    return this.getAll();
   }
 
   getAll(): GuideEntry[] {
-    return [...this.entries];
+    return this.entries.flatMap(entry => {
+      const active = this.idMap.get(entry.id);
+      return active ? [active] : [];
+    });
   }
 
   setContextResolver(resolver: GuideContextResolver | null): void {
@@ -333,7 +354,7 @@ export class GuideService {
     rawZoneName: string,
     guide: GuideEntry | null
   ): GuideEntry | null {
-    return this.contextResolver?.({ rawZoneName, guide }) ?? guide;
+    return this.contextResolver ? this.contextResolver({ rawZoneName, guide }) : guide;
   }
 
   getLoadedAt(): string | null {
@@ -553,6 +574,8 @@ export class GuideService {
       'act 3',
       'act 4',
       'act 5',
+      'act 6',
+      'акт 6',
       'interlude',
       '\u0438\u043d\u0442\u0435\u0440\u043b\u044e\u0434\u0438\u044f'
     ]);

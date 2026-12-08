@@ -100,7 +100,7 @@
 }
 
 /* Menu choice text is now the same readable size in one- and two-line values;
- * no geometry changes to the circular chevron or Qimah's native select. */
+ * no geometry changes to the circular chevron or the bonus choice native select. */
 .settings-page:not(.companion-page) .settings-select-value,
 .settings-page:not(.companion-page) .settings-select-option {
   font-family: var(--font-reading) !important;

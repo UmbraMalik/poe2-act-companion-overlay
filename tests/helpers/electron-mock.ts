@@ -1,4 +1,5 @@
 import Module from 'node:module';
+import { EventEmitter } from 'node:events';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,6 +13,8 @@ export let mockUserDataPath = join(process.cwd(), '.tmp-tests', 'mock-user-data'
 mkdirSync(mockUserDataPath, { recursive: true });
 
 const noop = () => {};
+let ipcTestApp: Record<string, any> | null = null;
+export function setIpcTestApp(app: Record<string, any>): void { ipcTestApp = app; }
 const ipcHandlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>();
 
 class MockBrowserWindow {
@@ -22,6 +25,8 @@ class MockBrowserWindow {
   webContents = {
     send: noop,
     isDestroyed: () => false,
+    isLoading: () => false,
+    mainFrame: { url: 'http://localhost:5173/overlay.html' },
     on: noop,
     once: noop,
     setWindowOpenHandler: noop
@@ -32,14 +37,24 @@ class MockBrowserWindow {
   private bounds = { x: 0, y: 0, width: 500, height: 500 };
   private minimumSize: [number, number] = [0, 0];
 
-  constructor(options?: { width?: number; height?: number; minWidth?: number; minHeight?: number }) {
+  private readyToShowHandler: (() => void) | undefined;
+
+  constructor(readonly constructorOptions?: { width?: number; height?: number; minWidth?: number; minHeight?: number; focusable?: boolean; modal?: boolean; parent?: unknown }) {
+    const options = constructorOptions;
     this.bounds.width = options?.width ?? this.bounds.width;
     this.bounds.height = options?.height ?? this.bounds.height;
     this.minimumSize = [options?.minWidth ?? 0, options?.minHeight ?? 0];
   }
 
   on(): void {}
-  once(): void {}
+  once(event?: string, handler?: () => void): void {
+    if (event === 'ready-to-show') this.readyToShowHandler = handler;
+  }
+  emitMockReadyToShow(): void {
+    const handler = this.readyToShowHandler;
+    this.readyToShowHandler = undefined;
+    handler?.();
+  }
   show(): void {
     this.visible = true;
   }
@@ -57,6 +72,7 @@ class MockBrowserWindow {
     return this.visible;
   }
   setAlwaysOnTop(): void {}
+  moveTop(): void {}
   setMenuBarVisibility(): void {}
   removeMenu(): void {}
   setOpacity(): void {}
@@ -93,6 +109,10 @@ class MockBrowserWindow {
       height: Math.max(this.minimumSize[1], bounds.height)
     };
   }
+  isMinimized(): boolean { return false; }
+  isMaximized(): boolean { return false; }
+  isFullScreen(): boolean { return false; }
+  getNormalBounds(): typeof this.bounds { return this.getBounds(); }
   getBounds(): typeof this.bounds {
     return { ...this.bounds };
   }
@@ -153,7 +173,8 @@ const mockElectron = {
     unregisterAll: noop,
     isRegistered: () => false
   },
-  screen: {
+  powerMonitor: new EventEmitter(),
+  screen: Object.assign(new EventEmitter(), {
     getPrimaryDisplay: () => ({
       workArea: { x: 0, y: 0, width: 2560, height: 1440 }
     }),
@@ -163,7 +184,7 @@ const mockElectron = {
     getDisplayMatching: () => ({
       workArea: { x: 0, y: 0, width: 2560, height: 1440 }
     })
-  },
+  }),
   ipcMain: {
     handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown) => {
       ipcHandlers.set(channel, handler);
@@ -230,7 +251,11 @@ export async function invokeIpcHandler<T = unknown>(
   if (!handler) {
     throw new Error(`Missing IPC handler for ${channel}`);
   }
-  return await handler({}, ...args) as T;
+  const role = channel === 'app:resize-settings-window' || channel === 'app:simulate-zone' ? 'settings' : 'overlay';
+  if (!ipcTestApp) throw new Error('Missing test app');
+  const key = `${role}Window`;
+  const window = ipcTestApp[key] ?? (ipcTestApp[key] = new MockBrowserWindow());
+  return await handler(mockIpcEvent(window, role), ...args) as T;
 }
 
 export async function invokeIpcHandlerWithEvent<T = unknown>(
@@ -243,4 +268,10 @@ export async function invokeIpcHandlerWithEvent<T = unknown>(
     throw new Error(`Missing IPC handler for ${channel}`);
   }
   return await handler(event, ...args) as T;
+}
+
+export function mockIpcEvent(window: { webContents: any }, role: string) {
+  const sender = window.webContents;
+  sender.mainFrame.url = `${process.env.VITE_DEV_SERVER_URL ?? 'http://localhost:5173'}/${role}.html`;
+  return { sender, senderFrame: sender.mainFrame };
 }

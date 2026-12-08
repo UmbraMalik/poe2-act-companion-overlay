@@ -118,7 +118,7 @@
 /* When switching from RU to the longer EN descriptions, keep compact cards
    at their natural content height. The shell may scroll if the native window
    can't grow further, rather than hiding the final checklist lines. */
-.overlay-page.density-compact:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-hud > :not(.resize-grip) {
+.overlay-page.density-compact:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-hud > :not(.resize-grip):not(.overlay-orbit-layer) {
   flex-shrink: 0 !important;
 }
 

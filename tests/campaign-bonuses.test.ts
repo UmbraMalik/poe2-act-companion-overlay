@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { getCurrentZoneCampaignBonuses } from '../src/renderer/pages/overlay-content';
 import assert from 'node:assert/strict';
 import {
   getBonusesByAct,
@@ -29,6 +30,11 @@ test('repeated reward families exist across acts and remain context-sensitive', 
 
   for (const group of repeatedGroups) {
     for (const bonus of group) {
+      if (bonus.releaseActs56Preview) {
+        assert.deepEqual(bonus.eventRules, []);
+        assert.equal(bonus.zoneId, undefined);
+        continue;
+      }
       if (bonus.category === 'utility' || bonus.category === 'choice' || bonus.category === 'item') {
         continue;
       }
@@ -99,23 +105,23 @@ test('Una lute reward can be claimed after Ogham Manor town return', () => {
 });
 
 
-test('Khari Crossing Risu turn-in can be claimed from Khari Bazaar town', () => {
+test('retired Khari Crossing Risu turn-in cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 02:25:08 123 [INFO Client] [SCENE] Set Source [Кхарийский базар]');
   applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int2_khari_crossing_aktu_anundr_weapon_points']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
-test('Khari Crossing molten shrine life reward matches by scene name', () => {
+test('retired Khari Crossing shrine cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 02:27:40 123 [INFO Client] [SCENE] Set Source [Кхарийский перевал]');
   applyAppLogLine(app as never, ': Игрок Umbra получил +5% к максимуму здоровья.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int2_khari_crossing_life_percent']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
-test('Olswin weapon-set reward can be claimed after checkpoint return to Holten', () => {
+test('retired Holten checkpoint cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 03:10:10 123 [DEBUG Client] Generating level 58 area "C_P1_5" with seed 1');
   applyAppLogLine(app as never, '[SCENE] Set Source [Вольфенхолд]');
@@ -123,7 +129,7 @@ test('Olswin weapon-set reward can be claimed after checkpoint return to Holten'
   applyAppLogLine(app as never, '[SCENE] Set Source [Холтен]');
   applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int1_wolvenholt_olswin_weapon_points']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
 test('reward in town uses last gameplay zone context instead of the first matching bonus', () => {
@@ -152,7 +158,7 @@ test('spirit rewards do not cross-mark another act and repeated lines are dedupe
   applyAppLogLines(app as never, loadLogFixtureLines('repeated-reward-lines.txt').slice(4));
   assert.deepEqual(
     getDoneBonusIds(app),
-    ['act1_freythorn_king_mists_spirit', 'int3_mount_cryer_lythara_spirit']
+    ['act1_freythorn_king_mists_spirit']
   );
 });
 
@@ -161,14 +167,13 @@ test('EN campaign bonus fixture marks the correct act-specific bonuses only', ()
   applyAppLogLines(app as never, loadLogFixtureLines('campaign-bonuses-en.txt'));
 
   assert.deepEqual(getDoneBonusIds(app), [
-    'act4_journeys_end_freya_tujen_weapon_points',
-    'int3_mount_cryer_lythara_spirit'
+    'act4_journeys_end_freya_tujen_weapon_points'
   ]);
 });
 
 
 
-test('Yeti tusks weapon-set reward can be claimed after returning to Kriar Village', () => {
+test('retired Kriar Village turn-in cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 03:30:10 123 [DEBUG Client] Generating level 55 area "C_P3_4" with seed 1');
   applyAppLogLine(app as never, '[SCENE] Set Source [Воющие пещеры]');
@@ -176,10 +181,10 @@ test('Yeti tusks weapon-set reward can be claimed after returning to Kriar Villa
   applyAppLogLine(app as never, '[SCENE] Set Source [Деревня Криар]');
   applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int3_howling_caves_yeti_weapon_points']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
-test('Final interlude weapon-set reward is independent from the last completed branch', () => {
+test('retired final interlude reward cannot auto-mark a release bonus from any branch', () => {
   const lastBranchCases = [
     ['P1_6', 'Поместье Холтен'],
     ['P2_7', 'Водохранилище Кима'],
@@ -193,7 +198,7 @@ test('Final interlude weapon-set reward is independent from the last completed b
     applyAppLogLine(app as never, '[SCENE] Set Source [Кингсмарш]');
     applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-    assert.deepEqual(getDoneBonusIds(app), ['int3_final_zolin_zelina_weapon_points']);
+    assert.deepEqual(getDoneBonusIds(app), []);
   }
 });
 
@@ -254,5 +259,82 @@ test('manual campaign bonus marking ignores unknown bonus ids', () => {
   assert.equal((app as any).setCampaignBonusDone('unknown_bonus_id', 'manual'), false);
 
   assert.equal(JSON.stringify((app as any).config.campaignBonusProgress), beforeProgress);
+  assert.deepEqual(getDoneBonusIds(app), []);
+});
+
+
+test('release preview rewards are manually markable but never inferred from old scene rules', () => {
+  const app = createTestAppInstance() as any;
+  app.config = app.configStore.update({ campaignProfile: 'release-1.0' });
+  app.loadGuide();
+  const id = 'int2_khari_crossing_life_percent';
+  assert.equal(app.getSnapshot().campaignBonuses.length, 31);
+  assert.equal(app.getOverlaySnapshot().campaignBonuses.length, 31);
+  app.currentZone = { guide: null, rawZoneName: 'The Khari Crossing', sceneKind: 'gameplay', actHint: 5 };
+  const before = JSON.stringify(app.config.zoneProgress);
+  assert.equal(getCurrentZoneCampaignBonuses(app.getOverlaySnapshot()).some(row => row.bonus.id === id), false);
+  const line = ': Player received +5% maximum life.';
+  assert.equal(app.campaignBonusRuleMatches({ all: ['received', '+5%', 'maximum life'], sceneNames: ['The Khari Crossing'] }, line), true);
+  app.applyCampaignBonusMatchesFromLogLine(line, 'append');
+  assert.equal(getBonusProgress(app, id), null);
+  assert.equal(app.setCampaignBonusDone(id, 'log', line), false);
+  assert.equal(app.setCampaignBonusDone(id, 'manual'), true);
+  assert.equal(getBonusProgress(app, id)?.detectedBy, 'manual');
+  assert.equal(JSON.stringify(app.config.zoneProgress), before);
+  assert.equal(app.setCampaignBonusDone(id, null), true);
+  assert.equal(getBonusProgress(app, id), null);
+});
+
+test('each of the six provisional rewards is manual-only; retired Qimah cannot be marked', () => {
+  const app = createTestAppInstance();
+  const provisional = getCampaignBonuses().filter(b => b.releaseActs56Preview);
+  assert.equal(provisional.length, 6);
+  for (const bonus of provisional) {
+    assert.equal(app.setCampaignBonusDone(bonus.id, 'log', 'historical reward'), false);
+    assert.equal(app.setCampaignBonusDone(bonus.id, 'context'), false);
+    assert.equal(app.setCampaignBonusDone(bonus.id, 'manual'), true);
+    assert.equal(getBonusProgress(app, bonus.id)?.detectedBy, 'manual');
+  }
+  assert.equal(getDoneBonusIds(app).length, 6);
+  assert.equal(app.setCampaignBonusDone('int2_kima_pillar_choice', 'manual'), false);
+  for (const bonus of provisional) assert.equal(app.setCampaignBonusDone(bonus.id, null), true);
+  assert.deepEqual(getDoneBonusIds(app), []);
+});
+
+
+test('unknown act 5/6 areas cannot complete an old reward from the preceding guide (RU/EN)', () => {
+  for (const [prefix, line] of [
+    ['G5', ': Вы получили 2 очка пассивных умений для набора оружия.'],
+    ['G6', ': You have received 2 Weapon Set Passive Skill Points.']
+  ] as const) {
+    const app = createTestAppInstance();
+    applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+    applyAppLogLine(app as never, `Generating level 55 area "${prefix}_unknown_test" with seed 1`);
+    applyAppLogLine(app as never, '[SCENE] Set Source [Unknown fixture area]');
+    applyAppLogLine(app as never, line);
+    assert.deepEqual(getDoneBonusIds(app), []);
+    assert.equal((app as any).currentZone.guide, null);
+    assert.equal((app as any).currentZone.actHint, Number(prefix[1]));
+    applyAppLogLine(app as never, '[SCENE] Set Source [Лагерь Клирфелл]');
+    applyAppLogLine(app as never, line);
+    assert.deepEqual(getDoneBonusIds(app), []);
+    applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+    applyAppLogLine(app as never, line);
+    assert.deepEqual(getDoneBonusIds(app), ['act1_hunting_grounds_crowbell_weapon_points']);
+  }
+});
+
+test('unscoped act 3 reward rule cannot mark a bonus in act 1', () => {
+  const app = createTestAppInstance();
+  applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+  applyAppLogLine(app as never, ': Umbra has received 30% increased [AilmentThreshold|Elemental Ailment Threshold].');
+  assert.deepEqual(getDoneBonusIds(app), []);
+});
+
+test('town in another act cannot use the preceding act reward context', () => {
+  const app = createTestAppInstance();
+  applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+  applyAppLogLine(app as never, '[SCENE] Set Source [Kingsmarch]');
+  applyAppLogLine(app as never, ': You have received 2 Weapon Set Passive Skill Points.');
   assert.deepEqual(getDoneBonusIds(app), []);
 });

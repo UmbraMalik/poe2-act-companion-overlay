@@ -1,0 +1,113 @@
+/* Results only: size the time readout against the actual content pane, not the window. */
+.companion-page .recap-dashboard {
+  container: recap / inline-size;
+  --recap-accent: var(--companion-title, #e5c58c);
+  --recap-good: #9bcea8;
+  --recap-warn: #efbd78;
+  min-width: 0;
+}
+.recap-dashboard[data-act='1'] { --recap-accent: #c6c68b; }
+.recap-dashboard[data-act='2'] { --recap-accent: #e2b17a; }
+.recap-dashboard[data-act='3'] { --recap-accent: #9bcea8; }
+.recap-dashboard[data-act='4'] { --recap-accent: #9fc9e3; }
+.recap-dashboard[data-act='5'] { --recap-accent: #c9b4e3; }
+.recap-dashboard[data-act='6'] { --recap-accent: #ead4a2; }
+.companion-page .recap-dashboard :is(.summary-results-dashboard, .summary-result-panel, .summary-result-main, .summary-result-facts, .summary-breakdown-grid, .summary-history-panel, .run-history-detail-card, .run-history-detail-grid, .run-history-detail-table) { min-width: 0; }
+.companion-page .recap-dashboard .summary-result-panel {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) !important;
+  align-items: stretch;
+  gap: 14px;
+  padding: 16px;
+  border-color: color-mix(in srgb, var(--recap-accent) 35%, transparent) !important;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--recap-accent) 15%, transparent), transparent 55%), var(--companion-panel-bg, rgba(20,23,26,.9)) !important;
+}
+.companion-page .recap-dashboard .summary-result-main { container-type: inline-size; align-content: center; gap: 10px; }
+.companion-page .recap-dashboard .summary-result-main > strong {
+  font-size: clamp(18px, 15cqi, 60px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.035em !important;
+  color: var(--recap-accent) !important;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.companion-page .recap-dashboard .summary-result-facts { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px; }
+.companion-page .recap-dashboard .summary-stat { padding: 12px; align-content: start; gap: 6px; }
+.companion-page .recap-dashboard :is(.summary-stat strong,.summary-stat small,.summary-history-main strong,.summary-history-stats span,.run-history-detail-metrics strong,.run-history-detail-table-row strong,.longest-zone-name) {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere;
+}
+.companion-page .recap-dashboard .summary-stat strong { font-size: 17px; }
+.companion-page .recap-dashboard .summary-stat small { line-height: 1.4; }
+.companion-page .recap-dashboard :is(h3,.recap-hero-label,.recap-stat-label,.recap-table-title,.recap-verification-group > strong) { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.companion-page .recap-dashboard svg { flex-shrink: 0; width: 15px; height: 15px; }
+.companion-page .recap-dashboard :is(h3,.recap-stat-label,.recap-hero-label,.recap-table-title) svg { color: var(--recap-accent); }
+.companion-page .recap-dashboard .summary-section-heading { flex-wrap: wrap; align-items: center; }
+.companion-page .recap-dashboard .summary-breakdown-grid { grid-template-columns: minmax(0,1fr) !important; }
+.companion-page .recap-dashboard .recap-note { color: var(--companion-muted, #aab3ba); font-size: 12px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.companion-page .recap-dashboard .longest-zone-list li { grid-template-columns: 36px minmax(0,1fr) max-content !important; gap: 10px; padding: 12px !important; }
+.companion-page .recap-dashboard .longest-zone-list li > strong { grid-column: auto; justify-self: end; font-size: 16px; white-space: nowrap; }
+.companion-page .recap-dashboard .recap-zone-label { display: grid; gap: 7px; min-width: 0; }
+.companion-page .recap-dashboard .recap-duration-track,
+.companion-page .recap-dashboard .summary-history-row .summary-history-stats .recap-duration-track { display: block !important; width: 100%; height: 4px; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: rgba(150,160,180,.13) !important; border-radius: 8px; overflow: hidden !important; }
+.companion-page .recap-dashboard .recap-duration-track > span,
+.companion-page .recap-dashboard .summary-history-row .summary-history-stats .recap-duration-track > span { display: block !important; min-height: 0 !important; height: 100%; padding: 0 !important; border: 0 !important; background: var(--recap-accent) !important; border-radius: inherit; }
+.companion-page .recap-dashboard .longest-zone-list li:first-child .recap-duration-track > span { background: var(--recap-warn) !important; }
+.companion-page .recap-dashboard .summary-act-breakdown-head,
+.companion-page .recap-dashboard .summary-act-breakdown-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) !important; gap: 10px; }
+.companion-page .recap-dashboard .recap-segment { display: grid; gap: 5px; min-width: 0; }
+.companion-page .recap-dashboard .recap-mobile-label { display: none; }
+.companion-page .recap-dashboard .summary-act-breakdown-row > *,
+.companion-page .recap-dashboard .run-history-detail-table-row > * { min-width: 0; overflow-wrap: anywhere; }
+.companion-page .recap-dashboard .summary-compare-act-strip { grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+.companion-page .recap-dashboard .summary-compare-act-pill { flex-wrap: wrap; }
+.companion-page .recap-dashboard .run-recap-verification-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 10px; }
+.companion-page .recap-dashboard .recap-verification-group { padding: 12px; border: 1px solid color-mix(in srgb, var(--recap-good) 28%, transparent); border-radius: 10px; min-width: 0; }
+.companion-page .recap-dashboard .recap-verification-group > strong { color: var(--recap-good); flex-wrap: wrap; }
+.companion-page .recap-dashboard .recap-verification-group[data-attention='true'] { border-color: color-mix(in srgb,var(--recap-warn) 42%,transparent); }
+.companion-page .recap-dashboard .recap-verification-group[data-attention='true'] > strong { color: var(--recap-warn); }
+.companion-page .recap-dashboard .recap-verification-group b { margin-left: auto; }
+.companion-page .recap-dashboard .recap-verification-group li { overflow-wrap: anywhere; }
+/* Keep the previous lazy detail model and static history repaint guards. */
+.companion-page .recap-dashboard .summary-history-panel { opacity: 1; }
+.companion-page .recap-dashboard .summary-history-panel .summary-history-row { grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr) !important; gap: 10px !important; padding: 12px; }
+.companion-page .recap-dashboard .summary-history-panel .summary-history-stats { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; gap: 7px; }
+.companion-page .recap-dashboard .summary-history-stats > span:last-child { grid-column: 1 / -1; }
+.companion-page .recap-dashboard .summary-history-stats b { font-size: 19px; }
+.companion-page .recap-dashboard .recap-history-progress { display: grid !important; align-content: center; gap: 5px; }
+.companion-page .recap-dashboard .summary-history-panel .summary-history-actions { grid-column: 1 / -1; min-width: 0; justify-content: flex-end; flex-wrap: wrap; }
+.companion-page .recap-dashboard .summary-history-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: normal; min-width: 0; }
+.companion-page .recap-dashboard .summary-history-panel .run-history-detail-placeholder { min-height: 0; padding: 14px; }
+.companion-page .recap-dashboard .run-history-detail-metrics { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+.companion-page .recap-dashboard .summary-history-panel .run-history-detail-grid { grid-template-columns: minmax(0,1fr) !important; gap: 14px; }
+.companion-page .recap-dashboard .recap-table-title { color: var(--recap-accent); font-size: 13px; margin: 4px 0 6px; }
+.companion-page .recap-dashboard .run-history-detail-table-head,
+.companion-page .recap-dashboard .run-history-detail-table-row { grid-template-columns: minmax(0,1.6fr) repeat(3,minmax(0,1fr)) !important; gap: 8px; }
+.companion-page .recap-dashboard .run-history-detail-table-row > :is(span,strong) { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.companion-page .recap-dashboard .run-history-detail-table-row > span { font-variant-numeric: tabular-nums; }
+.companion-page .recap-dashboard .recap-more-history { justify-self: center; display: inline-flex; align-items: center; gap: 6px; }
+.companion-page .recap-dashboard button:focus-visible { outline: 2px solid var(--recap-accent) !important; outline-offset: 2px; }
+@container recap (max-width: 680px) {
+  .companion-page .recap-dashboard .summary-result-panel { grid-template-columns: minmax(0,1fr) !important; }
+  .companion-page .recap-dashboard .summary-history-panel .summary-history-row { grid-template-columns: minmax(0,1fr) !important; }
+  .companion-page .recap-dashboard .summary-history-panel .summary-history-actions { justify-content: flex-start; }
+  .companion-page .recap-dashboard .run-history-detail-metrics { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@container recap (max-width: 480px) {
+  .companion-page .recap-dashboard :is(.summary-act-breakdown-head,.run-history-detail-table-head) { display: none; }
+  .companion-page .recap-dashboard :is(.summary-act-breakdown-row,.run-history-detail-table-row) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .companion-page .recap-dashboard :is(.summary-act-breakdown-row,.run-history-detail-table-row) > strong { grid-column: 1 / -1; }
+  .companion-page .recap-dashboard .recap-mobile-label { display: block !important; font-size: 10px !important; color: var(--companion-muted,#aab3ba) !important; font-weight: 500 !important; text-align: start; white-space: normal; }
+  .companion-page .recap-dashboard .summary-act-breakdown-row > small { text-align: start; }
+  .companion-page .recap-dashboard .run-recap-verification-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .companion-page .recap-dashboard .longest-zone-list li { grid-template-columns: 30px minmax(0,1fr) !important; }
+  .companion-page .recap-dashboard .longest-zone-list li > strong { grid-column: 2; justify-self: start; }
+  .companion-page .recap-dashboard .summary-stat { padding: 8px; }
+  .companion-page .recap-dashboard .summary-result-panel { padding: 12px; }
+}
+
+.companion-page .recap-dashboard .summary-history-row .summary-history-stats .recap-duration-track { align-items: initial !important; }
+
+/* Results owns one native vertical scroller. Hidden overflow on inner cards
+ * clips decoration, but must not block wheel/trackpad chaining to that scroller. */
+.companion-page .recap-dashboard .summary-scroll-body .companion-block {
+  overscroll-behavior: auto;
+}

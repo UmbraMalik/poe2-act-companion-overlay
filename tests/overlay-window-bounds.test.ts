@@ -7,6 +7,8 @@ import {
 } from '../src/main/overlay-window-bounds';
 import {
   invokeIpcHandler,
+  invokeIpcHandlerWithEvent,
+  mockIpcEvent,
   resetElectronMockState
 } from './helpers/electron-mock';
 import { createTestAppInstance } from './helpers/zoneTestUtils';
@@ -233,4 +235,45 @@ test('companion bounds restore is clamped to the visible display', () => {
   app.config.companionBounds = { x: 2400, y: 1300, width: 1000, height: 900 };
 
   assert.deepEqual(app.getCompanionBounds(), { x: 1560, y: 540, width: 1000, height: 900 });
+});
+
+
+test('scale 120 to 70 and width-only shrink preserve the latest native height', async () => {
+  resetElectronMockState();
+  const app = createTestAppInstance() as any;
+  const { BrowserWindow } = require('electron') as typeof import('electron');
+  app.overlayWindow = new BrowserWindow({ width: 520, height: 620 });
+  app.overlayMode = 'full';
+  app.runtime.overlayMode = 'full';
+  app.registerIpc();
+
+  app.settingsWindow = new BrowserWindow();
+  const settingsEvent = mockIpcEvent(app.settingsWindow, 'settings');
+  await invokeIpcHandlerWithEvent('app:update-settings', settingsEvent, { overlayScale: 120 });
+  assert.equal(app.config.overlayScale, 120);
+  await invokeIpcHandlerWithEvent('app:update-settings', settingsEvent, { overlayScale: 70 });
+  assert.equal(app.config.overlayScale, 70);
+  // The last auto-fit can complete before the next pointer-move IPC.
+  await invokeIpcHandler('app:resize-overlay-height', 710, { force: true });
+  await invokeIpcHandler('app:resize-overlay', 310);
+  assert.equal(app.overlayWindow.getBounds().width, 310);
+  assert.equal(app.overlayWindow.getBounds().height, 710);
+
+  // Wrapping at the new width requires a new height even during suspension.
+  await invokeIpcHandler('app:set-overlay-auto-resize-suspended', true);
+  assert.equal(await invokeIpcHandler('app:resize-overlay-height', 820), false);
+  assert.equal(await invokeIpcHandler('app:resize-overlay-height', 820, { force: true }), true);
+  assert.equal(app.overlayWindow.getBounds().height, 820);
+  assert.equal(app.overlayWindow.getBounds().width, 310);
+});
+
+test('explicit auto-fit still cannot resize an actively moving overlay', async () => {
+  resetElectronMockState();
+  const app = createTestAppInstance() as any;
+  const { BrowserWindow } = require('electron') as typeof import('electron');
+  app.overlayWindow = new BrowserWindow({ width: 520, height: 620 });
+  app.registerIpc();
+  await invokeIpcHandler('app:set-overlay-drag-active', true);
+  assert.equal(await invokeIpcHandler('app:resize-overlay-height', 820, { force: true }), false);
+  assert.equal(app.overlayWindow.getBounds().height, 620);
 });

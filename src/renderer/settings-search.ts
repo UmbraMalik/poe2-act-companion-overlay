@@ -20,6 +20,7 @@ export type SettingsSectionId =
   | 'settings-detail-panel'
   | 'settings-simulate'
   | 'settings-local-progress'
+  | 'settings-discord'
   | 'settings-advanced'
   | 'settings-developer';
 
@@ -62,7 +63,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-language',
     groupId: 'first_run',
     label: { ru: 'Язык', en: 'Language' },
-    searchText: { ru: 'русский английский ru en локализация', en: 'russian english ru en localization' }
+    searchText: { ru: 'русский английский ru en локализация названия локаций боссов', en: 'russian english ru en localization location boss names' }
   },
   {
     id: 'settings-updates',
@@ -100,8 +101,8 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     groupId: 'overlay',
     label: { ru: 'Оверлей', en: 'Overlay' },
     searchText: {
-      ru: 'пресеты тихий маршрут спидран таймер прозрачность масштаб размер плотность эффекты тема секции хоткеи',
-      en: 'presets quiet route speedrun timer opacity scale size density effects theme sections hotkeys'
+      ru: 'пресеты тихий маршрут спидран таймер прозрачность масштаб размер плотность эффекты тема тематические цвета актов секции хоткеи награды лиги сундук архив',
+      en: 'presets quiet route speedrun timer opacity scale size density effects theme act colors sections hotkeys league rewards chest archive'
     }
   },
   {
@@ -114,7 +115,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-simulate',
     groupId: 'troubleshooting',
     label: { ru: 'Симуляция зоны', en: 'Zone simulation' },
-    searchText: { ru: 'симуляция зона dev debug тест', en: 'simulation zone dev debug test' },
+    searchText: { ru: 'симуляция зона dev debug тест xp опыт штраф уровень области', en: 'simulation zone dev debug test xp experience penalty area level' },
     devOnly: true
   },
   {
@@ -124,19 +125,25 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     searchText: { ru: 'сброс прогресс маршрут бонусы история текущая зона', en: 'reset progress route bonuses history current zone' }
   },
   {
+    id: 'settings-discord',
+    groupId: 'advanced',
+    label: { ru: 'Discord Rich Presence', en: 'Discord Rich Presence' },
+    searchText: { ru: 'дискорд игровая активность статус профиль приватность', en: 'discord rich presence activity profile privacy' }
+  },
+  {
     id: 'settings-advanced',
     groupId: 'advanced',
     label: { ru: 'Производительность', en: 'Performance' },
     searchText: {
-      ru: 'производительность realtime priority экстремальный режим отрисовка риск',
-      en: 'performance realtime priority extreme rendering mode risk'
+      ru: 'производительность realtime priority экстремальный режим отрисовка риск монитор cpu ram ipc snapshot диагностика',
+      en: 'performance realtime priority extreme rendering mode risk monitor cpu ram ipc snapshot diagnostics'
     }
   },
   {
     id: 'settings-developer',
     groupId: 'advanced',
     label: { ru: 'Для разработки', en: 'For development' },
-    searchText: { ru: 'developer diagnostics dev panel debug layout диагностика', en: 'developer diagnostics dev panel debug layout' },
+    searchText: { ru: 'developer diagnostics dev panel debug layout диагностика visual lab rive карточка поделиться анимация', en: 'developer diagnostics dev panel debug layout visual lab rive share card animation' },
     devOnly: true
   }
 ];

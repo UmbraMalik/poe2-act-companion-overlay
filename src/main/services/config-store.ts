@@ -1,5 +1,12 @@
-import { isQimahChoice } from '../../shared/campaign-bonus-choice';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { normalizeDiscordPresence } from '../../shared/discord-presence';
+import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
+import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
+import { isComparableBestRun } from '../../shared/run-completion';
+import { RELEASE_CAMPAIGN_PROFILE } from '../../shared/campaign-profile';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { TextDecoder } from 'node:util';
+import { diagnosticWarn } from '../diagnostic-logger';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   CURRENT_CONFIG_SCHEMA_VERSION,
@@ -48,8 +55,6 @@ const MAX_SAVED_RUN_ZONE_TIME_HISTORY_ROWS = 240;
 const CHECKLIST_ITEM_STATES: ChecklistItemState[] = ['pending', 'current', 'likely_done', 'done', 'missed'];
 const CHECKLIST_DETECTED_BY: ChecklistDetectedBy[] = ['log', 'manual', 'zone_leave', 'linked_reward', 'inferred_zone_leave'];
 const HOTKEY_KEYS: Array<keyof HotkeySettings> = [
-  'markChecklistDone',
-  'undoChecklistMark',
   'toggleTimerPause',
   'openCompanion',
   'toggleOverlayMode'
@@ -331,8 +336,9 @@ function normalizeChecklistItemStates(value: unknown): Record<string, ChecklistI
   );
 }
 
-function normalizeCampaignBonusProgressEntry(value: unknown): CampaignBonusProgress | null {
-  if (!isRecord(value) || value.state !== 'done') {
+function normalizeCampaignBonusProgressEntry(bonusId: string, value: unknown): CampaignBonusProgress | null {
+  // Retired in 1.0; discard even a previously manual mark, including archived progress.
+  if (bonusId === 'int2_kima_pillar_choice' || !isRecord(value) || value.state !== 'done') {
     return null;
   }
 
@@ -356,7 +362,7 @@ function normalizeCampaignBonusProgressEntry(value: unknown): CampaignBonusProgr
     timestamp,
     detectedBy,
     ...(typeof value.logLine === 'string' ? { logLine: value.logLine } : {}),
-    ...(isQimahChoice(value.selectedChoice) ? { selectedChoice: value.selectedChoice } : {})
+    ...(isCampaignBonusChoice(bonusId, value.selectedChoice) ? { selectedChoice: value.selectedChoice } : {})
   };
 }
 
@@ -367,7 +373,7 @@ function normalizeCampaignBonusProgress(value: unknown): Record<string, Campaign
 
   return Object.fromEntries(
     Object.entries(value).flatMap(([bonusId, progress]) => {
-      const normalized = normalizeCampaignBonusProgressEntry(progress);
+      const normalized = normalizeCampaignBonusProgressEntry(bonusId, progress);
       return normalized ? [[bonusId, normalized]] : [];
     })
   );
@@ -404,6 +410,8 @@ function normalizeRunTimer(value: unknown): RunTimerState {
   const source = isRecord(value) ? value : {};
   return {
     ...DEFAULT_RUN_TIMER,
+    ...(source.mixedCampaignProfiles === true ? { mixedCampaignProfiles: true as const } : {}),
+    ...(source.finishReason === 'manual' || source.finishReason === 'endgame_t15' ? { finishReason: source.finishReason } : {}),
     status: normalizeEnum(source.status, RUN_TIMER_STATUSES, DEFAULT_RUN_TIMER.status),
     elapsedMs: nonNegativeMs(source.elapsedMs),
     startedAt: finiteTimestamp(source.startedAt),
@@ -533,9 +541,28 @@ function normalizeSavedRunZoneTimeHistory(value: unknown): ZoneTimeEntry[] {
   return normalizeZoneTimeHistory(value).slice(-MAX_SAVED_RUN_ZONE_TIME_HISTORY_ROWS);
 }
 
-export 
-function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | null {
-  if (!isRecord(value)) {
+function normalizeZoneProgress(value: unknown): AppConfig['zoneProgress'] {
+  const rawZoneProgress = isRecord(value) ? value : DEFAULT_CONFIG.zoneProgress;
+  return Object.fromEntries(
+    Object.entries(rawZoneProgress).flatMap(([zoneId, zoneProgress]) => {
+      if (!isRecord(zoneProgress)) {
+        return [];
+      }
+      return [[
+        zoneId,
+        {
+          itemStates: normalizeChecklistItemStates(zoneProgress.itemStates),
+          likelyDoneKeywords: normalizeStringArray(zoneProgress.likelyDoneKeywords),
+          lastVisitedAt: safeString(zoneProgress.lastVisitedAt, null)
+        }
+      ]];
+    })
+  );
+}
+
+export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | null {
+  if (!isRecord(value) || value.campaignProfile !== RELEASE_CAMPAIGN_PROFILE ||
+      (isRecord(value.runTimer) && value.runTimer.mixedCampaignProfiles === true)) {
     return null;
   }
 
@@ -552,6 +579,7 @@ function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | n
   const totalElapsedMs = nonNegativeMs(value.totalElapsedMs);
 
   return {
+    campaignProfile: RELEASE_CAMPAIGN_PROFILE,
     id,
     label: safeString(value.label, '') ?? '',
     savedAt,
@@ -563,6 +591,14 @@ function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | n
       : [...runTimer.actSplits],
     longestZones: normalizeZoneTimeHistory(value.longestZones),
     zoneTimeHistory: normalizeSavedRunZoneTimeHistory(value.zoneTimeHistory),
+    ...(isRecord(value.progress) ? { progress: {
+      lastZoneName: safeString(value.progress.lastZoneName, null),
+      currentLevel: normalizeCurrentLevel(value.progress.currentLevel),
+      zoneProgress: normalizeZoneProgress(value.progress.zoneProgress),
+      visitedZones: normalizeVisitedZones(value.progress.visitedZones),
+      campaignBonusProgress: normalizeCampaignBonusProgress(value.progress.campaignBonusProgress),
+      levelRemindersState: normalizeLevelRemindersState(value.progress.levelRemindersState)
+    } } : {}),
     runTimer: {
       ...runTimer,
       elapsedMs: runTimer.elapsedMs > 0 ? runTimer.elapsedMs : totalElapsedMs
@@ -571,34 +607,45 @@ function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | n
 }
 
 export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
-  const rawConfig = isRecord(config) ? config : {};
-  const rawZoneProgress = isRecord(rawConfig.zoneProgress) ? rawConfig.zoneProgress : DEFAULT_CONFIG.zoneProgress;
-  const mergedZoneProgress = Object.fromEntries(
-    Object.entries(rawZoneProgress).flatMap(([zoneId, zoneProgress]) => {
-      if (!isRecord(zoneProgress)) {
-        return [];
-      }
-      return [[
-        zoneId,
-        {
-          itemStates: normalizeChecklistItemStates(zoneProgress.itemStates),
-          likelyDoneKeywords: normalizeStringArray(zoneProgress.likelyDoneKeywords),
-          lastVisitedAt: safeString(zoneProgress.lastVisitedAt, null)
-        }
-      ]];
-    })
-  );
+  return normalizeAppConfigInternal(config);
+}
 
-  const bestRun = isRecord(rawConfig.bestRun)
-    ? {
-        totalElapsedMs: nonNegativeMs(rawConfig.bestRun.totalElapsedMs),
-        finishedAt: finiteTimestamp(rawConfig.bestRun.finishedAt) ?? 0,
-        actSplits: Array.isArray(rawConfig.bestRun.actSplits)
-          ? rawConfig.bestRun.actSplits.map(normalizeRunTimerActSplit).filter((split): split is RunTimerActSplit => split !== null)
+// Only ConfigStore may reuse its own previously normalized history. Untrusted
+// config loads and explicit history changes must still normalize every entry.
+function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistory?: AppConfig['runHistory']): AppConfig {
+  const sourceConfig: Record<string, unknown> = isRecord(config) ? config : {};
+  // Untagged saves predate campaign profiles; never reinterpret their splits,
+  // checklist or rewards as 1.0. Preserve unrelated user preferences.
+  const retiredCampaign = (sourceConfig.campaignProfile !== RELEASE_CAMPAIGN_PROFILE &&
+    Object.keys(sourceConfig).length > 0) ||
+    (isRecord(sourceConfig.runTimer) && sourceConfig.runTimer.mixedCampaignProfiles === true);
+  const rawConfig: Record<string, unknown> = retiredCampaign ? {
+    ...sourceConfig,
+    lastZoneName: null, currentLevel: null, zoneProgress: {}, visitedZones: [],
+    zoneTimeHistory: [], campaignBonusProgress: {}, lastRunSummary: null,
+    levelRemindersState: DEFAULT_CONFIG.levelRemindersState,
+    runTimer: DEFAULT_RUN_TIMER, townTimer: DEFAULT_TOWN_TIMER,
+    ignoreExistingLogOnNextStart: Boolean(sourceConfig.lastZoneName || sourceConfig.runTimer || sourceConfig.logFilePath),
+    runTimerSettings: { ...normalizeRunTimerSettings(sourceConfig.runTimerSettings), autoStart: false }
+  } : sourceConfig;
+  const mergedZoneProgress = normalizeZoneProgress(rawConfig.zoneProgress);
+
+  const bestRun = null; // The unversioned record belongs to retired 0.5.
+  const savedBestRuns = isRecord(rawConfig.bestRunsByProfile) ? rawConfig.bestRunsByProfile : {};
+  const bestRunsByProfile: AppConfig['bestRunsByProfile'] = {};
+  for (const profile of [RELEASE_CAMPAIGN_PROFILE] as const) {
+    const source = savedBestRuns[profile];
+    if (isRecord(source)) {
+      const candidate = {
+        totalElapsedMs: nonNegativeMs(source.totalElapsedMs),
+        finishedAt: finiteTimestamp(source.finishedAt) ?? 0,
+        actSplits: Array.isArray(source.actSplits)
+          ? source.actSplits.map(normalizeRunTimerActSplit).filter((split): split is RunTimerActSplit => split !== null)
           : []
-      }
-    : DEFAULT_CONFIG.bestRun;
-
+      };
+      if (isComparableBestRun(candidate, profile)) bestRunsByProfile[profile] = candidate;
+    }
+  }
   const lastRunSummary = isRecord(rawConfig.lastRunSummary)
     ? {
         totalElapsedMs: nonNegativeMs(rawConfig.lastRunSummary.totalElapsedMs),
@@ -612,20 +659,23 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
         pauseCount: finiteInteger(rawConfig.lastRunSummary.pauseCount, 0, 100000) ?? 0,
         longestZones: normalizeZoneTimeHistory(rawConfig.lastRunSummary.longestZones),
         townTimeTotalMs: nonNegativeMs(rawConfig.lastRunSummary.townTimeTotalMs),
-        isNewPb: safeBoolean(rawConfig.lastRunSummary.isNewPb, false)
+        isNewPb: safeBoolean(rawConfig.lastRunSummary.isNewPb, false) &&
+          isComparableBestRun(bestRunsByProfile[RELEASE_CAMPAIGN_PROFILE], RELEASE_CAMPAIGN_PROFILE) &&
+          bestRunsByProfile[RELEASE_CAMPAIGN_PROFILE]?.finishedAt === rawConfig.lastRunSummary.finishedAt
       }
     : DEFAULT_CONFIG.lastRunSummary;
 
-  const runHistory = Array.isArray(rawConfig.runHistory)
+  const runHistory = normalizedHistory ?? (Array.isArray(rawConfig.runHistory)
     ? rawConfig.runHistory
         .map(normalizeSavedRunHistoryEntry)
         .filter((entry): entry is SavedRunHistoryEntry => entry !== null)
-        .slice(0, 20)
-    : [...DEFAULT_CONFIG.runHistory];
+    : [...DEFAULT_CONFIG.runHistory]);
 
   return {
     ...DEFAULT_CONFIG,
     configSchemaVersion: CURRENT_CONFIG_SCHEMA_VERSION,
+    campaignProfile: RELEASE_CAMPAIGN_PROFILE,
+    gameNamesLanguage: normalizeGameNamesLanguage(rawConfig.gameNamesLanguage),
     appLanguage: rawConfig.appLanguage === 'en' ? 'en' : DEFAULT_CONFIG.appLanguage,
     logFilePath: safeString(rawConfig.logFilePath, DEFAULT_CONFIG.logFilePath),
     logFileSelectionMode:
@@ -644,11 +694,13 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
     overlayOpacity: normalizeOverlayOpacity(rawConfig.overlayOpacity),
     overlayMovementLocked: safeBoolean(rawConfig.overlayMovementLocked, DEFAULT_CONFIG.overlayMovementLocked),
     realtimePriorityEnabled: safeBoolean(rawConfig.realtimePriorityEnabled, DEFAULT_CONFIG.realtimePriorityEnabled),
+    discordPresence: normalizeDiscordPresence(rawConfig.discordPresence),
     overlayScale: normalizeOverlayScale(rawConfig.overlayScale),
     overlayTextSize: normalizeOverlayTextSize(rawConfig.overlayTextSize),
     overlayDensity: normalizeOverlayDensity(rawConfig.overlayDensity),
     visualFxIntensity: normalizeVisualFxIntensity(rawConfig.visualFxIntensity),
     overlayEffectsEnabled: safeBoolean(rawConfig.overlayEffectsEnabled, DEFAULT_CONFIG.overlayEffectsEnabled),
+    overlayActColorsEnabled: safeBoolean(rawConfig.overlayActColorsEnabled, DEFAULT_CONFIG.overlayActColorsEnabled),
     theme: normalizeAppTheme(rawConfig.theme),
     themePreferencePrompted: safeBoolean(rawConfig.themePreferencePrompted, DEFAULT_CONFIG.themePreferencePrompted),
     setupWizardCompleted: safeBoolean(
@@ -664,7 +716,6 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
     overlaySavedLayouts: normalizeOverlaySavedLayouts(rawConfig.overlaySavedLayouts),
     mainOverlaySettings: normalizeMainOverlaySettings(rawConfig.mainOverlaySettings),
     devPanelEnabled: safeBoolean(rawConfig.devPanelEnabled, DEFAULT_CONFIG.devPanelEnabled),
-    manualHotkeysEnabled: safeBoolean(rawConfig.manualHotkeysEnabled, DEFAULT_CONFIG.manualHotkeysEnabled),
     hotkeys: normalizeHotkeys(rawConfig.hotkeys),
     companionBounds: normalizeBounds(rawConfig.companionBounds, COMPANION_BOUNDS_LIMITS),
     companionAlwaysOnTop: safeBoolean(rawConfig.companionAlwaysOnTop, DEFAULT_CONFIG.companionAlwaysOnTop),
@@ -672,6 +723,7 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
     visitedZones: normalizeVisitedZones(rawConfig.visitedZones),
     zoneTimeHistory: normalizeZoneTimeHistory(rawConfig.zoneTimeHistory),
     bestRun,
+    bestRunsByProfile,
     lastRunSummary,
     runHistory,
     levelRemindersState: normalizeLevelRemindersState(rawConfig.levelRemindersState),
@@ -682,32 +734,165 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
   };
 }
 
+type ConfigCandidate =
+  | { kind: 'missing' }
+  | { kind: 'corrupt'; raw: Buffer }
+  | { kind: 'valid'; raw: Buffer; parsed: Partial<AppConfig> };
+
+// Only actual missing files and invalid contents are recoverable. Access errors,
+// sharing violations and other I/O failures must never be interpreted as an
+// empty profile and written back over the user's data.
+function readConfigCandidate(path: string): ConfigCandidate {
+  let raw: Buffer;
+  try {
+    raw = readFileSync(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { kind: 'missing' };
+    throw error;
+  }
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+  } catch (error) {
+    if (error instanceof TypeError) return { kind: 'corrupt', raw };
+    throw error;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    if (error instanceof SyntaxError) return { kind: 'corrupt', raw };
+    throw error;
+  }
+  if (!isRecord(parsed) || !Object.keys(DEFAULT_CONFIG).some(key => Object.prototype.hasOwnProperty.call(parsed, key))) {
+    return { kind: 'corrupt', raw };
+  }
+  if (typeof parsed.configSchemaVersion === 'number' && parsed.configSchemaVersion > CURRENT_CONFIG_SCHEMA_VERSION) {
+    throw new Error('Config was written by a newer application version. Refusing to overwrite it.');
+  }
+  return { kind: 'valid', raw, parsed: parsed as Partial<AppConfig> };
+}
+
+// Flush contents before atomic replacement. A fixed temp file is never read as
+// committed state; an interrupted write cannot become a valid saved run.
+function writeSyncedFile(path: string, raw: string | Buffer, flags: 'w' | 'wx'): void {
+  const fd = openSync(path, flags, 0o600);
+  try {
+    writeFileSync(fd, raw, 'utf8');
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+// A short, bounded retry tolerates transient file locks, notably on Windows.
+// Retry the rename independently: the already synced temp file stays intact.
+const CONFIG_WRITE_RETRY_ATTEMPTS = 5;
+
+function retryConfigWrite(operation: () => void): void {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      operation();
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (attempt + 1 >= CONFIG_WRITE_RETRY_ATTEMPTS ||
+          (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+        throw error;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5 * 2 ** attempt);
+    }
+  }
+}
+
+function atomicWriteConfig(path: string, raw: string | Buffer): void {
+  const tempPath = `${path}.tmp`;
+  try {
+    retryConfigWrite(() => writeSyncedFile(tempPath, raw, 'w'));
+    retryConfigWrite(() => renameSync(tempPath, path));
+  } catch (error) {
+    try { rmSync(tempPath, { force: true }); } catch { /* Preserve the original failure. */ }
+    throw error;
+  }
+  // On POSIX, also flush the directory entry where supported. The rename has
+  // already committed, so a directory-sync failure must not roll memory back.
+  // Windows does not support opening a directory this way in Node.
+  if (process.platform !== 'win32') {
+    try {
+      const fd = openSync(dirname(path), 'r');
+      try { fsyncSync(fd); } finally { closeSync(fd); }
+    } catch (error) {
+      diagnosticWarn('config-store', 'Directory sync unavailable after config replacement', { code: (error as NodeJS.ErrnoException).code });
+    }
+  }
+}
+
 export class ConfigStore {
   private readonly configPath: string;
+  private readonly backupPath: string;
   private config: AppConfig = { ...DEFAULT_CONFIG };
+  private needsPersist = false;
+  private pendingMigrationSource: Buffer | null = null;
+  // The exact bytes of the last committed, validated config. Never rotate a
+  // corrupt primary or a partially written candidate into the recovery file.
+  private lastCommittedJson: string | Buffer | null = null;
+  private recoveryStatus: 'restored' | 'defaults' | null = null;
 
   constructor(configPath: string) {
     this.configPath = configPath;
+    this.backupPath = `${configPath}.bak`;
+  }
+
+  getRecoveryStatus(): typeof this.recoveryStatus {
+    return this.recoveryStatus;
   }
 
   load(): AppConfig {
-    try {
-      const raw = readFileSync(this.configPath, 'utf8');
-      const parsed = JSON.parse(raw) as Partial<AppConfig>;
-      this.config = normalizeAppConfig(parsed);
-      if (parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
+    this.recoveryStatus = null;
+    this.needsPersist = false;
+    this.lastCommittedJson = null;
+    this.pendingMigrationSource = null;
+    const primary = readConfigCandidate(this.configPath);
+    if (primary.kind === 'valid') {
+      this.config = normalizeAppConfig(primary.parsed);
+      this.lastCommittedJson = primary.raw;
+      if (primary.parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
+        this.pendingMigrationSource = primary.raw;
         try {
           this.save();
         } catch {
-          // Keep the migrated config in memory; a later successful update can persist it.
+          // Keep migrated data in memory and retry even an unchanged update.
+          this.needsPersist = true;
         }
+      } else if (!existsSync(this.backupPath)) {
+        this.seedBackup(primary.raw);
       }
-    } catch {
-      this.backupCorruptConfig();
-      this.config = { ...DEFAULT_CONFIG };
-      this.save();
+      return this.get();
     }
 
+    const backup = readConfigCandidate(this.backupPath);
+    if (primary.kind === 'corrupt') this.preserveCorruptConfig(this.configPath, primary.raw);
+    if (backup.kind === 'corrupt') this.preserveCorruptConfig(this.backupPath, backup.raw);
+    if (backup.kind === 'valid') {
+      this.config = normalizeAppConfig(backup.parsed);
+      this.lastCommittedJson = backup.raw;
+      if (backup.parsed.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION) {
+        this.pendingMigrationSource = backup.raw;
+      }
+      this.save();
+      this.recoveryStatus = 'restored';
+      diagnosticWarn('config-store', 'Recovered config from last known good backup');
+    } else {
+      // Preserve damaged files first. If preserving them fails, throw rather
+      // than overwriting the only remaining copy. A truly fresh install needs
+      // no recovery and starts with defaults as before.
+      this.config = normalizeAppConfig();
+      this.save();
+      if (primary.kind === 'corrupt' || backup.kind === 'corrupt') {
+        this.recoveryStatus = 'defaults';
+        diagnosticWarn('config-store', 'No valid config backup; preserved damaged files before initializing defaults');
+      }
+    }
     return this.get();
   }
 
@@ -716,20 +901,31 @@ export class ConfigStore {
   }
 
   update(patch: Partial<AppConfig>): AppConfig {
-    const nextConfig = normalizeAppConfig({
+    const reuseHistory = !Object.prototype.hasOwnProperty.call(patch, 'runHistory');
+    const nextConfig = normalizeAppConfigInternal({
       ...this.config,
-      ...patch
-    });
-    if (JSON.stringify(nextConfig) === JSON.stringify(this.config)) {
+      ...patch,
+      campaignProfile: RELEASE_CAMPAIGN_PROFILE
+    }, reuseHistory ? this.config.runHistory : undefined);
+    // Skip serializing an unchanged archive twice for ordinary timer/settings
+    // writes. Keep the full atomic write and defensive copy on actual changes.
+    const unchanged = !this.needsPersist && (reuseHistory
+      ? JSON.stringify({ ...nextConfig, runHistory: [] }) === JSON.stringify({ ...this.config, runHistory: [] })
+      : JSON.stringify(nextConfig) === JSON.stringify(this.config));
+    if (unchanged) {
       return this.get();
     }
+    this.save(nextConfig);
     this.config = nextConfig;
-    this.save();
     return this.get();
   }
 
   updateSettings(patch: SettingsPatch): AppConfig {
     return this.update({
+      // Obsolete clients may send a profile field; it cannot switch the campaign.
+      ...(patch.gameNamesLanguage !== undefined
+        ? { gameNamesLanguage: normalizeGameNamesLanguage(patch.gameNamesLanguage) }
+        : {}),
       ...(patch.appLanguage !== undefined
         ? { appLanguage: patch.appLanguage === 'en' ? 'en' : 'ru' }
         : {}),
@@ -738,6 +934,9 @@ export class ConfigStore {
         : {}),
       ...(patch.overlayMovementLocked !== undefined
         ? { overlayMovementLocked: patch.overlayMovementLocked }
+        : {}),
+      ...(patch.discordPresence !== undefined
+        ? { discordPresence: normalizeDiscordPresence(patch.discordPresence, this.config.discordPresence) }
         : {}),
       ...(patch.realtimePriorityEnabled !== undefined
         ? { realtimePriorityEnabled: patch.realtimePriorityEnabled }
@@ -756,6 +955,9 @@ export class ConfigStore {
         : {}),
       ...(patch.overlayEffectsEnabled !== undefined
         ? { overlayEffectsEnabled: patch.overlayEffectsEnabled }
+        : {}),
+      ...(patch.overlayActColorsEnabled !== undefined
+        ? { overlayActColorsEnabled: patch.overlayActColorsEnabled }
         : {}),
       ...(patch.theme !== undefined
         ? { theme: patch.theme }
@@ -793,9 +995,6 @@ export class ConfigStore {
         : {}),
       ...(patch.devPanelEnabled !== undefined
         ? { devPanelEnabled: patch.devPanelEnabled }
-        : {}),
-      ...(patch.manualHotkeysEnabled !== undefined
-        ? { manualHotkeysEnabled: patch.manualHotkeysEnabled }
         : {}),
       ...(patch.hotkeys !== undefined
         ? {
@@ -843,19 +1042,20 @@ export class ConfigStore {
     });
   }
 
-  resetProgress(): AppConfig {
+  resetProgress(archivedRun?: SavedRunHistoryEntry, newCharacter = Boolean(archivedRun)): AppConfig {
     const shouldClearPastLeagueStart =
       typeof this.config.runTimerSettings.leagueStartAt === 'number' &&
       this.config.runTimerSettings.leagueStartAt <= Date.now();
 
     return this.update({
       ignoreExistingLogOnNextStart: true,
-      currentLevel: null,
+      currentLevel: newCharacter ? 1 : null,
       lastZoneName: null,
       zoneProgress: {},
       visitedZones: [],
       zoneTimeHistory: [],
-      bestRun: null,
+      // A campaign reset must not delete records or saved runs.
+      ...(archivedRun ? { runHistory: [archivedRun, ...this.config.runHistory.filter(entry => entry.id !== archivedRun.id)] } : {}),
       lastRunSummary: null,
       campaignBonusProgress: {},
       levelRemindersState: {
@@ -884,37 +1084,51 @@ export class ConfigStore {
     });
   }
 
-  private save(): void {
-    const configDir = dirname(this.configPath);
-    const tempPath = `${this.configPath}.tmp`;
-    mkdirSync(configDir, { recursive: true });
-    try {
-      writeFileSync(tempPath, JSON.stringify(this.config, null, 2), 'utf8');
-      renameSync(tempPath, this.configPath);
-    } catch (error) {
-      try {
-        rmSync(tempPath, { force: true });
-      } catch {
-        // Best effort only: cleanup must not hide the original write/rename failure.
+  private save(config: AppConfig = this.config): void {
+    mkdirSync(dirname(this.configPath), { recursive: true });
+    // Keep the pre-migration source even after ordinary .bak rotation. A
+    // failed archival write must not permit a later save to overwrite it.
+    if (this.pendingMigrationSource !== null) {
+      const original = this.pendingMigrationSource;
+      const digest = createHash('sha256').update(original).digest('hex');
+      const archivePath = `${this.configPath}.pre-migration-${digest}.json`;
+      if (existsSync(archivePath)) {
+        if (!readFileSync(archivePath).equals(original)) throw new Error('Migration archive contents do not match');
+      } else {
+        atomicWriteConfig(archivePath, original);
       }
-      throw error;
+      this.pendingMigrationSource = null;
+    }
+    const raw = JSON.stringify(config, null, 2);
+    const previous = this.lastCommittedJson;
+    if (previous !== null) {
+      // Rotate the previous successful commit BEFORE replacing the primary.
+      // Failure to update the backup aborts the transaction, leaving both the
+      // in-memory config and primary untouched.
+      atomicWriteConfig(this.backupPath, previous);
+    }
+    atomicWriteConfig(this.configPath, raw);
+    this.lastCommittedJson = raw;
+    this.needsPersist = false;
+    // Only after the first successful primary commit can its contents seed a
+    // backup. A seed failure cannot undo a successful primary rename.
+    if (previous === null) this.seedBackup(raw);
+  }
+
+  private seedBackup(raw: string | Buffer): void {
+    try {
+      atomicWriteConfig(this.backupPath, raw);
+    } catch (error) {
+      diagnosticWarn('config-store', 'Could not seed config backup', { code: (error as NodeJS.ErrnoException).code });
     }
   }
 
-  private backupCorruptConfig(): void {
-    if (!existsSync(this.configPath)) {
-      return;
-    }
-
-    try {
-      const raw = readFileSync(this.configPath, 'utf8');
-      const extension = extname(this.configPath);
-      const baseName = basename(this.configPath, extension);
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const backupPath = join(dirname(this.configPath), `${baseName}.corrupt-${timestamp}.json`);
-      writeFileSync(backupPath, raw, 'utf8');
-    } catch {
-      // Best effort only: a failed backup must not prevent config recovery.
-    }
+  private preserveCorruptConfig(path: string, raw: Buffer): void {
+    const extension = extname(path);
+    const baseName = basename(path, extension);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const archivePath = join(dirname(path), `${baseName}.corrupt-${timestamp}-${randomUUID()}.json`);
+    // Never replace a damaged file until its original contents are preserved.
+    writeSyncedFile(archivePath, raw, 'wx');
   }
 }

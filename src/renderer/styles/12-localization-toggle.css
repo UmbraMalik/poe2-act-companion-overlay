@@ -28,6 +28,20 @@
   cursor: pointer;
 }
 
+/* Keep labels, selectors and optional descriptions on shared rows. */
+@media (min-width: 561px) {
+  .i18n-language-card > .settings-grid {
+    grid-template-rows: auto auto auto;
+    row-gap: 6px;
+  }
+
+  .i18n-language-card > .settings-grid > .settings-field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    align-items: start;
+  }
+}
+
 /* Compact RU/EN segmented toggle in overlay quick actions. */
 .overlay-language-toggle {
   flex: 0 0 auto !important;

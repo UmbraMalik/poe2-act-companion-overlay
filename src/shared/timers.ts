@@ -1,13 +1,19 @@
+import { getEndgameT15Act, RELEASE_CAMPAIGN_PROFILE } from './campaign-profile';
+import type { CampaignProfile } from './types';
 import type {
   RunTimerSettings,
   RunTimerState,
   TownTimerState
 } from './types';
 
-export const ENDGAME_T15_ACT = 6;
+// Historical saves use split 6 for endgame; release-1.0 uses split 7.
+export const ENDGAME_T15_ACT = getEndgameT15Act(RELEASE_CAMPAIGN_PROFILE);
 
-export function isEndgameT15Act(act: number | null | undefined): boolean {
-  return act === ENDGAME_T15_ACT;
+export function isEndgameT15Act(
+  act: number | null | undefined,
+  profile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE
+): boolean {
+  return act === getEndgameT15Act(profile);
 }
 
 export function formatDuration(ms: number): string {

@@ -31,3 +31,13 @@ test('auto-update and release URLs target the main renamed GitHub repository', (
   assert.doesNotMatch(combined, new RegExp(oldCampaignSlug, 'i'));
   assert.doesNotMatch(combined, new RegExp(obsoleteCompanionReleasesRepo, 'i'));
 });
+
+
+test('builder and updater use the same bare-version tag required by release CI', () => {
+  const packageJson = readJson('package.json') as any;
+  const autoUpdateService = readText('src/main/services/auto-update-service.ts');
+  const tagCheck = readText('scripts/check-release-tag.cjs');
+  assert.equal(packageJson.build.publish[0].vPrefixedTagName, false);
+  assert.match(autoUpdateService, /const GITHUB_UPDATE_FEED = \{[\s\S]*?vPrefixedTagName: false/);
+  assert.match(tagCheck, /tag !== version/);
+});

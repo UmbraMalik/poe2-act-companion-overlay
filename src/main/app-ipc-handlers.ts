@@ -1,20 +1,26 @@
-import { QIMAH_BONUS_ID, isQimahChoice } from '../shared/campaign-bonus-choice';
+import { buildRunShareData, isSharePngDataUrl, MAX_SHARE_PNG_BYTES, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT } from '../shared/run-share';
+import { isCampaignBonusInProfile } from '../shared/campaign-profile';
+import { getCampaignBonusChoiceOptions, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { appendFile, writeFile } from 'node:fs/promises';
 import {
   app,
+  clipboard,
+  ClipboardItem,
+  nativeImage,
+  BrowserWindow,
   dialog,
-  ipcMain,
+  ipcMain as electronIpcMain,
   screen,
   shell
 } from 'electron';
-import type { OpenDialogOptions, SaveDialogOptions } from 'electron';
+import type { IpcMainInvokeEvent, OpenDialogOptions, SaveDialogOptions } from 'electron';
 
 import {
   areOverlayBoundsEqual,
   shouldIgnoreOverlayAutoHeight
 } from './overlay-window-bounds';
 import { isTimerDiagnosticsEnabled } from './timer-diagnostics-log';
-import type { OverlayMode, SettingsPatch, SettingsWindowBoundsPatch, TimerDiagnosticsPayload } from '../shared/types';
+import type { CampaignBonusDefinition, OverlayMode, SettingsPatch, SettingsWindowBoundsPatch, TimerDiagnosticsPayload } from '../shared/types';
 import {
   resolveSettingsWindowResizeBounds,
   SETTINGS_WINDOW_MINIMUM_SIZE,
@@ -28,6 +34,10 @@ import {
 } from './app-environment';
 import { readRedactedDebugLogTail } from './debug-bundle';
 import { normalizeDebugBundleExportText } from '../shared/debug-bundle';
+
+import { performanceMonitor } from './performance-monitor';
+import { capturePerformance } from './performance-capture';
+import { isAuthorizedIpc } from './ipc-security';
 
 const MAX_DEV_LOG_LINE_LENGTH = 4000;
 const MAX_TIMER_DIAGNOSTICS_SOURCE_LENGTH = 160;
@@ -220,10 +230,46 @@ function normalizeDevLogLine(value: unknown): string | null {
 }
 
 export function runRegisterIpc(this: any) {
+        const ipcMain = {
+            handle: (channel: string, handler: (event: IpcMainInvokeEvent, ...args: any[]) => unknown) => {
+                electronIpcMain.handle(channel, (event, ...args) => {
+                    if (!isAuthorizedIpc(channel, event, this)) throw new Error('IPC request denied');
+                    if (channel !== 'app:measure-performance') performanceMonitor.noteInvoke();
+                    return handler(event, ...args);
+                });
+            }
+        };
         ipcMain.handle('app:get-snapshot', async () => this.getSnapshot());
         ipcMain.handle('app:get-overlay-snapshot', async () => this.getOverlaySnapshot());
         ipcMain.handle('app:get-ui-preferences-snapshot', async () => this.getUiPreferencesSnapshot());
         ipcMain.handle('app:get-version', async () => app.getVersion());
+        ipcMain.handle('app:measure-performance', async () => capturePerformance(this));
+        ipcMain.handle('app:get-run-share-data', async (_event, runId: unknown) => {
+            if (runId !== null && (typeof runId !== 'string' || runId.length > 160)) return null;
+            return buildRunShareData(this.config, this.campaignBonuses, runId);
+        });
+        ipcMain.handle('app:export-run-share-card', async (event, png: unknown, action: unknown) => {
+            if (event.sender === this.settingsWindow?.webContents && !isDev) return false;
+            if ((action !== 'copy' && action !== 'save') || !isSharePngDataUrl(png)) return false;
+            const bytes = Buffer.from(png.slice('data:image/png;base64,'.length), 'base64');
+            if (bytes.length < 24 || bytes.length > MAX_SHARE_PNG_BYTES || bytes.toString('ascii', 12, 16) !== 'IHDR' ||
+                bytes.readUInt32BE(16) !== SHARE_CARD_WIDTH || bytes.readUInt32BE(20) !== SHARE_CARD_HEIGHT) return false;
+            const image = nativeImage.createFromBuffer(bytes);
+            const size = image.getSize();
+            if (image.isEmpty() || size.width !== SHARE_CARD_WIDTH || size.height !== SHARE_CARD_HEIGHT) return false;
+            if (action === 'copy') {
+                await clipboard.write([new ClipboardItem({
+                    'image/png': new Blob([new Uint8Array(image.toPNG())], { type: 'image/png' }),
+                })]);
+                return true;
+            }
+            const owner = BrowserWindow.fromWebContents(event.sender);
+            const options: SaveDialogOptions = { defaultPath: 'poe2act-run-result.png', filters: [{ name: 'PNG', extensions: ['png'] }] };
+            const result = owner ? await dialog.showSaveDialog(owner, options) : await dialog.showSaveDialog(options);
+            if (result.canceled || !result.filePath) return false;
+            await writeFile(result.filePath, image.toPNG());
+            return true;
+        });
         ipcMain.handle('app:get-debug-bundle-log-tail', async () =>
             readRedactedDebugLogTail(this.config.logFilePath ?? this.runtime.watchedLogPath)
         );
@@ -272,6 +318,12 @@ export function runRegisterIpc(this: any) {
             }
             return targetWindow.getBounds();
         });
+        ipcMain.handle('close-confirm:new-run-details', async () => this.newRunConfirmationDetails);
+        ipcMain.handle('close-confirm:new-run-resolve', async (_event: any, accept: unknown) => {
+            if (typeof accept !== 'boolean' || !this.resolveNewRunConfirmResult || !this.pendingNewRun) return false;
+            this.resolveNewRunConfirmResult(accept ? 0 : 1);
+            return true;
+        });
         ipcMain.handle('close-confirm:stay', async () => {
             this.settleCloseConfirm('stay');
             return true;
@@ -307,8 +359,31 @@ export function runRegisterIpc(this: any) {
             }
             return selectedPath;
         });
+        ipcMain.handle('app:auto-detect-log-file', async () => {
+            const previousPath = this.config.logFilePath;
+            const previousMode = this.config.logFileSelectionMode;
+            const selectedPath = await this.findAutoLogFile();
+            if (!selectedPath) return null;
+            // Do not overwrite a manual selection made while discovery was running.
+            if (this.config.logFilePath !== previousPath || this.config.logFileSelectionMode !== previousMode) return null;
+            this.config = this.configStore.update({
+                logFilePath: selectedPath,
+                logFileSelectionMode: 'auto'
+            });
+            if (this.runtime.watchedLogPath !== selectedPath) {
+                await this.startLogWatcher(selectedPath, this.config.ignoreExistingLogOnNextStart);
+            }
+            this.broadcastState();
+            return selectedPath;
+        });
         ipcMain.handle('app:update-settings', async (_event: any, patch: any) => {
             patch = normalizeSettingsPatchInput(patch);
+            const allowedKeys = _event.sender === this.overlayWindow?.webContents
+                ? ['appLanguage', 'theme', 'themePreferencePrompted', 'setupWizardCompleted', 'overlayDensity', 'overlayMovementLocked']
+                : _event.sender === this.companionWindow?.webContents
+                    ? ['theme', 'themePreferencePrompted']
+                    : null;
+            if (allowedKeys) patch = Object.fromEntries(Object.entries(patch).filter(([key]) => allowedKeys.includes(key)));
             patch = normalizeOverlayModeSettingsPatch(patch);
             const previousOverlayMode = this.overlayMode;
             const previousOverlayDensity = this.config.overlayDensity;
@@ -348,7 +423,7 @@ export function runRegisterIpc(this: any) {
                 this.config.realtimePriorityEnabled !== previousRealtimePriorityEnabled) {
                 this.scheduleRealtimePriorityApply(this.config.realtimePriorityEnabled);
             }
-            if (patch.hotkeys !== undefined || patch.manualHotkeysEnabled !== undefined) {
+            if (patch.hotkeys !== undefined) {
                 this.registerGlobalHotkeys();
             }
             if (patch.mainOverlaySettings?.overlayMode) {
@@ -371,6 +446,7 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:simulate-zone', async (_event: any, zoneSelector: any) => {
+            if (!isDev) throw new Error('Zone simulation is available only in development mode.');
             const explicitGuide = this.guideService.findById(zoneSelector);
             const guide = explicitGuide ??
                 this.guideService.findByZoneName(zoneSelector);
@@ -389,28 +465,8 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:reset-progress', async () => {
-            this.clearRunTimerStartTimer();
-            this.config = this.configStore.resetProgress();
-            this.checklistHistory.length = 0;
-            this.currentZone = {
-                rawZoneName: null,
-                guide: null,
-                sceneKind: 'unknown',
-                actHint: null
-            };
-            this.runtime.lastRawZoneName = null;
-            this.runtime.lastMatchedZoneEn = null;
-            this.runtime.lastMatchedZoneRu = null;
-            this.runtime.lastMatchedGuideId = null;
-            this.runtime.lastGameplayGuideId = null;
-            this.runtime.lastGameplayZoneRu = null;
-            this.runtime.lastGameplayAct = null;
-            this.runtime.lastZoneSource = null;
-            this.runtime.lastLevelUpDetectedAt = null;
-            this.runtime.missedWarningZoneRu = null;
-            this.runtime.missedWarningItems = [];
-            this.runtime.endgameT15CompletionNotice = null;
-            this.broadcastState();
+            this.resetNewRunDetection();
+            this.resetLocalProgress();
             return this.getSnapshot();
         });
         ipcMain.handle('app:reset-level-reminders', async () => {
@@ -425,21 +481,30 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:set-campaign-bonus-done', async (_event: any, bonusId: any, done: any) => {
+            if (typeof bonusId !== 'string' || typeof done !== 'boolean' ||
+                !this.campaignBonuses.some((bonus: CampaignBonusDefinition) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, this.config.campaignProfile))) {
+                throw new Error('Invalid permanent bonus mark');
+            }
             this.setCampaignBonusDone(bonusId, done ? 'manual' : null, null);
             return this.getSnapshot();
         });
         ipcMain.handle('app:set-campaign-bonus-choice', async (_event: any, bonusId: any, choice: any) => {
-            if (bonusId !== QIMAH_BONUS_ID || !isQimahChoice(choice)) {
+            if (typeof bonusId !== 'string' || !getCampaignBonusChoiceOptions(bonusId).length ||
+                (choice !== '' && !isCampaignBonusChoice(bonusId, choice)) ||
+                !this.campaignBonuses.some((bonus: CampaignBonusDefinition) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, this.config.campaignProfile))) {
                 throw new Error('Invalid permanent bonus choice');
             }
             const existing = this.config.campaignBonusProgress[bonusId];
             if (!existing) {
                 throw new Error('Mark the permanent bonus as completed before selecting a boon');
             }
+            const next = { ...existing };
+            if (choice === '') delete next.selectedChoice;
+            else next.selectedChoice = choice;
             this.config = this.configStore.update({
                 campaignBonusProgress: {
                     ...this.config.campaignBonusProgress,
-                    [bonusId]: { ...existing, selectedChoice: choice }
+                    [bonusId]: next
                 }
             });
             this.broadcastState();
@@ -490,14 +555,6 @@ export function runRegisterIpc(this: any) {
             this.broadcastState();
             return this.getSnapshot();
         });
-        ipcMain.handle('app:mark-current-checklist-item-done', async () => {
-            this.markCurrentChecklistItemDone();
-            return this.getSnapshot();
-        });
-        ipcMain.handle('app:undo-last-checklist-mark', async () => {
-            this.undoLastChecklistMark();
-            return this.getSnapshot();
-        });
         ipcMain.handle('app:arm-run-timer', async () => {
             this.armRunTimer();
             return this.getSnapshot();
@@ -523,11 +580,13 @@ export function runRegisterIpc(this: any) {
             return this.getSnapshot();
         });
         ipcMain.handle('app:restore-saved-run', async (_event: any, runId: any) => {
-            this.restoreSavedRun(String(runId ?? ''));
+            if (typeof runId !== 'string' || !this.config.runHistory.some((entry: { id: string }) => entry.id === runId)) throw new Error('Saved run not found');
+            this.restoreSavedRun(runId);
             return this.getSnapshot();
         });
         ipcMain.handle('app:delete-saved-run', async (_event: any, runId: any) => {
-            this.deleteSavedRun(String(runId ?? ''));
+            if (typeof runId !== 'string' || !this.config.runHistory.some((entry: { id: string }) => entry.id === runId)) throw new Error('Saved run not found');
+            this.deleteSavedRun(runId);
             return this.getSnapshot();
         });
         ipcMain.handle('app:finish-run-timer', async () => {
@@ -773,6 +832,7 @@ export function runRegisterIpc(this: any) {
                 this.companionWindow.show();
                 this.companionWindow.focus();
                 this.companionWindow.webContents.send('app:request-run-reset-confirmation');
+                performanceMonitor.noteSend();
             };
             if (this.companionWindow?.webContents.isLoading()) {
                 this.companionWindow.webContents.once('did-finish-load', () => {

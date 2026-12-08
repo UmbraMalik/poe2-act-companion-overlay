@@ -1,0 +1,51 @@
+/* Final small-scope alignment and shared feedback; do not replace theme palettes. */
+.companion-page .companion-sidebar-tab-text { flex: 1 1 auto; overflow-wrap: anywhere; }
+.companion-page .final-sidebar-indicator { flex: 0 0 auto; font-size: 10px; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--companion-muted); border-radius: 5px; padding: 2px 4px; background: rgba(255,255,255,.045); }
+.companion-page .final-sidebar-indicator[data-tab="reminders"] { color: #efbd78; }
+.companion-page .final-sidebar-indicator[data-tab="bonuses"] { color: #9bcea8; }
+.companion-page .final-sidebar-indicator[data-tab="timer"] { color: var(--companion-title); }
+@media (min-width: 781px) { .companion-page .is-sidebar-collapsed .final-sidebar-indicator { display: none; } }
+.companion-page .final-feedback { flex: 0 0 auto; min-width: 0; display: grid; gap: 5px; padding: 0 2px 6px; max-height: 42%; overflow: auto; }
+.companion-page .final-feedback-tools { display: flex; justify-content: flex-end; }
+.companion-page .final-notice-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; min-height: 24px; font-size: 10px; }
+.companion-page .final-feedback svg { flex-shrink: 0; }
+.companion-page .final-notice-list { display: grid; gap: 5px; }
+.companion-page .final-notice { --notice-color: #e5c58c; display: grid; grid-template-columns: 20px minmax(0, 1fr) 26px; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--notice-color) 40%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--notice-color) 7%, var(--companion-surface, #141819)); color: var(--notice-color); }
+.companion-page .final-notice[data-kind="record"], .companion-page .final-notice[data-kind="save"] { --notice-color: #9bcea8; }
+.companion-page .final-notice[data-kind="xp"] { --notice-color: #efbd78; }
+.companion-page .final-notice[data-kind="reminder"] { --notice-color: #9fc9e3; }
+.companion-page .final-notice strong, .companion-page .final-notice small { display: block; overflow-wrap: anywhere; }
+.companion-page .final-notice small { color: var(--companion-text, #ddd); font-size: 11px; }
+.companion-page .final-notice > button { display: grid; place-items: center; width: 26px; min-width: 0; min-height: 26px; padding: 0; }
+.companion-page .final-campaign-clear { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border: 1px solid #b79a5b; border-radius: 12px; background: linear-gradient(115deg, #b79a5b19, #689b7910), var(--companion-surface, #141819); color: #e5c58c; }
+.companion-page .final-campaign-clear > div { flex: 1 1 160px; min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.companion-page .final-campaign-clear b { font-size: clamp(20px, 3vw, 32px); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.companion-page .final-campaign-clear small { color: var(--companion-text, #ddd); }
+.companion-page .final-campaign-clear > button { display: inline-flex; align-items: center; gap: 6px; }
+@keyframes final-notice-in { from { opacity: .3; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .companion-page .final-feedback[data-fx="on"] .final-notice, .companion-page .final-feedback[data-fx="on"] .final-campaign-clear { animation: final-notice-in 180ms ease-out both; } }
+/* Keep keyboard focus visible; do not globally reset button/field sizing. */
+:is(.settings-page, .close-confirm-page, .update-page) :is(button, input, select, textarea, summary, a[href]):focus-visible { outline: 2px solid var(--companion-gold, #c6ad7d); outline-offset: 2px; }
+:is(.settings-page, .update-page) :is(.utility-window-shell, .support-card, .report-card, .value-box, .update-meta-item, .update-version-card, .update-note-item) { min-width: 0; overflow-wrap: anywhere; }
+.utility-window-page .settings-section-title { display: flex; align-items: center; gap: 7px; }
+.utility-window-page .settings-section-title > svg { flex: 0 0 16px; width: 16px; height: 16px; }
+.utility-window-page .support-method-card, .utility-window-page .project-link-box { min-width: 0; }
+.utility-window-page .report-message-textarea { line-height: 1.5; }
+.utility-window-page .utility-window-close { white-space: normal; }
+.update-page .update-status-banner { display: grid; gap: 5px; }
+.update-page .update-status-banner > strong { display: flex; align-items: center; gap: 7px; }
+.update-page .update-status-banner[data-status="downloaded"], .update-page .update-status-banner[data-status="not_available"] { border-color: #79a88b88; }
+.update-page .update-status-banner[data-status="error"] { border-color: #e3a59a88; }
+.update-page .update-progress-track { overflow: hidden; border-radius: 999px; }
+.close-confirm-page .close-confirm-message { overflow-wrap: anywhere; }
+.overlay-page .overlay-status-xp { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+/* Use the middle grid track as the actual space budget for up to nine mono characters. */
+.overlay-page.overlay-page-timer-only .timer-only-main-panel .timer-only-time-control-row .timer-only-time { font-size: clamp(18px, calc((100cqi - 86px) / 5.6), 52px) !important; }
+.overlay-page .overlay-setup-progress span.is-current { box-shadow: 0 0 0 1px #e5c58c; }
+.overlay-page .overlay-setup-choice-grid button { min-width: 0; overflow-wrap: anywhere; }
+.overlay-page .overlay-setup-ready-list > div > div, .overlay-page .overlay-setup-status-card > div { min-width: 0; overflow-wrap: anywhere; }
+.overlay-page .overlay-setup-wizard :is(button, input):focus-visible { outline: 2px solid #e5c58c; outline-offset: 2px; }
+
+/* Off means no continuous ambient timer paint; subtle keeps static styling. */
+.overlay-page:is(.fx-off, .fx-subtle) .timer-only-main-panel,
+.overlay-page:is(.fx-off, .fx-subtle) .timer-only-time { animation: none !important; }

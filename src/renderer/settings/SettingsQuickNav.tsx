@@ -6,6 +6,8 @@ import {
   type SettingsGroupId,
   type SettingsSectionId
 } from '../settings-search';
+import { UiIcon } from '../UiIcon';
+import { SETTINGS_SECTION_ICONS } from './SettingsPolish';
 import type { AppLanguage } from '../../shared/types';
 
 type SettingsQuickNavEntry = {
@@ -54,24 +56,31 @@ export function SettingsQuickNav({
       return undefined;
     }
 
+    const visibleSections = entries
+      .map((entry) => document.getElementById(entry.id))
+      .filter((section): section is HTMLElement => Boolean(section && !section.hidden));
+    let frame: number | null = null;
     const updateActiveSection = () => {
+      frame = null;
       const contentTop = content.getBoundingClientRect().top;
-      const visibleSections = entries
-        .map((entry) => document.getElementById(entry.id))
-        .filter((section): section is HTMLElement => Boolean(section && !section.hidden));
-      const current = visibleSections.reduce<HTMLElement | null>((active, section) => {
-        if (section.getBoundingClientRect().top <= contentTop + 38) {
-          return section;
-        }
-        return active;
-      }, null) ?? visibleSections[0];
-
+      // Section order follows the settings content; stop at the first section below the threshold.
+      let current = visibleSections[0];
+      for (const section of visibleSections) {
+        if (section.getBoundingClientRect().top > contentTop + 38) break;
+        current = section;
+      }
       setActiveSectionId((current?.id ?? null) as SettingsSectionId | null);
+    };
+    const scheduleActiveSection = () => {
+      if (frame === null) frame = window.requestAnimationFrame(updateActiveSection);
     };
 
     updateActiveSection();
-    content.addEventListener('scroll', updateActiveSection, { passive: true });
-    return () => content.removeEventListener('scroll', updateActiveSection);
+    content.addEventListener('scroll', scheduleActiveSection, { passive: true });
+    return () => {
+      content.removeEventListener('scroll', scheduleActiveSection);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
   }, [entries]);
 
   const jumpToSettingsSection = (event: MouseEvent<HTMLAnchorElement>, sectionId: SettingsSectionId) => {
@@ -87,7 +96,7 @@ export function SettingsQuickNav({
     const targetRect = target.getBoundingClientRect();
     content.scrollTo({
       top: Math.max(0, content.scrollTop + targetRect.top - contentRect.top - 12),
-      behavior: 'smooth'
+      behavior: 'auto'
     });
     setActiveSectionId(sectionId);
     window.history.replaceState(null, '', `#${sectionId}`);
@@ -118,7 +127,7 @@ export function SettingsQuickNav({
                   aria-current={activeSectionId === sectionId ? 'location' : undefined}
                   onClick={(event) => jumpToSettingsSection(event, sectionId)}
                 >
-                  {getSettingsSectionLabel(sectionId, language)}
+                  <UiIcon name={SETTINGS_SECTION_ICONS[sectionId]} size={15} /><span>{getSettingsSectionLabel(sectionId, language)}</span>
                 </a>
               ))}
             </div>

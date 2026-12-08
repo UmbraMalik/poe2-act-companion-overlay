@@ -1,4 +1,5 @@
-import { QIMAH_BONUS_ID } from '../shared/campaign-bonus-choice';
+import { isCampaignBonusAutoTrackable, isCampaignBonusInProfile, isProvisionalCampaignBonus } from '../shared/campaign-profile';
+import { getLoggedCampaignBonusChoice, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import {
   normalizeText,
   parsePermanentReward
@@ -34,15 +35,14 @@ export function runGetCampaignBonusContextGuideIds(this: any) {
         const currentGuideId = this.currentZone.guide?.id ?? null;
         const lastGameplayGuideId = this.runtime.lastGameplayGuideId ?? null;
         if (this.currentZone.sceneKind === 'town') {
-            if (lastGameplayGuideId) {
-                ids.add(lastGameplayGuideId);
+            // A town in another act must not inherit reward context from the old act.
+            const lastGuide = lastGameplayGuideId ? this.guideService.findById(lastGameplayGuideId) : null;
+            if (lastGuide && lastGuide.act === this.currentZone.actHint) {
+                ids.add(lastGuide.id);
             }
         }
-        else if (currentGuideId) {
+        else if (this.currentZone.sceneKind === 'gameplay' && currentGuideId) {
             ids.add(currentGuideId);
-        }
-        if (ids.size === 0 && this.currentZone.sceneKind !== 'town' && lastGameplayGuideId) {
-            ids.add(lastGameplayGuideId);
         }
         return ids;
     }
@@ -70,7 +70,7 @@ export function runCampaignBonusRuleMatches(this: any, rule: any, line: any) {
         }
         if (rule.sceneNames && rule.sceneNames.length > 0) {
             const currentScene = this.normalizeCampaignBonusSceneName(this.currentZone.rawZoneName);
-            const currentGuideName = this.normalizeCampaignBonusSceneName(this.currentZone.guide?.zone_ru);
+            const currentGuideName = this.currentZone.sceneKind === 'town' ? '' : this.normalizeCampaignBonusSceneName(this.currentZone.guide?.zone_ru);
             const allowedScenes = rule.sceneNames.map((scene: any) => this.normalizeCampaignBonusSceneName(scene));
             if (!allowedScenes.includes(currentScene) && !allowedScenes.includes(currentGuideName)) {
                 return false;
@@ -86,8 +86,8 @@ export function runSetCampaignBonusDone(
         line: string | null = null
     ) {
         const app = this as CampaignBonusDoneContext;
-        const matchedBonus = app.campaignBonuses.find((bonus) => bonus.id === bonusId) ?? null;
-        if (!matchedBonus) {
+        const matchedBonus = app.campaignBonuses.find((bonus) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, app.config.campaignProfile)) ?? null;
+        if (!matchedBonus || (detectedBy !== null && detectedBy !== 'manual' && !isCampaignBonusAutoTrackable(matchedBonus, app.config.campaignProfile))) {
             return false;
         }
         const existing = app.config.campaignBonusProgress[bonusId];
@@ -99,14 +99,15 @@ export function runSetCampaignBonusDone(
             delete nextProgress[bonusId];
         }
         else {
+            const selectedChoice = isCampaignBonusChoice(bonusId, existing?.selectedChoice)
+                ? existing.selectedChoice
+                : detectedBy === 'log' && line ? getLoggedCampaignBonusChoice(bonusId, parsePermanentReward(line)) : undefined;
             nextProgress[bonusId] = {
                 state: 'done',
                 timestamp: new Date().toISOString(),
                 detectedBy,
                 ...(line ? { logLine: line } : {}),
-                ...(bonusId === QIMAH_BONUS_ID && line && /\+5/.test(line) && /сопротивлен|resistan/i.test(line)
-                  ? { selectedChoice: 'resistances' }
-                  : existing?.selectedChoice ? { selectedChoice: existing.selectedChoice } : {})
+                ...(selectedChoice ? { selectedChoice } : {})
             };
         }
         app.config = app.configStore.update({
@@ -152,7 +153,7 @@ export function runCampaignBonusMatchesChecklistItem(this: any, bonus: any, item
     }
 
 export function runSyncCampaignBonusWithChecklist(this: any, bonus: any, detectedBy: any, line: any) {
-        if (!bonus.zoneId) {
+        if (!bonus.zoneId || isProvisionalCampaignBonus(bonus, this.config.campaignProfile)) {
             return;
         }
         const guide = this.guideService.findById(bonus.zoneId);
@@ -253,10 +254,6 @@ export function runCampaignBonusRewardMatchesParsedReward(this: any, bonus: any,
             case 'fireResistance10':
                 return bonus.reward.type === 'fire_resistance' && value === amount;
             case 'resistance5':
-                if (bonus.id === QIMAH_BONUS_ID && amount === 5 &&
-                    (element.includes('всем') || element.includes('стих') || element.includes('all') || element.includes('elemental'))) {
-                    return true;
-                }
                 if (element.includes('всем') || element.includes('стих')) {
                     return bonus.reward.type === 'all_elemental_resistance' && value === amount;
                 }
@@ -303,7 +300,7 @@ export function runGetCampaignBonusRewardFallbackScore(this: any, bonus: any) {
         let score = 0;
         const contextGuideIds = this.getCampaignBonusContextGuideIds();
         const currentAct = this.currentZone.sceneKind === 'town'
-            ? (this.runtime.lastGameplayAct ?? this.currentZone.actHint ?? null)
+            ? (this.currentZone.actHint ?? null)
             : (this.currentZone.guide?.act ?? this.currentZone.actHint ?? null);
         const currentScene = this.normalizeCampaignBonusSceneName(this.currentZone.rawZoneName);
         const currentGuideName = this.currentZone.sceneKind === 'town'
@@ -361,6 +358,7 @@ export function runFindCampaignBonusFromParsedReward(this: any, line: any, parse
             return null;
         }
         const candidates = this.campaignBonuses
+            .filter((bonus: CampaignBonusDefinition) => isCampaignBonusAutoTrackable(bonus, this.config.campaignProfile))
             .map((bonus: any, index: any) => ({ bonus, index, score: this.getCampaignBonusRewardFallbackScore(bonus) }))
             .filter(({ bonus }: any) => !this.config.campaignBonusProgress[bonus.id])
             .filter(({ bonus }: any) => this.campaignBonusRewardMatchesParsedReward(bonus, reward))
@@ -369,7 +367,11 @@ export function runFindCampaignBonusFromParsedReward(this: any, line: any, parse
         if (!best) {
             return null;
         }
-        if (best.score < this.getCampaignBonusRewardFallbackMinScore(reward)) {
+        // A choice cannot be inferred from the act number alone. Require the reward zone.
+        const minScore = getLoggedCampaignBonusChoice(best.bonus.id, reward)
+            ? Math.max(60, this.getCampaignBonusRewardFallbackMinScore(reward))
+            : this.getCampaignBonusRewardFallbackMinScore(reward);
+        if (best.score < minScore || candidates[1]?.score === best.score) {
             return null;
         }
         return best.bonus;
@@ -401,7 +403,10 @@ export function runRememberCampaignBonusLogLineKey(this: any, key: any) {
 export function runApplyCampaignBonusMatchesFromLogLine(this: any, line: any, source: any) {
         // Old log tail must not resurrect progress after reset. Only live appended
         // lines are allowed to softly tick campaign bonuses.
-        if (source !== 'append') {
+        if (source !== 'append' || (this.currentZone.sceneKind !== 'town' &&
+            (this.currentZone.sceneKind !== 'gameplay' || !this.currentZone.guide))) {
+            // An unrecognized new area, login screen or inactive scene cannot
+            // establish which permanent reward was earned. Prefer a manual mark.
             return;
         }
         const parsedReward = parsePermanentReward(line);
@@ -417,9 +422,16 @@ export function runApplyCampaignBonusMatchesFromLogLine(this: any, line: any, so
             return;
         }
         const matchedByExplicitRule = this.campaignBonuses.find((bonus: any) => {
+            if (!isCampaignBonusAutoTrackable(bonus, this.config.campaignProfile)) {
+                return false;
+            }
             if (this.config.campaignBonusProgress[bonus.id]) {
                 return false;
             }
+            const currentAct = this.currentZone.sceneKind === 'town'
+                ? this.currentZone.actHint
+                : this.currentZone.guide?.act;
+            if (bonus.act !== currentAct) return false;
             return bonus.eventRules.some((rule: any) => this.campaignBonusRuleMatches(rule, line));
         });
         const matchedBonus = matchedByExplicitRule ?? this.findCampaignBonusFromParsedReward(line, parsedReward);

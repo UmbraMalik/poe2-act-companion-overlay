@@ -1,3 +1,4 @@
+import { isProvisionalCampaignBonus } from '../shared/campaign-profile';
 import { getCampaignBonusView } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { getCampaignBonusProvenanceView } from '../shared/campaign-bonus-provenance';
@@ -44,16 +45,17 @@ export function getRouteCampaignBonusModels(
   snapshot: RouteBonusSnapshot,
   language: AppLanguage
 ): RouteCardBonusModel[] {
-  const bonusIds = new Set(getStructuredRouteBonusIds(guide, snapshot.campaignBonuses));
+  const eligible = snapshot.campaignBonuses.filter(bonus => !isProvisionalCampaignBonus(bonus, snapshot.config.campaignProfile));
+  const bonusIds = new Set(getStructuredRouteBonusIds(guide, eligible));
 
   if (bonusIds.size === 0) {
     return [];
   }
 
-  return snapshot.campaignBonuses
+  return eligible
     .filter((bonus) => bonusIds.has(bonus.id))
     .map((bonus) => {
-      const bonusView = getCampaignBonusView(bonus, language);
+      const bonusView = getCampaignBonusView(bonus, language, snapshot.config.gameNamesLanguage);
       const progress = snapshot.config.campaignBonusProgress?.[bonus.id] ?? null;
 
       return {
@@ -75,7 +77,7 @@ function getRouteBonusStatusLabel(bonus: RouteCardBonusModel, language: AppLangu
   return bonus.provenanceLabel ?? translate(language, 'companion.routeBonusTakenUnknown');
 }
 
-export function RouteCardBonusPanel({ bonuses, language }: { bonuses: RouteCardBonusModel[]; language: AppLanguage }) {
+export function RouteCardBonusPanel({ bonuses, language, pulse }: { bonuses: RouteCardBonusModel[]; language: AppLanguage; pulse?: { token: number; ids: readonly string[] } }) {
   if (bonuses.length === 0) {
     return null;
   }
@@ -92,6 +94,7 @@ export function RouteCardBonusPanel({ bonuses, language }: { bonuses: RouteCardB
       <ul className="route-card-bonus-list">
         {bonuses.map((bonus) => (
           <li key={bonus.id} className={bonus.done ? 'is-done' : 'is-pending'}>
+            {pulse && bonus.done && pulse.ids.includes(bonus.id) && <span key={pulse.token} className="route-bonus-event-glow" aria-hidden="true" />}
             <span className="route-card-bonus-marker" aria-hidden="true">
               <UiIcon name={bonus.done ? 'check' : 'circle'} className="ui-status-icon" />
             </span>

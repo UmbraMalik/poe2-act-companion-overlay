@@ -1,11 +1,15 @@
 import React, { type ComponentType } from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles.css';
+import { getClickFeedbackPosition } from './click-feedback';
+import { installScrollPerformance } from './scroll-performance';
+import { installMiddleMouseAutoscroll } from './middle-mouse-autoscroll';
 
 type RendererPage =
   | 'overlay'
   | 'settings'
   | 'close-confirm'
+  | 'new-run-confirm'
   | 'update'
   | 'companion'
   | 'info'
@@ -25,6 +29,7 @@ const pageLoaders: Record<RendererPage, PageLoader> = {
   overlay: async () => (await import('./pages/OverlayPage')).OverlayPage,
   settings: async () => (await import('./pages/SettingsPage')).SettingsPage,
   'close-confirm': async () => (await import('./pages/CloseConfirmPage')).CloseConfirmPage,
+  'new-run-confirm': async () => (await import('./pages/NewRunConfirmPage')).NewRunConfirmPage,
   update: async () => (await import('./pages/UpdatePage')).UpdatePage,
   companion: async () => (await import('./pages/CompanionPage')).CompanionPage,
   info: async () => (await import('./pages/InfoPage')).InfoPage,
@@ -46,7 +51,7 @@ const CLICK_FEEDBACK_SCOPE_SELECTOR = [
 ].join(', ');
 
 const CLICK_FEEDBACK_TARGET_SELECTOR = [
-  'button'
+  'button:not([data-click-feedback="off"])'
 ].join(', ');
 
 const CLICK_FEEDBACK_BURST_CLASS = 'click-feedback-burst';
@@ -122,9 +127,7 @@ function getClickFeedbackTarget(event: PointerEvent): HTMLElement | null {
 }
 
 function triggerClickFeedback(event: PointerEvent, target: HTMLElement): void {
-  const rect = target.getBoundingClientRect();
-  const x = rect.width > 0 ? event.clientX - rect.left : rect.width / 2;
-  const y = rect.height > 0 ? event.clientY - rect.top : rect.height / 2;
+  const { x, y } = getClickFeedbackPosition(target, event);
   const previousBurst = target.querySelector(`:scope > .${CLICK_FEEDBACK_BURST_CLASS}`);
   const previousTimer = clickFeedbackTimers.get(target);
 
@@ -139,8 +142,8 @@ function triggerClickFeedback(event: PointerEvent, target: HTMLElement): void {
   const burst = document.createElement('span');
   burst.className = CLICK_FEEDBACK_BURST_CLASS;
   burst.setAttribute('aria-hidden', 'true');
-  burst.style.setProperty('--click-x', `${x}px`);
-  burst.style.setProperty('--click-y', `${y}px`);
+  burst.style.setProperty('--click-x', `${x}%`);
+  burst.style.setProperty('--click-y', `${y}%`);
 
   target.appendChild(burst);
   target.classList.add(CLICK_FEEDBACK_ACTIVE_CLASS);
@@ -183,8 +186,11 @@ async function bootstrapRenderer() {
   }
 
   installClickFeedback();
+  installScrollPerformance(document);
 
-  const Page = await pageLoaders[getRendererPage()]();
+  const page = getRendererPage();
+  if (page !== 'overlay') installMiddleMouseAutoscroll(document);
+  const Page = await pageLoaders[page]();
 
   ReactDOM.createRoot(root).render(
     <React.StrictMode>

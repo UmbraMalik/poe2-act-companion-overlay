@@ -364,9 +364,9 @@
     poe2-ambient-edge-breathe 5.6s ease-in-out infinite;
 }
 
-.overlay-page .overlay-hud > :not(.resize-grip),
-.overlay-page .overlay-timer-only-card > :not(.resize-grip),
-.overlay-page .overlay-collapsed-shell > :not(.resize-grip) {
+.overlay-page .overlay-hud > :not(.resize-grip):not(.overlay-orbit-layer),
+.overlay-page .overlay-timer-only-card > :not(.resize-grip):not(.overlay-orbit-layer),
+.overlay-page .overlay-collapsed-shell > :not(.resize-grip):not(.overlay-orbit-layer) {
   position: relative;
   z-index: 1;
 }

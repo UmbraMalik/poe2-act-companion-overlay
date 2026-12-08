@@ -11,13 +11,13 @@ import { resolveRuntimePath } from './services/runtime-paths';
 
 type SecureWebPreferences = NonNullable<BrowserWindowConstructorOptions['webPreferences']>;
 
-export function getSecureWebPreferences(): SecureWebPreferences {
+export function getSecureWebPreferences(backgroundThrottling = true): SecureWebPreferences {
   return {
     preload: join(__dirname, 'preload.js'),
     contextIsolation: true,
     nodeIntegration: false,
     webSecurity: true,
-    backgroundThrottling: false
+    backgroundThrottling
     // Sandbox is not forced yet: preload compatibility needs a dedicated pass.
   };
 }
@@ -38,6 +38,17 @@ function isAllowedAppNavigationUrl(rawUrl: string): boolean {
   } catch {
     return false;
   }
+}
+
+// IPC requires the exact page associated with the registered native window.
+export function isAllowedAppPageUrl(rawUrl: string, page: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'file:') {
+      return resolve(fileURLToPath(parsed)) === resolve(resolveRuntimePath('dist', `${page}.html`));
+    }
+    return isDev && parsed.origin === new URL(devServerUrl).origin && parsed.pathname === `/${page}.html`;
+  } catch { return false; }
 }
 
 function openSafeExternalUrl(rawUrl: string): void {

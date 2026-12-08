@@ -14,14 +14,31 @@ import type {
 
 const timerDiagnosticsEnabled = process.env.POE2_TIMER_DIAGNOSTICS === '1';
 
+// Cache the latest native state before React mounts; never expose the IPC event.
+let companionVisible = false;
+const companionVisibilityListeners = new Set<(visible: boolean) => void>();
+ipcRenderer.on('app:companion-visibility-changed', (_event, visible: unknown) => {
+  if (typeof visible !== 'boolean' || visible === companionVisible) return;
+  companionVisible = visible;
+  for (const listener of companionVisibilityListeners) listener(visible);
+});
+
 const api: ElectronApi = {
+  onCompanionVisibilityChanged: (callback) => {
+    companionVisibilityListeners.add(callback);
+    callback(companionVisible);
+    return () => { companionVisibilityListeners.delete(callback); };
+  },
   getSnapshot: () => ipcRenderer.invoke('app:get-snapshot'),
   getOverlaySnapshot: () => ipcRenderer.invoke('app:get-overlay-snapshot'),
   getUiPreferencesSnapshot: () => ipcRenderer.invoke('app:get-ui-preferences-snapshot'),
+  measurePerformance: () => ipcRenderer.invoke('app:measure-performance'),
   getAppVersion: () => ipcRenderer.invoke('app:get-version'),
   getDebugBundleLogTail: () => ipcRenderer.invoke('app:get-debug-bundle-log-tail'),
   exportDebugBundle: (text: string) =>
     ipcRenderer.invoke('app:export-debug-bundle', text),
+  getRunShareData: (runId) => ipcRenderer.invoke('app:get-run-share-data', runId),
+  exportRunShareCard: (png, action) => ipcRenderer.invoke('app:export-run-share-card', png, action),
   getCachedUpdateCheckResult: () => ipcRenderer.invoke('app:get-cached-update-check-result'),
   getStartupUpdateInfo: () => ipcRenderer.invoke('app:get-startup-update-info'),
   checkForUpdates: () => ipcRenderer.invoke('app:check-for-updates'),
@@ -30,6 +47,7 @@ const api: ElectronApi = {
   downloadAutoUpdate: () => ipcRenderer.invoke('app:auto-update-download'),
   installAutoUpdate: () => ipcRenderer.invoke('app:auto-update-install'),
   chooseLogFile: () => ipcRenderer.invoke('app:choose-log-file'),
+  autoDetectLogFile: () => ipcRenderer.invoke('app:auto-detect-log-file'),
   updateSettings: (patch: SettingsPatch) =>
     ipcRenderer.invoke('app:update-settings', patch),
   simulateZone: (zoneSelector: string) =>
@@ -46,10 +64,6 @@ const api: ElectronApi = {
     ipcRenderer.invoke('app:dismiss-active-level-reminder'),
   appendDevLogLine: (line: string) =>
     ipcRenderer.invoke('app:append-dev-log-line', line),
-  markCurrentChecklistItemDone: () =>
-    ipcRenderer.invoke('app:mark-current-checklist-item-done'),
-  undoLastChecklistMark: () =>
-    ipcRenderer.invoke('app:undo-last-checklist-mark'),
   armRunTimer: () => ipcRenderer.invoke('app:arm-run-timer'),
   startRunTimer: () => ipcRenderer.invoke('app:start-run-timer'),
   pauseRunTimer: () => ipcRenderer.invoke('app:pause-run-timer'),
@@ -64,7 +78,7 @@ const api: ElectronApi = {
   sendTimerDiagnostics: (payload: TimerDiagnosticsPayload) =>
     ipcRenderer.invoke('app:timer-diagnostics', payload),
   getOverlayBounds: () => ipcRenderer.invoke('app:get-overlay-bounds'),
-  resizeOverlay: (width: number, height: number) =>
+  resizeOverlay: (width: number, height?: number) =>
     ipcRenderer.invoke('app:resize-overlay', width, height),
   resizeSettingsWindow: (bounds) =>
     ipcRenderer.invoke('app:resize-settings-window', bounds),
@@ -92,6 +106,8 @@ const api: ElectronApi = {
     ipcRenderer.invoke('app:open-update-download', url),
   openReleasePage: (url: string) => ipcRenderer.invoke('app:open-release-page', url),
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
+  getNewRunConfirmation: () => ipcRenderer.invoke('close-confirm:new-run-details'),
+  resolveNewRunConfirmation: (accept) => ipcRenderer.invoke('close-confirm:new-run-resolve', accept),
   cancelCloseConfirm: () => ipcRenderer.invoke('close-confirm:stay'),
   confirmCloseAndSave: () => ipcRenderer.invoke('close-confirm:close-and-save'),
   onAutoUpdateChanged: (callback: (state: AutoUpdateState) => void) => {

@@ -13,6 +13,7 @@ import {
   buildReportTemplateBody,
   PROJECT_FEEDBACK_URL,
   getReportTemplateLabels,
+  getReportZoneLabel,
   type ReportTemplate
 } from '../src/shared/report-issue';
 import type { AppSnapshot } from '../src/shared/types';
@@ -78,6 +79,8 @@ function makeSnapshot(): AppSnapshot {
       watcherLastMatchedZone: 'Кхарийский перевал',
       lastWatcherUpdateAt: '2026-05-17T12:00:00.000Z',
       lastReadAt: '2026-05-17T12:00:00.000Z',
+      lastActivityAt: '2026-05-17T12:00:00.000Z',
+      lastLiveZoneAt: '2026-05-17T12:00:00.000Z',
       lastMatchedAt: '2026-05-17T12:00:00.000Z',
       lastMatcherReason: 'internal_area',
       lastLevelUpDetectedAt: null,
@@ -224,4 +227,14 @@ test('debug bundle limits copied log tail to the last safe lines', () => {
   assert.doesNotMatch(bundle.text, /line-0\b/);
   assert.match(bundle.text, new RegExp(`line-${DEBUG_BUNDLE_LOG_LINE_LIMIT + 4}\\b`));
   assert.doesNotMatch(bundle.text, /UmbraMalik/);
+});
+
+test('report zone labels distinguish legacy Interludes and future Act 5', () => {
+  const snapshot = makeSnapshot();
+  snapshot.config.campaignProfile = 'legacy-0.5';
+  assert.match(getReportZoneLabel(snapshot, 'ru'), /\(интерлюдии\)$/);
+  assert.match(getReportZoneLabel(snapshot, 'en'), /\(interludes\)$/);
+  snapshot.config.campaignProfile = 'release-1.0';
+  assert.match(getReportZoneLabel(snapshot, 'ru'), /\(акт 5\)$/);
+  assert.match(getReportZoneLabel(snapshot, 'en'), /\(act 5\)$/);
 });

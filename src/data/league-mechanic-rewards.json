@@ -1,0 +1,473 @@
+{
+  "campaigns": [
+    {
+      "profile": "legacy-0.5",
+      "source": "https://vulkk.com/2026/05/18/path-of-exile-2-campaign-league-mechanic-rewards/",
+      "publishedAt": "2026-05-18",
+      "rewards": [
+        {
+          "zoneId": "a1_clearfell",
+          "category": "currency",
+          "en": "Orb of Transmutation",
+          "ru": "Сфера превращения"
+        },
+        {
+          "zoneId": "a1_mud_burrow",
+          "category": "currency",
+          "en": "Orb of Augmentation",
+          "ru": "Сфера усиления"
+        },
+        {
+          "zoneId": "a1_grelwood",
+          "category": "currency",
+          "en": "Orb of Transmutation",
+          "ru": "Сфера превращения"
+        },
+        {
+          "zoneId": "a1_red_vale",
+          "category": "skillGem",
+          "en": "Level 2 Uncut Skill Gem",
+          "ru": "Неогранённый камень умений 2 уровня"
+        },
+        {
+          "zoneId": "a1_grim_tangle",
+          "category": "skillGem",
+          "en": "Level 3 Uncut Skill Gem",
+          "ru": "Неогранённый камень умений 3 уровня"
+        },
+        {
+          "zoneId": "a1_cemetery",
+          "category": "currency",
+          "en": "Regal Orb",
+          "ru": "Сфера царей"
+        },
+        {
+          "zoneId": "a1_tomb_of_the_consort",
+          "category": "equipment",
+          "en": "Random normal amulet",
+          "ru": "Случайный обычный амулет"
+        },
+        {
+          "zoneId": "a1_mausoleum",
+          "category": "rune",
+          "en": "Random lesser rune",
+          "ru": "Случайная малая руна"
+        },
+        {
+          "zoneId": "a1_hunting_grounds",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a1_freythorn",
+          "category": "supportGem",
+          "en": "Level 1 Uncut Support Gem",
+          "ru": "Неогранённый камень поддержки 1 уровня"
+        },
+        {
+          "zoneId": "a1_ogham_farmlands",
+          "category": "skillGem",
+          "en": "Level 4 Uncut Skill Gem",
+          "ru": "Неогранённый камень умений 4 уровня"
+        },
+        {
+          "zoneId": "a1_ogham_village",
+          "category": "currency",
+          "en": "Artificer's Orb",
+          "ru": "Сфера астромантии"
+        },
+        {
+          "zoneId": "a1_manor_ramparts",
+          "category": "skillGem",
+          "en": "Level 5 Uncut Skill Gem",
+          "ru": "Неогранённый камень умений 5 уровня"
+        },
+        {
+          "zoneId": "a1_ogham_manor",
+          "category": "currency",
+          "en": "Orb of Alchemy",
+          "ru": "Сфера алхимии"
+        },
+        {
+          "zoneId": "a2_vastiri_outskirts",
+          "category": "currency",
+          "en": "Exalted Orbs (quantity unspecified)",
+          "ru": "Сферы возвышения (количество не указано)"
+        },
+        {
+          "zoneId": "a2_mawdun_quarry",
+          "category": "spiritGem",
+          "en": "Level 5 Uncut Spirit Gem",
+          "ru": "Неогранённый камень духа 5 уровня"
+        },
+        {
+          "zoneId": "a2_traitors_passage",
+          "category": "currency",
+          "en": "Artificer's Orb",
+          "ru": "Сфера астромантии"
+        },
+        {
+          "zoneId": "a2_halani_gates",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a2_mastodon_badlands",
+          "category": "currency",
+          "en": "Regal Orb",
+          "ru": "Сфера царей"
+        },
+        {
+          "zoneId": "a2_bone_pits",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a2_keth",
+          "category": "currency",
+          "en": "Gemcutter's Prism",
+          "ru": "Призма камнереза"
+        },
+        {
+          "zoneId": "a2_lost_city",
+          "category": "currency",
+          "en": "Orb of Alchemy",
+          "ru": "Сфера алхимии"
+        },
+        {
+          "zoneId": "a2_buried_shrines",
+          "category": "currency",
+          "en": "Lesser Jeweller's Orb",
+          "ru": "Малая сфера златокузнеца"
+        },
+        {
+          "zoneId": "a2_valley_titans",
+          "category": "equipment",
+          "en": "Random unique item",
+          "ru": "Случайный уникальный предмет"
+        },
+        {
+          "zoneId": "a2_titan_grotto",
+          "category": "currency",
+          "en": "Chance Shard",
+          "ru": "Осколок удачи"
+        },
+        {
+          "zoneId": "a2_deshar_early",
+          "category": "rune",
+          "en": "Random rune",
+          "ru": "Случайная руна"
+        },
+        {
+          "zoneId": "a2_spires_deshar",
+          "category": "currency",
+          "en": "Gemcutter's Prism",
+          "ru": "Призма камнереза"
+        },
+        {
+          "zoneId": "a3_sandswept_marsh",
+          "category": "supportGem",
+          "en": "Level 3 Uncut Support Gem",
+          "ru": "Неогранённый камень поддержки 3 уровня"
+        },
+        {
+          "zoneId": "a3_jungle_ruins",
+          "category": "currency",
+          "en": "Orb of Alchemy",
+          "ru": "Сфера алхимии"
+        },
+        {
+          "zoneId": "a3_venom_crypts",
+          "category": "equipment",
+          "en": "Random ring",
+          "ru": "Случайное кольцо"
+        },
+        {
+          "zoneId": "a3_infested_barrens",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a3_azak_bog",
+          "category": "rune",
+          "en": "Random rune",
+          "ru": "Случайная руна"
+        },
+        {
+          "zoneId": "a3_chimera_wetlands",
+          "category": "skillGem",
+          "en": "Level 9 Uncut Skill Gem",
+          "ru": "Неогранённый камень умений 9 уровня"
+        },
+        {
+          "zoneId": "a3_jiquani_machinarium",
+          "category": "currency",
+          "en": "Artificer's Orb",
+          "ru": "Сфера астромантии"
+        },
+        {
+          "zoneId": "a3_jiquani_sanctum",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a3_matlan_waterways",
+          "category": "spiritGem",
+          "en": "Level 10 Uncut Spirit Gem",
+          "ru": "Неогранённый камень духа 10 уровня"
+        },
+        {
+          "zoneId": "a3_drowned_city",
+          "category": "supportGem",
+          "en": "Level 3 Uncut Support Gem",
+          "ru": "Неогранённый камень поддержки 3 уровня"
+        },
+        {
+          "zoneId": "a3_molten_vault",
+          "category": "equipment",
+          "en": "Random unique item",
+          "ru": "Случайный уникальный предмет"
+        },
+        {
+          "zoneId": "a3_apex_of_filth",
+          "category": "currency",
+          "en": "Vaal Orb",
+          "ru": "Сфера ваал"
+        },
+        {
+          "zoneId": "a3_temple_kopec",
+          "category": "spiritGem",
+          "en": "Level 11 Uncut Spirit Gem",
+          "ru": "Неогранённый камень духа 11 уровня"
+        },
+        {
+          "zoneId": "a3_vaal_heart",
+          "category": "equipment",
+          "en": "Random jewel or Time-Lost Jewel",
+          "ru": "Случайный самоцвет или затерянный во времени самоцвет",
+          "rawZoneNames": [
+            "Utzaal",
+            "Утцааль",
+            "g3_14",
+            "c_g3_14"
+          ]
+        },
+        {
+          "zoneId": "a3_black_chambers",
+          "category": "currency",
+          "en": "Vaal Orb",
+          "ru": "Сфера ваал"
+        },
+        {
+          "zoneId": "a4_isle_of_kin",
+          "category": "currency",
+          "en": "Gemcutter's Prism",
+          "ru": "Призма камнереза"
+        },
+        {
+          "zoneId": "a4_volcanic_warrens",
+          "category": "supportGem",
+          "en": "Level 4 Uncut Support Gem",
+          "ru": "Неогранённый камень поддержки 4 уровня"
+        },
+        {
+          "zoneId": "a4_abandoned_prison",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a4_solitary_chambers",
+          "category": "rune",
+          "en": "Random rune",
+          "ru": "Случайная руна"
+        },
+        {
+          "zoneId": "a4_whakapanu_island",
+          "category": "currency",
+          "en": "Artificer's Orb",
+          "ru": "Сфера астромантии"
+        },
+        {
+          "zoneId": "a4_singing_caverns",
+          "category": "equipment",
+          "en": "Random charm",
+          "ru": "Случайный талисман"
+        },
+        {
+          "zoneId": "a4_isle_of_screams",
+          "category": "supportGem",
+          "en": "Level 4 Uncut Support Gem",
+          "ru": "Неогранённый камень поддержки 4 уровня"
+        },
+        {
+          "zoneId": "a4_kids_bay",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "a4_journeys_end",
+          "category": "currency",
+          "en": "Orb of Alchemy",
+          "ru": "Сфера алхимии"
+        },
+        {
+          "zoneId": "a4_eye_hinekora",
+          "category": "currency",
+          "en": "Chaos Orb",
+          "ru": "Сфера хаоса"
+        },
+        {
+          "zoneId": "a4_halls_of_the_dead",
+          "category": "rune",
+          "en": "Random rune",
+          "ru": "Случайная руна"
+        },
+        {
+          "zoneId": "a4_arastas",
+          "category": "skillGem",
+          "en": "Level 12 Uncut Skill Gem",
+          "ru": "Неогранённый камень умений 12 уровня"
+        },
+        {
+          "zoneId": "a4_excavation",
+          "category": "equipment",
+          "en": "Random rare amulet",
+          "ru": "Случайный редкий амулет"
+        },
+        {
+          "zoneId": "a4_ngakanu",
+          "category": "currency",
+          "en": "Greater Jeweller's Orb",
+          "ru": "Большая сфера златокузнеца"
+        },
+        {
+          "zoneId": "a4_heart_of_the_tribe",
+          "category": "spiritGem",
+          "en": "Level 12 Uncut Spirit Gem",
+          "ru": "Неогранённый камень духа 12 уровня"
+        },
+        {
+          "zoneId": "interlude_scorched_farmlands",
+          "category": "supportGem",
+          "en": "Level 4 Uncut Support Gem",
+          "ru": "Неогранённый камень поддержки 4 уровня"
+        },
+        {
+          "zoneId": "interlude_stones_of_serle",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "i_final_blackwood",
+          "category": "currency",
+          "en": "Greater Orb of Transmutation",
+          "ru": "Большая сфера превращения"
+        },
+        {
+          "zoneId": "i_final_holten",
+          "category": "rune",
+          "en": "Random greater rune",
+          "ru": "Случайная большая руна"
+        },
+        {
+          "zoneId": "i_final_wolvenholt",
+          "category": "currency",
+          "en": "Greater Orb of Augmentation",
+          "ru": "Большая сфера усиления"
+        },
+        {
+          "zoneId": "i_final_holten_estate",
+          "category": "currency",
+          "en": "Artificer's Orb",
+          "ru": "Сфера астромантии"
+        },
+        {
+          "zoneId": "interlude_khari_crossing",
+          "category": "currency",
+          "en": "Gemcutter's Prism",
+          "ru": "Призма камнереза"
+        },
+        {
+          "zoneId": "interlude_pools_of_khatal",
+          "category": "currency",
+          "en": "Orb of Alchemy",
+          "ru": "Сфера алхимии"
+        },
+        {
+          "zoneId": "interlude_selvari_sanctuary",
+          "category": "currency",
+          "en": "Orb of Chance",
+          "ru": "Сфера удачи"
+        },
+        {
+          "zoneId": "interlude_galai_gates",
+          "category": "currency",
+          "en": "Greater Orb of Augmentation",
+          "ru": "Большая сфера усиления"
+        },
+        {
+          "zoneId": "i2_kima",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "i2_kima_reservoir",
+          "category": "currency",
+          "en": "Greater Orb of Transmutation",
+          "ru": "Большая сфера превращения"
+        },
+        {
+          "zoneId": "interlude_ashen_forest",
+          "category": "equipment",
+          "en": "Random rare belt",
+          "ru": "Случайный редкий пояс"
+        },
+        {
+          "zoneId": "i2_mount_cryer",
+          "category": "rune",
+          "en": "Random greater rune",
+          "ru": "Случайная большая руна"
+        },
+        {
+          "zoneId": "interlude_glacial_tarn",
+          "category": "currency",
+          "en": "Greater Orb of Augmentation",
+          "ru": "Большая сфера усиления"
+        },
+        {
+          "zoneId": "i2_glacial_tarn",
+          "category": "currency",
+          "en": "Chaos Orb",
+          "ru": "Сфера хаоса"
+        },
+        {
+          "zoneId": "i2_kriar_peaks",
+          "category": "currency",
+          "en": "Greater Orb of Transmutation",
+          "ru": "Большая сфера превращения"
+        },
+        {
+          "zoneId": "interlude_etched_ravine",
+          "category": "currency",
+          "en": "Exalted Orb",
+          "ru": "Сфера возвышения"
+        },
+        {
+          "zoneId": "interlude_cuachic_vault",
+          "category": "currency",
+          "en": "Vaal Orb",
+          "ru": "Сфера ваал"
+        }
+      ]
+    }
+  ]
+}

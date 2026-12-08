@@ -81,3 +81,46 @@
     max-height: calc(100vh - 24px);
   }
 }
+
+/* New run: reuse the confirmation shell without changing the quit dialog. */
+.close-confirm-page.new-run-confirm-page {
+  --new-run-accent: #e4c58c;
+  --new-run-edge: rgba(228, 197, 140, .38);
+  background: radial-gradient(ellipse at 50% 0%, #30271d, transparent 65%), #101318;
+}
+.close-confirm-page.new-run-confirm-page.theme-dark-fantasy {
+  --new-run-accent: #d9c4fa;
+  --new-run-edge: rgba(195, 151, 247, .42);
+  background: radial-gradient(ellipse at 50% 0%, #30203d, transparent 65%), #100b19;
+}
+.new-run-confirm-page .new-run-confirm-shell {
+  max-width: 548px;
+  border-color: var(--new-run-edge);
+  overflow: auto;
+  background: linear-gradient(155deg, #1c2026, #101318 65%);
+}
+.new-run-confirm-page.theme-dark-fantasy .new-run-confirm-shell {
+  background: linear-gradient(155deg, #23182f, #110c19 65%);
+}
+.new-run-confirm-page .close-confirm-header { justify-content: flex-start; gap: 12px; }
+.new-run-confirm-page .close-confirm-header-copy { flex: 1; }
+.new-run-confirm-page .close-confirm-header h1 { color: var(--new-run-accent); }
+.new-run-confirm-page .eyebrow { color: var(--new-run-accent); font-size: 10px; }
+.new-run-confirm-mark {
+  flex: none; width: 43px; height: 43px; display: grid; place-items: center;
+  border: 1px solid var(--new-run-edge); border-radius: 12px;
+  color: var(--new-run-accent); background: #ffffff08;
+}
+.new-run-confirm-time {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-width: 0; padding: 14px; border: 1px solid var(--new-run-edge);
+  border-radius: 12px; background: #0003; color: var(--new-run-accent);
+}
+.new-run-confirm-time > div { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.new-run-confirm-time strong { font-size: clamp(24px, 6vw, 34px); line-height: 1; font-variant-numeric: tabular-nums; font-family: var(--font-display); overflow-wrap: anywhere; }
+.new-run-confirm-safe { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #90cba840; border-radius: 10px; background: #90cba80b; color: #afdabc; font-size: 12px; line-height: 1.45; }
+.new-run-confirm-safe svg, .new-run-confirm-time svg { flex: none; width: 18px; height: 18px; }
+.new-run-confirm-page .close-confirm-actions button { display: flex; justify-content: center; align-items: center; gap: 7px; }
+.new-run-confirm-page .close-confirm-actions .button-primary { border-color: var(--new-run-edge); color: var(--new-run-accent); background: color-mix(in srgb, var(--new-run-accent) 16%, #16141a); }
+.new-run-confirm-page .close-confirm-actions svg { flex: none; width: 16px; height: 16px; }
+.new-run-confirm-page button:focus-visible { outline: 2px solid var(--new-run-accent); outline-offset: 2px; }

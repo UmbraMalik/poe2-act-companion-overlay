@@ -1,11 +1,9 @@
+import { performanceMonitor } from './performance-monitor';
 import { app, BrowserWindow } from 'electron';
 
 import { checkForUpdates } from './services/update-service';
 import { createAppIcon } from './app-icons';
-import {
-  UPDATE_CHECK_DELAY_MS,
-  isDev
-} from './app-environment';
+import { UPDATE_CHECK_DELAY_MS } from './app-environment';
 import {
   attachWindowNavigationGuards,
   getSecureWebPreferences
@@ -36,6 +34,7 @@ export function runBroadcastAutoUpdateState(this: any, state: any) {
         for (const window of windows) {
             if (window && !window.isDestroyed()) {
                 window.webContents.send('app:auto-update-changed', state);
+                performanceMonitor.noteSend();
             }
         }
     }
@@ -57,17 +56,15 @@ export async function runRunStartupUpdateCheck(this: any) {
         this.isAutoUpdateCheckInFlight = true;
         try {
             const autoState = await this.autoUpdateService.checkForUpdates();
+            if (this.isQuitting) return;
             if (autoState.status === 'available') {
                 this.openUpdateWindow();
                 return;
             }
-            // Dev fallback: electron-updater usually cannot work without packaged update config.
-            // Keep the existing GitHub Releases checker useful for local testing.
-            if (autoState.status === 'error' && isDev) {
-                const result = await this.checkForUpdates(false);
-                if (result.status === 'available' && result.update) {
-                    this.openUpdateWindow(result.update);
-                }
+            // The updater already checked GitHub when the native check failed.
+            // Offer that verified manual release in packaged and dev runs alike.
+            if (autoState.status === 'error' && autoState.manualUpdateInfo) {
+                this.openUpdateWindow(autoState.manualUpdateInfo);
             }
         }
         finally {
@@ -132,19 +129,18 @@ export function runOpenUpdateWindow(this: any, updateInfo: any = null) {
 
 export async function runInstallAutoUpdate(this: any) {
         const state = this.autoUpdateService.getState();
-        if (state.status !== 'downloaded') {
+        if (this.isQuitting || this.isQuitConfirmationInFlight || state.status !== 'downloaded') {
             return false;
         }
         try {
             if (this.config.runTimer.status === 'running') {
                 this.pauseRunTimerForQuit(Date.now());
             }
-            this.isQuittingConfirmed = true;
-            this.prepareForQuit();
-            setTimeout(() => {
-                this.autoUpdateService.quitAndInstall();
-            }, 50);
-            return true;
+            // Persist before invoking the installer. Let the normal before-quit
+            // handler tear down the app only when Electron actually quits.
+            this.persistOverlayBoundsImmediately();
+            this.persistCompanionBoundsImmediately();
+            return this.autoUpdateService.quitAndInstall();
         }
         catch (error) {
             console.error('[AutoUpdate] Failed to install update.', error);

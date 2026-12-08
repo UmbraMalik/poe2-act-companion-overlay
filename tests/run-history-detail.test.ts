@@ -38,6 +38,7 @@ function zone(zoneId: string, elapsedMs: number): ZoneTimeEntry {
 function run(patch: Partial<SavedRunHistoryEntry>): SavedRunHistoryEntry {
   const actSplits = patch.actSplits ?? [];
   return {
+    campaignProfile: 'legacy-0.5',
     id: 'run',
     label: 'Run',
     savedAt: 1_000,
@@ -94,6 +95,11 @@ test('run history detail compares selected run with previous and best by acts an
     zoneTimeHistory: [zone('red-vale', 60_000)]
   });
 
+  for (const entry of [previous, selected, best]) {
+    for (let act = 3; act <= 6; act++) entry.actSplits.push({act, elapsedMs: entry.totalElapsedMs + (act - 2) * 10_000, timestamp: act * 1000});
+    entry.totalElapsedMs += 40_000;
+    entry.runTimer = timerState({actSplits:entry.actSplits, elapsedMs:entry.totalElapsedMs, finishedAt:6000, finishReason:'endgame_t15'});
+  }
   const model = buildRunHistoryDetailModel([previous, selected, best], 'selected');
   const actTwo = model.actRows.find((row) => row.act === 2);
   const redVale = model.zoneRows.find((row) => row.zoneId === 'red-vale');

@@ -1,8 +1,29 @@
 import { Fragment, type ReactNode } from 'react';
 
 export type UiIconName =
+  | 'snowflake'
+  | 'flame'
+  | 'heart'
+  | 'droplet'
+  | 'shield'
+  | 'branch'
+  | 'swords'
+  | 'skip-forward'
+  | 'zap'
+  | 'alert-triangle'
   | 'arrow-right'
+  | 'arrow-left'
   | 'check'
+  | 'bell'
+  | 'chart'
+  | 'compass'
+  | 'flag'
+  | 'chest'
+  | 'gift'
+  | 'map'
+  | 'panel-collapse'
+  | 'panel-expand'
+  | 'timer'
   | 'chevron-down'
   | 'chevron-up'
   | 'circle'
@@ -28,10 +49,52 @@ interface UiIconProps {
 
 function getIconShape(name: UiIconName): ReactNode {
   switch (name) {
+    case 'snowflake':
+      return <path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m15 9-4 1 1 4M3 14l4 1-1 4m15-9-4-1 1-4" />;
+    case 'flame':
+      return <path d="M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 1-5 4-8-1 4 2 5 2 5s2-4 0-9Z" />;
+    case 'heart':
+      return <path d="M12 21 4 13C-2 7 6 1 12 7c6-6 14 0 8 6Z" />;
+    case 'droplet':
+      return <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z" />;
+    case 'shield':
+      return <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6Z" />;
+    case 'branch':
+      return <><path d="M6 4v16M6 14c0-5 12-3 12-10" /><circle cx="6" cy="4" r="2" /><circle cx="6" cy="20" r="2" /><circle cx="18" cy="4" r="2" /></>;
+    case 'swords':
+      return <><path d="m3 3 4 1 12 12-3 3L4 7 3 3ZM14 18l4-4m-1 3 4 4M21 3l-4 1-5 5m-3 3-4 4 3 3 4-4M6 14l4 4m-3-1-4 4" /></>;
+    case 'skip-forward':
+      return <><path d="m5 5 10 7-10 7V5ZM19 5v14" /></>;
+    case 'zap':
+      return <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" />;
+    case 'alert-triangle':
+      return <><path d="M12 3 2 20h20L12 3ZM12 9v4" /><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none" /></>;
+    case 'arrow-left':
+      return <><path d="M19 12H5" /><path d="m10 7-5 5 5 5" /></>;
     case 'arrow-right':
       return <><path d="M5 12h14" /><path d="m14 7 5 5-5 5" /></>;
     case 'check':
       return <path d="m5 12.5 4.1 4.1L19 6.8" />;
+    case 'bell':
+      return <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" /><path d="M10 21h4" /></>;
+    case 'chart':
+      return <><path d="M4 20V4M4 20h17" /><path d="M8 16V12M12.5 16V7M17 16V10" /></>;
+    case 'compass':
+      return <><circle cx="12" cy="12" r="9" /><path d="m15.7 8.3-2.4 5-5 2.4 2.4-5 5-2.4Z" /></>;
+    case 'flag':
+      return <><path d="M5 21V4" /><path d="M5 5c4-3 7 3 12 0v11c-5 3-8-3-12 0" /></>;
+    case 'chest':
+      return <><path d="M3 10V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3" /><rect x="3" y="10" width="18" height="10" rx="2" /><path d="M9 3v7m6-7v7M3 14h7m4 0h7" /><rect x="10" y="10" width="4" height="6" rx="1" /></>;
+    case 'gift':
+      return <><rect x="3" y="10" width="18" height="11" rx="2" /><path d="M3 14h18M12 10v11M3 10V7h18v3" /><path d="M12 7C9 7 6 6 6 4.5A2 2 0 0 1 8 2.5c2 0 4 4.5 4 4.5Zm0 0c3 0 6-1 6-2.5A2 2 0 0 0 16 2.5C14 2.5 12 7 12 7Z" /></>;
+    case 'map':
+      return <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Z" /><path d="M9 3v16M15 5v16" /></>;
+    case 'panel-collapse':
+      return <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16m8-11-3 3 3 3" /></>;
+    case 'panel-expand':
+      return <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16m5-11 3 3-3 3" /></>;
+    case 'timer':
+      return <><circle cx="12" cy="13" r="8" /><path d="M12 8v5l3 2M9 2h6" /></>;
     case 'chevron-down':
       return <path d="m6.5 9.5 5.5 5 5.5-5" />;
     case 'chevron-up':

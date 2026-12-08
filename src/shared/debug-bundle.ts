@@ -1,3 +1,4 @@
+import { translateSystemText } from '../i18n/runtime';
 import type { AppLanguage, AppSnapshot, AutoUpdateState } from './types';
 import { buildReportDiagnostics } from './report-issue';
 
@@ -53,6 +54,8 @@ type DebugBundleText = {
   watcherStatus: string;
   watcherMessage: string;
   lastReadAt: string;
+  lastActivityAt: string;
+  lastLiveZoneAt: string;
   lastMatchedAt: string;
   currentRawZone: string;
   sceneKind: string;
@@ -103,6 +106,8 @@ const TEXT: Record<AppLanguage, DebugBundleText> = {
     watcherStatus: 'Статус watcher',
     watcherMessage: 'Сообщение watcher',
     lastReadAt: 'Последнее чтение',
+    lastActivityAt: 'Последнее изменение файла',
+    lastLiveZoneAt: 'Свежее событие зоны',
     lastMatchedAt: 'Последнее совпадение',
     currentRawZone: 'Текущая сырая зона',
     sceneKind: 'Тип сцены',
@@ -151,6 +156,8 @@ const TEXT: Record<AppLanguage, DebugBundleText> = {
     watcherStatus: 'Watcher status',
     watcherMessage: 'Watcher message',
     lastReadAt: 'Last read at',
+    lastActivityAt: 'Last file modification',
+    lastLiveZoneAt: 'Live zone event',
     lastMatchedAt: 'Last matched at',
     currentRawZone: 'Current raw zone',
     sceneKind: 'Scene kind',
@@ -202,6 +209,10 @@ export function redactSensitiveText(value: string | null | undefined): string {
   }
 
   return value
+    .replace(/("(?:[\w-]*token|secret|password|passwd|authorization|proxy-authorization|cookie|set-cookie|auth|api[_-]?key)"\s*:\s*)"(?:\\.|[^"\\])*"/gi, '$1"<redacted>"')
+    .replace(/\b(?:authorization|proxy-authorization)\s*[:=]\s*(?:Bearer|Basic|Digest)\s+[^\r\n,;]+/gi, 'authorization=<redacted>')
+    .replace(/\b(?:cookie|set-cookie)\s*:\s*[^\r\n]+/gi, 'cookie=<redacted>')
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '<redacted-email>')
     .replace(/(token|secret|password|passwd|authorization|auth|api[_-]?key)\s*[:=]\s*["']?[^"'\s,;]+/gi, '$1=<redacted>')
     .replace(/\b(?:ghp|github_pat|xox[baprs])_[A-Za-z0-9_=-]+/g, '<redacted>')
     .replace(/[A-Za-z]:\\(?:[^\\\r\n<>:"|?*]+\\)*[^\\\r\n<>:"|?*]*/g, redactPathMatch)
@@ -219,6 +230,7 @@ export function sanitizeDebugLogLines(
 ): string[] {
   const safeLimit = Math.max(0, Math.min(DEBUG_BUNDLE_LOG_LINE_LIMIT, Math.floor(limit)));
 
+  if (!safeLimit) return [];
   return lines
     .slice(-safeLimit)
     .map((line) => truncateText(redactSensitiveText(line), DEBUG_BUNDLE_MAX_LOG_LINE_LENGTH));
@@ -364,8 +376,10 @@ export function buildDebugBundle(options: DebugBundleOptions): DebugBundle {
     `${labels.logExists}: ${boolValue(runtime?.logFileExists, labels)}`,
     `${labels.logSize}: ${formatValue(runtime?.logFileSize)}`,
     `${labels.watcherStatus}: ${formatKnownValue(runtime?.logWatcherStatus, language)}`,
-    `${labels.watcherMessage}: ${formatValue(runtime?.logWatcherMessage)}`,
+    `${labels.watcherMessage}: ${formatValue(translateSystemText(runtime?.logWatcherMessage, language))}`,
     `${labels.lastReadAt}: ${formatValue(runtime?.lastReadAt)}`,
+    `${labels.lastActivityAt}: ${formatValue(runtime?.lastActivityAt)}`,
+    `${labels.lastLiveZoneAt}: ${formatValue(runtime?.lastLiveZoneAt)}`,
     `${labels.lastMatchedAt}: ${formatValue(runtime?.lastMatchedAt)}`,
     '',
     `## ${labels.zone}`,
@@ -401,6 +415,6 @@ export function normalizeDebugBundleExportText(value: unknown): string | null {
   const normalized = value.trim();
 
   return normalized
-    ? truncateText(normalized, DEBUG_BUNDLE_MAX_TEXT_LENGTH)
+    ? truncateText(redactSensitiveText(normalized), DEBUG_BUNDLE_MAX_TEXT_LENGTH)
     : null;
 }

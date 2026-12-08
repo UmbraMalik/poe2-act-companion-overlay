@@ -1,0 +1,251 @@
+/* Keep native-window surfaces static during mode changes. Animate only local
+ * decorative layers, with explicit theme/mode selectors to win the earlier
+ * FX intensity overrides. Dark fantasy uses ::before for the full shell. */
+.overlay-page:is(.fx-off, .fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell,
+.overlay-page:is(.fx-off, .fx-subtle, .fx-normal, .fx-rich).is-overlay-collapsed .overlay-collapsed-shell {
+  animation: none !important;
+}
+
+@keyframes poe2-overlay-local-edge-glow {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.90; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.theme-dark-fantasy):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell::after,
+  .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell::before,
+  .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich).overlay-page-timer-only .overlay-timer-only-card::after,
+  .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich).is-overlay-collapsed .overlay-collapsed-shell::after {
+    animation: poe2-ambient-edge-orbit var(--overlay-local-orbit-duration) linear infinite !important;
+    opacity: var(--overlay-local-orbit-opacity) !important;
+    filter: none;
+  }
+}
+
+.overlay-page.fx-subtle {
+  --overlay-local-orbit-duration: 12s;
+  --overlay-local-orbit-opacity: 0.46;
+  --overlay-local-card-duration: 7.4s;
+  --overlay-local-card-strength: 58%;
+}
+.overlay-page.fx-normal {
+  --overlay-local-orbit-duration: 8.8s;
+  --overlay-local-orbit-opacity: 0.85;
+  --overlay-local-card-duration: 5.4s;
+  --overlay-local-card-strength: 85%;
+}
+.overlay-page.fx-rich {
+  --overlay-local-orbit-duration: 6.2s;
+  --overlay-local-orbit-opacity: 1;
+  --overlay-local-card-duration: 4.4s;
+  --overlay-local-card-strength: 100%;
+}
+
+/* The old box-shadow keyframes could not override important static shadows.
+ * Use a fixed inset glow on the decorative layer, animating opacity only. */
+.overlay-page:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .hud-block {
+  animation: none !important;
+}
+.overlay-page:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .hud-block::after {
+  animation: none !important;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .hud-block::after {
+    content: "" !important;
+    background: none !important;
+    padding: 0;
+    mask: none;
+    -webkit-mask: none;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--overlay-section-title, #f1b96a) var(--overlay-local-card-strength), transparent),
+      inset 0 0 8px color-mix(in srgb, var(--overlay-section-title, #f1b96a) 22%, transparent);
+    filter: none !important;
+    animation: poe2-overlay-local-edge-glow var(--overlay-local-card-duration) ease-in-out infinite !important;
+  }
+
+  /* Keep the grouped advice layout: illuminate its existing colored left
+   * markers rather than recreating three nested card borders. */
+  .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-guidance-stack .hud-block::after {
+    display: block !important;
+    inset: 0 auto 0 -2px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--overlay-section-title, #f1b96a) !important;
+    box-shadow: 0 0 7px var(--overlay-section-edge, rgba(241, 185, 106, 0.28));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-dark-fantasy.overlay-page:not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell::before {
+    animation: none !important;
+  }
+}
+
+
+/* Keep the original gradient as a fallback. On modern Chromium, rotate a
+ * static conic texture inside the original stationary rounded ring instead
+ * of animating the gradient angle (which invalidates paint on every tick).
+ * Only the decorative child is promoted, not the transparent native shell. */
+.overlay-page .overlay-hud > .overlay-orbit-layer {
+  display: none;
+}
+
+@supports (container-type: size) and (width: 1cqh) {
+  @media (prefers-reduced-motion: no-preference) {
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.theme-dark-fantasy):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell:has(> .overlay-orbit-layer)::after,
+    .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-shell:has(> .overlay-orbit-layer)::before,
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich).overlay-page-timer-only .overlay-timer-only-card:has(> .overlay-orbit-layer)::after,
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich).is-overlay-collapsed .overlay-collapsed-shell:has(> .overlay-orbit-layer)::after {
+      content: none !important;
+      animation: none !important;
+    }
+
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-hud > .overlay-orbit-layer {
+      display: block;
+      position: absolute;
+      inset: 0;
+      padding: 2px;
+      margin: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      overflow: hidden;
+      container-type: size;
+      z-index: 0;
+      opacity: var(--overlay-local-orbit-opacity);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich):not(.overlay-page-timer-only):not(.is-overlay-collapsed) .overlay-hud > .overlay-orbit-layer {
+      z-index: 2;
+    }
+
+    .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
+      content: "";
+      position: absolute;
+      /* The visible wedge occupies only the right half of the original
+       * square. Keep its full-size gradient coordinates, but rasterize only
+       * the region containing color (including Dark Fantasy's 108deg tail).
+       * Rotate around the original square center, not the cropped center. */
+      --orbit-diameter: calc(max(142cqw, 142cqh) + 8px);
+      top: calc(50% - var(--orbit-diameter) / 2);
+      left: 50%;
+      width: calc(var(--orbit-diameter) / 2);
+      height: calc(var(--orbit-diameter) * 0.54);
+      background-image: conic-gradient(from 0deg,
+        transparent 0deg 38deg,
+        rgba(112, 190, 255, 0.72) 48deg,
+        rgba(255, 230, 166, 0.96) 58deg,
+        rgba(177, 147, 255, 0.56) 72deg,
+        transparent 92deg 360deg);
+      background-size: var(--orbit-diameter) var(--orbit-diameter);
+      background-position: right top;
+      background-repeat: no-repeat;
+      transform-origin: 0 calc(var(--orbit-diameter) / 2);
+      transform: rotate(0deg);
+      animation: poe2-ambient-edge-orbit-composited var(--overlay-local-orbit-duration) linear infinite;
+      will-change: transform;
+    }
+
+    @supports (width: hypot(100cqw, 100cqh)) {
+      .overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
+        --orbit-diameter: calc(hypot(100cqw, 100cqh) + 8px);
+      }
+    }
+
+    .theme-dark-fantasy.overlay-page:is(.fx-subtle, .fx-normal, .fx-rich) .overlay-orbit-layer::before {
+      height: calc(var(--orbit-diameter) * 0.68);
+      background-image: conic-gradient(from 0deg,
+        transparent 0deg 34deg,
+        rgba(167, 123, 255, 0.68) 46deg,
+        rgba(217, 167, 95, 0.72) 58deg,
+        rgba(122, 83, 222, 0.54) 74deg,
+        rgba(82, 170, 255, 0.22) 88deg,
+        transparent 108deg 360deg);
+    }
+  }
+}
+
+@keyframes poe2-ambient-edge-orbit-composited {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* A width below the mode's minimum can be simulated but not forced on Electron. */
+#settings-overlay .settings-overlay-preview-width-status {
+  display: block;
+  grid-column: 1 / -1;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: rgba(220, 192, 142, 0.9);
+}
+#settings-overlay .settings-overlay-preview-choice button:disabled {
+  cursor: progress;
+  opacity: 0.64;
+}
+
+
+/* Timer-only toolbar alignment polish: keep the utility group hugged to the
+ * right edge and tighten the RU/EN segmented toggle so no detached empty slot
+ * remains before it at runtime. */
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row {
+  min-width: 0 !important;
+  width: max-content !important;
+  margin-left: auto !important;
+  justify-self: end !important;
+  justify-content: flex-end !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-quick-actions {
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  margin-left: auto !important;
+  justify-content: flex-end !important;
+  gap: 3px !important;
+  padding-inline: 1px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle,
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle-hitarea {
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle-hitarea {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  padding: 1px !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle-indicator {
+  top: 2px !important;
+  left: 2px !important;
+  width: calc(50% - 2px) !important;
+  height: calc(100% - 4px) !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-toggle.is-en .overlay-language-toggle-indicator {
+  transform: translateX(100%) !important;
+}
+
+.overlay-page.overlay-page-timer-only .timer-only-top-control-row .overlay-language-option {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  font-size: 8.5px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  transform: translateY(-0.25px);
+}

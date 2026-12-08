@@ -1,12 +1,12 @@
 import { access, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { join } from 'node:path';
+import { discoverGameLog } from './services/log-discovery';
 import { app } from 'electron';
-import { ENDGAME_T15_ACT } from '../shared/timers';
+import { getEndgameT15Act, isGuideInCampaign } from '../shared/campaign-profile';
 import type { ZoneMatchExtractor } from './services/zone-match-extractor';
 import {
   inferActHintFromInternalAreaId as inferActHintFromInternalAreaIdFromScene,
-  inferActHintFromTownScene,
+  resolveTownActContext,
   isActLabelScene,
   isLoginLikeScene,
   isTownSceneWithGuide,
@@ -17,81 +17,34 @@ import {
 import { diagnosticInfo } from './diagnostic-logger';
 import type { AppConfig, GuideEntry } from '../shared/types';
 import { buildChecklistDefinition } from '../shared/checklist';
-import {
-    FINAL_INTERLUDE_BONUS_ID,
-    POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID,
-    hasCompletedAllInterludeBranches
-} from '../shared/interlude-completion';
-
-export {
-    FINAL_INTERLUDE_BONUS_ID,
-    INTERLUDE_BRANCH_COMPLETION_RULES,
-    INTERLUDE_BRANCH_ENDPOINT_GUIDE_IDS,
-    POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID,
-    hasCompletedAllInterludeBranches
-} from '../shared/interlude-completion';
-
 type ZoneMatchExtractionContext = {
     zoneMatchExtractor: ZoneMatchExtractor;
 };
 
-export const POST_INTERLUDES_KINGSMARCH_GUIDE_ID = 'post_interludes_kingsmarch';
-
 type ContextualGuideApp = {
-    config: Pick<AppConfig, 'zoneProgress' | 'campaignBonusProgress'>;
-    currentZone?: {
-        guide?: Pick<GuideEntry, 'act'> | null;
-        actHint?: number | null;
-    };
-    guideService: {
-        findById: (id: string | null | undefined) => GuideEntry | null;
-    };
-    runtime?: {
-        lastGameplayAct?: number | null;
-    };
+    config: Pick<AppConfig, 'campaignProfile'>;
 };
 
 type SetCurrentZoneOptions = Readonly<{
     preserveExplicitGuide?: boolean;
+    areaLevel?: number | null;
 }>;
 
 export function resolveContextualGuide(
     app: ContextualGuideApp,
     guide: GuideEntry | null
 ): GuideEntry | null {
-    if (guide?.id !== 'a4_kingsmarch' && guide?.id !== POST_INTERLUDES_KINGSMARCH_GUIDE_ID) {
-        return guide;
+    if (guide && !isGuideInCampaign(guide, app.config.campaignProfile)) {
+        return null;
     }
-
-    const campaignAct = app.runtime?.lastGameplayAct ??
-        app.currentZone?.guide?.act ??
-        app.currentZone?.actHint ??
-        null;
-    const contextualGuideId = campaignAct === 5 && hasCompletedAllInterludeBranches(app.config)
-        ? POST_INTERLUDES_KINGSMARCH_GUIDE_ID
-        : 'a4_kingsmarch';
-    return app.guideService.findById(contextualGuideId) ?? guide;
+    return guide;
 }
 
 
 export function runLoadGuide(this: any) {
         try {
+            this.guideService.setCampaignProfile(this.config.campaignProfile);
             this.guideService.load();
-            const persistedFinalBonus = this.config.campaignBonusProgress[FINAL_INTERLUDE_BONUS_ID];
-            const persistedRewardItem = this.config.zoneProgress[POST_INTERLUDES_KINGSMARCH_GUIDE_ID]
-                ?.itemStates[POST_INTERLUDES_REWARD_CHECKLIST_ITEM_ID];
-            if (persistedFinalBonus?.state === 'done' && persistedRewardItem?.state !== 'done') {
-                const finalBonus = this.campaignBonuses.find((bonus: any) => (
-                    bonus.id === FINAL_INTERLUDE_BONUS_ID
-                ));
-                if (finalBonus) {
-                    this.syncCampaignBonusWithChecklist(
-                        finalBonus,
-                        'linked_reward',
-                        persistedFinalBonus.logLine ?? ''
-                    );
-                }
-            }
             this.guideService.setContextResolver(({ guide }: { guide: GuideEntry | null }) => (
                 resolveContextualGuide(this, guide)
             ));
@@ -110,35 +63,36 @@ export function runRestoreLastZoneFromConfig(this: any) {
             return;
         }
         const matchedGuide = this.guideService.matchByZoneName(this.config.lastZoneName).guide;
-        const shouldPreserveRestoredKingsmarch = matchedGuide?.id === 'a4_kingsmarch' ||
-            matchedGuide?.id === POST_INTERLUDES_KINGSMARCH_GUIDE_ID;
-        const guide = shouldPreserveRestoredKingsmarch
-            ? matchedGuide
-            : resolveContextualGuide(this, matchedGuide);
+        const guide = resolveContextualGuide(this, matchedGuide);
         this.currentZone = {
             rawZoneName: this.config.lastZoneName,
             guide,
-            sceneKind: guide && this.isTownSceneWithGuide(this.config.lastZoneName, guide)
+            sceneKind: this.isTownSceneWithGuide(this.config.lastZoneName, guide)
                 ? 'town'
                 : guide
                     ? 'gameplay'
                     : 'unknown',
-            actHint: guide?.act ?? null
+            actHint: guide?.act ?? this.currentZone.actHint ?? null
         };
         this.syncRuntimeZoneFields(this.config.lastZoneName, this.currentZone.guide);
         this.runtime.lastZoneSource = 'config';
     }
 
 export function runRebindCurrentZoneAfterGuideReload(this: any) {
+        this.guideService.setCampaignProfile(this.config.campaignProfile);
         const currentGuideId = this.currentZone.guide?.id ?? this.runtime.lastMatchedGuideId;
-        const reboundGuide = resolveContextualGuide(
+        const candidate = resolveContextualGuide(
             this,
             this.guideService.findById(currentGuideId) ??
                 this.guideService.findByZoneName(this.currentZone.rawZoneName)
         );
+        // Do not rebind an unresolved release area to a name from a different act.
+        const reboundGuide = typeof this.currentZone.actHint === 'number' && candidate?.act !== this.currentZone.actHint
+            ? null : candidate;
         this.currentZone = {
             rawZoneName: this.currentZone.rawZoneName,
             guide: reboundGuide,
+            areaLevel: reboundGuide?.id === this.currentZone.guide?.id ? this.currentZone.areaLevel ?? null : null,
             sceneKind: this.currentZone.sceneKind === 'town' || this.currentZone.sceneKind === 'login'
                 ? this.currentZone.sceneKind
                 : reboundGuide
@@ -150,14 +104,14 @@ export function runRebindCurrentZoneAfterGuideReload(this: any) {
     }
 
 export async function runEnsureLogFile(this: any) {
-        if (this.config.logFilePath) {
-            const shouldPreservePath = this.config.logFileSelectionMode !== 'auto';
-            if (shouldPreservePath || (await this.isReadable(this.config.logFilePath))) {
-                await this.refreshLogFileInfo(this.config.logFilePath);
-                return;
-            }
+        if (this.config.logFilePath && this.config.logFileSelectionMode !== 'auto') {
+            await this.refreshLogFileInfo(this.config.logFilePath);
+            return;
         }
+        const previousPath = this.config.logFilePath;
+        const previousMode = this.config.logFileSelectionMode;
         const discoveredPath = await this.findAutoLogFile();
+        if (this.config.logFilePath !== previousPath || this.config.logFileSelectionMode !== previousMode) return;
         if (discoveredPath) {
             this.config = this.configStore.update({
                 logFilePath: discoveredPath,
@@ -179,22 +133,7 @@ export async function runEnsureLogFile(this: any) {
     }
 
 export async function runFindAutoLogFile(this: any) {
-        const documents = app.getPath('documents');
-        const baseDirectories = [
-            join(documents, 'My Games', 'Path of Exile 2', 'logs'),
-            join(documents, 'My Games', 'Path of Exile 2'),
-            'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs',
-            'C:\\Program Files\\Steam\\steamapps\\common\\Path of Exile 2\\logs',
-            'E:\\Steam\\steamapps\\common\\Path of Exile 2\\logs'
-        ];
-        const fileNamesByPriority = ['LatestClient.txt', 'Client.txt'];
-        const candidates = fileNamesByPriority.flatMap((fileName: any) => baseDirectories.map((directory: any) => join(directory, fileName)));
-        for (const candidate of candidates) {
-            if (await this.isReadable(candidate)) {
-                return candidate;
-            }
-        }
-        return null;
+        return discoverGameLog(app.getPath('documents'), this.config.logFilePath);
     }
 
 export async function runIsReadable(this: any, filePath: any) {
@@ -242,6 +181,7 @@ export async function runRefreshLogFileInfo(this: any, filePath: any = this.conf
                 nextSize = null;
             }
         }
+        if (nextPath !== this.config.logFilePath) return;
         const hasChanges = this.runtime.logFileExists !== nextExists ||
             this.runtime.logFileSize !== nextSize;
         this.runtime.logFileExists = nextExists;
@@ -252,9 +192,14 @@ export async function runRefreshLogFileInfo(this: any, filePath: any = this.conf
     }
 
 export async function runStartLogWatcher(this: any, filePath: any, skipBootstrap: any = false) {
+        const requestId = ++this.logWatcherRequestId;
         await this.refreshLogFileInfo(filePath);
+        if (requestId !== this.logWatcherRequestId || filePath !== this.config.logFilePath || this.isQuitting) return;
+        this.resetNewRunDetection();
         this.zoneMatchExtractor.reset();
+        this.currentZone = { ...this.currentZone, areaLevel: null };
         await this.logWatcher.start(filePath, { skipBootstrap });
+        if (requestId !== this.logWatcherRequestId || filePath !== this.config.logFilePath || this.isQuitting) return;
         if (skipBootstrap && this.config.ignoreExistingLogOnNextStart) {
             this.config = this.configStore.update({
                 ignoreExistingLogOnNextStart: false
@@ -272,6 +217,7 @@ export function runSetCurrentZone(
     actHint: any = null,
     options: SetCurrentZoneOptions = {}
 ) {
+        if (guide && !isGuideInCampaign(guide, this.config.campaignProfile)) guide = null;
         if (!options.preserveExplicitGuide) {
             guide = resolveContextualGuide(this, guide);
         }
@@ -281,6 +227,7 @@ export function runSetCurrentZone(
         }
         const now = Date.now();
         const previousGuide = this.currentZone.guide;
+        const previousActHint = this.currentZone.actHint ?? this.runtime.lastGameplayAct;
         const previousGuideId = previousGuide?.id ?? null;
         const nextGuideId = guide.id;
         const sceneChanged = this.currentZone.sceneKind !== 'gameplay' ||
@@ -294,6 +241,7 @@ export function runSetCurrentZone(
         this.currentZone = {
             rawZoneName,
             guide,
+            areaLevel: source === 'log' ? options.areaLevel ?? null : null,
             sceneKind: 'gameplay',
             actHint: guide.act
         };
@@ -309,6 +257,7 @@ export function runSetCurrentZone(
         });
         if (sceneChanged) {
             this.recordVisitedZone(guide, now);
+            if (!previousGuide) this.recordActTransitionByHint(previousActHint, guide.act, now);
             this.handleRunTimerAfterZoneEntered(previousGuide, guide, now);
         }
         this.broadcastState();
@@ -331,6 +280,10 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
             sceneKind,
             actHint: nextActHint
         };
+        if (sceneKind === 'gameplay' || sceneKind === 'unknown' || sceneKind === 'login') {
+            // Keep the act hint for the timer, but not the reward-zone identity.
+            this.runtime.lastGameplayGuideId = null;
+        }
         if ((sceneKind === 'gameplay' || sceneKind === 'unknown') && typeof nextActHint === 'number') {
             this.runtime.lastGameplayAct = nextActHint;
             this.runtime.lastValidGameplayZoneAt = new Date(now).toISOString();
@@ -359,18 +312,21 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
         this.broadcastState();
     }
 
-export function runSetTownScene(this: any, rawZoneName: any, source: any) {
+export function runSetTownScene(this: any, rawZoneName: any, source: any, explicitActHint: number | null = null, matchedGuide?: GuideEntry | null) {
         const now = Date.now();
         const previousActHint = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
         const sceneChanged = this.currentZone.rawZoneName !== rawZoneName ||
             this.currentZone.sceneKind !== 'town';
-        const matchedTownGuide = resolveContextualGuide(
+        const candidate = resolveContextualGuide(
             this,
-            rawZoneName ? this.guideService.findByZoneName(rawZoneName) : null
+            matchedGuide ?? (rawZoneName ? this.guideService.findByZoneName(rawZoneName) : null)
         );
-        const townActHint = matchedTownGuide?.act ?? inferActHintFromTownScene(rawZoneName);
-        const shouldClearGuide = townActHint === ENDGAME_T15_ACT ||
-            this.normalizeSceneSource(rawZoneName) === 'clearfell encampment';
+        const { guide: matchedTownGuide, actHint: townActHint } = resolveTownActContext(
+            rawZoneName, candidate, explicitActHint, this.config.campaignProfile
+        );
+        const shouldClearGuide = townActHint === getEndgameT15Act(this.config.campaignProfile) ||
+            this.normalizeSceneSource(rawZoneName) === 'clearfell encampment' ||
+            (townActHint !== null && this.currentZone.guide?.act !== townActHint);
         const nextTownGuide = matchedTownGuide ??
             (shouldClearGuide ? null : this.currentZone.guide);
         const nextActHint = townActHint ?? nextTownGuide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
@@ -383,6 +339,7 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any) {
             actHint: nextActHint
         };
         if (typeof townActHint === 'number') {
+            if (previousActHint !== townActHint) this.runtime.lastGameplayGuideId = null;
             this.runtime.lastGameplayAct = townActHint;
             this.recordActTransitionByHint(previousActHint, townActHint, now);
         }
@@ -390,9 +347,7 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any) {
         this.runtime.lastZoneSource = source;
         this.updateZoneProgress(this.currentZone.guide);
         this.config = this.configStore.update({
-            lastZoneName: nextTownGuide?.id === POST_INTERLUDES_KINGSMARCH_GUIDE_ID
-                ? nextTownGuide.zone_ru
-                : rawZoneName
+            lastZoneName: rawZoneName
         });
         const runTimer = this.config.runTimer;
         if (sceneChanged) {
@@ -449,7 +404,8 @@ export function runHandleRunTimerAfterTownEntered(this: any, _now: any) {
 
 export function runRecordZoneTimeEntry(this: any, guide: any, now: any) {
         const runTimer = this.config.runTimer;
-        const enteredAt = runTimer.lastZoneEnteredAt ??
+        if (runTimer.status !== 'running' && runTimer.status !== 'paused') return;
+        const enteredAt = runTimer.currentZoneStartedAt ?? runTimer.lastZoneEnteredAt ??
             (runTimer.pausedAt !== null
                 ? Math.max(0, runTimer.pausedAt - runTimer.currentZoneElapsedMs)
                 : null);
@@ -485,15 +441,15 @@ export function runCollectVisitedGuides(this: any) {
         const visitedIds = new Set(this.config.visitedZones.map((entry: any) => entry.zoneId));
         return this.guideService
             .getAll()
-            .filter((guide: any) => guide.id === this.currentZone.guide?.id || visitedIds.has(guide.id));
+            .filter((guide: any) => isGuideInCampaign(guide, this.config.campaignProfile) && (guide.id === this.currentZone.guide?.id || visitedIds.has(guide.id)));
     }
 
 export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any, finishedAt: any) {
         const longestZones = [...this.config.zoneTimeHistory]
             .sort((left: any, right: any) => right.elapsedMs - left.elapsedMs)
             .slice(0, 5);
-        const previousPb = this.config.bestRun;
-        const isNewPb = previousPb === null || totalElapsedMs < previousPb.totalElapsedMs;
+        const previousPb = this.config.bestRunsByProfile[this.config.campaignProfile] ?? null;
+        const isNewPb = !runTimer.mixedCampaignProfiles && (previousPb === null || totalElapsedMs < previousPb.totalElapsedMs);
         // Only recorded zones are considered. An absent log event is not proof that
         // a player skipped a quest or permanent bonus.
         const visitedIds = new Set(this.config.visitedZones.map((zone: any) => zone.zoneId));
@@ -503,7 +459,7 @@ export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any
         const missedRequiredRewards: string[] = [];
         const unfinishedChecklistItems: string[] = [];
         for (const guide of this.guideService.getAll()) {
-            if (!visitedIds.has(guide.id)) continue;
+            if (!isGuideInCampaign(guide, this.config.campaignProfile) || !visitedIds.has(guide.id)) continue;
             const progress = this.config.zoneProgress[guide.id]?.itemStates ?? {};
             for (const item of buildChecklistDefinition(guide)) {
                 if (!item.required) continue;
@@ -545,7 +501,9 @@ export function runNormalizeSceneSource(this: any, rawSceneSource: any) {
     }
 
 export function runGetZoneMatchActHint(this: any, zoneMatch: any) {
-        return zoneMatch?.guide?.act ?? inferActHintFromInternalAreaIdFromScene(zoneMatch?.extractedInternalAreaId) ?? null;
+        const guide = zoneMatch?.guide;
+        return (guide && isGuideInCampaign(guide, this.config.campaignProfile) ? guide.act : null) ??
+            inferActHintFromInternalAreaIdFromScene(zoneMatch?.extractedInternalAreaId, this.config.campaignProfile) ?? null;
     }
 
 export function runGetFallbackActHintForScene(this: any, sceneKind: any, explicitActHint: any = null) {

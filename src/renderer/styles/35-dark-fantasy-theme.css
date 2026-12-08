@@ -513,7 +513,7 @@
   background:
     linear-gradient(90deg, transparent 0%, var(--overlay-section-edge-soft, rgba(241, 185, 106, 0.14)) 18%, transparent 36%),
     linear-gradient(180deg, transparent 0%, var(--overlay-section-edge, rgba(241, 185, 106, 0.26)) 48%, transparent 74%) !important;
-  opacity: 0.52 !important;
+  opacity: 0.52;
   animation: poe2-overlay-section-edge-breathe 4.8s ease-in-out infinite !important;
 }
 
@@ -530,7 +530,7 @@
 }
 
 .overlay-page.fx-subtle:not(.overlay-page-timer-only) .hud-block::after {
-  opacity: 0.34 !important;
+  opacity: 0.34;
   animation-duration: 7.4s !important;
 }
 
@@ -539,7 +539,7 @@
 }
 
 .overlay-page.fx-rich:not(.overlay-page-timer-only) .hud-block::after {
-  opacity: 0.70 !important;
+  opacity: 0.70;
   animation-duration: 4.4s !important;
 }
 
@@ -1039,18 +1039,6 @@
   }
 }
 
-@keyframes poe2-select-menu-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 :where(
   html,
   body,
@@ -1072,7 +1060,7 @@
   .compact-table-wrap,
   .report-card
 ) {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -1498,7 +1486,6 @@
     0 12px 26px rgba(0, 0, 0, 0.30),
     0 0 24px rgba(241, 185, 106, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.040);
-  animation: poe2-select-menu-enter 120ms var(--motion-ease-out, ease-out) both;
 }
 
 .settings-select-option {

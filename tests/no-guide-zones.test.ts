@@ -24,16 +24,12 @@ function getRepresentativeZone(prefix: string) {
   throw new Error(`No guide zone found for prefix ${prefix}`);
 }
 
-test('no-guide zones keep raw name, act timer and guide recovery for every campaign prefix', () => {
+test('no-guide zones keep raw name, act timer and guide recovery for every populated release act', () => {
   const cases = [
     ['G1', 'G1', 1],
     ['G2', 'G2', 2],
     ['G3', 'G3', 3],
-    ['G4', 'G4', 4],
-    ['G5', 'P1', 5],
-    ['P1', 'P1', 5],
-    ['P2', 'P2', 5],
-    ['P3', 'P3', 5]
+    ['G4', 'G4', 4]
   ] as const;
 
   for (const [unknownPrefix, knownPrefix, expectedAct] of cases) {
@@ -133,3 +129,109 @@ test('no-guide zone between acts keeps the split and does not break the next act
   assert.equal((app as any).currentZone.guide?.id, act2.zone.id);
   assert.equal(getCurrentActElapsedMsForAct(runTimer, 2, 3_000), 1_000);
 });
+
+
+test('new unmapped town with a known act prefix does not carry the old guide across acts', () => {
+  for (const source of ['append', 'bootstrap'] as const) {
+    const app = createTestAppInstance() as any;
+    applyAppLogLine(app, '[SCENE] Set Source [Kingsmarch]', source);
+    applyAppLogLine(app, 'Generating level 55 area "G5_unknown_test" with seed 1', source);
+    applyAppLogLine(app, '[SCENE] Set Source [Fixture Camp]', source);
+    assert.equal(app.currentZone.sceneKind, 'town');
+    assert.equal(app.currentZone.actHint, 5);
+    assert.equal(app.currentZone.guide, null);
+    assert.equal(app.runtime.lastGameplayAct, 5);
+  }
+});
+
+test('saved run in an uncharted release area restores raw zone and actual act, not the last known guide', () => {
+  const app = createTestAppInstance() as any;
+  withMockedNow(1000, () => {
+    applyAppLogLine(app, '[SCENE] Set Source [Hunting Grounds]');
+    app.startRunTimerNow();
+  });
+  withMockedNow(2000, () => {
+    applyAppLogLine(app, 'Generating level 55 area "G6_unknown_test" with seed 1');
+    applyAppLogLine(app, '[SCENE] Set Source [Fixture Uncharted Area]');
+  });
+  withMockedNow(3000, () => app.saveCurrentRunToHistory('unknown area'));
+  const saved = app.config.runHistory[0];
+  assert.equal(saved.currentAct, 6);
+  assert.equal(saved.progress.lastZoneName, 'Fixture Uncharted Area');
+  withMockedNow(4000, () => app.restoreSavedRun(saved.id));
+  assert.equal(app.currentZone.guide, null);
+  assert.equal(app.currentZone.actHint, 6);
+  assert.equal(app.currentZone.rawZoneName, 'Fixture Uncharted Area');
+  assert.equal(app.config.runTimer.status, 'paused');
+  assert.equal(app.config.runTimer.elapsedMs, 2000);
+});
+
+
+test('older release save with an out-of-act guide name cannot restore that stale guide', () => {
+  const app = createTestAppInstance() as any;
+  withMockedNow(1000, () => {
+    applyAppLogLine(app, '[SCENE] Set Source [Hunting Grounds]');
+    app.startRunTimerNow();
+  });
+  withMockedNow(2000, () => app.saveCurrentRunToHistory('old checkpoint'));
+  const saved = app.config.runHistory[0];
+  app.config = app.configStore.update({ runHistory: [{ ...saved, currentAct: 6 }] });
+  withMockedNow(3000, () => app.restoreSavedRun(saved.id));
+  assert.equal(app.currentZone.guide, null);
+  assert.equal(app.currentZone.actHint, 6);
+  assert.equal(app.config.lastZoneName, null);
+  assert.equal(app.config.runTimer.elapsedMs, 1000);
+});
+
+// Synthetic prefixes exercise the parser before real 1.0 area IDs are available.
+// A reused town name must never take precedence over a contradictory act hint.
+for (const source of ['append', 'bootstrap'] as const) {
+  for (const language of ['ru', 'en'] as const) {
+    test(`unmapped release town with reused name keeps the area act (${source}/${language})`, () => {
+      const app = createTestAppInstance();
+      const town = language === 'ru' ? 'Кингсмарш' : 'Kingsmarch';
+      withMockedNow(1000, () => {
+        applyAppLogLine(app, `[SCENE] Set Source [${town}]`, source);
+        app.startRunTimerNow();
+      });
+      assert.equal(app.getSnapshot().currentZone.actHint, 4);
+      for (const act of [5, 6]) {
+        withMockedNow(act * 1000, () => {
+          applyAppLogLine(app, `Generating level 55 area "G${act}_fixture_reused_town" with seed 1`, source);
+          applyAppLogLine(app, `[SCENE] Set Source [${town}]`, source);
+        });
+        const snapshot = app.getSnapshot();
+        assert.equal(snapshot.currentZone.sceneKind, 'town');
+        assert.equal(snapshot.currentZone.rawZoneName, town);
+        assert.equal(snapshot.currentZone.actHint, act);
+        assert.equal(snapshot.currentZone.guide, null);
+        assert.equal(snapshot.currentGuideEntry, null);
+        app.rebindCurrentZoneAfterGuideReload();
+        assert.equal(app.getSnapshot().currentZone.actHint, act);
+        assert.equal(app.getSnapshot().currentZone.guide, null);
+      }
+      const splits = app.getSnapshot().config.runTimer.actSplits;
+      assert.deepEqual(splits.map((split: { act: number }) => split.act), source === 'append' ? [4, 5] : []);
+      assert.equal(app.getSnapshot().config.runTimer.status, 'running');
+    });
+  }
+}
+
+for (const source of ['append', 'bootstrap'] as const) {
+  test(`known reused town name resolves to the matched area ID (${source})`, () => {
+    const app = createTestAppInstance() as any;
+    const service = app.guideService;
+    const base = service.findById('a4_kingsmarch');
+    const fixtures = [5, 6].map(act => ({ ...base, id: `fixture-town-${act}`, act, aliases: [], aliases_en: [], zone_aliases: [], area_ids: [`G${act}_fixture_town`], areaIds: [] }));
+    service.entries = [...service.entries, ...fixtures];
+    service.rebuildCampaignIndexes();
+    for (const act of [4, 5, 6]) {
+      const entry = act === 4 ? base : fixtures[act - 5];
+      applyAppLogLine(app, `Generating level 55 area "${entry.area_ids[0]}" with seed 1`, source);
+      applyAppLogLine(app, '[SCENE] Set Source [Kingsmarch]', source);
+      assert.equal(app.currentZone.sceneKind, 'town');
+      assert.equal(app.currentZone.guide?.id, entry.id);
+      assert.equal(app.currentZone.actHint, act);
+    }
+  });
+}

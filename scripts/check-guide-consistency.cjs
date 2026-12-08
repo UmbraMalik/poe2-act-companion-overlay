@@ -58,8 +58,8 @@ if (fs.existsSync(guidePath)) {
     {
       id: 'a4_heart_of_the_tribe',
       field: 'next_zone_ru',
-      expected: 'Опушка',
-      reason: 'Act 4 must enter the recommended Interlude power route through Mount Kriar.',
+      expected: 'Акт 5 — маршрут уточняется',
+      reason: 'Act 4 must not invent an unverified Act 5 destination.',
     },
   ];
 
@@ -86,4 +86,4 @@ if (offenders.length > 0) {
   process.exit(1);
 }
 
-console.log('[check:guide-consistency] No known 0.5 guide contradictions found.');
+console.log('[check:guide-consistency] No known campaign guide contradictions found.');

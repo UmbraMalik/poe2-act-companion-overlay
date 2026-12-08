@@ -1,6 +1,9 @@
+import { localizeGameNames, localizeKnownGameName, localizeRawSceneName } from './game-names';
+import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import cleanDataTranslations from './clean-data-translations.en.json';
 import type {
   AppLanguage,
+  GameNamesLanguage,
   CampaignBonusDefinition,
   GuideDetails,
   GuideEntry,
@@ -12,6 +15,7 @@ import type { CommunityLinkDefinition } from '../shared/community-links';
 const CLEAN_DATA_TRANSLATIONS = cleanDataTranslations as Record<string, string>;
 
 const DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
+  'Акт 5 — маршрут уточняется': 'Act 5 — route pending verification',
   'мортимер: отличная работа': 'Mortimer: excellent work',
   'камень умения': 'skill gem',
   бейра: 'Beira',
@@ -60,13 +64,9 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Арастас / основной маршрут Акта 4": "Arastas / Act 4 main route",
   "Бездны обычно скипать, если XP хватает": "Usually skip Abyss if your XP is fine.",
   "В караване: через Ctrl+ЛКМ у Скрытого можно быстро идентифицировать вещи; говори с Асалой и сразу на ворота/карьер.": "In the caravan: Ctrl+click the Hooded One to identify items quickly; talk to Asala and go straight to the gate/quarry.",
-  "В финале сначала убить Леди Алсвит": "In the finale, kill Lady Alswith first.",
-  "В финале сначала убить Леди Алсвит, потом остальных.": "In the finale, kill Lady Alswith first, then the others.",
-  "В центре найти Душу Паромщика": "Find the Ferryman's Soul in the center.",
   "Вернуться и пройти Делириум": "Return and clear Delirium.",
   "Взять чекпоинт у тьмы; убить двух боссов, нажать 6 камней и идти к Сеоре.": "Take the checkpoint near the darkness; kill the two bosses, activate the six stones, and go to Seore.",
   "Вход из Топей химеридов; после проверки возвращаться к основному маршруту Акта 3.": "Enter from the Chimeral Wetlands; after checking it, return to the Act 3 main route.",
-  "Главная цель — найти переход в Убежище Куачик.": "Main goal: find the transition to The Cuachic Vault.",
   "Делириум-валюту сохранить под амулет из Поющих пещер": "Save Delirium currency for the amulet from the Singing Caves.",
   "Делириум-валюту сохранить под амулет из Поющих пещер/дальнейший апгрейд.": "Save Delirium currency for the amulet from the Singing Caves / a later upgrade.",
   "Держать основной урон по боссу, использовать окна после его атак и не забывать про навык для одиночной цели.": "Keep your main damage on the boss, use windows after its attacks, and do not forget your single-target skill.",
@@ -86,7 +86,6 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Если нужный переход найден — не добирать лишние круги по озеру.": "If the required transition is found, do not run extra loops around the lake.",
   "Если просел по XP — бездна здесь даёт почти уровень": "If you are behind on XP, Abyss here gives almost a full level.",
   "Если реликвию не нашёл — проверить пропущенные стаи, не reset": "If you did not find the relic, check missed packs; do not reset.",
-  "Если хватает золота, взять руны под финальное оружие/экипировку перед Вольфенхолдом.": "If you have enough gold, buy runes for final weapon and gear upgrades before Wolvenholt.",
   "Зомби чистить так, чтобы задевать Миллера": "Clear zombies while also hitting Miller.",
   "Зона ведёт к Колодцу душ; после проверки возвращаться в основной маршрут Акта 2.": "This zone leads to the Well of Souls; after checking it, return to the Act 2 main route.",
   "Зона опасная: если к финалу не хватает уровня, лучше аккуратно добрать, чем идти к Джаманре совсем низким.": "Dangerous zone: if you are underleveled before the finale, carefully catch up instead of going to Jamanra too low.",
@@ -95,7 +94,6 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Идти по маршруту без лишнего героизма, проверяя броню/HP/фласки.": "Follow the route without unnecessary heroics, checking armor, HP, and flasks.",
   "Камень поддержки — поставить на основной навык зачистки": "Support gem — link it to your main clear skill.",
   "Камень поддержки — усилить основной навык урона": "Support gem — boost your main damage skill.",
-  "Кимах: выбор одного из 7 бонусов": "Kimah: choose one of 7 bonuses",
   "Купить большие руны для gear/weapon": "Buy greater runes for gear and weapons.",
   "Лестница часто не 1/3 рандом: сначала дальний угол": "The stairs are often not a pure 1-in-3 random: check the far corner first.",
   "Лут с Геонора падает долго: после убийства не стоять лишнее, выходить порталом/продолжать переход.": "Geonor's loot takes a while to drop: after the kill, do not stand around; portal out or continue the transition.",
@@ -111,27 +109,20 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "На развилке Балбалу можно определить по жёлтым флажкам/оформлению; обычный путь часто с другой стороны.": "At the fork, Balbala can be recognized by yellow flags/decor; the normal path is often on the other side.",
   "Не выходить в следующий акт с устаревшим уроном": "Do not enter the next act with outdated damage.",
   "Не забыть нажать/забрать главную barrier/награду после босса.": "Do not forget to pick up the main quest item/reward after the boss.",
-  "Не забыть нажать/забрать книгу после босса — +2 пассивки.": "Do not forget to click/take the book after the boss — +2 passives.",
   "Не забыть поднять основной атакующий навык до актуального уровня": "Do not forget to level your main attack skill to the current tier.",
   "Не задерживаться: основная цель — путь к Захоронённым святилищам.": "Do not linger: the main goal is the path to the Buried Shrines.",
-  "Не полная зачистка, если нужен только переход дальше": "Do not full-clear if you only need the next transition.",
   "Не сбрасывай зону ради реликвии: можно случайно заставить себя чистить всё заново.": "Do not reset the zone for the relic: you may accidentally force yourself to clear everything again.",
-  "Не чистить боковые тупики, если переход уже найден": "Do not clear side dead ends if the transition is already found.",
   "Одна из лучших optional rewards кампании — не скипать": "One of the best optional campaign rewards — do not skip it.",
   "Опционально: большие руны у Паромщика": "Optional: greater runes from the Ferryman",
   "Опционально: найти сундук, из которого гарантированно выпадает сфера златокузнеца.": "Optional: find the chest that guarantees an Artificer's Orb.",
   "Опционально: пройти боковую зону от Пристанища": "Optional: clear the side zone from the Refuge.",
   "Опционально: предзнаменования": "Optional: omens",
   "Основной навык + усиление урона/перезарядки + подходящие поддержки": "Main skill + damage/cooldown boost + suitable supports.",
-  "Открыть путь в Убежище Куачик": "Open the path to The Cuachic Vault.",
   "Переход в Акт 2": "Transition to Act 2",
   "Переход в Акт 3": "Transition to Act 3",
   "Переход в Акт 4": "Transition to Act 4",
-  "Переход в интерлюдии": "Transition to the Interludes",
   "Переход дальше": "Next transition",
   "Переход к Дешару": "Transition to Deshar",
-  "Переход к Убежищу Куачик": "Transition to The Cuachic Vault",
-  "Переход к Холтену": "Transition to Holten",
   "Переход к Храму Кот Пика": "Transition to the Temple of Kopec",
   "Переход к Шпилям": "Transition to the Spires",
   "Переход к амулету": "Transition to the amulet",
@@ -144,7 +135,6 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "После боя: Ренли/Ринли → Акт 4 → Скрытый за пассивками → Ориат → карты.": "After the fight: Renly → Act 4 → Hooded One for passives → Oriath → maps.",
   "После боя: город, Дориани/Альва, переход в Акт 4": "After the fight: town, Doryani/Alva, transition to Act 4.",
   "После боя: город, Дориани/Альва, переход в Акт 4.": "After the fight: town, Doryani/Alva, transition to Act 4.",
-  "После возврата искать другую сторону/лавку/путь дальше к Поместью.": "After returning, look for the other side/bench/path onward to the Manor.",
   "После воинов Намаху/Тапуа/Тасалио не скипать колодец/водопадик: там +5% максимум маны.": "After the Namahu/Tapua/Tasalio warriors, do not skip the well/waterfall: it gives +5% maximum mana.",
   "После открытия ворот реснуться на чекпоинте, чтобы быстрее заспавнить/пропустить лишнее ожидание.": "After opening the gates, respawn at the checkpoint to trigger the spawn faster / skip extra waiting.",
   "После проверки/попытки возвращаться в основной маршрут Акта 2.": "After checking/trying it, return to the Act 2 main route.",
@@ -153,10 +143,8 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Прогресс к финалу акта": "Progress toward the act finale",
   "Прогресс финала акта": "Act finale progress",
   "Пройти к Колодцу душ, если нужна Abyss-ветка": "Go to the Well of Souls if you need the Abyss branch.",
-  "Проходная зона: главная задача — быстро найти следующий переход": "Transit zone: the main goal is to quickly find the next transition.",
   "Руны с обелисков": "Runes from obelisks",
   "Самое время купить/найти базу оружия 16 уровня и скрафтить основной апгрейд до ~33 уровня.": "This is the time to buy/find a level 16 weapon base and craft the main upgrade that should carry you to about level 33.",
-  "Саппорт забрал — дальше по маршруту, лишние тупики и пачки не чистить.": "Once you have the support gem, keep following the route; do not clear extra dead ends or packs.",
   "Сильное кольцо не скипать, это одна из лучших optional-наград акта.": "Do not skip the strong ring; it is one of the best optional rewards in the act.",
   "Скипать, если не нужен Abyss, осквернение вещей или дополнительный опыт": "Skip it if you do not need Abyss, corrupted items, or extra XP.",
   "Скрытый всё равно откроется в конце Акта 1; кольцо запускает длинную сцену": "The Hooded One unlocks at the end of Act 1 anyway; the ring starts a long scene.",
@@ -164,7 +152,6 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Сначала идти в Расплавленные залы за перековочным верстаком, затем в Осквернённую вершину.": "Go to the Molten Vault first for the reforging bench, then to the Corrupted Summit.",
   "Собрать или обновить главный сетап билда": "Assemble or update the build's main setup.",
   "Собрать яд/бутылку и сдать Серви; выбор постоянного бонуса потом не меняется.": "Collect the venom/bottle and turn it in to Servi; the permanent bonus choice cannot be changed later.",
-  "Сразу слева от моста/по маршруту Душа Паромщика продаёт большие руны по ~2000 золота.": "Just left of the bridge / along the route, the Ferryman\'s Soul sells greater runes for about 2000 gold.",
   "Ставь чекпоинты у найденных проходов: Фрейторн и фермы потом быстрее связать маршрутом.": "Use checkpoints at found passages: Freythorn and the farms can be connected faster later.",
   "Тотемы/волны пройти по делу; после монеты не задерживаться.": "Clear the totems/waves efficiently; after the coin, do not linger.",
   "У Паромщика можно купить большие руны.": "You can buy greater runes from the Ferryman.",
@@ -189,10 +176,32 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Камень поддержки": "Support Gem",
   "Большая руна": "Greater Rune",
   "Большая руна разума": "Greater Mind Rune",
-  "Большие руны": "Greater Runes"
 };
 
 const REVERSE_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
+  "Riverbank": "Берег реки",
+  "Grelwood": "Грельвуд",
+  "Grim Tangle": "Мрачные заросли",
+  "Manor Ramparts": "Стены замка",
+  "Ardura Caravan": "Караван Ардура",
+  "Halani Gates": "Ворота Халани",
+  "Bone Pits": "Костяные ямы",
+  "Lost City": "Затерянный город",
+  "Titan Grotto": "Грот Титанов",
+  "Spires of Deshar": "Шпили Дешара",
+  "Dreadnought": "Дредноут",
+  "Venom Crypts": "Ядовитые крипты",
+  "Chimera Wetlands": "Топи химеридов",
+  "Matlan Waterways": "Водные пути Матлана",
+  "Azak Bog": "Болото Азак",
+  "Drowned City": "Затопленный город",
+  "Molten Vault": "Расплавленные залы",
+  "Black Chambers": "Чёрные палаты",
+  "Journey’s End": "Конец странствия",
+  "Journey's End": "Конец странствия",
+  "Solitary Chambers": "Одиночные камеры",
+  "Isle of Screams": "Остров криков",
+  "Excavation": "Раскопки",
   'Support gem': 'Камень поддержки',
   'Support Gem': 'Камень поддержки',
   'Ancient Treasures': 'Древние сокровища',
@@ -288,7 +297,7 @@ function translateExactText(
   return DATA_TRANSLATIONS_TO_EN.get(trimmedValue) ?? trimmedValue;
 }
 
-export function translateDataText(
+function translateDataTextBase(
   value: string | null | undefined,
   language: AppLanguage
 ): string {
@@ -313,26 +322,39 @@ export function translateDataText(
   return exactTranslation;
 }
 
-function translateStringArray(values: string[] | undefined, language: AppLanguage): string[] {
-  return (values ?? []).map((item) => translateDataText(item, language));
+export function translateDataText(value: string | null | undefined, language: AppLanguage, names?: GameNamesLanguage): string {
+  return localizeGameNames(translateDataTextBase(value, language), language, names);
+}
+
+/** Pure name fields are distinct from prose (e.g. the Sacrificial Heart route card). */
+export function getDisplayZoneName(value: string, language: AppLanguage, names?: GameNamesLanguage, raw = false): string {
+  const target = resolveGameNamesLanguage(language, names);
+  if (raw) return localizeRawSceneName(value, target);
+  if (target === language) return translateDataText(value, language);
+  return localizeKnownGameName(value, target) ?? translateDataText(value, target);
+}
+
+function translateStringArray(values: string[] | undefined, language: AppLanguage, names?: GameNamesLanguage): string[] {
+  return (values ?? []).map((item) => translateDataText(item, language, names));
 }
 
 function translateGuideDetails(
   details: GuideDetails | string[] | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): GuideDetails | string[] | null | undefined {
   if (!details) {
     return details ?? null;
   }
 
   if (Array.isArray(details)) {
-    return translateStringArray(details, language);
+    return translateStringArray(details, language, names);
   }
 
   const translated: GuideDetails = {};
   for (const [key, value] of Object.entries(details)) {
     translated[key] = Array.isArray(value)
-      ? translateStringArray(value.filter((item): item is string => typeof item === 'string'), language)
+      ? translateStringArray(value.filter((item): item is string => typeof item === 'string'), language, names)
       : value;
   }
 
@@ -354,30 +376,41 @@ export interface LocalizedGuideEntryView {
   details: GuideDetails | string[] | null | undefined;
 }
 
+/** Localized display names must not change the locked zone matcher identities. */
+export function getGuideZoneName(guide: Pick<GuideEntry, 'act' | 'zone_en' | 'zone_ru'>, language: AppLanguage): string {
+  if (language === 'ru') return guide.zone_ru;
+  if (typeof guide.act === 'number' && guide.act >= 1 && guide.act <= 4) {
+    const localized = translateDataText(guide.zone_ru, 'en');
+    if (localized && localized !== guide.zone_ru) return localized;
+  }
+  return guide.zone_en;
+}
+
 export function getGuideView(
   guide: GuideEntry | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedGuideEntryView | null {
   if (!guide) {
     return null;
   }
 
   return {
-    zoneName: language === 'en' ? guide.zone_en : guide.zone_ru,
-    nextZoneName: translateDataText(guide.next_zone_ru, language),
+    zoneName: getGuideZoneName(guide, resolveGameNamesLanguage(language, names)),
+    nextZoneName: getDisplayZoneName(guide.next_zone_ru, language, names),
     recommendedLevelLabel: translateDataText(guide.recommended_level_label, language),
     checklist: (guide.checklist ?? []).map((item) => ({
       ...item,
-      text: translateDataText(item.text, language)
+      text: translateDataText(item.text, language, names)
     })),
-    rewards: translateStringArray(guide.rewards, language),
-    skip: translateStringArray(guide.skip, language),
-    important: translateStringArray(guide.important, language),
-    after: translateStringArray(guide.after, language),
-    bossTips: translateStringArray(guide.boss_tips ?? [], language),
-    xpNotes: translateStringArray(guide.xp_notes ?? [], language),
-    craftingTips: translateStringArray(guide.crafting_tips ?? [], language),
-    details: translateGuideDetails(guide.details, language)
+    rewards: translateStringArray(guide.rewards, language, names),
+    skip: translateStringArray(guide.skip, language, names),
+    important: translateStringArray(guide.important, language, names),
+    after: translateStringArray(guide.after, language, names),
+    bossTips: translateStringArray(guide.boss_tips ?? [], language, names),
+    xpNotes: translateStringArray(guide.xp_notes ?? [], language, names),
+    craftingTips: translateStringArray(guide.crafting_tips ?? [], language, names),
+    details: translateGuideDetails(guide.details, language, names)
   };
 }
 
@@ -430,7 +463,8 @@ export interface LocalizedCampaignBonusView extends CampaignBonusDefinition {
 
 export function getCampaignBonusView(
   bonus: CampaignBonusDefinition | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedCampaignBonusView | null {
   if (!bonus) {
     return null;
@@ -438,10 +472,10 @@ export function getCampaignBonusView(
 
   return {
     ...bonus,
-    displayZoneName: translateDataText(bonus.zone_ru, language),
-    displayTitle: translateDataText(bonus.title, language),
-    displaySource: translateDataText(bonus.source, language),
-    displayDetails: translateStringArray(bonus.details, language)
+    displayZoneName: getDisplayZoneName(bonus.zone_ru, language, names),
+    displayTitle: translateDataText(bonus.title, language, names),
+    displaySource: translateDataText(bonus.source, language, names),
+    displayDetails: translateStringArray(bonus.details, language, names)
   };
 }
 

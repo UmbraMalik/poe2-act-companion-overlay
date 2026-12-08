@@ -654,7 +654,7 @@ function expectCampaignBonusZoneMatchesGuide(label, bonusId) {
     return;
   }
 
-  if (!bonus.zoneId) {
+  if (!bonus.zoneId || bonus.releaseActs56Preview) {
     fail(`${label}: ${bonusId} is missing zoneId`);
     return;
   }
@@ -755,313 +755,56 @@ for (const entry of guideEntries) {
 }
 
 for (const bonus of campaignBonuses) {
-  if (!bonus.zoneId) {
+  if (!bonus.zoneId || bonus.releaseActs56Preview) {
     continue;
   }
 
   expectCampaignBonusZoneMatchesGuide(`campaign bonus zone match ${bonus.id}`, bonus.id);
 }
 
-expectGuideFieldValue('P2_1 zone_en', 'interlude_khari_crossing', 'zone_en', 'The Khari Crossing');
-expectGuideFieldValue(
-  'P2_1 zone_ru',
-  'interlude_khari_crossing',
-  'zone_ru',
-  '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b'
-);
-expectGuideAreaId('P2_1 areaId', 'interlude_khari_crossing', 'P2_1');
-expectGuideContentIncludes(
-  'P2_1 reward',
-  'interlude_khari_crossing',
-  '+5% \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f'
-);
-expectGuideContentIncludes(
-  'P2_1 shrine wording',
-  'interlude_khari_crossing',
-  '\u0440\u0430\u0441\u043f\u043b\u0430\u0432\u043b\u0435\u043d\u043d\u0443\u044e \u0441\u0432\u044f\u0442\u044b\u043d\u044e'
-);
-expectGuideContentIncludes(
-  'P2_1 detail wording',
-  'interlude_khari_crossing',
-  '\u0440\u0430\u0441\u043f\u043b\u0430\u0432\u043b\u0435\u043d\u043d\u0430\u044f \u0441\u0432\u044f\u0442\u044b\u043d\u044f \u0432 \u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u043e\u043c \u043f\u0435\u0440\u0435\u0432\u0430\u043b\u0435'
-);
-
-expectGuideFieldValue('P2_5 zone_en', 'interlude_galai_gates', 'zone_en', 'The Galai Gates');
-expectGuideFieldValue(
-  'P2_5 zone_ru',
-  'interlude_galai_gates',
-  'zone_ru',
-  '\u0412\u043e\u0440\u043e\u0442\u0430 \u0413\u0430\u043b\u0430\u0438'
-);
-expectGuideAreaId('P2_5 areaId', 'interlude_galai_gates', 'P2_5');
-expectGuideContentIncludes(
-  'P2_5 boss reward',
-  'interlude_galai_gates',
-  '\u0411\u043e\u0441\u0441 \u0412\u043e\u0440\u043d\u0430\u0441'
-);
-expectGuideContentExcludes(
-  'P2_5 no Risu wording',
-  'interlude_galai_gates',
-  '\u0420\u0438\u0441\u0443'
-);
-expectGuideContentExcludes(
-  'P2_5 no Khari shrine wording',
-  'interlude_galai_gates',
-  '\u0440\u0430\u0441\u043f\u043b\u0430\u0432\u043b\u0435\u043d\u043d\u0443\u044e \u0441\u0432\u044f\u0442\u044b\u043d\u044e'
-);
-expectGuideContentExcludes(
-  'P2_5 no Khari life reward',
-  'interlude_galai_gates',
-  '+5% \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f'
-);
-
-expectCampaignBonusOwnedBy(
-  'Khari life bonus ownership',
-  {
-    title: '+5% \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f',
-    sourceIncludes:
-      '\u0440\u0430\u0441\u043f\u043b\u0430\u0432\u043b\u0435\u043d\u043d\u0430\u044f \u0441\u0432\u044f\u0442\u044b\u043d\u044f'
-  },
-  'interlude_khari_crossing',
-  '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b'
-);
-expectCampaignBonusFieldValue(
-  'Khari life source label',
-  'int2_khari_crossing_life_percent',
-  'source',
-  '\u0420\u0430\u0441\u043f\u043b\u0430\u0432\u043b\u0435\u043d\u043d\u0430\u044f \u0441\u0432\u044f\u0442\u044b\u043d\u044f'
-);
-expectCampaignBonusOwnedBy(
-  'Khari weapon bonus ownership',
-  {
-    title:
-      '+2 \u043f\u0430\u0441\u0441\u0438\u0432\u043d\u044b\u0445 \u043e\u0447\u043a\u0430 \u043d\u0430\u0431\u043e\u0440\u0430 \u043e\u0440\u0443\u0436\u0438\u044f',
-    sourceIncludes: '\u0420\u0438\u0441\u0443'
-  },
-  'interlude_khari_crossing',
-  '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b'
-);
-expectNoCampaignBonusOnZone(
-  'P2_5 no Khari named campaign bonus',
-  'interlude_galai_gates',
-  '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b'
-);
-expectNoCampaignBonusOnZone(
-  'P2_5 no Khari life campaign bonus',
-  'interlude_galai_gates',
-  '+5% \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f'
-);
-expectCurrentZoneContainsBonus(
-  'P2_1 current zone keeps Khari life bonus',
-  {
-    guideId: 'interlude_khari_crossing',
-    rawZoneName: 'The Khari Crossing'
-  },
-  'int2_khari_crossing_life_percent'
-);
-expectCurrentZoneContainsBonus(
-  'P2_1 current zone keeps Khari weapon bonus',
-  {
-    guideId: 'interlude_khari_crossing',
-    rawZoneName: 'The Khari Crossing'
-  },
-  'int2_khari_crossing_aktu_anundr_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'P2_5 current zone excludes Khari weapon bonus',
-  {
-    guideId: 'interlude_galai_gates',
-    rawZoneName: 'The Galai Gates'
-  },
-  'int2_khari_crossing_aktu_anundr_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'P2_5 current zone excludes Khari life bonus',
-  {
-    guideId: 'interlude_galai_gates',
-    rawZoneName: 'The Galai Gates'
-  },
-  'int2_khari_crossing_life_percent'
-);
-expectCurrentZoneExcludesBonus(
-  'P2_5 stale raw Khari EN still excludes Khari life bonus',
-  {
-    guideId: 'interlude_galai_gates',
-    rawZoneName: 'The Khari Crossing'
-  },
-  'int2_khari_crossing_life_percent'
-);
-expectCurrentZoneExcludesBonus(
-  'P2_5 stale raw Khari RU still excludes Khari life bonus',
-  {
-    guideId: 'interlude_galai_gates',
-    rawZoneName: '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b'
-  },
-  'int2_khari_crossing_life_percent'
-);
-expectCurrentZoneExcludesBonus(
-  'P2_5 stale raw Khari EN still excludes Khari weapon bonus',
-  {
-    guideId: 'interlude_galai_gates',
-    rawZoneName: 'The Khari Crossing'
-  },
-  'int2_khari_crossing_aktu_anundr_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'P2_5 RU current zone excludes Khari life bonus',
-  {
-    guideId: 'interlude_galai_gates',
-    rawZoneName: '\u0412\u043e\u0440\u043e\u0442\u0430 \u0413\u0430\u043b\u0430\u0438'
-  },
-  'int2_khari_crossing_life_percent'
-);
-expectCurrentZoneContainsBonus(
-  'P2_1 stale raw Galai EN still keeps Khari life bonus',
-  {
-    guideId: 'interlude_khari_crossing',
-    rawZoneName: 'The Galai Gates'
-  },
-  'int2_khari_crossing_life_percent'
-);
-expectCurrentZoneContainsBonus(
-  'P2_1 stale raw Galai EN still keeps Khari weapon bonus',
-  {
-    guideId: 'interlude_khari_crossing',
-    rawZoneName: 'The Galai Gates'
-  },
-  'int2_khari_crossing_aktu_anundr_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'Qimah Reservoir excludes Qimah choice bonus',
-  {
-    guideId: 'i2_kima_reservoir',
-    rawZoneName: 'Qimah Reservoir'
-  },
-  'int2_kima_pillar_choice'
-);
-expectCurrentZoneExcludesBonus(
-  'Qimah Reservoir stale raw Qimah excludes Qimah choice bonus',
-  {
-    guideId: 'i2_kima_reservoir',
-    rawZoneName: 'Qimah'
-  },
-  'int2_kima_pillar_choice'
-);
-expectCurrentZoneExcludesBonus(
-  'Holten Estate excludes Holten runes bonus',
-  {
-    guideId: 'i_final_holten_estate',
-    rawZoneName: 'Holten Estate'
-  },
-  'int1_holten_ferryman_runes_optional'
-);
-expectCurrentZoneExcludesBonus(
-  'Holten Estate stale raw Holten excludes Holten runes bonus',
-  {
-    guideId: 'i_final_holten_estate',
-    rawZoneName: 'Holten'
-  },
-  'int1_holten_ferryman_runes_optional'
-);
-expectCurrentZoneExcludesBonus(
-  'Holten excludes Holten Estate passive bonus',
-  {
-    guideId: 'i_final_holten',
-    rawZoneName: 'Holten'
-  },
-  'int3_final_zolin_zelina_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'Holten stale raw Holten Estate excludes Holten Estate passive bonus',
-  {
-    guideId: 'i_final_holten',
-    rawZoneName: 'Holten Estate'
-  },
-  'int3_final_zolin_zelina_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'Kriar Peaks excludes Kriar Village spirit bonus',
-  {
-    guideId: 'i2_kriar_peaks',
-    rawZoneName: 'Kriar Peaks'
-  },
-  'int3_mount_cryer_lythara_spirit'
-);
-expectCurrentZoneExcludesBonus(
-  'Kriar Peaks stale raw Kriar Village excludes Kriar Village spirit bonus',
-  {
-    guideId: 'i2_kriar_peaks',
-    rawZoneName: 'Kriar Village'
-  },
-  'int3_mount_cryer_lythara_spirit'
-);
-expectCurrentZoneExcludesBonus(
-  'Kriar Village excludes Kriar Peaks unique bonus',
-  {
-    guideId: 'i2_mount_cryer',
-    rawZoneName: 'Kriar Village'
-  },
-  'int3_kriar_peaks_unique_optional'
-);
-expectCurrentZoneExcludesBonus(
-  'Kriar Village stale raw Kriar Peaks excludes Kriar Peaks unique bonus',
-  {
-    guideId: 'i2_mount_cryer',
-    rawZoneName: 'Kriar Peaks'
-  },
-  'int3_kriar_peaks_unique_optional'
-);
-expectCurrentZoneContainsBonus(
-  'Howling Caves keeps Yeti bonus',
-  {
-    guideId: 'i2_glacial_tarn',
-    rawZoneName: 'Howling Caves'
-  },
-  'int3_howling_caves_yeti_weapon_points'
-);
-expectCurrentZoneContainsBonus(
-  'Howling Caves stale raw Glacial Tarn still keeps Yeti bonus',
-  {
-    guideId: 'i2_glacial_tarn',
-    rawZoneName: 'Glacial Tarn'
-  },
-  'int3_howling_caves_yeti_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'Glacial Tarn raw zone excludes Howling Caves Yeti bonus',
-  {
-    guideId: null,
-    rawZoneName: 'Glacial Tarn'
-  },
-  'int3_howling_caves_yeti_weapon_points'
-);
-expectCurrentZoneExcludesBonus(
-  'Ледниковое озеро raw zone excludes Howling Caves Yeti bonus',
-  {
-    guideId: null,
-    rawZoneName: '\u041b\u0435\u0434\u043d\u0438\u043a\u043e\u0432\u043e\u0435 \u043e\u0437\u0435\u0440\u043e'
-  },
-  'int3_howling_caves_yeti_weapon_points'
-);
+// Retired area IDs must not resolve to a new campaign card.
+expectNoGuide("retired interlude_khari_bazaar", {areaId: "C_P2_Town", zoneName: "Khari Bazaar"});
+expectNoGuide("retired interlude_khari_crossing", {areaId: "C_P2_1", zoneName: "The Khari Crossing"});
+expectNoGuide("retired interlude_pools_of_khatal", {areaId: "C_P2_2", zoneName: "Pools of Khatal"});
+expectNoGuide("retired interlude_selvari_sanctuary", {areaId: "C_P2_3", zoneName: "Sel Khari Sanctuary"});
+expectNoGuide("retired interlude_galai_gates", {areaId: "C_P2_5", zoneName: "The Galai Gates"});
+expectNoGuide("retired i2_kima", {areaId: "C_P2_6", zoneName: "Qimah"});
+expectNoGuide("retired i2_kima_reservoir", {areaId: "C_P2_7", zoneName: "Qimah Reservoir"});
+expectNoGuide("retired interlude_the_glade", {areaId: "C_P3_Town", zoneName: "The Glade"});
+expectNoGuide("retired interlude_ashen_forest", {areaId: "C_P3_1", zoneName: "Ashen Forest"});
+expectNoGuide("retired i2_mount_cryer", {areaId: "C_P3_2", zoneName: "Kriar Village"});
+expectNoGuide("retired interlude_glacial_tarn", {areaId: "C_P3_3", zoneName: "Glacial Tarn"});
+expectNoGuide("retired i2_glacial_tarn", {areaId: "C_P3_4", zoneName: "Howling Caves"});
+expectNoGuide("retired i2_kriar_peaks", {areaId: "C_P3_5", zoneName: "Kriar Peaks"});
+expectNoGuide("retired interlude_etched_ravine", {areaId: "C_P3_6", zoneName: "Etched Ravine"});
+expectNoGuide("retired interlude_cuachic_vault", {areaId: "C_P3_7", zoneName: "The Cuachic Vault"});
+expectNoGuide("retired interlude_refuge", {areaId: "C_P1_Town", zoneName: "The Refuge"});
+expectNoGuide("retired interlude_scorched_farmlands", {areaId: "C_P1_1", zoneName: "Scorched Farmlands"});
+expectNoGuide("retired interlude_stones_of_serle", {areaId: "C_P1_2", zoneName: "Stones of Serle"});
+expectNoGuide("retired i_final_blackwood", {areaId: "C_P1_3", zoneName: "The Blackwood"});
+expectNoGuide("retired i_final_holten", {areaId: "C_P1_4", zoneName: "Holten"});
+expectNoGuide("retired i_final_wolvenholt", {areaId: "C_P1_5", zoneName: "Wolvenhold"});
+expectNoGuide("retired i_final_holten_estate", {areaId: "C_P1_6", zoneName: "Holten Estate"});
+expectNoGuide("retired post_interludes_kingsmarch", {areaId: "", zoneName: "Kingsmarch — Interlude Finale"});
 
 const EXPECTED_LOG_CASES = [
   {
     areaId: 'P1_3',
     en: 'The Blackwood',
     ru: '\u0427\u0435\u0440\u043d\u043e\u043b\u0435\u0441\u044c\u0435',
-    guideId: 'i_final_blackwood'
+    guideId: null
   },
   {
     areaId: 'P1_4',
     en: 'Holten',
     ru: '\u0425\u043e\u043b\u0442\u0435\u043d',
-    guideId: 'i_final_holten'
+    guideId: null
   },
   {
     areaId: 'P1_6',
     en: 'Holten Estate',
     ru: '\u041f\u043e\u043c\u0435\u0441\u0442\u044c\u0435 \u0425\u043e\u043b\u0442\u0435\u043d',
-    guideId: 'i_final_holten_estate'
+    guideId: null
   },
   {
     areaId: 'G3_12',
@@ -1073,55 +816,55 @@ const EXPECTED_LOG_CASES = [
     areaId: 'P2_3',
     en: 'Sel Khari Sanctuary',
     ru: '\u0425\u0440\u0430\u043c \u0421\u0435\u043b\u0445\u0430\u0440\u0438',
-    guideId: 'interlude_selvari_sanctuary'
+    guideId: null
   },
   {
     areaId: 'P2_1',
     en: 'The Khari Crossing',
     ru: '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b',
-    guideId: 'interlude_khari_crossing'
+    guideId: null
   },
   {
     areaId: 'P2_5',
     en: 'The Galai Gates',
     ru: '\u0412\u043e\u0440\u043e\u0442\u0430 \u0413\u0430\u043b\u0430\u0438',
-    guideId: 'interlude_galai_gates'
+    guideId: null
   },
   {
     areaId: 'P2_7',
     en: 'Qimah Reservoir',
     ru: '\u0412\u043e\u0434\u043e\u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u041a\u0438\u043c\u0430',
-    guideId: 'i2_kima_reservoir'
+    guideId: null
   },
   {
     areaId: 'P2_6',
     en: 'Qimah',
     ru: null,
-    guideId: 'i2_kima'
+    guideId: null
   },
   {
     areaId: 'P3_3',
     en: 'Glacial Tarn',
     ru: '\u041b\u0435\u0434\u043d\u0438\u043a\u043e\u0432\u043e\u0435 \u043e\u0437\u0435\u0440\u043e',
-    guideId: 'interlude_glacial_tarn'
+    guideId: null
   },
   {
     areaId: 'P3_4',
     en: 'Howling Caves',
     ru: '\u0412\u043e\u044e\u0449\u0438\u0435 \u043f\u0435\u0449\u0435\u0440\u044b',
-    guideId: 'i2_glacial_tarn'
+    guideId: null
   },
   {
     areaId: 'P3_5',
     en: 'Kriar Peaks',
     ru: '\u041f\u0438\u043a\u0438 \u041a\u0440\u0438\u0430\u0440',
-    guideId: 'i2_kriar_peaks'
+    guideId: null
   },
   {
     areaId: 'P3_2',
     en: 'Kriar Village',
     ru: '\u0414\u0435\u0440\u0435\u0432\u043d\u044f \u041a\u0440\u0438\u0430\u0440',
-    guideId: 'i2_mount_cryer'
+    guideId: null
   }
 ];
 
@@ -1171,59 +914,6 @@ for (const zoneCase of EXPECTED_LOG_CASES) {
   }
 }
 
-expectNotGuide('The Khari Crossing -> The Galai Gates', {
-  zoneName: 'The Khari Crossing'
-}, 'interlude_galai_gates');
-expectNotGuide('\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b -> \u0412\u043e\u0440\u043e\u0442\u0430 \u0413\u0430\u043b\u0430\u0438', {
-  zoneName: '\u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b'
-}, 'interlude_galai_gates');
-expectNotGuide('The Galai Gates -> The Khari Crossing', {
-  zoneName: 'The Galai Gates'
-}, 'interlude_khari_crossing');
-expectNotGuide('\u0412\u043e\u0440\u043e\u0442\u0430 \u0413\u0430\u043b\u0430\u0438 -> \u041a\u0445\u0430\u0440\u0438\u0439\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u0430\u043b', {
-  zoneName: '\u0412\u043e\u0440\u043e\u0442\u0430 \u0413\u0430\u043b\u0430\u0438'
-}, 'interlude_khari_crossing');
-
-expectNotGuide('Qimah Reservoir -> Qimah', {
-  zoneName: 'Qimah Reservoir'
-}, 'i2_kima');
-expectNotGuide('\u0412\u043e\u0434\u043e\u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u041a\u0438\u043c\u0430 -> \u041a\u0438\u043c\u0430', {
-  zoneName: '\u0412\u043e\u0434\u043e\u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u041a\u0438\u043c\u0430'
-}, 'i2_kima');
-expectNotGuide('Qimah -> Qimah Reservoir', {
-  zoneName: 'Qimah'
-}, 'i2_kima_reservoir');
-
-expectNotGuide('Holten Estate -> Holten', {
-  zoneName: 'Holten Estate'
-}, 'i_final_holten');
-expectNotGuide('\u041f\u043e\u043c\u0435\u0441\u0442\u044c\u0435 \u0425\u043e\u043b\u0442\u0435\u043d -> \u0425\u043e\u043b\u0442\u0435\u043d', {
-  zoneName: '\u041f\u043e\u043c\u0435\u0441\u0442\u044c\u0435 \u0425\u043e\u043b\u0442\u0435\u043d'
-}, 'i_final_holten');
-expectNotGuide('Holten -> Holten Estate', {
-  zoneName: 'Holten'
-}, 'i_final_holten_estate');
-
-expectNotGuide('Glacial Tarn -> Howling Caves', {
-  zoneName: 'Glacial Tarn'
-}, 'i2_glacial_tarn');
-expectNotGuide('\u041b\u0435\u0434\u043d\u0438\u043a\u043e\u0432\u043e\u0435 \u043e\u0437\u0435\u0440\u043e -> \u0412\u043e\u044e\u0449\u0438\u0435 \u043f\u0435\u0449\u0435\u0440\u044b', {
-  zoneName: '\u041b\u0435\u0434\u043d\u0438\u043a\u043e\u0432\u043e\u0435 \u043e\u0437\u0435\u0440\u043e'
-}, 'i2_glacial_tarn');
-
-expectNotGuide('Kriar Peaks -> Kriar Village', {
-  zoneName: 'Kriar Peaks'
-}, 'i2_mount_cryer');
-expectNotGuide('\u041f\u0438\u043a\u0438 \u041a\u0440\u0438\u0430\u0440 -> \u0414\u0435\u0440\u0435\u0432\u043d\u044f \u041a\u0440\u0438\u0430\u0440', {
-  zoneName: '\u041f\u0438\u043a\u0438 \u041a\u0440\u0438\u0430\u0440'
-}, 'i2_mount_cryer');
-expectNotGuide('Kriar Village -> Kriar Peaks', {
-  zoneName: 'Kriar Village'
-}, 'i2_kriar_peaks');
-expectNotGuide('\u0414\u0435\u0440\u0435\u0432\u043d\u044f \u041a\u0440\u0438\u0430\u0440 -> \u041f\u0438\u043a\u0438 \u041a\u0440\u0438\u0430\u0440', {
-  zoneName: '\u0414\u0435\u0440\u0435\u0432\u043d\u044f \u041a\u0440\u0438\u0430\u0440'
-}, 'i2_kriar_peaks');
-
 expectGuide('Clearfell', { zoneName: 'Clearfell' }, 'a1_clearfell');
 expectGuide('Clearfell Encampment', { zoneName: 'Clearfell Encampment' }, 'a1_clearfell_encampment');
 expectNotGuide('Clearfell Encampment -> Clearfell', {
@@ -1236,56 +926,6 @@ expectGuide('Ardura Caravan', { zoneName: 'Ardura Caravan' }, 'a2_ardura_caravan
 expectGuide('Caravan', { zoneName: 'Caravan' }, 'a2_ardura_caravan');
 expectGuide('The Ziggurat Encampment', { zoneName: 'The Ziggurat Encampment' }, 'a3_ziggurat_encampment');
 expectGuide('Ziggurat', { zoneName: 'Ziggurat' }, 'a3_ziggurat_encampment');
-
-expectGuide('areaId priority P2_1 beats stale The Galai Gates', {
-  areaId: 'P2_1',
-  zoneName: 'The Galai Gates'
-}, 'interlude_khari_crossing');
-expectGuide('areaId priority P2_5 beats stale The Khari Crossing', {
-  areaId: 'P2_5',
-  zoneName: 'The Khari Crossing'
-}, 'interlude_galai_gates');
-expectGuide('areaId priority P2_6 beats stale Qimah Reservoir', {
-  areaId: 'P2_6',
-  zoneName: 'Qimah Reservoir'
-}, 'i2_kima');
-expectGuide('areaId priority P2_7 beats stale Qimah', {
-  areaId: 'P2_7',
-  zoneName: 'Qimah'
-}, 'i2_kima_reservoir');
-expectGuide('areaId priority P1_4 beats stale Holten Estate', {
-  areaId: 'P1_4',
-  zoneName: 'Holten Estate'
-}, 'i_final_holten');
-expectGuide('areaId priority P1_6 beats stale Holten', {
-  areaId: 'P1_6',
-  zoneName: 'Holten'
-}, 'i_final_holten_estate');
-expectGuide('areaId priority P3_2 beats stale Kriar Peaks', {
-  areaId: 'P3_2',
-  zoneName: 'Kriar Peaks'
-}, 'i2_mount_cryer');
-expectGuide('areaId priority P3_5 beats stale Kriar Village', {
-  areaId: 'P3_5',
-  zoneName: 'Kriar Village'
-}, 'i2_kriar_peaks');
-expectGuide('areaId priority P3_3 beats stale Howling Caves', {
-  areaId: 'P3_3',
-  zoneName: 'Howling Caves'
-}, 'interlude_glacial_tarn');
-expectGuide('areaId priority P3_3 beats stale \u0412\u043e\u044e\u0449\u0438\u0435 \u043f\u0435\u0449\u0435\u0440\u044b', {
-  areaId: 'P3_3',
-  zoneName: '\u0412\u043e\u044e\u0449\u0438\u0435 \u043f\u0435\u0449\u0435\u0440\u044b'
-}, 'interlude_glacial_tarn');
-
-expectGuide('Pools of Khatal', { zoneName: 'Pools of Khatal' }, 'interlude_pools_of_khatal');
-expectGuide('Etched Ravine', { zoneName: 'Etched Ravine' }, 'interlude_etched_ravine');
-expectGuide('Glacial Tarn guide', {
-  zoneName: 'Glacial Tarn'
-}, 'interlude_glacial_tarn');
-expectGuide('\u041b\u0435\u0434\u043d\u0438\u043a\u043e\u0432\u043e\u0435 \u043e\u0437\u0435\u0440\u043e guide', {
-  zoneName: '\u041b\u0435\u0434\u043d\u0438\u043a\u043e\u0432\u043e\u0435 \u043e\u0437\u0435\u0440\u043e'
-}, 'interlude_glacial_tarn');
 
 if (failures.length > 0) {
   console.error('Zone mapping check failed:\n');

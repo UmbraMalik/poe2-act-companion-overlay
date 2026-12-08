@@ -1,3 +1,5 @@
+import type { GameNamesLanguage } from '../shared/types';
+import { getCampaignActCount, isGuideInCampaign } from '../shared/campaign-profile';
 import {
   buildChecklistViewItems,
   shouldItemBeMissed
@@ -5,8 +7,9 @@ import {
 import {
   getRunTimerDisplayElapsed
 } from '../shared/timers';
-import { getGuideView, getPowerSpikeView } from '../i18n/data';
+import { getDisplayZoneName, getGuideView, getPowerSpikeView } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { getCampaignXpGap } from '../shared/campaign-xp';
 import type {
   AppLanguage,
   AppSnapshot,
@@ -27,7 +30,7 @@ export interface XpStatus {
   variant: 'ok' | 'low' | 'farm' | 'unknown';
 }
 
-type XpStatusSnapshot = Pick<AppSnapshot, 'config' | 'currentGuideEntry'>;
+type XpStatusSnapshot = Pick<AppSnapshot, 'currentGuideEntry'> & { config: Pick<AppSnapshot['config'], 'currentLevel'> };
 
 type SceneDisplaySnapshot = Pick<AppSnapshot, 'currentGuideEntry' | 'currentZone'>;
 
@@ -155,6 +158,26 @@ export function getActTimeRowsFromSplits(
   return rows;
 }
 
+/** Separate the route recommendation from the actual area-level gap. */
+export function getCampaignXpStatus(
+  snapshot: Pick<AppSnapshot, 'currentGuideEntry' | 'currentZone'> & { config: Pick<AppSnapshot['config'], 'currentLevel'> },
+  language: AppLanguage = 'ru'
+): { shortLabel: string; longLabel: string; penalty: boolean | null } | null {
+  if (snapshot.currentZone.sceneKind !== 'gameplay' || !snapshot.currentGuideEntry) return null;
+  const gap = getCampaignXpGap(snapshot.config.currentLevel, snapshot.currentZone.areaLevel);
+  if (!gap) return {
+    shortLabel: translate(language, 'xp.gapUnknownShort'),
+    longLabel: translate(language, 'xp.gapUnknownLong'),
+    penalty: null
+  };
+  const values = { area: snapshot.currentZone.areaLevel!, threshold: gap.threshold, excess: gap.excess };
+  return {
+    shortLabel: translate(language, gap.excess ? 'xp.gapPenaltyShort' : 'xp.gapSafeShort', values),
+    longLabel: translate(language, gap.excess ? 'xp.gapPenaltyLong' : 'xp.gapSafeLong', values),
+    penalty: gap.excess > 0
+  };
+}
+
 export function getXpStatus(
   snapshot: XpStatusSnapshot,
   language: AppLanguage = 'ru'
@@ -241,22 +264,26 @@ export function getDismissedReminderHistory(
 
 export function getSceneDisplayName(
   snapshot: SceneDisplaySnapshot,
-  language: AppLanguage = 'ru'
+  language: AppLanguage = 'ru',
+  names?: GameNamesLanguage
 ): string {
-  const currentGuideView = getGuideView(snapshot.currentGuideEntry, language);
-  const zoneGuideView = getGuideView(snapshot.currentZone.guide, language);
+  const currentGuideView = getGuideView(snapshot.currentGuideEntry, language, names);
+  const zoneGuideView = getGuideView(snapshot.currentZone.guide, language, names);
+  const rawName = snapshot.currentZone.rawZoneName
+    ? getDisplayZoneName(snapshot.currentZone.rawZoneName, language, names, true)
+    : null;
 
   if (snapshot.currentZone.sceneKind === 'gameplay') {
     return (
       currentGuideView?.zoneName ??
       zoneGuideView?.zoneName ??
-      snapshot.currentZone.rawZoneName ??
+      rawName ??
       translate(language, 'scene.unknownZone')
     );
   }
 
   return (
-    snapshot.currentZone.rawZoneName ??
+    rawName ??
     currentGuideView?.zoneName ??
     translate(language, 'scene.unknownZone')
   );
@@ -324,24 +351,6 @@ function getRouteZoneStatus(
 }
 
 
-function orderActFiveForRecommendedPowerRoute(zones: RouteZoneStatus[]): RouteZoneStatus[] {
-  const khariStart = zones.findIndex((entry) => entry.guide.id === 'interlude_khari_bazaar');
-  const kriarStart = zones.findIndex((entry) => entry.guide.id === 'interlude_the_glade');
-  const oghamStart = zones.findIndex((entry) => entry.guide.id === 'interlude_refuge');
-  const finaleStart = zones.findIndex((entry) => entry.guide.id === 'post_interludes_kingsmarch');
-
-  if (khariStart < 0 || kriarStart <= khariStart || oghamStart <= kriarStart || finaleStart <= oghamStart) {
-    return zones;
-  }
-
-  return [
-    ...zones.slice(kriarStart, oghamStart),
-    ...zones.slice(oghamStart, finaleStart),
-    ...zones.slice(khariStart, kriarStart),
-    ...zones.slice(finaleStart)
-  ];
-}
-
 export function getRouteActs(
   snapshot: AppSnapshot,
   language: AppLanguage = 'ru'
@@ -349,11 +358,10 @@ export function getRouteActs(
   const grouped = new Map<string, RouteActGroup>();
   const visitedZoneIds = new Set(snapshot.config.visitedZones.map((entry) => entry.zoneId));
 
-  for (const guide of snapshot.guideEntries) {
-    const key = guide.act === 'interlude' ? 'interlude' : `act-${guide.act}`;
-    const label = guide.act === 'interlude'
-      ? translate(language, 'route.interludes')
-      : translate(language, 'route.act', { act: guide.act });
+  for (const guide of snapshot.guideEntries.filter((entry) => isGuideInCampaign(entry, snapshot.config.campaignProfile))) {
+    if (typeof guide.act !== 'number') continue;
+    const key = `act-${guide.act}`;
+    const label = translate(language, 'route.act', { act: guide.act });
 
     if (!grouped.has(key)) {
       grouped.set(key, {
@@ -367,9 +375,16 @@ export function getRouteActs(
     grouped.get(key)!.zones.push(getRouteZoneStatus(guide, snapshot, visitedZoneIds));
   }
 
-  const actFive = grouped.get('act-5');
-  if (actFive) {
-    actFive.zones = orderActFiveForRecommendedPowerRoute(actFive.zones);
+  if (snapshot.config.campaignProfile === 'release-1.0') {
+    for (let act = 5; act <= getCampaignActCount(snapshot.config.campaignProfile); act += 1) {
+      if (grouped.has(`act-${act}`)) continue;
+      grouped.set(`act-${act}`, {
+        key: `act-${act}`,
+        label: translate(language, 'route.act', { act }),
+        act,
+        zones: [] // Do not invent unreleased zone names or links.
+      });
+    }
   }
 
   return [...grouped.values()].sort((left, right) => {
@@ -445,7 +460,7 @@ export function getRequiredRewardLabelsForZone(
   snapshot: AppSnapshot,
   language: AppLanguage = 'ru'
 ): string[] {
-  const guideView = getGuideView(guide, language);
+  const guideView = getGuideView(guide, language, snapshot.config.gameNamesLanguage);
   const translatedChecklist = new Map(
     (guideView?.checklist ?? []).map((item) => [item.id, item.text])
   );

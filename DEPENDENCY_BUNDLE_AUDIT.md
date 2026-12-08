@@ -1,0 +1,23 @@
+# Dependency & Bundle Audit — 2026-12-06
+
+Scope: release build and dependency classification, based on 0.6.1 source plus the previous Windows Compatibility Audit. No Electron, React, Vite or updater version is changed by this patch. No runtime UI/FX changes and no ASAR migration.
+
+## Findings and changes
+
+- React/ReactDOM are renderer imports bundled by Vite; no imports found in main/shared/i18n. Move them to devDependencies; scheduler follows transitively. `npm install --package-lock-only --offline --ignore-scripts --no-audit --no-fund` completed with the existing lockfile. All 454 non-root lock entries and versions remain the same; only three package dev flags changed. This reduces the production dependency inventory from 19 to 16 lock entries, not the React code actually used by the renderer. Do not interpret `npm audit --omit=dev` as a complete release security audit: Electron and bundled React are declared dev dependencies.
+- `npm run build` now cleans dist-electron before tsc, avoiding stale compiled modules. `dist` uses the same build path. Vite retains its existing clean output behavior and JS chunk budget.
+- Ship only JSON from src/data; exclude first-party `.map` files from dist and dist-electron packaging (local build maps remain available). Runtime data is retained in its existing paths, including imported JSON copied by tsc; do not deduplicate these without changing and testing runtime resolution. The site, simulator, tests and raw renderer/main sources are not packaged.
+- Windows `afterPack` validates the staged resources/app tree before installer creation: required runtime pages/main/preload/data, byte equality of first-party output files, absence of stale output/source maps/dev directories, direct production dependency versions and selected build-only modules. The hook reports first-party sizes. It is specific to the current `asar: false` Windows packaging; non-Windows is skipped. `npm run audit:packaged` rechecks the local win-unpacked tree against current build outputs. It is not a full recursive dependency closure check, a signature verification or an installer smoke test.
+- ASAR stays disabled. Existing fallback tray icon and optional root assets configuration are untouched (root assets was absent in this source export). Do not change icon behavior as part of this patch.
+
+## Outstanding security findings (not resolved by this patch)
+
+- Electron 37.10.3: branch 37 reached end of support 2026-01-15. Official schedule: https://releases.electronjs.org/schedule ; release: https://releases.electronjs.org/release/v37.10.3 . Upgrade to a supported line in an isolated branch before public release, followed by Windows smoke tests, updater tests, and performance comparison. Do not infer exploitability from the version alone. As of 2026-12-06 stable supported branches in the official schedule are 43, 44, 45.
+- Vite 7.3.3 falls within affected versions for CVE-2026-53571 (Windows dev-server file restrictions; patched in 7.3.5 for Vite 7). https://github.com/advisories/GHSA-fx2h-pf6j-xcff . The existing dev command binds to 127.0.0.1; Vite dev server is not used in the packaged app. Update to a currently patched compatible Vite version after checking all advisories, not merely the minimum fix for one CVE.
+- 71 of 454 non-root lock entries have integrity and resolved metadata. 383 do not. This is not proof of compromised packages. Refresh/validate lock metadata using the trusted npm registry in a separate branch and verify that unexpected version changes do not slip in.
+- Registry audit attempt failed with EAI_AGAIN for registry.npmjs.org. No complete vulnerability report or assurance of zero vulnerabilities is available. Run `npm run audit:deps` (includes dev dependencies) on a machine with registry access; triage advisories by actual execution paths. Do not use `npm audit fix --force` blindly.
+
+## Validation and remaining work
+
+- Tests use a synthetic unpacked-app fixture; verify the actual Windows stage via `npm run dist:checked` and `npm run audit:packaged`. No Windows packaging was executed in the Linux environment without installed npm dependencies. The existing `check:release` still checks installer metadata/hash, independently of the staging hook.
+- Run `npm ci`, `npm test`, `npm run dist:checked`, `npm run audit:packaged`, `npm run audit:deps`; review results before releasing. Inspect output installer size relative to the same version baseline and test packaged RU/EN overlay, settings, all dialogs, companion maps, fonts, tray, log recognition and auto-update. Check signing separately. No claim of a specific installer size reduction without a real build.

@@ -28,9 +28,9 @@ test('main-process timer heartbeat exists and renderer exposes visual tick API',
 test('timer diagnostics stay env-gated and keep anomaly thresholds explicit', () => {
   const main = readMainProcessSource();
   const preload = readText('src/main/preload.ts');
-  const hooks = readText('src/renderer/hooks.ts');
+  const hooks = [readText('src/renderer/snapshot-hooks.ts'), readText('src/renderer/hooks.ts')].join('\n');
   const helper = readText('src/main/timer-diagnostics-log.ts');
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const visualHook = hooks.slice(hooks.indexOf('export function useLiveRunTimerText'));
 
   assert.match(preload, /POE2_TIMER_DIAGNOSTICS/);
@@ -64,8 +64,8 @@ test('overlay Windows compositor compatibility mode is finalized without obsolet
   const main = readMainProcessSource();
   const startup = readText('src/main/electron-startup.ts');
   const preload = readText('src/main/preload.ts');
-  const hooks = readText('src/renderer/hooks.ts');
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const hooks = [readText('src/renderer/snapshot-hooks.ts'), readText('src/renderer/hooks.ts')].join('\n');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const types = readText('src/shared/types.ts');
 
   assert.match(startup, /DIRECT_COMPOSITION_COMPAT_ENABLED\s*=\s*process\.platform\s*===\s*'win32'/);
@@ -89,7 +89,7 @@ test('overlay Windows compositor compatibility mode is finalized without obsolet
 });
 
 test('snapshot updates use the shared render scheduler with a timeout fallback', () => {
-  const hooks = readText('src/renderer/hooks.ts');
+  const hooks = [readText('src/renderer/snapshot-hooks.ts'), readText('src/renderer/hooks.ts')].join('\n');
   const scheduler = readText('src/renderer/render-scheduler.ts');
   const diagnostics = readText('src/renderer/render-diagnostics.ts');
   const types = readText('src/shared/types.ts');
@@ -140,7 +140,8 @@ test('window page routing uses explicit html markers before URL fallback', () =>
   assert.match(rendererMain, /const explicitPage = getRendererPageCandidate\(window\.__POE2_RENDERER_PAGE__\)/);
   assert.match(rendererMain, /const bodyPage = getRendererPageCandidate\(document\.body\.dataset\.page\)/);
   assert.match(rendererMain, /return explicitPage \?\? bodyPage \?\? getRendererPageFromLocation\(\) \?\? 'overlay'/);
-  assert.match(readText('companion.html'), /window\.__POE2_RENDERER_PAGE__ = 'companion'/);
+  assert.match(readText('companion.html'), /data-page="companion"/);
+  assert.doesNotMatch(readText('companion.html'), /<script>/);
   assert.match(windowController, /const pageSearch = `\?page=\$\{encodeURIComponent\(pageName\)\}`/);
   assert.match(windowController, /loadURL\(`\$\{devServerUrl\}\/\$\{pageName\}\.html\$\{pageSearch\}`\)/);
   assert.match(
@@ -159,6 +160,7 @@ test('electron renderer html entrypoints define CSP without unsafe-eval', () => 
     'support.html',
     'report.html',
     'close-confirm.html',
+    'new-run-confirm.html',
     'update.html'
   ];
 
@@ -173,7 +175,7 @@ test('electron renderer html entrypoints define CSP without unsafe-eval', () => 
 });
 
 test('run timer snapshot sync tracks act split content changes', () => {
-  const hooks = readText('src/renderer/hooks.ts');
+  const hooks = [readText('src/renderer/snapshot-hooks.ts'), readText('src/renderer/hooks.ts')].join('\n');
   const runTimerHook = hooks.slice(
     hooks.indexOf('export function useRunTimerState'),
     hooks.indexOf('export function useLiveRunTimerDisplay')
@@ -185,29 +187,30 @@ test('run timer snapshot sync tracks act split content changes', () => {
 });
 
 test('settings page memoizes repeated snapshot-derived option lists', () => {
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
 
-  assert.match(settingsPage, /import \{ useEffect, useMemo, useState/);
+  assert.match(settingsPage, /import\s*\{\s*useEffect,\s*useMemo,\s*useRef,\s*useState/);
   assert.match(settingsPage, /const zoneOptions = useMemo\(/);
-  assert.match(settingsPage, /\[snapshot\?\.guideEntries, language\]/);
+  assert.match(settingsPage, /\[snapshot\?\.guideEntries, snapshot\?\.config\.campaignProfile, language, snapshot\?\.config\.gameNamesLanguage, simulateAct\]/);
   assert.match(settingsPage, /const settingsQuickLinks = useMemo\(/);
   assert.doesNotMatch(settingsPage, /const zoneOptions = snapshot\.guideEntries\.map/);
   assert.doesNotMatch(settingsPage, /const settingsQuickLinks = SETTINGS_QUICK_LINKS\.filter/);
 });
 
-test('seasonal reward cards are absent from overlay and companion', () => {
+test('seasonal reward cards use the shared profile-gated lookup in overlay and companion', () => {
   const companion = readText('src/renderer/CurrentRunHub.tsx');
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
-  const settings = readText('src/renderer/pages/SettingsPage.tsx');
-  assert.doesNotMatch(overlay, /leagueZoneContent|getCampaignLeagueZoneContent|league-reward-section/);
-  assert.doesNotMatch(companion, /currentZoneLeagueContent|getCampaignLeagueZoneContent/);
-  assert.doesNotMatch(settings, /overlayShowLeague.*\],/);
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
+  const settings = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
+  assert.match(overlay, /getLeagueReward\(config.campaignProfile, visibleSections.league/);
+  assert.match(overlay, /league-reward-section/);
+  assert.match(companion, /getLeagueReward\(snapshot.config.campaignProfile, snapshot.config.overlayVisibleSections.league/);
+  assert.match(settings, /overlayShowLeagueRewards/);
 });
 
 
 test('timer text updates are routed through the shared render scheduler', () => {
-  const hooks = readText('src/renderer/hooks.ts');
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const hooks = [readText('src/renderer/snapshot-hooks.ts'), readText('src/renderer/hooks.ts')].join('\n');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const visualHook = hooks.slice(hooks.indexOf('export function useLiveRunTimerText'));
 
   assert.match(visualHook, /schedulePublishText/);
@@ -248,7 +251,7 @@ test('town timer legacy surface stays intentionally disabled', () => {
 test('real-time priority remains opt-in and is controlled from settings', () => {
   const main = readMainProcessSource();
   const performance = readText('src/main/app-performance-priority.ts');
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const defaults = readText('src/shared/defaults.ts');
   const configStore = readText('src/main/services/config-store.ts');
   const translations = readText('src/i18n/translations.ts');
@@ -270,7 +273,7 @@ test('real-time priority remains opt-in and is controlled from settings', () => 
 });
 
 test('settings search keeps performance toggles under advanced grouping', () => {
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const settingsSearch = readText('src/renderer/settings-search.ts');
   const overlayStart = settingsPage.indexOf('id="settings-overlay"');
   const detailPanelStart = settingsPage.indexOf('id="settings-detail-panel"');
@@ -289,8 +292,8 @@ test('settings search keeps performance toggles under advanced grouping', () => 
 });
 
 test('overlay visual effects can be disabled independently from global FX intensity', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const defaults = readText('src/shared/defaults.ts');
   const configStore = readText('src/main/services/config-store.ts');
   const translations = readText('src/i18n/translations.ts');
@@ -306,10 +309,10 @@ test('overlay visual effects can be disabled independently from global FX intens
 });
 
 test('app theme is persisted and available in overlay and settings', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const setupWizard = readText('src/renderer/FirstRunWizard.tsx');
-  const settingsPage = readText('src/renderer/pages/SettingsPage.tsx');
-  const companionPage = readText('src/renderer/pages/CompanionPage.tsx');
+  const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
+  const companionPage = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
   const defaults = readText('src/shared/defaults.ts');
   const types = readText('src/shared/types.ts');
   const configStore = readText('src/main/services/config-store.ts');
@@ -335,7 +338,8 @@ test('app theme is persisted and available in overlay and settings', () => {
   assert.match(setupWizard, /SETUP_WIZARD_STEP_COUNT = 4/);
   assert.doesNotMatch(setupWizard, /WizardMode|updateMode|setupWizard\.mode\./);
   assert.doesNotMatch(overlay, /overlay-theme-icon-button/);
-  assert.match(settingsPage, /app-theme-choice/);
+  assert.match(settingsPage, /<SettingsThemeChoices language=\{appLanguage\}/);
+  assert.match(readText('src/renderer/settings/SettingsPolish.tsx'), /className="sp-theme-choice"/);
   assert.match(settingsPage, /updateSettings\(\{ theme, themePreferencePrompted:\s*true \}\)/);
   assert.match(companionPage, /getAppThemeClassName\(config\.theme\)/);
   assert.match(stylesIndex, /35-dark-fantasy-theme\.css/);
@@ -385,7 +389,7 @@ test('no forbidden performance hacks are reintroduced', () => {
   const source = [
     readMainProcessSource(),
     readText('src/main/preload.ts'),
-    readText('src/renderer/pages/OverlayPage.tsx')
+    [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n')
   ].join('\n');
 
   assert.doesNotMatch(source, /powerSaveBlocker/);
@@ -542,7 +546,7 @@ test('hidden windows and unchanged bounds do not trigger unnecessary smoothness 
 });
 
 test('overlay renderer memoizes heavy derived view state and throttles layout IPC', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const types = readText('src/shared/types.ts');
 
   assert.match(overlay, /useMemo/);
@@ -558,10 +562,10 @@ test('overlay renderer memoizes heavy derived view state and throttles layout IP
 });
 
 test('companion route tab memoizes route card derived labels outside render map', () => {
-  const companion = readText('src/renderer/pages/CompanionPage.tsx');
+  const companion = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
   const helpers = readText('src/renderer/companion-helpers.ts');
   const routeCardModelsStart = companion.indexOf('{visibleRouteCardModels.map');
-  const routeCardModelsEnd = companion.indexOf('const latestActRow', routeCardModelsStart);
+  const routeCardModelsEnd = companion.indexOf('const activeZoneLabel', routeCardModelsStart);
   const routeCardRender = companion.slice(routeCardModelsStart, routeCardModelsEnd);
   const routeActsMemoStart = companion.indexOf('const routeActs = useMemo');
   const routeActsMemoEnd = companion.indexOf('const selectedRouteAct', routeActsMemoStart);
@@ -585,7 +589,7 @@ test('companion route tab memoizes route card derived labels outside render map'
 });
 
 test('companion route tab keeps search and filters in helper-backed memoized flow', () => {
-  const companion = readText('src/renderer/pages/CompanionPage.tsx');
+  const companion = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
   const routeControls = readText('src/renderer/RouteTabControls.tsx');
   const routeSearch = readText('src/renderer/route-tab-search.ts');
   const routeBonuses = readText('src/renderer/RouteCardBonuses.tsx');
@@ -609,24 +613,23 @@ test('companion route tab keeps search and filters in helper-backed memoized flo
 });
 
 test('companion bonus manual marks keep visible source-specific feedback', () => {
-  const companion = readText('src/renderer/pages/CompanionPage.tsx');
+  const companion = readText('src/renderer/CompanionBonuses.tsx');
+  const page = readText('src/renderer/pages/CompanionPage.tsx');
   const provenance = readText('src/shared/campaign-bonus-provenance.ts');
   const translations = readText('src/i18n/translations.ts');
-  const cohesion = readText('src/renderer/styles/36-companion-cohesion.css');
+  const css = readText('src/renderer/styles/55-companion-bonuses-polish.css');
 
-  assert.match(companion, /getCampaignBonusProvenanceView\(progress, language\)/);
-  assert.match(companion, /className=\{`bonus-detected-line is-\$\{provenance\.source\}`\}/);
+  assert.match(companion, /getCampaignBonusProvenanceView\(mark, language\)/);
+  assert.match(companion, /className=\{`cb-provenance is-\$\{provenance\.source\}`\}/);
+  assert.match(companion, /provenance\.line/);
   assert.match(provenance, /log_reward_line/);
   assert.match(translations, /Detected from reward line/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-manual/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-log_reward_line/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-context/);
-  assert.match(cohesion, /\.bonus-detected-line\.is-unknown/);
-  assert.match(cohesion, /Bonus tab readability guard/);
-  assert.match(cohesion, /\.companion-page \.bonuses-tab-layout \{[\s\S]*grid-template-rows: auto minmax\(0, 1fr\) !important;[\s\S]*overflow-y: hidden !important;/);
-  assert.match(cohesion, /\.companion-page \.bonuses-summary-card \{[\s\S]*overflow: visible !important;/);
-  assert.match(cohesion, /\.companion-page \.bonuses-act-grid \{[\s\S]*overflow-y: auto !important;/);
-  assert.match(cohesion, /\.companion-page \.bonuses-act-card,[\s\S]*\.companion-page \.bonuses-list,[\s\S]*\.companion-page \.bonuses-list > \.bonus-row \{[\s\S]*overflow: visible !important;/);
+  assert.match(css, /\.cb-provenance\.is-manual/);
+  assert.match(css, /\.companion-page \.cb-dashboard \{[\s\S]*overflow: auto !important;/);
+  assert.match(css, /\.cb-card-grid \{[\s\S]*grid-template-columns: repeat\(auto-fit/);
+  assert.match(companion, /done && pulseIds\.includes\(bonus\.id\)/);
+  assert.match(page, /setCampaignBonusDone\(id, done\)/);
+  assert.match(page, /setCampaignBonusChoice\(id, value\)/);
 });
 
 test('current-zone details drawer reuses the Settings select chevron state contract', () => {
@@ -663,7 +666,7 @@ test('interactive chrome uses the shared typed SVG icon system instead of font g
   const iconSystem = readText('src/renderer/styles/37-icon-system.css');
   const stylesIndex = readText('src/renderer/styles.css');
   const header = readText('src/renderer/CompanionHeader.tsx');
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const currentRun = readText('src/renderer/CurrentRunHub.tsx');
   const closeConfirm = readText('src/renderer/pages/CloseConfirmPage.tsx');
   const update = readText('src/renderer/pages/UpdatePage.tsx');
@@ -687,7 +690,7 @@ test('interactive chrome uses the shared typed SVG icon system instead of font g
 });
 
 test('timer play and pause SVGs stay centered in every overlay layout', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const iconSystem = readText('src/renderer/styles/37-icon-system.css');
 
   assert.match(overlay, /overlay-timer-icon-control/);
@@ -714,7 +717,7 @@ test('running-timer close confirmation fits its fixed Electron window without cl
 
 test('companion run history details button opens a stable detached detail card', () => {
   const detailPanel = readText('src/renderer/RunHistoryDetailPanel.tsx');
-  const companion = readText('src/renderer/pages/CompanionPage.tsx');
+  const companion = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
   const translations = readText('src/i18n/translations.ts');
   const cohesion = readText('src/renderer/styles/36-companion-cohesion.css');
 
@@ -726,7 +729,7 @@ test('companion run history details button opens a stable detached detail card',
   assert.doesNotMatch(detailPanel, /RunHistoryDetailLoading/);
   assert.match(detailPanel, /run-history-detail-dock/);
   assert.match(detailPanel, /RunHistoryDetailPlaceholder/);
-  assert.match(detailPanel, /<RunHistoryDetailCard model=\{model\} language=\{language\} \/>/);
+  assert.match(detailPanel, /<RunHistoryDetailCard model=\{model\} language=\{language\} names=\{names\} \/>/);
   assert.match(detailPanel, /<RunHistoryDetailPlaceholder language=\{language\} \/>/);
   assert.doesNotMatch(detailPanel, /<Fragment/);
   assert.match(translations, /runHistoryDetailEmptyTitle/);
@@ -772,18 +775,31 @@ test('default motion avoids continuous compositor-heavy ambient animations', () 
   assert.match(modeStability, /\.overlay-page \.overlay-shell::after,[\s\S]*animation: none !important;/);
 });
 
+test('overlay local frame effects preserve intensity, motion preference and setup status alignment', () => {
+  const frames = readText('src/renderer/styles/49-overlay-preview-width-border.css');
+  const setup = readText('src/renderer/styles/36-companion-cohesion.css');
+  assert.match(frames, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(frames, /:is\(\.fx-subtle, \.fx-normal, \.fx-rich\)/);
+  assert.match(frames, /\.theme-dark-fantasy\.overlay-page[^\n]+\.overlay-shell::before/);
+  assert.match(frames, /\.overlay-guidance-stack \.hud-block::after \{\s*display: block !important;/);
+  assert.match(frames, /animation: poe2-overlay-local-edge-glow var\(--overlay-local-card-duration\)/);
+  assert.match(frames, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.overlay-shell::before \{\s*animation: none !important;/);
+  assert.match(setup, /\.overlay-setup-ready-list > div \{\s*display: grid;\s*grid-template-columns: 20px minmax\(0, 1fr\);/);
+  assert.match(setup, /\.overlay-setup-ready-list > div > \.ui-icon \{[^}]*margin: 0;[^}]*justify-self: center;/);
+});
+
 test('overlay mode changes use one latest-layout resize without transition-shell flashes', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
 
   assert.match(overlay, /scheduleAdaptiveOverlayHeightRef\.current = scheduleAdaptiveOverlayHeight/);
   assert.match(overlay, /window\.setTimeout\(\(\) => \{[\s\S]*scheduleAdaptiveOverlayHeightRef\.current\?\.\(\{ force: true, allowBelowMinimum \}\);[\s\S]*\}, 48\)/);
-  assert.match(overlay, /void Promise\.resolve\(commit\(\)\)[\s\S]*\.then\(\(\) => scheduleOverlayModeSettledResize\(allowBelowMinimum\)\)/);
+  assert.match(overlay, /generation === overlayModeTransitionGenerationRef\.current\) scheduleOverlayModeSettledResize\(allowBelowMinimum\)/);
   assert.doesNotMatch(overlay, /setOverlayModeTransition|OVERLAY_MODE_ENTER_MS|overlayModeTransitionClass/);
   assert.doesNotMatch(overlay, /setTimeout\(forceResize, (?:90|240)\)/);
 });
 
 test('overlay supports full left-click drag with an icon-only lock toggle', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const drag = readText('src/shared/overlay-drag.ts');
   const preload = readText('src/main/preload.ts');
   const styles = readRendererStyles();
@@ -828,7 +844,7 @@ test('overlay supports full left-click drag with an icon-only lock toggle', () =
 
 
 test('overlay drag suspends adaptive auto-resize to avoid high-DPI window growth', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   const main = readMainProcessSource();
   const preload = readText('src/main/preload.ts');
   const types = readText('src/shared/types.ts');
@@ -847,16 +863,78 @@ test('overlay drag suspends adaptive auto-resize to avoid high-DPI window growth
 });
 
 test('main overlay no longer shows old F9/F10 hint text', () => {
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   assert.doesNotMatch(overlay, /РџРѕРґСЂРѕР±РЅРѕСЃС‚Рё:\s*F9\s*В·\s*F10 СЃРІРµСЂРЅСѓС‚СЊ/);
   assert.doesNotMatch(overlay, /F10 СЃРІРµСЂРЅСѓС‚СЊ/);
 });
 
 test('unknown/no-guide zones keep act context available for act timer display', () => {
   const main = readMainProcessSource();
-  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  const overlay = [readText('src/renderer/pages/overlay-content.ts'), readText('src/renderer/pages/OverlayPage.tsx')].join('\n');
   assert.match(main, /inferActHintFromInternalAreaId/);
   assert.match(main, /lastGameplayAct/);
   assert.match(overlay, /currentZone\.actHint/);
   assert.match(overlay, /lastGameplayAct/);
+});
+
+test('Act 1 route map keeps every marker decoration on one fixed anchor', () => {
+  const component = readText('src/renderer/ActRouteMap.tsx');
+  const atlasStyles = readText('src/renderer/styles/50-act-route-atlas.css');
+  const clickFeedbackStyles = readText('src/renderer/styles/33-click-feedback.css');
+  const renderer = readText('src/renderer/main.tsx');
+
+  assert.match(component, /data-click-feedback="off"/);
+  assert.match(component, /bonusDone = bonusCount > 0 && zone\.bonusRewards\.every\(\(bonus\) => bonus\.done\)/);
+  assert.match(component, /point\[0\] > 70 && 'edge-right'/);
+  assert.match(component, /point\[1\] < 22 && 'edge-top'/);
+  assert.match(atlasStyles, /\.route-polish-layout\.is-map-view \{[\s\S]*?grid-template-rows:\s*auto auto auto !important;[\s\S]*?overflow-x:\s*hidden !important;[\s\S]*?overflow-y:\s*auto !important;/);
+  assert.match(atlasStyles, /\.act-atlas-node \{[\s\S]*?width:\s*38px;[\s\S]*?height:\s*38px;[\s\S]*?min-width:\s*0;/);
+  assert.match(atlasStyles, /\.act-atlas-node \{[\s\S]*?transform:\s*translate\(-50%, -50%\);/);
+  assert.match(atlasStyles, /\.act-atlas-node-ring::after \{[\s\S]*?position:\s*absolute;[\s\S]*?inset:\s*-8px;[\s\S]*?border-radius:\s*999px;/);
+  assert.match(atlasStyles, /\.act-atlas-node-caption \{[\s\S]*?position:\s*absolute;/);
+  assert.match(atlasStyles, /\.act-atlas-bonus \{[\s\S]*?position:\s*absolute;/);
+  assert.match(atlasStyles, /\.act-atlas-node\.edge-right \.act-atlas-bonus \{[\s\S]*?right:\s*calc\(50% \+ 10px\);/);
+  assert.match(atlasStyles, /\.act-atlas-scroll \{[\s\S]*?max-width:\s*100%;[\s\S]*?overflow:\s*hidden;/);
+  assert.match(atlasStyles, /\.act-atlas-info \{[\s\S]*?height:\s*0;[\s\S]*?min-height:\s*100%; max-height:\s*100%;/);
+  assert.match(atlasStyles, /@media \(max-width:\s*970px\)[\s\S]*?\.act-atlas-layout \{[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;[\s\S]*?overflow:\s*visible;/);
+  assert.match(atlasStyles, /@media \(max-width:\s*970px\)[\s\S]*?\.act-atlas-info \{[\s\S]*?width:\s*100%;[\s\S]*?max-height:\s*520px;/);
+  assert.match(clickFeedbackStyles, /button:not\(\[data-click-feedback='off'\]\)/);
+  assert.match(renderer, /button:not\(\[data-click-feedback="off"\]\)/);
+});
+
+test('Companion browser preview skips Electron-only reset subscriptions', () => {
+  const companion = [readText('src/renderer/pages/companion-route-model.ts'), readText('src/renderer/pages/CompanionPage.tsx')].join('\n');
+
+  assert.match(companion, /const api = window\.poe2Overlay;/);
+  assert.match(companion, /typeof api\.onRunResetConfirmationRequested !== 'function'/);
+});
+
+test('retired route atlas is removed and actual Act 5–6 maps remain supported', () => {
+  const map = readText('src/renderer/ActRouteMap.tsx');
+  const companion = readText('src/renderer/pages/CompanionPage.tsx');
+  assert.doesNotMatch(map + companion, /InterludeAtlas|interlude-atlas-data|hasConfirmedInterludeBranch/);
+  assert.match(map, /buildReleaseActPositions/);
+  assert.match(companion, /<ActRouteMap/);
+});
+
+
+test('overlay frame rotates a static texture without entering adaptive layout or changing FX settings', () => {
+  const frames = readText('src/renderer/styles/49-overlay-preview-width-border.css');
+  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  assert.equal((overlay.match(/className="overlay-orbit-layer" aria-hidden="true"/g) ?? []).length, 4);
+  assert.match(overlay, /child\.classList\.contains\('overlay-orbit-layer'\)/);
+  assert.match(frames, /@supports \(container-type: size\) and \(width: 1cqh\)/);
+  assert.match(frames, /\.overlay-hud > \.overlay-orbit-layer \{\s*display: none;/);
+  assert.match(frames, /animation: poe2-ambient-edge-orbit-composited var\(--overlay-local-orbit-duration\) linear infinite;/);
+  assert.match(frames, /@keyframes poe2-ambient-edge-orbit-composited \{\s*from \{ transform: rotate\(0deg\); \}\s*to \{ transform: rotate\(360deg\); \}/);
+  assert.match(frames, /width: calc\(var\(--orbit-diameter\) \/ 2\);/);
+  assert.match(frames, /height: calc\(var\(--orbit-diameter\) \* 0\.54\);/);
+  assert.match(frames, /height: calc\(var\(--orbit-diameter\) \* 0\.68\);/);
+  assert.match(frames, /background-size: var\(--orbit-diameter\) var\(--orbit-diameter\);/);
+  assert.match(frames, /transform-origin: 0 calc\(var\(--orbit-diameter\) \/ 2\);/);
+  assert.match(frames, /mask-composite: exclude;/);
+  assert.match(frames, /pointer-events: none;/);
+  assert.match(frames, /--overlay-local-orbit-duration: 12s;/);
+  assert.match(frames, /--overlay-local-orbit-duration: 8\.8s;/);
+  assert.match(frames, /--overlay-local-orbit-duration: 6\.2s;/);
 });

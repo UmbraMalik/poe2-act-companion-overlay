@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  SETTINGS_QUICK_LINKS,
   getSettingsGroupLabel,
   getSettingsSearchResult,
   getSettingsSectionLabel,
@@ -56,4 +57,17 @@ test('settings search returns an empty state for unrelated queries', () => {
   assert.equal(result.isFiltering, true);
   assert.equal(result.visibleSectionIds.size, 0);
   assert.equal(result.visibleGroupIds.size, 0);
+});
+
+
+test('removed campaign settings section is absent from navigation and search', () => {
+  assert.equal(SETTINGS_QUICK_LINKS.some(entry => String(entry.id) === 'settings-campaign'), false);
+  for (const query of ['', 'кампания', 'профиль', 'campaign', '1.0']) {
+    assert.equal(Array.from(getSettingsSearchResult(query).visibleSectionIds, String).includes('settings-campaign'), false);
+  }
+});
+
+test('XP sandbox is discoverable only in developer mode', () => {
+  assert.equal(getSettingsSearchResult('xp', false).visibleSectionIds.has('settings-simulate'), false);
+  assert.equal(getSettingsSearchResult('xp', true).visibleSectionIds.has('settings-simulate'), true);
 });

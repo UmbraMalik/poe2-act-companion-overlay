@@ -5,9 +5,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>POE2 Act Companion Overlay — оверлей для кампании и эндгейма POE2</title>
-  <meta name="description" content="Безопасный оверлей для Path of Exile 2: RU/EN клиент, маршруты актов, бонусы, таймер, сплиты, итоги забега, гибкие настройки блоков и трекинг эндгейма до T15." />
+  <meta name="description" content="POE2 Act Companion Overlay 0.9.0: подготовка к кампании 1.0, гайды и карты актов 1–4, постоянные бонусы, таймер, Discord Rich Presence и Share Your Run." />
   <meta property="og:title" content="POE2 Act Companion Overlay" />
-  <meta property="og:description" content="POE2 Act Companion Overlay: подсказки по зонам, маршруты, бонусы, таймер актов, итоги забега и трекинг до T15." />
+  <meta property="og:description" content="POE2 Act Companion Overlay: подготовка к PoE 2 1.0, интерактивные карты, таймер, Discord Rich Presence и карточки результатов." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0b0f14" />
   <script>
@@ -18,7 +18,7 @@
       document.documentElement.dataset.theme = 'classic';
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.6.0-1" />
+  <link rel="stylesheet" href="./styles.css?v=0.9.0-3" />
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
       (function(m,e,t,r,i,k,a){
@@ -44,14 +44,14 @@
       <span class="brand-mark">A</span>
       <span>
         <strong>POE2 Act Companion</strong>
-        <small>Overlay · v0.6.1 · RU/EN</small>
+        <small>Overlay · v0.9.0 · RU/EN</small>
       </span>
     </a>
 
     <div class="header-controls">
       <nav class="top-nav" aria-label="Навигация">
+        <a href="#v090">v0.9.0</a>
         <a href="#features">Что умеет</a>
-        <a href="#v060">v0.6.1</a>
         <a href="#demo">Демо</a>
         <a href="#source">Исходники</a>
         <a href="#screens">Скрины</a>
@@ -90,20 +90,20 @@
       <div class="hero-copy">
         <div class="eyebrow">
           <span class="dot"></span>
-          v0.6.1 · RU/EN клиент · кампания + Интерлюдии + До Т15 · работает по логам игры
+          v0.9.0 · подготовка к PoE 2 1.0 · RU/EN
         </div>
-        <h1>Оверлей для быстрого прохождения актов Path of Exile 2</h1>
+        <h1>Ваш компаньон в Path of Exile 2</h1>
         <p class="lead">
-          POE2 Act Companion Overlay читает лог-файл игры, определяет текущую зону и показывает маршрут,
-          постоянные бонусы, таймер и время актов. В 0.6.1 появились улучшенный интерфейс, поиск по кампании,
-          гибкая настройка блоков и сравнение темпа забега — без инжекта в клиент игры.
+          Карты, маршрут, постоянные бонусы и статистика — в одном оверлее. В 0.9.0: Discord Rich Presence, карточки забегов, анимации достижений и оптимизация. Работает по логам игры, без инжекта.
         </p>
 
         <div class="hero-actions">
           <a class="button primary" href="https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/latest" target="_blank" rel="noopener noreferrer" data-latest-download data-fallback-text="Скачать через GitHub">Скачать через GitHub</a>
           <a class="button secondary" href="#install">Как установить</a>
-          <a class="button ghost" href="#v060">Что нового в 0.6.1</a>
+          <a class="button ghost" href="#v090">Что нового в 0.9.0</a>
         </div>
+
+        <p class="campaign-status-note"><strong>Главное в 0.9.0</strong><span>Discord Rich Presence, карточки забегов, анимации достижений и оптимизация. Плюс обновлённая кампания 1.0: без Интерлюдий, с новыми бонусами и подготовкой актов 5–6.</span></p>
 
         <div class="hero-release-card" aria-label="Статистика скачиваний и актуального релиза">
           <div class="hero-release-stats">
@@ -147,8 +147,72 @@
 
       <div class="hero-panel" aria-label="Реальный скриншот оверлея">
         <figure class="hero-shot-card">
+
           <img src="./assets/screens/overlay-real-reference-full.png" data-image-ru="./assets/screens/overlay-real-reference-full.png" data-image-en="./assets/screens/en-hero-overlay.png" alt="Реальный скриншот POE2 Act Companion Overlay в игре" loading="eager" />
         </figure>
+      </div>
+    </section>
+
+    <section id="v090" class="section release-section">
+      <div id="v060" class="section-head">
+        <p class="eyebrow">v0.9.0 · Full Release Preparation &amp; Companion Overhaul</p>
+        <h2>Новая кампания. Больше возможностей.</h2>
+        <p>Крупное обновление компаньона: от подготовки к PoE 2 1.0 до новых способов анализировать забеги и делиться результатами.</p>
+        <p class="release-availability-note">Кнопки скачивания ведут на последний реально опубликованный установщик в GitHub Releases.</p>
+      </div>
+
+      <div class="release-grid">
+        <article class="release-card release-card-main">
+          <span class="release-tag">PoE 2 1.0</span>
+          <h3>Новая структура кампании</h3>
+          <p>70 карточек актов 1–4, обновлённые подсказки и постоянные бонусы. Старые Интерлюдии удалены; акты 5–6 пока без полных маршрутов.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">Discord Rich Presence</span>
+          <h3>Ваш прогресс в Discord</h3>
+          <p>Акт, локация, уровень, бонусы и время забега в статусе активности. Выберите, какие данные показывать, или отключите интеграцию.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">Share Your Run</span>
+          <h3>Поделитесь результатом</h3>
+          <p>Создавайте карточки забегов, выбирайте статистику и оформление, сохраняйте PNG для Discord, Telegram или Reddit.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">Достижения</span>
+          <h3>Анимации важных событий</h3>
+          <p>Анимированные эмблемы и эффекты получения бонусов, завершения актов и личных рекордов. Интенсивность эффектов настраивается.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">UI / UX</span>
+          <h3>Удобнее играть и настраивать</h3>
+          <p>Обновлённая подробная панель, обе темы, плавные анимации Motion, выпадающие списки Floating UI и пресеты оверлея.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">Ghost Pace / Run Recap</span>
+          <h3>Больше о каждом забеге</h3>
+          <p>История, сравнение с лучшим сопоставимым результатом, прогноз времени, статистика актов и подробные итоги.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">CPU / RAM</span>
+          <h3>Оптимизация и диагностика</h3>
+          <p>Меньше лишних обновлений интерфейса и фоновой работы. Встроенный монитор CPU, RAM, IPC и обработки логов.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">RU / EN</span>
+          <h3>Язык игры отдельно</h3>
+          <p>Язык интерфейса и названий локаций и боссов можно выбирать независимо. Поиск по маршруту и настройкам поддерживает RU/EN.</p>
+        </article>
+        <article class="release-card">
+          <span class="release-tag">Electron 45</span>
+          <h3>Надёжность и обновления</h3>
+          <p>Улучшены парсер логов, сохранения, миграция, восстановление забегов и ручное скачивание при сбое автообновления.</p>
+        </article>
+      </div>
+      <div class="campaign-release-note">
+        <h3>Перед обновлением</h3>
+        <p>0.9.0 — подготовительный релиз. Полные карты и гайды актов 5–6, автоматическое распознавание новых наград и актуальные награды лиги будут уточняться по подтверждённым данным. Шесть предварительных постоянных бонусов доступны только для ручной отметки.</p>
+        <p>При миграции устаревшие и несовместимые забеги раннего доступа удаляются из активной истории. Настройки сохраняются, исходная конфигурация резервируется.</p>
+        <a class="button secondary" href="https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/latest" target="_blank" rel="noopener noreferrer">Полный список изменений на GitHub</a>
       </div>
     </section>
 
@@ -157,8 +221,7 @@
         <p class="eyebrow">зачем оно нужно</p>
         <h2>Чтобы не держать всю кампанию в голове</h2>
         <p>
-          Вся рутина кампании собирается в один боевой HUD: что важно в зоне, что забрать,
-          что скипнуть, куда идти дальше, когда добрать уровень, сколько времени ушло на акт и как быстро ты дошёл до T15.
+          Вся рутина кампании собирается в один боевой HUD: что важно в зоне, что забрать, что скипнуть, куда идти дальше, когда добрать уровень, сколько времени ушло на акт и как быстро вы дошли до T15.
         </p>
       </div>
 
@@ -186,12 +249,12 @@
         <article class="feature-card">
           <span class="icon">T15</span>
           <h3>Эндгейм до T15</h3>
-          <p>После кампании оверлей продолжает отдельный трек “До Т15”, а при входе в карту 79 уровня автоматически останавливает таймер и сохраняет результат.</p>
+          <p>Отдельный сегмент “До Т15” сохраняется после кампании. Условие завершения требует проверки на реальных логах версии 1.0.</p>
         </article>
         <article class="feature-card">
           <span class="icon">☑</span>
           <h3>Настраиваемые блоки</h3>
-          <p>Выбирай видимые разделы, меняй порядок групп, сохраняй собственные макеты и переключайся между ними.</p>
+          <p>Выбирайте видимые разделы, меняйте порядок групп, сохраняйте собственные макеты и переключайтесь между ними.</p>
         </article>
         <article class="feature-card">
           <span class="icon">⇡</span>
@@ -216,17 +279,17 @@
         <article class="feature-card">
           <span class="icon">⌕</span>
           <h3>Поиск по кампании</h3>
-          <p>Поиск по зонам, заданиям, боссам и постоянным наградам всех актов и Интерлюдий с учётом RU/EN.</p>
+          <p>Поиск по доступным гайдам: зоны, задания, боссы и постоянные награды на русском и английском языках.</p>
         </article>
         <article class="feature-card">
-          <span class="icon">F6</span>
-          <h3>Горячие клавиши чек-листа</h3>
-          <p>Ручная отметка и отмена отметки задач через F6/F7. Включаются и настраиваются отдельно.</p>
+          <span class="icon">⌘</span>
+          <h3>Интерактивные карты</h3>
+          <p>Схемы маршрутов актов 1–4 с текущей зоной, следующими переходами и индикаторами постоянных бонусов.</p>
         </article>
         <article class="feature-card">
           <span class="icon">▤</span>
           <h3>Run Recap</h3>
-          <p>Итоги забега дополняются проверкой заданий и наград, где подтверждённые пропуски отделены от непроверенных отметок.</p>
+          <p>Подробные итоги, история, время актов и зон, сравнение с личным рекордом и состояние постоянных наград.</p>
         </article>
         <article class="feature-card">
           <span class="icon">↧</span>
@@ -246,56 +309,11 @@
       </div>
     </section>
 
-    <section id="v060" class="section release-section">
-      <div class="section-head">
-        <p class="eyebrow">v0.6.1 · обновление интерфейса и возможностей</p>
-        <h2>Новый интерфейс. Больше контроля над забегом.</h2>
-        <p>
-          В 0.6.1 мы обновили подробную панель и оверлей для узких окон, улучшили русские и английские подсказки,
-          а также добавили пять экспериментальных улучшений для маршрута, управления и статистики.
-        </p>
-        <p class="release-availability-note">Кнопки скачивания ведут на последний реально опубликованный установщик в GitHub Releases.</p>
-      </div>
-
-      <div class="release-grid">
-        <article class="release-card release-card-main">
-          <span class="release-tag">Интерфейс 0.6.1</span>
-          <h3>Боковая навигация и удобная структура</h3>
-          <p>Подробная панель и настройки получили боковое меню. Вкладки, подсказки и элементы управления стали лучше сгруппированы.</p>
-        </article>
-        <article class="release-card">
-          <span class="release-tag">Узкие окна · RU/EN</span>
-          <h3>Оверлей подстраивается под экран</h3>
-          <p>Переработана шапка с кнопками, переносы подсказок и компактный режим. Длинный текст в RU/EN читается аккуратнее.</p>
-        </article>
-        <article class="release-card">
-          <span class="release-tag">Ghost Pace</span>
-          <h3>Сравнение с личным рекордом</h3>
-          <p>В игровом оверлее появился индикатор темпа относительно лучшего сопоставимого забега, если есть подходящая история.</p>
-        </article>
-        <article class="release-card">
-          <span class="release-tag">Макеты</span>
-          <h3>Свой порядок блоков</h3>
-          <p>Меняй порядок групп оверлея кнопками вверх/вниз и сохраняй до восьми собственных вариантов расположения.</p>
-        </article>
-        <article class="release-card">
-          <span class="release-tag">Поиск + F6/F7</span>
-          <h3>Меньше кликов во время игры</h3>
-          <p>Поиск по кампании на RU/EN и настраиваемые ручные горячие клавиши для отметки задач чек-листа.</p>
-        </article>
-        <article class="release-card">
-          <span class="release-tag">Итоги · Локализация</span>
-          <h3>Понятнее отчёты и подсказки</h3>
-          <p>Run Recap различает подтверждённые пропуски и неподтверждённые задачи. Русские гайды очищены от лишних английских вставок.</p>
-        </article>
-      </div>
-    </section>
-
     <section id="demo" class="section demo-section">
       <div class="section-head">
         <p class="eyebrow">демонстрация</p>
         <h2>Посмотреть оверлей в действии</h2>
-        <p>Короткая видео-демонстрация POE2 Act Companion Overlay: основной оверлей, таймер, компактный режим и подробная панель. Интерфейс в ролике может отличаться от версии 0.6.1.</p>
+        <p>Архивная видео-демонстрация: основной оверлей, таймер, компактный режим и подробная панель. Ролик записан до 0.9.0 и показывает предыдущий интерфейс.</p>
       </div>
 
       <div class="demo-card">
@@ -304,7 +322,7 @@
             <span class="demo-badge">Демонстрация</span>
             <div>
               <h3>Видеообзор приложения</h3>
-              <p>Смотри прямо на сайте или открой ролик на YouTube.</p>
+              <p>Смотрите прямо на сайте или откройте ролик на YouTube.</p>
             </div>
           </div>
 
@@ -342,8 +360,7 @@
           <p class="eyebrow">open source</p>
           <h2>Открытый исходный код</h2>
           <p>
-            Исходники POE2 Act Companion Overlay открыты на GitHub: можно посмотреть код, проверить как работает приложение,
-            предложить правки или просто убедиться, что оверлей читает только лог-файлы игры и не лезет в клиент.
+            Исходники POE2 Act Companion Overlay открыты на GitHub: вы можете посмотреть код, проверить, как работает приложение, и предложить свои правки.
           </p>
           <div class="source-actions">
             <a class="button primary" href="https://github.com/UmbraMalik/poe2-act-companion-overlay" target="_blank" rel="noopener noreferrer">Открыть GitHub</a>
@@ -367,7 +384,7 @@
       <div class="section-head">
         <p class="eyebrow">как выглядит</p>
         <h2>Скриншоты приложения</h2>
-        <p>Примеры интерфейса: основной оверлей, подробная панель, режим “Только таймер” и компактный режим. Некоторые скриншоты сделаны до обновления 0.6.1.</p>
+        <p>Посмотрите, как выглядят основной оверлей, подробная панель, режим «Только таймер» и компактный режим.</p>
       </div>
 
       <div class="screens-showcase">
@@ -377,9 +394,9 @@
             type="button"
             role="tab"
             aria-selected="true"
-            data-screen-image="./assets/screens/overlay-real-reference.png?v=0.6.0-1"
-            data-screen-image-ru="./assets/screens/overlay-real-reference.png?v=0.6.0-1"
-            data-screen-image-en="./assets/screens/en-overlay-main.png?v=0.6.0-1"
+            data-screen-image="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
+            data-screen-image-ru="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
+            data-screen-image-en="./assets/screens/en-overlay-main.png?v=0.9.0-3"
             data-screen-alt="Основной overlay: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки"
             data-screen-title="Основной overlay"
             data-screen-key="main-overlay"
@@ -393,9 +410,9 @@
             type="button"
             role="tab"
             aria-selected="false"
-            data-screen-image="./assets/screens/panel-current-zone-ru.png?v=0.6.0-1"
-            data-screen-image-ru="./assets/screens/panel-current-zone-ru.png?v=0.6.0-1"
-            data-screen-image-en="./assets/screens/panel-current-zone-en.png?v=0.6.0-1"
+            data-screen-image="./assets/screens/panel-current-zone-ru.png?v=0.9.0-3"
+            data-screen-image-ru="./assets/screens/panel-current-zone-ru.png?v=0.9.0-3"
+            data-screen-image-en="./assets/screens/panel-current-zone-en.png?v=0.9.0-3"
             data-screen-alt="Подробная панель с вкладками Сейчас, Маршрут, Прогресс и Забег"
             data-screen-title="Подробная панель · Сейчас / Маршрут / Прогресс / Забег"
             data-screen-key="companion-panel"
@@ -409,9 +426,9 @@
             type="button"
             role="tab"
             aria-selected="false"
-            data-screen-image="./assets/screens/timer-mode-reference.png?v=0.6.0-1"
-            data-screen-image-ru="./assets/screens/timer-mode-reference.png?v=0.6.0-1"
-            data-screen-image-en="./assets/screens/en-timer-mode.png?v=0.6.0-1"
+            data-screen-image="./assets/screens/timer-mode-reference.png?v=0.9.0-3"
+            data-screen-image-ru="./assets/screens/timer-mode-reference.png?v=0.9.0-3"
+            data-screen-image-en="./assets/screens/en-timer-mode.png?v=0.9.0-3"
             data-screen-alt="Режим только таймер: вид с таймером, уровнем и следующим переходом"
             data-screen-title="Режим “только таймер”"
             data-screen-key="timer-mode"
@@ -425,9 +442,9 @@
             type="button"
             role="tab"
             aria-selected="false"
-            data-screen-image="./assets/screens/compact-mode-reference.png?v=0.6.0-1"
-            data-screen-image-ru="./assets/screens/compact-mode-reference.png?v=0.6.0-1"
-            data-screen-image-en="./assets/screens/en-compact-mode.png?v=0.6.0-1"
+            data-screen-image="./assets/screens/compact-mode-reference.png?v=0.9.0-3"
+            data-screen-image-ru="./assets/screens/compact-mode-reference.png?v=0.9.0-3"
+            data-screen-image-en="./assets/screens/en-compact-mode.png?v=0.9.0-3"
             data-screen-alt="Компактный режим: узкая панель с общим временем, актом, уровнем и рекомендацией"
             data-screen-title="Компактный режим"
             data-screen-key="compact-mode"
@@ -451,9 +468,9 @@
                 <img
                   id="screen-preview-image"
                   class="screen-preview-image"
-                  src="./assets/screens/overlay-real-reference.png?v=0.6.0-1"
-                  data-image-ru="./assets/screens/overlay-real-reference.png?v=0.6.0-1"
-                  data-image-en="./assets/screens/en-overlay-main.png?v=0.6.0-1"
+                  src="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
+                  data-image-ru="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
+                  data-image-en="./assets/screens/en-overlay-main.png?v=0.9.0-3"
                   alt="Основной overlay: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки"
                   loading="lazy"
                 />
@@ -483,8 +500,7 @@
           <p class="eyebrow">beta build</p>
           <h2>Скачать POE2 Act Companion Overlay</h2>
           <p>
-            Все сборки публикуются на GitHub Releases. Основная кнопка ниже сама подставляет актуальный installer из последнего релиза и ведёт прямо на скачивание <code>.exe</code>.
-            После установки выбери лог-файл игры в настройках. Дальше приложение само проверит новые версии и предложит обновиться через GitHub Releases.
+            Все сборки публикуются на GitHub Releases. Основная кнопка ниже сама подставляет актуальный installer из последнего релиза и ведёт прямо на скачивание <code>.exe</code>. После установки выберите лог-файл игры в настройках. Дальше приложение само проверит новые версии и предложит вам обновиться через GitHub Releases.
           </p>
         </div>
 
@@ -510,11 +526,11 @@
           </a>
           <a
             class="button ghost large"
-            href="https://t.me/POE2ActCompanion/4"
+            href="https://t.me/POE2ActCompanion"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Пост в Telegram
+            Канал в Telegram
           </a>
         </div>
       </div>
@@ -553,11 +569,7 @@
         <div>
           <strong>Важно про VPN</strong>
           <p>
-            Если открыть приложение, а потом включить VPN, проверка GitHub Releases может отвалиться.
-            В этом случае в блоке обновлений может появиться статус “Не удалось проверить обновления”,
-            а вместо автообновления приложение предложит открыть релиз и скачать установщик вручную.
-            Это не проблема версии: обновлятор просто не смог стабильно достучаться до GitHub через текущий VPN-маршрут.
-            Отключи VPN и нажми “Проверить обновления” ещё раз либо скачай свежий установщик вручную через кнопку “Последний релиз”.
+            Если вы откроете приложение, а затем включите VPN, проверка GitHub Releases может завершиться ошибкой. Если вы увидите статус «Не удалось проверить обновления», приложение предложит вам открыть релиз и скачать установщик вручную. Проверьте подключение к GitHub, нажмите «Проверить обновления» ещё раз или скачайте свежий установщик через кнопку «Последний релиз».
           </p>
         </div>
       </div>
@@ -572,25 +584,25 @@
       <div class="steps">
         <article>
           <span>01</span>
-          <h3>Скачай установщик</h3>
-          <p class="step-copy">Нажми “Скачать через GitHub” — сайт сам подставит installer <strong>.exe</strong> из последнего GitHub Release.</p>
+          <h3>Скачайте установщик</h3>
+          <p class="step-copy">Нажмите «Скачать через GitHub» — сайт подставит установщик <strong>.exe</strong> из последнего GitHub Release.</p>
           <div class="step-hint">Рекомендуемый файл: <code>POE2-Act-Companion-Overlay-Setup-*.exe</code></div>
         </article>
         <article>
           <span>02</span>
-          <h3>Запусти установщик</h3>
-          <p class="step-copy">Открой скачанный файл и пройди обычную установку в Windows.</p>
-          <div class="step-hint">Windows SmartScreen может показать предупреждение, потому что приложение пока не подписано платным цифровым сертификатом. Запускай файл только если понимаешь, что скачал его с официального GitHub Releases.</div>
+          <h3>Запустите установщик</h3>
+          <p class="step-copy">Откройте скачанный файл и пройдите обычную установку в Windows.</p>
+          <div class="step-hint">Скачивайте установщик только из официального репозитория GitHub.</div>
         </article>
         <article>
           <span>03</span>
-          <h3>Выбери лог-файл</h3>
-          <p class="step-copy">После первого запуска открой настройки и укажи путь к игровому логу.</p>
+          <h3>Выберите лог-файл</h3>
+          <p class="step-copy">При первом запуске пройдите мастер настройки: язык, тема, игровой лог и горячие клавиши. При необходимости вы сможете изменить путь к логу в настройках.</p>
           <div class="step-hint"><code>Path of Exile 2/logs/LatestClient.txt</code></div>
         </article>
         <article>
           <span>04</span>
-          <h3>Играй</h3>
+          <h3>Играйте</h3>
           <p class="step-copy">Оверлей начнёт обновляться по логам и сразу покажет нужный контекст по текущей зоне.</p>
           <div class="step-hint">Зоны RU/EN клиента, уровень, маршрут, подсказки, бонусы, таймер, время актов и “До Т15” — всё в одном месте.</div>
         </article>
@@ -613,7 +625,7 @@
           <h3>Без чтения памяти, инжекта и слежки за экраном</h3>
           <p>
             Overlay определяет текущую зону по строкам из <code>Client.txt</code> / <code>LatestClient.txt</code>
-            и показывает подсказки поверх экрана. Он не читает память игры, не перехватывает сеть и не выполняет действия за игрока.
+            и показывает вам подсказки поверх экрана. Он не читает память игры, не перехватывает сеть и не выполняет действия за вас.
           </p>
         </div>
 
@@ -621,27 +633,30 @@
           <li>Не читает память игры</li>
           <li>Не делает инжект в клиент</li>
           <li>Не перехватывает сетевой трафик</li>
-          <li>Не нажимает кнопки за игрока</li>
-          <li>Не скринит экран</li>
+          <li>Не нажимает кнопки за вас</li>
+          <li>Не захватывает экран игры</li>
           <li>Не использует OCR</li>
           <li>Читает только Client.txt / LatestClient.txt</li>
           <li>Определяет зоны по RU/EN названиям из логов</li>
         </ul>
       </div>
 
+      <p class="release-availability-note">Discord Rich Presence передаёт выбранную статистику забега настольному клиенту Discord; интеграцию можно отключить. Share Your Run создаёт локальное изображение карточки, а не скриншот игры, и не публикует его автоматически.</p>
+
       <div class="feature-grid safety-trust-grid">
-        <article class="feature-card warning-card">
-          <span class="icon">!</span>
-          <p class="eyebrow">почему Windows может ругаться</p>
-          <h3>SmartScreen и антивирусы</h3>
+        <article class="feature-card helpful-card">
+          <span class="icon">+</span>
+          <p class="eyebrow">что особенно полезно в 0.9.0</p>
+          <h3>Новые возможности поверх кампании</h3>
           <p>
-            Приложение пока не подписано платным цифровым сертификатом. Из-за этого Windows SmartScreen
-            и некоторые антивирусы могут относиться к installer-файлу осторожно, особенно пока проект новый и у файла мало скачиваний.
+            В версии 0.9.0 основной упор сделан не только на подготовку кампании 1.0, но и на новые удобные интеграции вокруг самого забега.
           </p>
-          <p>
-            Это не означает автоматически, что внутри вирус, но я не прошу отключать антивирус или запускать то,
-            чему вы не доверяете. Если есть сомнения — лучше проверить файл самостоятельно, дождаться следующих версий или не использовать приложение.
-          </p>
+          <ul class="feature-bullet-list">
+            <li><strong>Discord Rich Presence</strong> — показывает ваш прогресс забега в Discord.</li>
+            <li><strong>Share Your Run</strong> — создавайте карточки своих забегов для Discord, Telegram и Reddit.</li>
+            <li><strong>Анимации достижений</strong> — отмечают ваши бонусы, завершение актов и личные рекорды.</li>
+            <li><strong>Оптимизация</strong> — меньше лишних перерисовок, плавнее интерфейс и аккуратнее поведение панели.</li>
+          </ul>
         </article>
 
         <article class="feature-card github-card">
@@ -649,11 +664,11 @@
           <p class="eyebrow">откуда скачивать</p>
           <h3>Только GitHub Releases</h3>
           <p>
-            Все релизы публикуются через GitHub Releases. Лучше скачивать только верхний релиз с пометкой <strong>Latest</strong>
-            и не использовать перезаливы со сторонних сайтов.
+            Я публикую все релизы через GitHub Releases. Скачивайте актуальную версию с пометкой <strong>Latest</strong>
+            и избегайте перезаливов со сторонних сайтов.
           </p>
           <p>
-            Для каждого релиза можно указывать SHA256-хэш installer-файла, чтобы пользователь мог проверить, что файл не был подменён.
+            Для каждого релиза я могу указать SHA256-хэш установщика, чтобы вы смогли проверить, что файл не был подменён.
           </p>
           <code class="hash-command">Get-FileHash "POE2-Act-Companion-Overlay-Setup-*.exe" -Algorithm SHA256</code>
         </article>
@@ -663,11 +678,10 @@
           <p class="eyebrow">кто делает проект</p>
           <h3>Один человек + фидбек сообщества</h3>
           <p>
-            POE2 Act Companion Overlay — независимый community-проект от UmbraMalik.
+            Я — UmbraMalik, автор независимого проекта POE2 Act Companion Overlay.
           </p>
           <p>
-            Проект делает один человек. В некоторых случаях я использую AI-инструменты и фидбек игроков,
-            чтобы быстрее находить ошибки, править зоны, структурировать данные и улучшать overlay.
+            Я разрабатываю проект самостоятельно. Иногда использую AI-инструменты и вашу обратную связь, чтобы быстрее находить ошибки, править зоны, структурировать данные и улучшать оверлей.
           </p>
           <p>
             Это не официальный инструмент Grinding Gear Games и не коммерческий продукт.
@@ -728,13 +742,12 @@
             <p class="eyebrow">поддержали проект</p>
             <h2>Рамка поддержавших донатом</h2>
             <p>
-              Если отправляешь поддержку и хочешь попасть сюда — укажи ник в комментарии к переводу или донату.
-              Добавляю вручную после проверки. Формат в рамке: ник — сумма.
+              Если вы поддерживаете проект и хотите попасть сюда — укажите ник в комментарии к переводу или донату. Добавляю вручную после проверки. Формат в рамке: ник — сумма.
             </p>
           </div>
         </div>
 
-        <div class="supporters-frame" aria-label="Пользователи, поддержавшие проект переводом">
+        <div class="supporters-frame" aria-label="Спасибо за вашу поддержку проекта">
           <span class="supporter-chip supporter-chip-placeholder">
             <span class="supporter-chip-name">Ваш ник</span>
             <span class="supporter-chip-separator" aria-hidden="true">—</span>
@@ -773,8 +786,7 @@
         <p class="eyebrow">поддержка</p>
         <h2>Если оверлей помог — можно поддержать</h2>
         <p>
-          Доступ к beta не планируется закрывать за донатом. Поддержка — это просто “спасибо”
-          за время, нервы, правки под русский клиент и вечную борьбу с Electron.
+          Я не планирую закрывать доступ к приложению за донатом. Ваша поддержка — это просто «спасибо» за время, нервы, правки под русский клиент и вечную борьбу с Electron.
         </p>
       </div>
 
@@ -797,8 +809,7 @@
                 </div>
               </div>
               <p>
-                Отсканируй QR-код в приложении банка — реквизиты подтянутся автоматически.
-                Любая сумма добровольная.
+                Отсканируйте QR-код в приложении банка — реквизиты подтянутся автоматически. Любая сумма добровольная.
               </p>
               <div class="support-note-box compact">
                 <strong>Комментарий:</strong>
@@ -828,7 +839,7 @@
           </div>
 
           <p class="support-helper-text support-nick-note">
-            Если хочешь попасть в рамку поддержавших проект — укажи свой ник в комментарии к переводу или в сообщении к донату.
+            Если вы хотите попасть в рамку поддержавших проект — укажите свой ник в комментарии к переводу или в сообщении к донату.
           </p>
 
           <div class="support-tags" aria-label="Детали поддержки">
@@ -854,7 +865,7 @@
     © 2026 UmbraMalik. POE2 Act Companion Overlay · public beta · fan-made tool.
   </p>
   <p>
-    Проект делает один человек. В некоторых случаях — при поддержке AI-инструментов и фидбека игроков.
+    Я разрабатываю проект самостоятельно, иногда с помощью AI-инструментов и вашей обратной связи.
   </p>
   <p>
     Неофициальный фанатский инструмент для Path of Exile 2. Проект не связан с Grinding Gear Games,
@@ -866,6 +877,6 @@
   </p>
 </footer>
 
-  <script src="./script.js?v=0.6.0-1"></script>
+  <script src="./script.js?v=0.9.0-3"></script>
 </body>
 </html>

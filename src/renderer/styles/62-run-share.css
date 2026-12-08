@@ -1,0 +1,86 @@
+/* Result cards and explicitly opened developer visual tests only. */
+.run-share-panel { display: grid; gap: 10px; margin-block: 12px; }
+.run-share-panel > button { justify-self: start; }
+.run-share-card { display: grid; gap: 10px; min-width: 0; }
+.run-share-card canvas { display: block; width: min(100%, 720px); height: auto; margin-inline: auto; border-radius: 8px; box-shadow: 0 8px 24px #0005; }
+.run-share-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.run-share-actions button[aria-pressed='true'], .visual-effects-lab button[aria-pressed='true'] { border-color: #c5a36a; }
+/* Share composer uses the existing page scroller, never a nested scroll trap. */
+.run-share-options { display:grid; gap:10px; min-width:0; padding:12px; margin:0; border:1px solid #80613d70; border-radius:8px; }
+.run-share-options legend { padding-inline:6px; font-weight:600; }
+.run-share-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:6px; }
+.run-share-field { display:flex; align-items:center; gap:8px; min-width:0; padding:8px; border:1px solid #80808033; border-radius:6px; cursor:pointer; }
+.run-share-field input { flex:none; accent-color:#c5a36a; }
+.run-share-field:has(input:disabled) { opacity:.55; cursor:default; }
+.run-share-field small, .run-share-destination small { display:block; font-size:11px; opacity:.75; }
+.run-share-league { display:grid; gap:6px; min-width:0; }
+.run-share-league input { width:100%; min-width:0; box-sizing:border-box; padding:8px; border:1px solid #80613d80; border-radius:6px; color:inherit; background:#80808012; }
+.run-share-destinations { display:grid; gap:8px; }
+.run-share-destination { flex:1 1 110px; }
+.visual-effects-lab, .run-share-lab { display: grid; gap: 12px; min-width: 0; }
+/* Seals use only finite, compositor-friendly entrance effects. */
+.run-achievement { display:grid; justify-items:center; gap:8px; padding:16px; border:1px solid #695334; border-radius:10px; color:#e0bb7e; background:radial-gradient(ellipse at 50% 38%, #3b2b20, #101017 72%); }
+.run-achievement[data-kind='diamond'] { color:#b4d9ff; border-color:#61809b; background:radial-gradient(ellipse at 50% 38%, #29334d, #101017 72%); }
+.run-achievement[data-kind='reward'] { color:#b6e4b5; border-color:#53755d; background:radial-gradient(ellipse at 50% 38%, #263d32, #101017 72%); }
+.run-achievement[data-kind='record'] { color:#f4d38b; }
+.run-achievement-stage { display:grid; justify-items:center; gap:4px; padding-bottom:10px; width:100%; }
+.run-achievement-stage svg { width:min(340px,100%); height:auto; }
+.run-achievement-stage strong { color:inherit; text-transform:uppercase; letter-spacing:.12em; text-align:center; }
+.achievement-orbit, .achievement-insignia { transform-box:fill-box; transform-origin:center; }
+.achievement-spark, .achievement-flare { opacity:0; }
+.achievement-seal-art[data-intensity]:not([data-intensity='off']) .achievement-orbit { animation:achievement-orbit-in 1250ms cubic-bezier(.2,.7,.2,1) both; }
+.achievement-seal-art[data-intensity]:not([data-intensity='off']) .achievement-insignia { animation:achievement-insignia-in 850ms 100ms cubic-bezier(.16,.8,.25,1) both; }
+.achievement-seal-art[data-intensity='rich'] .achievement-flare, .achievement-seal-art[data-intensity='normal'] .achievement-flare { animation:achievement-flare-in 700ms 350ms ease-out both; }
+.achievement-seal-art .achievement-spark { animation:achievement-spark-in 880ms ease-out both; }
+/* Distinct motion signatures for the five seals, with the subtle mode overriding them below. */
+.achievement-seal-art[data-kind='act']:is([data-intensity='normal'],[data-intensity='rich']) .achievement-insignia { animation:achievement-gate-in 950ms 100ms cubic-bezier(.16,.8,.25,1) both; }
+.achievement-seal-art[data-kind='record']:is([data-intensity='normal'],[data-intensity='rich']) .achievement-insignia { animation:achievement-stamp-in 850ms 100ms cubic-bezier(.16,.8,.25,1) both; }
+.achievement-seal-art[data-kind='reward']:is([data-intensity='normal'],[data-intensity='rich']) .achievement-insignia { animation:achievement-crystal-in 1050ms 100ms ease-out both; }
+.achievement-seal-art[data-kind='diamond']:is([data-intensity='normal'],[data-intensity='rich']) .achievement-insignia { animation:achievement-diamond-in 1050ms 100ms cubic-bezier(.16,.8,.25,1) both; }
+.achievement-seal-art[data-intensity='subtle'] .achievement-orbit, .achievement-seal-art[data-intensity='subtle'] .achievement-insignia { animation:achievement-subtle-in 250ms ease-out both; }
+.run-achievement[data-motion='on'] .run-achievement-stage strong { animation:achievement-subtle-in 380ms 250ms ease-out both; }
+@keyframes achievement-orbit-in { from { opacity:0; transform:rotate(-42deg) scale(.78); } 60% { opacity:1; } to { opacity:1; transform:none; } }
+@keyframes achievement-insignia-in { from { opacity:0; transform:scale(.55); } 68% { opacity:1; transform:scale(1.06); } to { opacity:1; transform:none; } }
+@keyframes achievement-gate-in { from { opacity:0; transform:translateY(16px) scale(.88); } 65% { opacity:1; } to { opacity:1; transform:none; } }
+@keyframes achievement-stamp-in { from { opacity:0; transform:scale(1.28); } 48% { opacity:1; transform:scale(.94); } 72% { transform:scale(1.04); } to { opacity:1; transform:none; } }
+@keyframes achievement-crystal-in { from { opacity:0; transform:translateY(12px) rotate(-12deg) scale(.65); } 70% { opacity:1; transform:translateY(-3px) scale(1.04); } to { opacity:1; transform:none; } }
+@keyframes achievement-diamond-in { from { opacity:0; transform:rotate(-35deg) scale(.55); } 65% { opacity:1; transform:rotate(5deg) scale(1.04); } to { opacity:1; transform:none; } }
+@keyframes achievement-flare-in { from,to { opacity:0; } 38% { opacity:.7; } }
+@keyframes achievement-spark-in { from,to { opacity:0; } 35% { opacity:.85; } }
+@keyframes achievement-subtle-in { from { opacity:.2; } to { opacity:1; } }
+.companion-page .final-notice.has-achievement { grid-template-columns:44px minmax(0,1fr) 26px; }
+.final-notice .achievement-seal-art, .companion-launch-seal .achievement-seal-art, .visual-lab-compact .achievement-seal-art { display:block; width:44px; height:33px; flex:none; }
+.companion-launch-seal { display:flex; align-items:center; gap:5px; }
+.visual-lab-compact { display:flex; align-items:center; gap:10px; padding:8px; border:1px solid #695334; border-radius:8px; }
+@media (prefers-reduced-motion:reduce) { .achievement-seal-art *, .run-achievement[data-motion='on'] .run-achievement-stage strong { animation:none !important; } }
+.rive-lab-canvas { display: block; max-width: 100%; height: auto; background: #15131b; border: 1px solid #66543c; border-radius: 8px; }
+.rive-file-label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rive-file-label input { max-width: 100%; }
+
+/* Before native show reaches React, never expose a frame of the full Companion. */
+body[data-companion-launch-pending] {
+  background:radial-gradient(ellipse at 50% 43%, #3a291c 0%, #17131a 38%, #0c0e14 76%);
+}
+body[data-companion-launch-pending] #root { visibility:hidden; opacity:0; pointer-events:none; }
+
+/* A short, non-interactive splash only mounted by the Companion renderer. */
+.companion-launch-splash {
+  position:fixed; inset:0; z-index:100010; pointer-events:none; overflow:hidden;
+  display:grid; place-items:center; box-sizing:border-box; padding:20px;
+  color:#f0d49a; background:radial-gradient(ellipse at 50% 43%, #3a291c 0%, #17131a 38%, #0c0e14 76%);
+  animation:companion-launch-screen 1800ms linear both;
+  -webkit-app-region:no-drag;
+}
+.companion-launch-artwork { display:grid; justify-items:center; width:min(100%,680px); text-align:center; gap:8px; }
+.companion-launch-artwork > .achievement-seal-art { display:block; width:min(320px, 72vw, 62vh); height:auto; }
+.companion-launch-title {
+  font:600 clamp(21px,3.4vw,36px)/1.18 Georgia,'Times New Roman',serif;
+  color:#f0d49a; letter-spacing:.055em; text-shadow:0 2px 12px #ad753c55;
+  animation:companion-launch-copy 620ms 220ms ease-out both;
+}
+.companion-launch-subtitle { color:#c7af8b; font-size:12px; text-transform:uppercase; letter-spacing:.18em; animation:companion-launch-copy 580ms 350ms ease-out both; }
+.companion-launch-divider { width:min(240px,70%); height:1px; margin-top:8px; background:linear-gradient(90deg,transparent,#c6a068,transparent); animation:companion-launch-copy 580ms 350ms ease-out both; }
+.companion-launch-splash[data-intensity='subtle'] :is(.companion-launch-title,.companion-launch-subtitle,.companion-launch-divider) { animation:companion-launch-copy 200ms ease-out both; }
+@keyframes companion-launch-screen { 0% { opacity:1; } 74% { opacity:1; } 100% { opacity:0; } }
+@keyframes companion-launch-copy { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .companion-launch-splash { display:none !important; animation:none !important; } }

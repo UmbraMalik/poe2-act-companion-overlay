@@ -1,3 +1,8 @@
+import { DiscordPresenceService } from './services/discord-presence-service';
+import { buildDiscordActivity } from '../shared/discord-presence';
+import { performanceMonitor } from './performance-monitor';
+import { bindWindowsCompatibility } from './windows-compatibility';
+import { DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { join } from 'node:path';
 import {
   app,
@@ -8,9 +13,15 @@ import {
 } from 'electron';
 
 import { ConfigStore } from './services/config-store';
+import { showConfigRecoveryNotice, startApplicationSafely } from './config-recovery-ui';
 import { GuideService } from './services/guide-service';
 import { ZoneMatchExtractor } from './services/zone-match-extractor';
 import { LogWatcher } from './services/log-watcher';
+import type { ExtractedZoneMatch } from './services/guide-service';
+import { NewRunDetector } from './new-run-detector';
+import { showNewRunConfirmationWindow } from './new-run-confirmation-window';
+import { diagnosticWarn } from './diagnostic-logger';
+import { isLogActivityRecent } from '../shared/log-activity';
 import { AutoUpdateService } from './services/auto-update-service';
 import { TimerDiagnosticsLog } from './timer-diagnostics-log';
 import { translate } from '../i18n/translations';
@@ -19,11 +30,16 @@ import campaignBonusesData from '../data/campaign-bonuses.json';
 import type {
   AppConfig,
   AppSnapshot,
+  GuideEntry,
   CampaignBonusDefinition,
   CurrentZoneState,
   OverlayBounds,
   OverlayMode,
+  OverlayDensity,
+  OverlayScale,
   SavedRunHistoryEntry,
+  RunTimerState,
+  NewRunConfirmationDetails,
   UpdateCheckResult,
   UpdateInfo,
 } from '../shared/types';
@@ -165,6 +181,7 @@ import {
   runPauseRunTimer as runPauseRunTimerMethod,
   runResumeRunTimer as runResumeRunTimerMethod,
   runResetRunTimer as runResetRunTimerMethod,
+  runRestoreSavedRun as runRestoreSavedRunMethod,
   runFinishRunTimer as runFinishRunTimerMethod,
   runFinalizeCurrentActSplit as runFinalizeCurrentActSplitMethod,
   runTryRecordActSplitByAct as runTryRecordActSplitByActMethod,
@@ -199,8 +216,6 @@ import {
   runUpdateZoneProgress as runUpdateZoneProgressMethod,
   runGetZoneProgress as runGetZoneProgressMethod,
   runMergeLikelyDoneKeywords as runMergeLikelyDoneKeywordsMethod,
-  runMarkCurrentChecklistItemDone as runMarkCurrentChecklistItemDoneMethod,
-  runUndoLastChecklistMark as runUndoLastChecklistMarkMethod,
   runSetLogStatus as runSetLogStatusMethod,
   runGetSnapshot as runGetSnapshotMethod,
   runGetOverlaySnapshot as runGetOverlaySnapshotMethod,
@@ -218,10 +233,24 @@ import {
 configureElectronStartup();
 export class PoeOverlayApp {
     private configStore: ConfigStore;
+    private readonly discordPresence = new DiscordPresenceService(
+        () => buildDiscordActivity(this.config, this.currentZone, this.runtime.lastZoneSource, this.campaignBonuses),
+        (status) => {
+            this.runtime.discordPresenceStatus = status;
+            if (!this.isQuitting) runBroadcastStateMethod.call(this);
+        }
+    );
     private guideService: GuideService;
     readonly zoneMatchExtractor: ZoneMatchExtractor;
     private campaignBonuses: CampaignBonusDefinition[];
     private logWatcher: LogWatcher;
+    private readonly newRunDetector = new NewRunDetector();
+    private pendingNewRun: {
+        abort: AbortController;
+        timer: ReturnType<typeof setTimeout>;
+        lines: Array<{ line: string; source: 'append' | 'bootstrap'; match: ExtractedZoneMatch | null }>;
+        chars: number;
+    } | null = null;
     private overlayWindow: BrowserWindow | null;
     private settingsWindow: BrowserWindow | null;
     private companionWindow: BrowserWindow | null;
@@ -230,6 +259,9 @@ export class PoeOverlayApp {
     private supportWindow: BrowserWindow | null;
     private reportWindow: BrowserWindow | null;
     private closeConfirmWindow: BrowserWindow | null;
+    private newRunConfirmWindow: BrowserWindow | null = null;
+    private newRunConfirmationDetails: NewRunConfirmationDetails | null = null;
+    private resolveNewRunConfirmResult: ((response: number) => void) | null = null;
     private updateWindow: BrowserWindow | null;
     private tray: Tray | null;
     private processedCampaignRewardLogLineKeys: Set<string>;
@@ -249,11 +281,13 @@ export class PoeOverlayApp {
     private isOverlayCloseConfirmationInFlight: boolean;
     private pendingCloseConfirmResult: Promise<any> | any | null;
     private resolveCloseConfirmResult: ((value: any) => void) | null;
+    private logWatcherRequestId = 0;
     private logInfoRefreshTimer: ReturnType<typeof setTimeout> | null;
     private checklistHistory: Array<{ zoneId: string; itemId: string }>;
     private broadcastTimer: ReturnType<typeof setTimeout> | null;
     private pendingSnapshot: AppSnapshot | null;
     private overlayBoundsTimer: ReturnType<typeof setTimeout> | null;
+    private disposeWindowsCompatibility: (() => void) | null = null;
     private overlayAutoResizeSuspendedUntil: number;
     private overlayDragInProgress: boolean;
     private overlayDragBounds: OverlayBounds | null;
@@ -274,16 +308,12 @@ export class PoeOverlayApp {
         this.zoneMatchExtractor = new ZoneMatchExtractor(this.guideService);
         this.campaignBonuses = campaignBonusesData.bonuses as CampaignBonusDefinition[];
         this.logWatcher = new LogWatcher(this.guideService, {
-            onLine: (line: any, source: any) => {
+            onLine: (line, source, zoneMatch) => {
                 this.runtime.lastLogLineAt = new Date().toISOString();
                 this.runtime.lastLogLine = line;
-                this.processRunTimerActivityFromLogLine(line, source);
-                this.processLevelUpFromLogLine(line, source);
-                this.applyCampaignBonusMatchesFromLogLine(line, source);
-                // Do not broadcast the full app snapshot for every log line. Zone changes,
-                // level ups and reward callbacks broadcast only when they actually
-                // change user-visible state. This keeps the overlay renderer from being
-                // flooded while the game writes many log lines during combat/area loads.
+                const measurement = performanceMonitor.beginLog();
+                try { this.handleIncomingLogLine(line, source, zoneMatch); }
+                finally { performanceMonitor.endLog(measurement); }
             },
             onAppendLine: (line: any) => {
                 this.runtime.lastAppendedLine = line;
@@ -298,7 +328,12 @@ export class PoeOverlayApp {
             onRuntimeStateChange: (state: any) => {
                 const shouldBroadcast = this.runtime.watchedLogPath !== state.watchedLogPath ||
                     this.runtime.logFileExists !== state.fileExists ||
-                    this.runtime.watcherLastMatchedZone !== state.lastMatchedZone;
+                    this.runtime.watcherLastMatchedZone !== state.lastMatchedZone ||
+                    Boolean(this.runtime.lastLiveZoneAt) !== Boolean(state.lastLiveZoneAt) ||
+                    (this.runtime.lastActivityAt !== state.lastActivityAt &&
+                        Math.floor(Date.parse(this.runtime.lastActivityAt ?? '') / 15000) !== Math.floor(Date.parse(state.lastActivityAt ?? '') / 15000)) ||
+                    isLogActivityRecent(this.runtime.lastActivityAt, Date.parse(this.runtime.lastWatcherUpdateAt ?? '')) !==
+                        isLogActivityRecent(state.lastActivityAt);
                 this.runtime.watchedLogPath = state.watchedLogPath;
                 this.runtime.currentLogOffset = state.currentOffset;
                 this.runtime.logFileExists = state.fileExists;
@@ -307,6 +342,8 @@ export class PoeOverlayApp {
                 this.runtime.watcherLastMatchedZone = state.lastMatchedZone;
                 this.runtime.lastWatcherUpdateAt = state.lastUpdateTimestamp;
                 this.runtime.lastReadAt = state.lastReadAt;
+                this.runtime.lastActivityAt = state.lastActivityAt;
+                this.runtime.lastLiveZoneAt = state.lastLiveZoneAt;
                 this.runtime.lastMatchedAt = state.lastMatchedAt;
                 this.runtime.lastMatcherReason = state.lastMatcherReason;
                 if (shouldBroadcast) {
@@ -358,6 +395,8 @@ export class PoeOverlayApp {
             watcherLastMatchedZone: null,
             lastWatcherUpdateAt: null,
             lastReadAt: null,
+            lastActivityAt: null,
+            lastLiveZoneAt: null,
             lastMatchedAt: null,
             lastMatcherReason: 'none',
             lastLevelUpDetectedAt: null,
@@ -401,6 +440,7 @@ export class PoeOverlayApp {
         this.performancePriorityTimers = [];
     }
     async bootstrap() {
+        await showConfigRecoveryNotice(this.configStore, this.getCurrentLanguage());
         this.overlayMode = this.getStartupOverlayMode();
         this.runtime.overlayMode = this.overlayMode;
         this.loadGuide();
@@ -434,6 +474,8 @@ export class PoeOverlayApp {
         this.broadcastState();
     }
     bindAppEvents() {
+        this.disposeWindowsCompatibility?.();
+        this.disposeWindowsCompatibility = bindWindowsCompatibility(this);
         app.on('before-quit', (event: any) => {
             if (this.isQuittingConfirmed) {
                 this.prepareForQuit();
@@ -463,6 +505,10 @@ export class PoeOverlayApp {
             return;
         }
         this.isQuitting = true;
+        this.discordPresence.stop();
+        this.disposeWindowsCompatibility?.();
+        this.disposeWindowsCompatibility = null;
+        this.resetNewRunDetection();
         this.stopTimerVisualHeartbeat();
         this.clearPerformancePriorityTimers();
         if (this.closeConfirmWindow && !this.closeConfirmWindow.isDestroyed()) {
@@ -508,6 +554,110 @@ export class PoeOverlayApp {
         this.registeredGlobalHotkeys.clear();
         this.globalHotkeysRegistered = false;
         this.logWatcher.stop();
+    }
+    private applyIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null) {
+        this.processRunTimerActivityFromLogLine(line, source, match);
+        this.processLevelUpFromLogLine(line, source);
+        this.applyCampaignBonusMatchesFromLogLine(line, source);
+    }
+    cancelPendingNewRun(): void {
+        const pending = this.pendingNewRun;
+        if (!pending) return;
+        this.pendingNewRun = null;
+        clearTimeout(pending.timer);
+        pending.abort.abort();
+        for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+    }
+    showNewRunConfirmation(details: NewRunConfirmationDetails, signal: AbortSignal) {
+        return showNewRunConfirmationWindow.call(this, details, signal);
+    }
+    resetNewRunDetection(): void {
+        this.cancelPendingNewRun();
+        this.newRunDetector.reset();
+    }
+    handleIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null): void {
+        if (this.pendingNewRun) {
+            const pending = this.pendingNewRun;
+            pending.lines.push({ line, source, match });
+            pending.chars += line.length;
+            // Fail closed (keep the current run) rather than dropping log events.
+            if (source !== 'append' || pending.lines.length >= 2048 || pending.chars >= 1_000_000) this.cancelPendingNewRun();
+            return;
+        }
+        const now = Date.now();
+        const candidate = this.newRunDetector.observe(line, source, match, now);
+        const archive = candidate ? this.buildSavedRunHistoryEntry(null, now, true) : null;
+        if (!archive || this.isQuitting) {
+            this.applyIncomingLogLine(line, source, match);
+            return;
+        }
+        const abort = new AbortController();
+        const pending = {
+            abort, timer: setTimeout(() => this.cancelPendingNewRun(), 60_000),
+            lines: [{ line, source, match }], chars: line.length
+        };
+        this.pendingNewRun = pending;
+        const oldTimerState = JSON.stringify(this.config.runTimer);
+        const oldProfile = this.config.campaignProfile;
+        const ru = this.getCurrentLanguage() === 'ru';
+        void this.showNewRunConfirmation({
+            language: this.getCurrentLanguage(), theme: this.config.theme, elapsedMs: archive.totalElapsedMs
+        }, abort.signal).then(({ response }: { response: number }) => {
+            if (this.pendingNewRun !== pending) return;
+            if (response !== 0 || this.isQuitting || JSON.stringify(this.config.runTimer) !== oldTimerState || this.config.campaignProfile !== oldProfile) {
+                this.cancelPendingNewRun();
+                return;
+            }
+            this.pendingNewRun = null;
+            clearTimeout(pending.timer);
+            // Persist history and cleared progress in ONE config-store write.
+            // The old snapshot is captured before the new Riverbank is applied.
+            try {
+                this.config = this.configStore.resetProgress(this.buildSavedRunHistoryEntry(null, now, true) ?? archive);
+            } catch (error) {
+                diagnosticWarn('new-run', 'Could not archive and reset run', { error: String(error) });
+                for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+                void this.showMessageBoxSafe({ type: 'error', message: ru ? 'Не удалось сохранить забег. Прогресс не сброшен.' : 'Could not save the run. Progress was not reset.' }).catch(() => {});
+                return;
+            }
+            this.resetLocalProgressRuntime();
+            const first = pending.lines.shift();
+            if (first) this.applyIncomingLogLine(first.line, first.source, first.match);
+            this.startRunTimerFromAnchor(now, 'main.new-run-confirmed');
+            for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+        }).catch((error: unknown) => {
+            diagnosticWarn('new-run', 'New run dialog failed', { error: String(error) });
+            if (this.pendingNewRun === pending) this.cancelPendingNewRun();
+        });
+    }
+    resetLocalProgress(archivedRun?: SavedRunHistoryEntry): void {
+        // Manual reset archives any existing progress in the same transaction.
+        const archive = archivedRun ?? this.buildSavedRunHistoryEntry(null, Date.now(), true) ?? undefined;
+        this.config = this.configStore.resetProgress(archive, Boolean(archivedRun));
+        this.resetLocalProgressRuntime();
+    }
+    private resetLocalProgressRuntime(): void {
+        this.clearRunTimerStartTimer();
+        this.checklistHistory.length = 0;
+        this.processedCampaignRewardLogLineKeys.clear();
+        this.processedCampaignRewardLogLineOrder.length = 0;
+        this.currentZone = { rawZoneName: null, guide: null, sceneKind: 'unknown', actHint: null };
+        this.runtime.lastRawZoneName = null;
+        this.runtime.lastMatchedZoneEn = null;
+        this.runtime.lastMatchedZoneRu = null;
+        this.runtime.lastMatchedGuideId = null;
+        this.runtime.lastGameplayGuideId = null;
+        this.runtime.lastGameplayZoneRu = null;
+        this.runtime.lastGameplayAct = null;
+        this.runtime.lastValidGameplayZoneAt = null;
+        this.runtime.lastZoneSource = null;
+        this.runtime.lastLevelUpDetectedAt = null;
+        this.runtime.missedWarningZoneRu = null;
+        this.runtime.missedWarningItems = [];
+        this.runtime.endgameT15CompletionNotice = null;
+        this.emitRunTimerState();
+        this.refreshTrayMenu();
+        this.broadcastState();
     }
     getQuitDialogOwnerWindow() {
         const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -579,8 +729,8 @@ export class PoeOverlayApp {
     clearPerformancePriorityTimers() {
         return runClearPerformancePriorityTimersMethod.apply(this, arguments as any);
     }
-    logOverlayBoundsEvent(level: any, payload: any) {
-        return runLogOverlayBoundsEventMethod.apply(this, arguments as any);
+    logOverlayBoundsEvent(level: 'warn' | 'info', payload: unknown) {
+        return runLogOverlayBoundsEventMethod(level, payload);
     }
     getOverlayBoundsSourceHint() {
         return runGetOverlayBoundsSourceHintMethod.apply(this, arguments as any);
@@ -672,23 +822,23 @@ export class PoeOverlayApp {
     getStartupOverlayMode() {
         return runGetStartupOverlayModeMethod.apply(this, arguments as any);
     }
-    getOverlayMinimumSize(mode: any, density: any = this.config.overlayDensity, scale: any = this.config.overlayScale) {
-        return runGetOverlayMinimumSizeMethod.apply(this, arguments as any);
+    getOverlayMinimumSize(mode: OverlayMode, density: OverlayDensity = this.config.overlayDensity, scale: OverlayScale = this.config.overlayScale) {
+        return runGetOverlayMinimumSizeMethod(mode, density, scale);
     }
-    getOverlayMaximumOffscreenX(width: any) {
-        return runGetOverlayMaximumOffscreenXMethod.apply(this, arguments as any);
+    getOverlayMaximumOffscreenX(width: number) {
+        return runGetOverlayMaximumOffscreenXMethod(width);
     }
-    getOverlayMinimumVisibleWidth(width: any) {
-        return runGetOverlayMinimumVisibleWidthMethod.apply(this, arguments as any);
+    getOverlayMinimumVisibleWidth(width: number) {
+        return runGetOverlayMinimumVisibleWidthMethod(width);
     }
-    getOverlayMinimumVisibleHeight(height: any) {
-        return runGetOverlayMinimumVisibleHeightMethod.apply(this, arguments as any);
+    getOverlayMinimumVisibleHeight(height: number) {
+        return runGetOverlayMinimumVisibleHeightMethod(height);
     }
     getOverlayScaledDefaultBounds(mode: any, density: any = this.config.overlayDensity) {
         return runGetOverlayScaledDefaultBoundsMethod.apply(this, arguments as any);
     }
     getOverlayVirtualWorkArea() {
-        return runGetOverlayVirtualWorkAreaMethod.apply(this, arguments as any);
+        return runGetOverlayVirtualWorkAreaMethod();
     }
     normalizeOverlayBoundsForMode(bounds: any, mode: any, density: any = this.config.overlayDensity) {
         return runNormalizeOverlayBoundsForModeMethod.apply(this, arguments as any);
@@ -770,7 +920,7 @@ export class PoeOverlayApp {
         source: any,
         guide: any = this.guideService.findByZoneName(rawZoneName),
         actHint: any = null,
-        options: { preserveExplicitGuide?: boolean } = {}
+        options: { preserveExplicitGuide?: boolean; areaLevel?: number | null } = {}
     ) {
         return runSetCurrentZoneMethod.apply(this, arguments as any);
     }
@@ -810,7 +960,7 @@ export class PoeOverlayApp {
     completeEndgameT15Run(line: any) {
         return runCompleteEndgameT15RunMethod.apply(this, arguments as any);
     }
-    setTownScene(rawZoneName: any, source: any) {
+    setTownScene(rawZoneName: any, source: any, _explicitActHint: number | null = null, _matchedGuide?: GuideEntry | null) {
         return runSetTownSceneMethod.apply(this, arguments as any);
     }
     recordVisitedZone(guide: any, enteredAt: any) {
@@ -873,7 +1023,7 @@ export class PoeOverlayApp {
     extractZoneMatchFromLogLine(line: any) {
         return runExtractZoneMatchFromLogLineMethod.apply(this, arguments as any);
     }
-    processRunTimerActivityFromLogLine(line: any, source: any) {
+    processRunTimerActivityFromLogLine(line: any, source: any, zoneMatch?: import('./services/guide-service').ExtractedZoneMatch | null) {
         return runProcessRunTimerActivityFromLogLineMethod.apply(this, arguments as any);
     }
     clearRunTimerStartTimer() {
@@ -906,13 +1056,16 @@ export class PoeOverlayApp {
     resetRunTimer() {
         return runResetRunTimerMethod.apply(this, arguments as any);
     }
-    saveCurrentRunToHistory(label: string | null = null) {
-        const now = Date.now();
+    private buildSavedRunHistoryEntry(label: string | null = null, now = Date.now(), includeProgress = false): SavedRunHistoryEntry | null {
         const runTimer = this.config.runTimer;
         const totalElapsedMs = this.getRunTimerDisplayElapsedMs(now);
         const hasAnyRunData = totalElapsedMs > 0 || runTimer.actSplits.length > 0 || this.config.zoneTimeHistory.length > 0;
-        if (!hasAnyRunData) {
-            return;
+        const hasLocalProgress = includeProgress && ((this.config.currentLevel ?? 0) > 1 ||
+            this.config.visitedZones.some(zone => zone.zoneId !== 'a0_riverbank_miller') ||
+            Object.keys(this.config.campaignBonusProgress).length > 0 ||
+            Object.values(this.config.zoneProgress).some(zone => Object.keys(zone.itemStates).length > 0));
+        if (!hasAnyRunData && !hasLocalProgress) {
+            return null;
         }
 
         const currentAct = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
@@ -925,6 +1078,7 @@ export class PoeOverlayApp {
         const runLabelLocale = this.config.appLanguage === 'en' ? 'en-US' : 'ru-RU';
         const defaultRunLabel = `${this.t('companion.savedRunFallback')} · ${new Date(now).toLocaleString(runLabelLocale)}`;
         const entry: SavedRunHistoryEntry = {
+            campaignProfile: this.config.campaignProfile,
             id: `run-${now}-${Math.random().toString(36).slice(2, 8)}`,
             label: safeLabel ?? defaultRunLabel,
             savedAt: now,
@@ -934,6 +1088,18 @@ export class PoeOverlayApp {
             actSplits: [...runTimer.actSplits],
             longestZones,
             zoneTimeHistory: [...this.config.zoneTimeHistory],
+            ...(includeProgress ? { progress: {
+                // Do not restore an old known guide when the last scene was an
+                // uncharted area. Preserve its raw name and the saved act hint.
+                lastZoneName: (this.currentZone.sceneKind === 'gameplay' || this.currentZone.sceneKind === 'unknown' || this.currentZone.sceneKind === 'town') && !this.runtime.lastGameplayGuideId
+                    ? (this.currentZone.rawZoneName ?? this.config.lastZoneName)
+                    : (this.runtime.lastGameplayZoneRu ?? this.config.lastZoneName),
+                currentLevel: this.config.currentLevel,
+                zoneProgress: this.config.zoneProgress,
+                visitedZones: this.config.visitedZones,
+                campaignBonusProgress: this.config.campaignBonusProgress,
+                levelRemindersState: this.config.levelRemindersState
+            } } : {}),
             runTimer: {
                 ...runTimer,
                 status: runTimer.status === 'running' ? 'paused' : runTimer.status,
@@ -946,43 +1112,18 @@ export class PoeOverlayApp {
             }
         };
 
+        return entry;
+    }
+    saveCurrentRunToHistory(label: string | null = null) {
+        const entry = this.buildSavedRunHistoryEntry(label, Date.now(), true);
+        if (!entry) return;
         this.config = this.configStore.update({
-            runHistory: [entry, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== entry.id)].slice(0, 20)
+            runHistory: [entry, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== entry.id)]
         });
         this.broadcastState();
     }
     restoreSavedRun(runId: string) {
-        const entry = this.config.runHistory.find((item: SavedRunHistoryEntry) => item.id === runId);
-        if (!entry) {
-            return;
-        }
-        const now = Date.now();
-        this.clearRunTimerStartTimer();
-        if (typeof entry.currentAct === 'number') {
-            this.runtime.lastGameplayAct = entry.currentAct;
-            this.currentZone = {
-                ...this.currentZone,
-                actHint: entry.currentAct
-            };
-        }
-        this.config = this.configStore.update({
-            ignoreExistingLogOnNextStart: true,
-            runTimer: {
-                ...entry.runTimer,
-                status: 'paused',
-                elapsedMs: entry.totalElapsedMs,
-                resumedAt: null,
-                pausedAt: now,
-                finishedAt: null,
-                lastZoneEnteredAt: null,
-                pauseReason: 'manual'
-            },
-            zoneTimeHistory: [...entry.zoneTimeHistory],
-            lastRunSummary: null
-        });
-        this.emitRunTimerState();
-        this.refreshTrayMenu();
-        this.broadcastState();
+        return runRestoreSavedRunMethod.call(this, runId);
     }
     deleteSavedRun(runId: string) {
         this.config = this.configStore.update({
@@ -990,8 +1131,8 @@ export class PoeOverlayApp {
         });
         this.broadcastState();
     }
-    finishRunTimer() {
-        return runFinishRunTimerMethod.apply(this, arguments as any);
+    finishRunTimer(reason?: RunTimerState['finishReason']) {
+        return runFinishRunTimerMethod.call(this, reason);
     }
     finalizeCurrentActSplit(runTimer: any, now: any) {
         return runFinalizeCurrentActSplitMethod.apply(this, arguments as any);
@@ -1057,25 +1198,19 @@ export class PoeOverlayApp {
         return runApplyCampaignBonusMatchesFromLogLineMethod.apply(this, arguments as any);
     }
     clearMissedWarning() {
-        return runClearMissedWarningMethod.apply(this, arguments as any);
+        return runClearMissedWarningMethod(this.runtime);
     }
-    syncRuntimeZoneFields(rawZoneName: any, guide: any) {
-        return runSyncRuntimeZoneFieldsMethod.apply(this, arguments as any);
+    syncRuntimeZoneFields(rawZoneName: string | null, guide: GuideEntry | null) {
+        return runSyncRuntimeZoneFieldsMethod(this.runtime, rawZoneName, guide);
     }
     updateZoneProgress(guide: any) {
         return runUpdateZoneProgressMethod.apply(this, arguments as any);
     }
-    getZoneProgress(zoneId: any) {
-        return runGetZoneProgressMethod.apply(this, arguments as any);
+    getZoneProgress(zoneId: string) {
+        return runGetZoneProgressMethod(this.config, zoneId);
     }
     mergeLikelyDoneKeywords(guide: any, matchedKeywords: any) {
         return runMergeLikelyDoneKeywordsMethod.apply(this, arguments as any);
-    }
-    markCurrentChecklistItemDone() {
-        return runMarkCurrentChecklistItemDoneMethod.apply(this, arguments as any);
-    }
-    undoLastChecklistMark() {
-        return runUndoLastChecklistMarkMethod.apply(this, arguments as any);
     }
     setLogStatus(status: any, message: any) {
         return runSetLogStatusMethod.apply(this, arguments as any);
@@ -1105,6 +1240,10 @@ export class PoeOverlayApp {
         return runFlushBroadcastStateMethod.apply(this, arguments as any);
     }
     broadcastState() {
+        // Regression tests and standalone Node tools must never connect to the real Discord client.
+        if (process.versions.electron && !this.isQuitting) {
+            this.discordPresence.setEnabled(this.config.discordPresence.enabled);
+        }
         return runBroadcastStateMethod.apply(this, arguments as any);
     }
 }
@@ -1113,8 +1252,5 @@ if (!singleInstance) {
     app.quit();
 }
 else {
-    app.whenReady().then(async () => {
-        const poeOverlayApp = new PoeOverlayApp();
-        await poeOverlayApp.bootstrap();
-    });
+    app.whenReady().then(() => startApplicationSafely(() => new PoeOverlayApp()));
 }

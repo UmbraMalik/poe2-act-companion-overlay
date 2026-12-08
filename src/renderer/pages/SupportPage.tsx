@@ -1,3 +1,4 @@
+import { UiIcon } from '../UiIcon';
 import supportQrImage from '../assets/support-qr.png';
 import alfaBankLogo from '../assets/support-alfa-bank-logo.png';
 import donationAlertsLogo from '../assets/support-donationalerts-logo.png';
@@ -30,7 +31,7 @@ export function SupportPage() {
       shellClassName="info-shell"
     >
       <section className="settings-card support-card support-card-updated">
-        <h2 className="settings-section-title">{t('support.supportTitle')}</h2>
+        <h2 className="settings-section-title"><UiIcon name="heart" />{t('support.supportTitle')}</h2>
         <div className="support-copy">
           <div className="support-copy-intro">
             <h3 className="support-main-title">{t('support.supportSubtitle')}</h3>

@@ -160,3 +160,52 @@
     text-overflow: ellipsis;
   }
 }
+
+/* Keep timer, recommended level and the measured XP gap readable independently. */
+.overlay-page .hud-meta.overlay-status-meta,
+.overlay-page .timer-only-meta.overlay-status-meta {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  border-radius: 11px;
+}
+
+.overlay-page .overlay-status-timer {
+  min-width: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(205, 220, 237, 0.12);
+  color: #e4e5e7;
+  font-variant-numeric: tabular-nums;
+}
+
+.overlay-page .overlay-status-level-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.overlay-page .overlay-status-level {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.overlay-page .overlay-status-level.is-ok { color: #a8dfba; }
+.overlay-page .overlay-status-level.is-low { color: #ffb2a6; }
+.overlay-page .overlay-status-level.is-unknown { color: #c4cbd4; }
+
+.overlay-page .overlay-status-xp {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.overlay-page .overlay-status-xp.is-safe { color: #a8dfba; }
+.overlay-page .overlay-status-xp.is-penalty { color: #f1b96a; }

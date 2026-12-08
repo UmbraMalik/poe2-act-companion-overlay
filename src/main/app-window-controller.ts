@@ -8,6 +8,7 @@ import {
   Tray
 } from 'electron';
 
+import { recoverWindowPosition } from './windows-compatibility';
 import { resolveRuntimePath } from './services/runtime-paths';
 import { DEFAULT_HOTKEYS } from '../shared/defaults';
 import { createAppIcon } from './app-icons';
@@ -48,6 +49,7 @@ function showWindowWhenReady(
             if (targetWindow.isMinimized()) {
                 targetWindow.restore();
             }
+            recoverWindowPosition(targetWindow);
             targetWindow.show();
             if (options.focus !== false) {
                 targetWindow.focus();
@@ -95,9 +97,18 @@ export function runCreateOverlayWindow(this: any) {
             focusable: true,
             hasShadow: false,
             backgroundColor: '#00000000',
-            webPreferences: getSecureWebPreferences()
+            webPreferences: getSecureWebPreferences(false)
         });
         attachWindowNavigationGuards(this.overlayWindow);
+        const overlay = this.overlayWindow as BrowserWindow;
+        // Preserve the unthrottled visible overlay behavior; hidden windows can sleep.
+        const setOverlayThrottling = (enabled: boolean) => {
+            if (!overlay.isDestroyed() && !overlay.webContents.isDestroyed()) {
+                overlay.webContents.setBackgroundThrottling(enabled);
+            }
+        };
+        overlay.on('hide', () => setOverlayThrottling(true));
+        overlay.on('show', () => setOverlayThrottling(false));
         this.attachManualHotkeys(this.overlayWindow);
         this.overlayWindow.setAlwaysOnTop(true, 'screen-saver');
         this.overlayWindow.setVisibleOnAllWorkspaces(true, {
@@ -140,8 +151,6 @@ export function runCreateOverlayWindow(this: any) {
 
 export function runGetConfiguredHotkeys(this: any) {
         return {
-            markChecklistDone: formatConfiguredHotkey(this.config.hotkeys.markChecklistDone, DEFAULT_HOTKEYS.markChecklistDone),
-            undoChecklistMark: formatConfiguredHotkey(this.config.hotkeys.undoChecklistMark, DEFAULT_HOTKEYS.undoChecklistMark),
             toggleTimerPause: formatConfiguredHotkey(this.config.hotkeys.toggleTimerPause, DEFAULT_HOTKEYS.toggleTimerPause),
             openCompanion: formatConfiguredHotkey(this.config.hotkeys.openCompanion, DEFAULT_HOTKEYS.openCompanion),
             toggleOverlayMode: formatConfiguredHotkey(this.config.hotkeys.toggleOverlayMode, DEFAULT_HOTKEYS.toggleOverlayMode)
@@ -154,10 +163,6 @@ export function runRegisterGlobalHotkeys(this: any) {
         this.globalHotkeysRegistered = false;
         const hotkeys = this.getConfiguredHotkeys();
         const shortcuts: Array<[string, string, () => void]> = [
-            ...(this.config.manualHotkeysEnabled ? [
-                ['markChecklistDone', hotkeys.markChecklistDone, () => this.markCurrentChecklistItemDone()],
-                ['undoChecklistMark', hotkeys.undoChecklistMark, () => this.undoLastChecklistMark()]
-            ] as Array<[string, string, () => void]> : []),
             [
                 'toggleTimerPause',
                 hotkeys.toggleTimerPause,
@@ -186,12 +191,18 @@ export function runRegisterGlobalHotkeys(this: any) {
                 continue;
             }
             usedAccelerators.set(normalized, action);
-            const registered = globalShortcut.register(normalized, () => {
-                if (this.isQuitting) {
-                    return;
-                }
-                handler();
-            });
+            let registered = false;
+            try {
+                registered = globalShortcut.register(normalized, () => {
+                    if (this.isQuitting) {
+                        return;
+                    }
+                    handler();
+                });
+            } catch (error) {
+                // One invalid/unavailable native shortcut must not prevent the others from registering.
+                console.warn(`[Hotkeys] Registration threw for ${action}: ${normalized}`, error);
+            }
             if (!registered) {
                 console.warn(`[Hotkeys] Failed to register global shortcut ${normalized} (${HOTKEY_ACTION_LABELS[action as keyof typeof HOTKEY_ACTION_LABELS]}). Local fallback will work when overlay is focused.`);
                 continue;
@@ -203,7 +214,8 @@ export function runRegisterGlobalHotkeys(this: any) {
     }
 
 export function runGetLocalInputAccelerator(this: any, input: any) {
-        const key = String(input.key ?? '').trim();
+        const rawKey = String(input.key ?? '');
+        const key = rawKey === ' ' ? 'Space' : rawKey.trim();
         if (!key) {
             return null;
         }
@@ -217,14 +229,15 @@ export function runGetLocalInputAccelerator(this: any, input: any) {
         if (input.shift) {
             parts.push('Shift');
         }
-        const upperKey = key.length === 1 ? key.toUpperCase() : key.toUpperCase();
-        parts.push(upperKey === ' ' ? 'Space' : upperKey);
+        parts.push(key.toUpperCase());
         return normalizeHotkeyAccelerator(parts.join('+'));
     }
 
 export function runAttachManualHotkeys(this: any, window: any) {
+        window.on('restore', () => recoverWindowPosition(window, window === this.overlayWindow));
+        window.on('unmaximize', () => recoverWindowPosition(window, window === this.overlayWindow));
         window.webContents.on('before-input-event', (event: any, input: any) => {
-            if (input.type !== 'keyDown') {
+            if (input.type !== 'keyDown' || input.isAutoRepeat || this.isQuitting) {
                 return;
             }
             const inputAccelerator = this.getLocalInputAccelerator(input);
@@ -233,14 +246,14 @@ export function runAttachManualHotkeys(this: any, window: any) {
             }
             const hotkeys = this.getConfiguredHotkeys();
             const matches = (value: any) => normalizeHotkeyAccelerator(value) === inputAccelerator;
-            if (this.config.manualHotkeysEnabled && matches(hotkeys.markChecklistDone)) {
+            if (matches(hotkeys.toggleTimerPause)) {
                 event.preventDefault();
-                this.markCurrentChecklistItemDone();
-                return;
-            }
-            if (this.config.manualHotkeysEnabled && matches(hotkeys.undoChecklistMark)) {
-                event.preventDefault();
-                this.undoLastChecklistMark();
+                if (this.config.runTimer.status === 'running') {
+                    this.pauseRunTimer();
+                }
+                else if (this.config.runTimer.status === 'paused') {
+                    this.resumeRunTimer();
+                }
                 return;
             }
             if (matches(hotkeys.openCompanion)) {
@@ -253,22 +266,12 @@ export function runAttachManualHotkeys(this: any, window: any) {
                 this.toggleOverlayMode();
                 return;
             }
-            if (matches(hotkeys.toggleTimerPause)) {
-                event.preventDefault();
-                if (this.config.runTimer.status === 'running') {
-                    this.pauseRunTimer();
-                }
-                else if (this.config.runTimer.status === 'paused') {
-                    this.resumeRunTimer();
-                }
-                return;
-            }
         });
     }
 
 export function runToggleSettingsWindow(this: any) {
         if (this.settingsWindow && !this.settingsWindow.isDestroyed()) {
-            if (this.settingsWindow.isVisible()) {
+            if (this.settingsWindow.isVisible() && !this.settingsWindow.isMinimized()) {
                 this.settingsWindow.hide();
                 return;
             }
@@ -319,7 +322,7 @@ export function runOpenSettingsWindow(this: any) {
 
 export function runToggleCompanionWindow(this: any) {
         if (this.companionWindow && !this.companionWindow.isDestroyed()) {
-            if (this.companionWindow.isVisible()) {
+            if (this.companionWindow.isVisible() && !this.companionWindow.isMinimized()) {
                 this.persistCompanionBoundsImmediately();
                 this.companionWindow.hide();
                 return;
@@ -366,6 +369,19 @@ export function runOpenCompanionWindow(this: any) {
         this.companionWindow.on('resize', () => {
             this.persistCompanionBounds();
         });
+        // Use the native visibility lifecycle, not renderer document visibility (which
+        // can report visible while Electron paints a hidden window before ready-to-show).
+        const companionWindow: BrowserWindow = this.companionWindow;
+        const publishVisibility = () => {
+            if (companionWindow.isDestroyed() || companionWindow.webContents.isDestroyed()) return;
+            companionWindow.webContents.send('app:companion-visibility-changed', companionWindow.isVisible() && !companionWindow.isMinimized());
+        };
+        companionWindow.on('show', publishVisibility);
+        companionWindow.on('hide', publishVisibility);
+        companionWindow.on('minimize', publishVisibility);
+        companionWindow.on('restore', publishVisibility);
+        // Resync a newly loaded preload even if the window was shown before it subscribed.
+        companionWindow.webContents.on('did-finish-load', publishVisibility);
         void this.loadWindowPage(this.companionWindow, 'companion');
         this.companionWindow.once('ready-to-show', () => {
             showWindowWhenReady(this.companionWindow, { focus: false, afterShow: () => this.broadcastState() });
@@ -600,6 +616,7 @@ export function runShowOverlayInactive(this: any) {
         }
         // Show without activating the window. The overlay remains focusable for mouse buttons
         // and fallback local hotkeys, but showInactive() keeps the game focused on show/expand.
+        recoverWindowPosition(this.overlayWindow, true);
         this.overlayWindow.setFocusable(true);
         this.overlayWindow.setAlwaysOnTop(true, 'screen-saver');
         this.overlayWindow.showInactive();
