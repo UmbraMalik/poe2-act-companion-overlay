@@ -89,10 +89,11 @@ for (const status of ['not_started', 'armed', 'running', 'paused', 'finished'] a
 }
 
 
-test('Settings exposes one read-only campaign status and no profile switch', () => {
+test('Settings shows campaign version only in overview and no campaign settings section', () => {
   const { readFileSync, existsSync } = require('node:fs') as typeof import('node:fs');
   const page = readFileSync('src/renderer/pages/SettingsPage.tsx', 'utf8');
   assert.doesNotMatch(page, /CampaignProfileSelector|change-campaign-profile/);
-  assert.match(page, /PoE 2 1\.0 · 6 acts/);
+  assert.doesNotMatch(page, /settings-campaign|PoE 2 1\.0 · 6 acts|1\.0 ·.*Preview/);
+  assert.match(page, /label: appLanguage === 'ru' \? 'Кампания' : 'Campaign', value: '1\.0', icon: 'map'/);
   assert.equal(existsSync('src/renderer/settings/CampaignProfileSelector.tsx'), false);
 });
