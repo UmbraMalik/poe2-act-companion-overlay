@@ -108,8 +108,9 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
       overlayMode: 'floating',
       showOverlayBossTip: 'yes'
     },
+    manualHotkeysEnabled: true,
     hotkeys: {
-      markChecklistDone: 'A',
+      markChecklistDone: 'F6',
       undoChecklistMark: null,
       toggleTimerPause: 'Alt+Q',
       openCompanion: 'Ctrl+F9',
@@ -180,8 +181,9 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
   assert.equal(normalized.overlayVisibleSections.league, DEFAULT_CONFIG.overlayVisibleSections.league);
   assert.equal(normalized.mainOverlaySettings.overlayMode, DEFAULT_CONFIG.mainOverlaySettings.overlayMode);
   assert.equal(normalized.mainOverlaySettings.showOverlayBossTip, DEFAULT_CONFIG.mainOverlaySettings.showOverlayBossTip);
-  assert.equal(normalized.hotkeys.markChecklistDone, DEFAULT_HOTKEYS.markChecklistDone);
-  assert.equal(normalized.hotkeys.undoChecklistMark, DEFAULT_HOTKEYS.undoChecklistMark);
+  assert.equal('markChecklistDone' in normalized.hotkeys, false);
+  assert.equal('undoChecklistMark' in normalized.hotkeys, false);
+  assert.equal('manualHotkeysEnabled' in normalized, false);
   assert.equal(normalized.hotkeys.toggleTimerPause, 'Alt+Q');
   assert.equal(normalized.hotkeys.openCompanion, 'Ctrl+F9');
   assert.equal(normalized.hotkeys.toggleOverlayMode, 'Shift+F8');
@@ -472,14 +474,14 @@ test('settings defaults keep safe overlay bounds and hotkeys visible in user set
   }
 });
 
-test('saved Qimah permanent choice survives config normalization; invalid value is stripped', () => {
+test('retired Qimah progress is removed even from a release config', () => {
   const row = { state: 'done', timestamp: '2026-10-11T10:00:00.000Z', detectedBy: 'manual' };
   const saved = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: {
     int2_kima_pillar_choice: { ...row, selectedChoice: 'resistances' }
   }} as never);
-  assert.equal(saved.campaignBonusProgress.int2_kima_pillar_choice?.selectedChoice, 'resistances');
+  assert.equal(saved.campaignBonusProgress.int2_kima_pillar_choice, undefined);
   const invalid = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: {
     int2_kima_pillar_choice: { ...row, selectedChoice: 'untrusted-value' }
   }} as never);
-  assert.equal(invalid.campaignBonusProgress.int2_kima_pillar_choice?.selectedChoice, undefined);
+  assert.equal(invalid.campaignBonusProgress.int2_kima_pillar_choice, undefined);
 });

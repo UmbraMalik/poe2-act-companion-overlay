@@ -15,16 +15,12 @@ import type {
 } from '../../shared/types';
 
 export const DEFAULT_HOTKEYS: HotkeySettings = {
-  markChecklistDone: 'F6',
-  undoChecklistMark: 'F7',
   toggleTimerPause: 'F8',
   openCompanion: 'F9',
   toggleOverlayMode: 'F10'
 };
 
 export const HOTKEY_LABELS: Array<{ key: keyof HotkeySettings; labelKey: string; noteKey: string }> = [
-  { key: 'markChecklistDone', labelKey: 'settings.hotkeyMarkChecklist', noteKey: 'settings.hotkeyManual' },
-  { key: 'undoChecklistMark', labelKey: 'settings.hotkeyUndoChecklist', noteKey: 'settings.hotkeyManual' },
   { key: 'toggleTimerPause', labelKey: 'settings.hotkeyPause', noteKey: 'settings.hotkeyAlways' },
   { key: 'openCompanion', labelKey: 'settings.hotkeyCompanion', noteKey: 'settings.hotkeyAlways' },
   { key: 'toggleOverlayMode', labelKey: 'settings.hotkeyOverlayMode', noteKey: 'settings.hotkeyAlways' }

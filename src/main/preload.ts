@@ -64,10 +64,6 @@ const api: ElectronApi = {
     ipcRenderer.invoke('app:dismiss-active-level-reminder'),
   appendDevLogLine: (line: string) =>
     ipcRenderer.invoke('app:append-dev-log-line', line),
-  markCurrentChecklistItemDone: () =>
-    ipcRenderer.invoke('app:mark-current-checklist-item-done'),
-  undoLastChecklistMark: () =>
-    ipcRenderer.invoke('app:undo-last-checklist-mark'),
   armRunTimer: () => ipcRenderer.invoke('app:arm-run-timer'),
   startRunTimer: () => ipcRenderer.invoke('app:start-run-timer'),
   pauseRunTimer: () => ipcRenderer.invoke('app:pause-run-timer'),

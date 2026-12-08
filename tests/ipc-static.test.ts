@@ -281,7 +281,7 @@ test('update settings IPC normalizes unknown renderer payloads before reading fi
   const normalizePatchIndex = updateSettingsHandler.indexOf('patch = normalizeSettingsPatchInput(patch)');
   const normalizeOverlayModeIndex = updateSettingsHandler.indexOf('patch = normalizeOverlayModeSettingsPatch(patch)');
   const firstPatchFieldReadIndex = updateSettingsHandler.search(
-    /\bpatch\.(mainOverlaySettings|overlayDensity|overlayScale|overlayOpacity|companionAlwaysOnTop|realtimePriorityEnabled|hotkeys|manualHotkeysEnabled)/
+    /\bpatch\.(mainOverlaySettings|overlayDensity|overlayScale|overlayOpacity|companionAlwaysOnTop|realtimePriorityEnabled|hotkeys)/
   );
 
   assert.notEqual(normalizePatchIndex, -1);
@@ -296,7 +296,7 @@ test('update settings IPC normalizes unknown renderer payloads before reading fi
 test('dev log append IPC accepts bounded strings only and is gated outside dev mode', () => {
   const main = readMainProcessSource();
   const handlerStart = main.indexOf("ipcMain.handle('app:append-dev-log-line'");
-  const handlerEnd = main.indexOf("ipcMain.handle('app:mark-current-checklist-item-done'", handlerStart);
+  const handlerEnd = main.indexOf("ipcMain.handle('app:arm-run-timer'", handlerStart);
 
   assert.notEqual(handlerStart, -1);
   assert.notEqual(handlerEnd, -1);
@@ -311,40 +311,23 @@ test('dev log append IPC accepts bounded strings only and is gated outside dev m
   assert.match(appendHandler, /appendFile\(targetPath, payload, 'utf8'\)/);
 });
 
-test('manual checklist IPC exposes gated global F6/F7 hotkeys for manual items', () => {
+test('retired checklist actions are absent from hotkeys, settings and IPC; manual bonuses remain', () => {
   const main = readMainProcessSource();
   const preload = readText('src/main/preload.ts');
-  const stateController = readText('src/main/app-state-controller.ts');
   const appWindow = readText('src/main/app-window-controller.ts');
   const settingsPage = [readText('src/renderer/pages/settings-formatters.ts'), readText('src/renderer/pages/SettingsPage.tsx')].join('\n');
   const hotkeyUtils = readText('src/main/hotkey-utils.ts');
-
-  assert.match(main, /ipcMain\.handle\('app:mark-current-checklist-item-done'/);
-  assert.match(main, /ipcMain\.handle\('app:undo-last-checklist-mark'/);
-  assert.match(preload, /markCurrentChecklistItemDone: \(\) =>/);
-  assert.match(preload, /undoLastChecklistMark: \(\) =>/);
-  assert.match(stateController, /entry\.autoCompleteMode === 'manual'/);
-  assert.match(stateController, /detectedBy: 'manual'/);
-
-  const markStart = stateController.indexOf('export function runMarkCurrentChecklistItemDone');
-  const undoStart = stateController.indexOf('export function runUndoLastChecklistMark');
-  const nextStart = stateController.indexOf('export function runSetLogStatus');
-  assert.notEqual(markStart, -1);
-  assert.notEqual(undoStart, -1);
-  assert.notEqual(nextStart, -1);
-
-  const manualBodies = stateController.slice(markStart, nextStart);
-  assert.match(manualBodies, /configStore\.update/);
-  assert.match(manualBodies, /broadcastState/);
-  assert.match(manualBodies, /zoneProgress/);
-  assert.match(appWindow, /this\.config\.manualHotkeysEnabled/);
-  assert.match(appWindow, /matches\(hotkeys\.markChecklistDone\)/);
-  assert.match(appWindow, /matches\(hotkeys\.undoChecklistMark\)/);
-  assert.match(settingsPage, /key: 'markChecklistDone'/);
-  assert.match(settingsPage, /key: 'undoChecklistMark'/);
-  assert.match(settingsPage, /manualHotkeysEnabled/);
-  assert.match(hotkeyUtils, /markChecklistDone:/);
-  assert.match(hotkeyUtils, /undoChecklistMark:/);
+  const security = readText('src/main/ipc-security.ts');
+  for (const source of [main, preload, appWindow, settingsPage, hotkeyUtils, security]) {
+    assert.doesNotMatch(source, /markChecklistDone|undoChecklistMark|manualHotkeysEnabled|manualChecklistHotkeys|markCurrentChecklistItemDone|undoLastChecklistMark|app:mark-current-checklist-item-done|app:undo-last-checklist-mark/);
+  }
+  for (const key of ['toggleTimerPause', 'openCompanion', 'toggleOverlayMode']) {
+    assert.ok(settingsPage.includes(`key: '${key}'`));
+    assert.ok(appWindow.includes(`hotkeys.${key}`));
+  }
+  assert.match(main, /ipcMain\.handle\('app:set-campaign-bonus-done'/);
+  assert.match(preload, /setCampaignBonusDone:/);
+  assert.match(preload, /setCampaignBonusChoice:/);
 });
 
 test('default saved run labels use the configured app language outside timer controller', () => {

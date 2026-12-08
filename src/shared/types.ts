@@ -379,8 +379,6 @@ export interface MainOverlaySettings {
 
 
 export interface HotkeySettings {
-  markChecklistDone: string;
-  undoChecklistMark: string;
   toggleTimerPause: string;
   openCompanion: string;
   toggleOverlayMode: string;
@@ -463,7 +461,6 @@ export interface AppConfig {
   overlaySavedLayouts: OverlayLayoutPreset[];
   mainOverlaySettings: MainOverlaySettings;
   devPanelEnabled: boolean;
-  manualHotkeysEnabled: boolean;
   hotkeys: HotkeySettings;
   companionBounds: OverlayBounds | null;
   companionAlwaysOnTop: boolean;
@@ -660,7 +657,6 @@ export interface SettingsPatch {
   overlaySavedLayouts?: OverlayLayoutPreset[];
   mainOverlaySettings?: Partial<MainOverlaySettings>;
   devPanelEnabled?: boolean;
-  manualHotkeysEnabled?: boolean;
   hotkeys?: Partial<HotkeySettings>;
   companionAlwaysOnTop?: boolean;
   runTimerSettings?: Partial<RunTimerSettings>;
@@ -766,8 +762,6 @@ export interface ElectronApi {
   resetCampaignBonuses: () => Promise<AppSnapshot>;
   dismissActiveLevelReminder: () => Promise<AppSnapshot>;
   appendDevLogLine: (line: string) => Promise<AppSnapshot>;
-  markCurrentChecklistItemDone: () => Promise<AppSnapshot>;
-  undoLastChecklistMark: () => Promise<AppSnapshot>;
   armRunTimer: () => Promise<AppSnapshot>;
   startRunTimer: () => Promise<AppSnapshot>;
   pauseRunTimer: () => Promise<AppSnapshot>;

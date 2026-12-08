@@ -216,8 +216,6 @@ export function SettingsPage() {
       ...(snapshot.config.hotkeys ?? {})
     });
   }, [
-    snapshot?.config.hotkeys?.markChecklistDone,
-    snapshot?.config.hotkeys?.undoChecklistMark,
     snapshot?.config.hotkeys?.toggleTimerPause,
     snapshot?.config.hotkeys?.openCompanion,
     snapshot?.config.hotkeys?.toggleOverlayMode
@@ -399,8 +397,6 @@ export function SettingsPage() {
   const saveHotkeys = async () => {
     await runTask('save-hotkeys', async () => {
       const normalizedHotkeys: HotkeySettings = {
-        markChecklistDone: String(hotkeyDrafts.markChecklistDone ?? '').trim(),
-        undoChecklistMark: String(hotkeyDrafts.undoChecklistMark ?? '').trim(),
         toggleTimerPause: String(hotkeyDrafts.toggleTimerPause ?? '').trim(),
         openCompanion: String(hotkeyDrafts.openCompanion ?? '').trim(),
         toggleOverlayMode: String(hotkeyDrafts.toggleOverlayMode ?? '').trim()
@@ -1341,11 +1337,6 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <label className="toggle-card">
-              <input type="checkbox" checked={config.manualHotkeysEnabled}
-                onChange={(event) => void window.poe2Overlay.updateSettings({ manualHotkeysEnabled: event.target.checked })} />
-              <span>{t('settings.manualChecklistHotkeys')}</span>
-            </label>
             <div className="hotkey-grid">
               {HOTKEY_LABELS.map((item) => (
                 <label className="hotkey-field" key={item.key}>

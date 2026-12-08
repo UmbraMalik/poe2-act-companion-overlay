@@ -7,7 +7,7 @@ import type {
   HotkeySettings
 } from './types';
 
-export const CURRENT_CONFIG_SCHEMA_VERSION = 5;
+export const CURRENT_CONFIG_SCHEMA_VERSION = 6;
 
 export const DEFAULT_OVERLAY_BOUNDS = {
   width: 500,
@@ -54,8 +54,6 @@ export const DEFAULT_TOWN_TIMER: TownTimerState = {
 };
 
 export const DEFAULT_HOTKEYS: HotkeySettings = {
-  markChecklistDone: 'F6',
-  undoChecklistMark: 'F7',
   toggleTimerPause: 'F8',
   openCompanion: 'F9',
   toggleOverlayMode: 'F10'
@@ -127,7 +125,6 @@ export const DEFAULT_CONFIG: AppConfig = {
     overlayTimerOnlyMode: false
   },
   devPanelEnabled: false,
-  manualHotkeysEnabled: false,
   hotkeys: {
     ...DEFAULT_HOTKEYS
   },

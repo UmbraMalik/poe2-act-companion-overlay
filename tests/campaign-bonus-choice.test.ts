@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { getCampaignBonuses } from './helpers/bonusTestUtils';
 import { createTestAppInstance, getZoneById } from './helpers/zoneTestUtils';
 import { installElectronMock, resetElectronMockState, invokeIpcHandlerWithEvent, mockIpcEvent } from './helpers/electron-mock';
-import { getCampaignBonusChoiceOptions, getCampaignBonusTotals, isCampaignBonusChoice, QIMAH_BONUS_ID, getLoggedCampaignBonusChoice } from '../src/shared/campaign-bonus-choice';
+import { getCampaignBonusChoiceOptions, getCampaignBonusTotals, isCampaignBonusChoice, getLoggedCampaignBonusChoice } from '../src/shared/campaign-bonus-choice';
 import type { CampaignBonusProgress, AppSnapshot } from '../src/shared/types';
 import { parsePermanentReward } from '../src/main/services/log-parser';
 installElectronMock();
@@ -11,13 +11,14 @@ const { normalizeAppConfig } = require('../src/main/services/config-store') as t
 const FIRE = 'act4_halls_dead_fire_choice';
 const COLD = 'act4_halls_dead_cold_choice';
 const LIGHTNING = 'act4_halls_dead_lightning_choice';
+const RETIRED_QIMAH_ID = 'int2_kima_pillar_choice';
 const VOWS = 'act2_valley_titans_ancient_vows_choice';
 const bonuses = getCampaignBonuses();
 const done = (selectedChoice?: string): CampaignBonusProgress => ({ state: 'done', timestamp: '2026-11-28T00:00:00Z', detectedBy: 'manual', ...(selectedChoice ? { selectedChoice } : {}) });
 
 test('every existing choice group has unique localized options with scoped validation', () => {
   const groups = bonuses.filter(b => b.category === 'choice' || [FIRE, COLD, LIGHTNING].includes(b.id));
-  assert.equal(groups.length, 8);
+  assert.equal(groups.length, 7);
   for (const b of groups) {
     const options = getCampaignBonusChoiceOptions(b.id);
     assert.ok(options.length >= 2, b.id);
@@ -49,28 +50,28 @@ test('mixed choices are independent and replace rather than stack when corrected
   assert.equal(corrected.choiceDone, 3);
 });
 
-test('confirmed maximums and normal rewards stay unchanged; Qimah adds only its chosen effect', () => {
+test('retired Qimah never contributes; remaining resistance choices and provisional targets stay accurate', () => {
   const p = Object.fromEntries(bonuses.map(b => [b.id, done()]));
   const base = getCampaignBonusTotals(bonuses, p);
   assert.deepEqual([base.fireResistance,base.coldResistance,base.lightningResistance], [10,10,10]);
   assert.equal(base.weaponSetPassivePoints, 24);
   assert.equal(base.spirit, 100);
-  const max = getCampaignBonusTotals(bonuses, {...p, [FIRE]:done('fire_resistance'), [COLD]:done('cold_resistance'), [LIGHTNING]:done('lightning_resistance'), [QIMAH_BONUS_ID]:done('resistances')});
-  assert.deepEqual([max.fireResistance,max.coldResistance,max.lightningResistance], [20,20,20]);
-  const attrs = getCampaignBonusTotals(bonuses, {...p,[QIMAH_BONUS_ID]:done('attributes')});
-  assert.deepEqual([attrs.strength,attrs.intelligence,attrs.dexterity], [5,5,5]);
+  const max = getCampaignBonusTotals(bonuses, {...p, [FIRE]:done('fire_resistance'), [COLD]:done('cold_resistance'), [LIGHTNING]:done('lightning_resistance'), [RETIRED_QIMAH_ID]:done('resistances')});
+  assert.deepEqual([max.fireResistance,max.coldResistance,max.lightningResistance], [15,15,15]);
+  const attrs = getCampaignBonusTotals(bonuses, {...p,[RETIRED_QIMAH_ID]:done('attributes')});
+  assert.deepEqual([attrs.strength,attrs.intelligence,attrs.dexterity], [0,0,0]);
   assert.equal(attrs.fireResistance,10);
 });
 
 test('config migration preserves marks and valid choices and strips choices belonging to other rewards', () => {
-  const config = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: { [FIRE]: done('strength'), [COLD]: done('fire_resistance'), [LIGHTNING]: done(), [VOWS]:done('charm_duration'), [QIMAH_BONUS_ID]:done('movement') }} as never);
+  const config = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: { [FIRE]: done('strength'), [COLD]: done('fire_resistance'), [LIGHTNING]: done(), [VOWS]:done('charm_duration'), [RETIRED_QIMAH_ID]:done('movement') }} as never);
   const p = config.campaignBonusProgress;
   assert.equal(p[FIRE].selectedChoice,'strength');
   assert.equal(p[COLD].selectedChoice,undefined);
   assert.equal(p[COLD].state,'done');
   assert.equal(p[LIGHTNING].selectedChoice,undefined);
   assert.equal(p[VOWS].selectedChoice,'charm_duration');
-  assert.equal(p[QIMAH_BONUS_ID].selectedChoice,'movement');
+  assert.equal(p[RETIRED_QIMAH_ID], undefined);
 });
 
 test('only the exact matching resistance event determines a choice, in RU and EN', () => {
@@ -80,8 +81,8 @@ test('only the exact matching resistance event determines a choice, in RU and EN
     assert.equal(getLoggedCampaignBonusChoice(COLD, reward), undefined);
   }
   assert.equal(getLoggedCampaignBonusChoice(FIRE, {rewardKey:'resistance5',amount:10,element:'огню'}),undefined);
-  assert.equal(getLoggedCampaignBonusChoice(QIMAH_BONUS_ID,{rewardKey:'resistance5',amount:5,element:'всем стихиям'}),'resistances');
-  assert.equal(getLoggedCampaignBonusChoice(QIMAH_BONUS_ID,{rewardKey:'resistance5',amount:5,element:'огню'}),undefined);
+  assert.equal(getLoggedCampaignBonusChoice(RETIRED_QIMAH_ID,{rewardKey:'resistance5',amount:5,element:'всем стихиям'}),undefined);
+  assert.equal(getLoggedCampaignBonusChoice(RETIRED_QIMAH_ID,{rewardKey:'resistance5',amount:5,element:'огню'}),undefined);
 });
 
 test('new live resistance log records the tattoo choice and bootstrap cannot mark it', () => {

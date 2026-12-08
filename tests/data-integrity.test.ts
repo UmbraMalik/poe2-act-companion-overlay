@@ -346,6 +346,12 @@ test('campaign bonuses are structurally valid across all acts and repeated rewar
       (repeatedRewardFamilies.get(rewardSignature) ?? 0) + 1
     );
 
+    if (bonus.releaseActs56Preview) {
+      assert.deepEqual(bonus.eventRules, []);
+      assert.equal(bonus.zoneId, undefined);
+      continue;
+    }
+
     if (bonus.category === 'utility' || bonus.category === 'choice' || bonus.category === 'item') {
       continue;
     }
@@ -390,8 +396,8 @@ test('league-only reward data is excluded while permanent campaign bonuses remai
   assert.equal(existsSync('src/data/campaign-bonus-rewards.json'), false);
   const bonuses = readJson<{ bonuses: Array<{ id: string; category: string; reward: { type: string } }> }>('src/data/campaign-bonuses.json');
   const qimah = bonuses.bonuses.find((bonus) => bonus.id === 'int2_kima_pillar_choice');
-  assert.equal(qimah?.category, 'choice');
-  assert.equal(qimah?.reward.type, 'choice', 'Qimah completion alone cannot award resistances');
+  assert.equal(qimah, undefined, 'retired Qimah is no longer a campaign reward');
+  assert.equal(bonuses.bonuses.length, 31);
 });
 
 test('legacy seasonal reward data is isolated from the active guide', () => {
@@ -469,9 +475,9 @@ test('campaign bonus references and summary totals remain complete', () => {
   assert.equal(totals.increased_mana, 5);
   assert.deepEqual(data.summaryTargets, {
     weaponSetPassivePoints: 24,
-    coldResistance: 20,
-    fireResistance: 20,
-    lightningResistance: 20,
+    coldResistance: 15,
+    fireResistance: 15,
+    lightningResistance: 15,
     spirit: 100,
     flatLife: 20,
     increasedLife: 5,
@@ -493,18 +499,18 @@ test('Halls of the Dead keeps the verified attribute and resistance pairs', () =
   assert.equal(lightning.reward.type, 'lightning_resistance');
 });
 
-test('final Interlude bonus is global, branch-independent and counted once', () => {
+test('provisional weapon reward retains one stable ID without retired sources', () => {
   const bonuses = getCampaignBonuses();
   const matches = bonuses.filter((bonus) => bonus.id === 'int3_final_zolin_zelina_weapon_points');
   assert.equal(matches.length, 1, 'legacy persisted id must remain unique');
   const finalBonus = matches[0];
-  assert.equal(finalBonus.zoneId, 'post_interludes_kingsmarch');
-  assert.equal(finalBonus.zone_ru, 'Кингсмарш — финал интерлюдий');
+  assert.equal(finalBonus.zoneId, undefined);
+  assert.equal(finalBonus.zone_ru, 'Акты 5–6');
   assert.equal(finalBonus.reward.type, 'weapon_set_passive_points');
   assert.equal(finalBonus.reward.value, 2);
   assert.doesNotMatch(`${finalBonus.source} ${finalBonus.details.join(' ')}`, /Золин|Зелин|Поместье Холтен/i);
   assert.ok(finalBonus.eventRules.every((rule) => (rule.zoneIds?.length ?? 0) === 0));
-  assert.ok(finalBonus.eventRules.some((rule) => rule.sceneNames?.includes('Кингсмарш')));
+  assert.deepEqual(finalBonus.eventRules, []);
   const rawFinalBonus = readJson<{ bonuses: Array<Record<string, unknown>> }>('src/data/campaign-bonuses.json')
     .bonuses.find((bonus) => bonus.id === finalBonus.id);
   assert.ok(rawFinalBonus);

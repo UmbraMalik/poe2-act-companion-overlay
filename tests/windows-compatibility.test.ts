@@ -125,8 +125,8 @@ test('one native registration exception or conflict does not prevent remaining h
   const originalWarn = console.warn;
   const attempted: string[] = [];
   const owner = {
-    config: { manualHotkeysEnabled: false }, registeredGlobalHotkeys: new Set<string>(), globalHotkeysRegistered: false,
-    getConfiguredHotkeys: () => ({ toggleTimerPause: 'F1', openCompanion: 'F2', toggleOverlayMode: 'F3' }),
+    config: { manualHotkeysEnabled: true }, registeredGlobalHotkeys: new Set<string>(), globalHotkeysRegistered: false,
+    getConfiguredHotkeys: () => ({ markChecklistDone: 'F6', undoChecklistMark: 'F7', toggleTimerPause: 'F1', openCompanion: 'F2', toggleOverlayMode: 'F3' }),
     refreshTrayMenu: () => {}
   };
   try {
@@ -148,13 +148,14 @@ test('fallback matches native collision precedence and suppresses local repeat o
   const events = new EventEmitter();
   const window = Object.assign(new EventEmitter(), { webContents: events });
   let pauses = 0, companion = 0, prevented = 0;
-  const owner = { config: { manualHotkeysEnabled: false, runTimer: { status: 'running' } },
+  const owner = { config: { manualHotkeysEnabled: true, runTimer: { status: 'running' } },
     registeredGlobalHotkeys: new Set<string>(), isQuitting: false,
-    getConfiguredHotkeys: () => ({ toggleTimerPause: 'F1', openCompanion: 'F1', toggleOverlayMode: 'F2' }),
+    getConfiguredHotkeys: () => ({ markChecklistDone: 'F6', undoChecklistMark: 'F7', toggleTimerPause: 'F1', openCompanion: 'F1', toggleOverlayMode: 'F2' }),
     getLocalInputAccelerator: runGetLocalInputAccelerator,
     pauseRunTimer: () => { pauses++; }, toggleCompanionWindow: () => { companion++; } };
   runAttachManualHotkeys.call(owner, window);
   const send = (isAutoRepeat = false) => events.emit('before-input-event', { preventDefault: () => { prevented++; } }, { key: 'F1', type: 'keyDown', isAutoRepeat });
+  for (const key of ['F6', 'F7']) events.emit('before-input-event', { preventDefault: () => { prevented++; } }, { key, type: 'keyDown', isAutoRepeat: false });
   send(); send(true);
   owner.registeredGlobalHotkeys.add('F1'); send(); owner.registeredGlobalHotkeys.clear();
   owner.isQuitting = true; send();

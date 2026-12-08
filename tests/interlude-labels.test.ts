@@ -32,7 +32,7 @@ test('legacy reward groups retain Interludes and explicitly restored rewards app
     assert.equal(isCampaignBonusAutoTrackable(bonus, 'release-1.0'), false);
     assert.equal(isCampaignBonusAutoTrackable(bonus, 'legacy-0.5'), true);
   }
-  assert.equal(legacyBonuses.length, 7);
+  assert.equal(legacyBonuses.length, 6);
   assert.equal(getCampaignBonusGroupKey(5, 'release-1.0'), '5-6');
   assert.equal(getCampaignBonusGroupKey(6, 'release-1.0'), '5-6');
   for (const act of [5, 6] as const) {

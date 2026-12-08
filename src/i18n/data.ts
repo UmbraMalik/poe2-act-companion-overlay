@@ -94,7 +94,6 @@ const CURATED_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Идти по маршруту без лишнего героизма, проверяя броню/HP/фласки.": "Follow the route without unnecessary heroics, checking armor, HP, and flasks.",
   "Камень поддержки — поставить на основной навык зачистки": "Support gem — link it to your main clear skill.",
   "Камень поддержки — усилить основной навык урона": "Support gem — boost your main damage skill.",
-  "Кимах: выбор одного из 7 бонусов": "Kimah: choose one of 7 bonuses",
   "Купить большие руны для gear/weapon": "Buy greater runes for gear and weapons.",
   "Лестница часто не 1/3 рандом: сначала дальний угол": "The stairs are often not a pure 1-in-3 random: check the far corner first.",
   "Лут с Геонора падает долго: после убийства не стоять лишнее, выходить порталом/продолжать переход.": "Geonor's loot takes a while to drop: after the kill, do not stand around; portal out or continue the transition.",

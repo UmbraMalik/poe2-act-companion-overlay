@@ -216,8 +216,6 @@ import {
   runUpdateZoneProgress as runUpdateZoneProgressMethod,
   runGetZoneProgress as runGetZoneProgressMethod,
   runMergeLikelyDoneKeywords as runMergeLikelyDoneKeywordsMethod,
-  runMarkCurrentChecklistItemDone as runMarkCurrentChecklistItemDoneMethod,
-  runUndoLastChecklistMark as runUndoLastChecklistMarkMethod,
   runSetLogStatus as runSetLogStatusMethod,
   runGetSnapshot as runGetSnapshotMethod,
   runGetOverlaySnapshot as runGetOverlaySnapshotMethod,
@@ -1209,12 +1207,6 @@ export class PoeOverlayApp {
     }
     mergeLikelyDoneKeywords(guide: any, matchedKeywords: any) {
         return runMergeLikelyDoneKeywordsMethod.apply(this, arguments as any);
-    }
-    markCurrentChecklistItemDone() {
-        return runMarkCurrentChecklistItemDoneMethod.apply(this, arguments as any);
-    }
-    undoLastChecklistMark() {
-        return runUndoLastChecklistMarkMethod.apply(this, arguments as any);
     }
     setLogStatus(status: any, message: any) {
         return runSetLogStatusMethod.apply(this, arguments as any);

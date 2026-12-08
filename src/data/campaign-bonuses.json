@@ -1,9 +1,9 @@
 {
   "summaryTargets": {
     "weaponSetPassivePoints": 24,
-    "coldResistance": 20,
-    "fireResistance": 20,
-    "lightningResistance": 20,
+    "coldResistance": 15,
+    "fireResistance": 15,
+    "lightningResistance": 15,
     "spirit": 100,
     "flatLife": 20,
     "increasedLife": 5,
@@ -277,7 +277,12 @@
     },
     {
       "id": "act2_valley_titans_ancient_vows_choice",
-      "sharedRewards": [{ "type": "charm_slots", "value": 1 }],
+      "sharedRewards": [
+        {
+          "type": "charm_slots",
+          "value": 1
+        }
+      ],
       "act": 2,
       "zoneId": "a2_valley_titans",
       "zone_ru": "Долина Титанов",
@@ -856,362 +861,103 @@
       "id": "int1_wolvenholt_olswin_weapon_points",
       "act": 5,
       "releaseActs56Preview": true,
-      "zoneId": "i_final_wolvenholt",
-      "zone_ru": "Вольфенхолд",
+      "zone_ru": "Акты 5–6",
       "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Освин",
+      "source": "Предварительная награда №1",
       "details": [
-        "Убить босса Освина.",
-        "Награда: +2 пассивных очка набора оружия."
+        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": [
-        {
-          "all": [
-            "получили",
-            "2 очка пассивных умений для набора оружия"
-          ],
-          "zoneIds": [
-            "i_final_wolvenholt",
-            "i_final_holten"
-          ]
-        },
-        {
-          "all": [
-            "received",
-            "2 Weapon Set Passive Skill Points"
-          ],
-          "zoneIds": [
-            "i_final_wolvenholt",
-            "i_final_holten"
-          ]
-        },
-        {
-          "all": [
-            "получили",
-            "2 очка пассивных умений для набора оружия"
-          ],
-          "sceneNames": [
-            "Вольфенхолд",
-            "Вольфелхонд",
-            "Волвенхолд",
-            "Wolvenhold",
-            "Wolvenholt",
-            "Холтен",
-            "Holten"
-          ]
-        },
-        {
-          "all": [
-            "received",
-            "2 Weapon Set Passive Skill Points"
-          ],
-          "sceneNames": [
-            "Вольфенхолд",
-            "Вольфелхонд",
-            "Волвенхолд",
-            "Wolvenhold",
-            "Wolvenholt",
-            "Холтен",
-            "Holten"
-          ]
-        }
-      ]
+      "eventRules": []
     },
     {
       "id": "int2_khari_crossing_life_percent",
       "act": 5,
       "releaseActs56Preview": true,
-      "zoneId": "interlude_khari_crossing",
-      "zone_ru": "Кхарийский перевал",
+      "zone_ru": "Акты 5–6",
       "title": "+5% максимум здоровья",
       "category": "life",
-      "source": "Расплавленная святыня",
+      "source": "Источник уточняется",
       "details": [
-        "Найти расплавленную святыню.",
-        "Постоянный бонус: +5% к максимуму здоровья."
+        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
       ],
       "reward": {
         "type": "increased_life",
         "value": 5
       },
-      "eventRules": [
-        {
-          "all": [
-            "получил",
-            "+5",
-            "максимуму здоровья"
-          ],
-          "zoneIds": [
-            "interlude_khari_crossing"
-          ]
-        },
-        {
-          "all": [
-            "получил",
-            "+5",
-            "максимуму здоровья"
-          ],
-          "sceneNames": [
-            "Кхарийский перевал",
-            "The Khari Crossing"
-          ]
-        },
-        {
-          "all": [
-            "received",
-            "+5%",
-            "maximum life"
-          ],
-          "sceneNames": [
-            "The Khari Crossing",
-            "Кхарийский перевал"
-          ]
-        }
-      ]
+      "eventRules": []
     },
     {
       "id": "int2_khari_crossing_aktu_anundr_weapon_points",
       "act": 5,
       "releaseActs56Preview": true,
-      "zoneId": "interlude_khari_crossing",
-      "zone_ru": "Кхарийский перевал",
+      "zone_ru": "Акты 5–6",
       "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Актхи и Анундр → Рису",
+      "source": "Предварительная награда №2",
       "details": [
-        "Убить Актхи и Анундра.",
-        "Поговорить с Рису в городе и забрать +2 пассивных очка набора оружия."
+        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": [
-        {
-          "all": [
-            "получили",
-            "2 очка пассивных умений для набора оружия"
-          ],
-          "zoneIds": [
-            "interlude_khari_crossing"
-          ]
-        },
-        {
-          "all": [
-            "получили",
-            "2 очка пассивных умений для набора оружия"
-          ],
-          "sceneNames": [
-            "Кхарийский базар",
-            "Khari Bazaar"
-          ]
-        },
-        {
-          "all": [
-            "received",
-            "2 Weapon Set Passive Skill Points"
-          ],
-          "sceneNames": [
-            "Khari Bazaar",
-            "Кхарийский базар"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "int2_kima_pillar_choice",
-      "act": 5,
-      "releaseActs56Preview": true,
-      "zoneId": "i2_kima",
-      "zone_ru": "Кима",
-      "title": "Кимах: выбор одного из 7 бонусов",
-      "category": "choice",
-      "source": "7 колонн Кимаха",
-      "details": [
-        "Колонны дают один постоянный бонус, который можно изменить позже.",
-        "Варианты: +5 ко всем характеристикам; 12% скорость перезарядки; 20% область присутствия; 15% глобальная защита; 3% скорость передвижения; 5% сопротивление всем стихиям; 5% больше опыта, но минус к остальным параметрам."
-      ],
-      "reward": {
-        "type": "choice",
-        "value": 1
-      },
-      "eventRules": [
-        {
-          "all": [
-            "получил",
-            "+5",
-            "сопротивлению всем"
-          ],
-          "zoneIds": [
-            "i2_kima"
-          ]
-        },
-        {
-          "all": [
-            "получил",
-            "+5",
-            "сопротивления всем"
-          ],
-          "zoneIds": [
-            "i2_kima"
-          ]
-        }
-      ]
+      "eventRules": []
     },
     {
       "id": "int3_mount_cryer_lythara_spirit",
       "act": 5,
       "releaseActs56Preview": true,
-      "zoneId": "i2_mount_cryer",
-      "zone_ru": "Деревня Криар",
+      "zone_ru": "Акты 5–6",
       "title": "+40 духа",
       "category": "spirit",
-      "source": "Литара / Литара",
+      "source": "Источник уточняется",
       "details": [
-        "Убить босса Литару.",
-        "Награда: +40 к максимуму духа и камень духа 14 уровня."
+        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
       ],
       "reward": {
         "type": "spirit",
         "value": 40
       },
-      "eventRules": [
-        {
-          "all": [
-            "получил",
-            "+40",
-            "духу"
-          ],
-          "zoneIds": [
-            "i2_mount_cryer"
-          ]
-        }
-      ]
+      "eventRules": []
     },
     {
       "id": "int3_howling_caves_yeti_weapon_points",
       "act": 5,
       "releaseActs56Preview": true,
-      "zoneId": "i2_glacial_tarn",
-      "zone_ru": "Воющие пещеры",
-      "title": "+2 пассивных очка за бивни Йети",
+      "zone_ru": "Акты 5–6",
+      "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Воющие пещеры → Хильда",
+      "source": "Предварительная награда №3",
       "details": [
-        "Убить Чудовищного Йети во Воющих пещерах.",
-        "Принести бивни Хильде в деревню и получить +2 пассивных очка набора оружия."
+        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": [
-        {
-          "all": [
-            "получили",
-            "2 очка пассивных умений для набора оружия"
-          ],
-          "zoneIds": [
-            "i2_glacial_tarn",
-            "i2_mount_cryer"
-          ]
-        },
-        {
-          "all": [
-            "2",
-            "очк",
-            "набор",
-            "оруж"
-          ],
-          "zoneIds": [
-            "i2_glacial_tarn",
-            "i2_mount_cryer"
-          ]
-        },
-        {
-          "all": [
-            "2",
-            "weapon set",
-            "passive"
-          ],
-          "zoneIds": [
-            "i2_glacial_tarn",
-            "i2_mount_cryer"
-          ]
-        }
-      ]
+      "eventRules": []
     },
     {
       "id": "int3_final_zolin_zelina_weapon_points",
       "act": 5,
       "releaseActs56Preview": true,
-      "zoneId": "post_interludes_kingsmarch",
-      "zone_ru": "Кингсмарш — финал интерлюдий",
-      "title": "+2 пассивных очка за завершение всех интерлюдий",
+      "zone_ru": "Акты 5–6",
+      "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Скрытый в Кингсмарше после завершения всех трёх интерлюдий",
+      "source": "Предварительная награда №4",
       "details": [
-        "Завершить все три интерлюдии в любом порядке.",
-        "Вернуться в Кингсмарш и поговорить со Скрытым.",
-        "Получить и использовать книгу за финальные +2 пассивных очка набора оружия.",
-        "После получения награды отправиться в Ориат."
+        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": [
-        {
-          "all": [
-            "получили",
-            "2 очка пассивных умений для набора оружия"
-          ],
-          "sceneNames": [
-            "Кингсмарш",
-            "Kingsmarch",
-            "Ориат",
-            "Убежище в зиккурате",
-            "Oriath",
-            "Ziggurat Refuge"
-          ]
-        },
-        {
-          "all": [
-            "2",
-            "очк",
-            "набор",
-            "оруж"
-          ],
-          "sceneNames": [
-            "Кингсмарш",
-            "Kingsmarch",
-            "Ориат",
-            "Убежище в зиккурате",
-            "Oriath",
-            "Ziggurat Refuge"
-          ]
-        },
-        {
-          "all": [
-            "2",
-            "weapon set",
-            "passive"
-          ],
-          "sceneNames": [
-            "Кингсмарш",
-            "Kingsmarch",
-            "Ориат",
-            "Убежище в зиккурате",
-            "Oriath",
-            "Ziggurat Refuge"
-          ]
-        }
-      ]
+      "eventRules": []
     }
   ]
 }

@@ -55,8 +55,6 @@ const MAX_SAVED_RUN_ZONE_TIME_HISTORY_ROWS = 240;
 const CHECKLIST_ITEM_STATES: ChecklistItemState[] = ['pending', 'current', 'likely_done', 'done', 'missed'];
 const CHECKLIST_DETECTED_BY: ChecklistDetectedBy[] = ['log', 'manual', 'zone_leave', 'linked_reward', 'inferred_zone_leave'];
 const HOTKEY_KEYS: Array<keyof HotkeySettings> = [
-  'markChecklistDone',
-  'undoChecklistMark',
   'toggleTimerPause',
   'openCompanion',
   'toggleOverlayMode'
@@ -339,7 +337,8 @@ function normalizeChecklistItemStates(value: unknown): Record<string, ChecklistI
 }
 
 function normalizeCampaignBonusProgressEntry(bonusId: string, value: unknown): CampaignBonusProgress | null {
-  if (!isRecord(value) || value.state !== 'done') {
+  // Retired in 1.0; discard even a previously manual mark, including archived progress.
+  if (bonusId === 'int2_kima_pillar_choice' || !isRecord(value) || value.state !== 'done') {
     return null;
   }
 
@@ -717,7 +716,6 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
     overlaySavedLayouts: normalizeOverlaySavedLayouts(rawConfig.overlaySavedLayouts),
     mainOverlaySettings: normalizeMainOverlaySettings(rawConfig.mainOverlaySettings),
     devPanelEnabled: safeBoolean(rawConfig.devPanelEnabled, DEFAULT_CONFIG.devPanelEnabled),
-    manualHotkeysEnabled: safeBoolean(rawConfig.manualHotkeysEnabled, DEFAULT_CONFIG.manualHotkeysEnabled),
     hotkeys: normalizeHotkeys(rawConfig.hotkeys),
     companionBounds: normalizeBounds(rawConfig.companionBounds, COMPANION_BOUNDS_LIMITS),
     companionAlwaysOnTop: safeBoolean(rawConfig.companionAlwaysOnTop, DEFAULT_CONFIG.companionAlwaysOnTop),
@@ -977,9 +975,6 @@ export class ConfigStore {
         : {}),
       ...(patch.devPanelEnabled !== undefined
         ? { devPanelEnabled: patch.devPanelEnabled }
-        : {}),
-      ...(patch.manualHotkeysEnabled !== undefined
-        ? { manualHotkeysEnabled: patch.manualHotkeysEnabled }
         : {}),
       ...(patch.hotkeys !== undefined
         ? {

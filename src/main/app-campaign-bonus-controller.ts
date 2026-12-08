@@ -1,5 +1,5 @@
 import { isCampaignBonusAutoTrackable, isCampaignBonusInProfile, isProvisionalCampaignBonus } from '../shared/campaign-profile';
-import { QIMAH_BONUS_ID, getLoggedCampaignBonusChoice, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
+import { getLoggedCampaignBonusChoice, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import {
   normalizeText,
   parsePermanentReward
@@ -88,7 +88,7 @@ export function runSetCampaignBonusDone(
     ) {
         const app = this as CampaignBonusDoneContext;
         const matchedBonus = app.campaignBonuses.find((bonus) => bonus.id === bonusId && isCampaignBonusInProfile(bonus, app.config.campaignProfile)) ?? null;
-        if (!matchedBonus || (detectedBy === 'log' && !isCampaignBonusAutoTrackable(matchedBonus, app.config.campaignProfile))) {
+        if (!matchedBonus || (detectedBy !== null && detectedBy !== 'manual' && !isCampaignBonusAutoTrackable(matchedBonus, app.config.campaignProfile))) {
             return false;
         }
         const existing = app.config.campaignBonusProgress[bonusId];
@@ -255,10 +255,6 @@ export function runCampaignBonusRewardMatchesParsedReward(this: any, bonus: any,
             case 'fireResistance10':
                 return bonus.reward.type === 'fire_resistance' && value === amount;
             case 'resistance5':
-                if (bonus.id === QIMAH_BONUS_ID && amount === 5 &&
-                    (element.includes('всем') || element.includes('стих') || element.includes('all') || element.includes('elemental'))) {
-                    return true;
-                }
                 if (element.includes('всем') || element.includes('стих')) {
                     return bonus.reward.type === 'all_elemental_resistance' && value === amount;
                 }

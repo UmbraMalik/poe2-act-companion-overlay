@@ -30,6 +30,11 @@ test('repeated reward families exist across acts and remain context-sensitive', 
 
   for (const group of repeatedGroups) {
     for (const bonus of group) {
+      if (bonus.releaseActs56Preview) {
+        assert.deepEqual(bonus.eventRules, []);
+        assert.equal(bonus.zoneId, undefined);
+        continue;
+      }
       if (bonus.category === 'utility' || bonus.category === 'choice' || bonus.category === 'item') {
         continue;
       }
@@ -263,8 +268,8 @@ test('release preview rewards are manually markable but never inferred from old 
   app.config = app.configStore.update({ campaignProfile: 'release-1.0' });
   app.loadGuide();
   const id = 'int2_khari_crossing_life_percent';
-  assert.equal(app.getSnapshot().campaignBonuses.length, 32);
-  assert.equal(app.getOverlaySnapshot().campaignBonuses.length, 32);
+  assert.equal(app.getSnapshot().campaignBonuses.length, 31);
+  assert.equal(app.getOverlaySnapshot().campaignBonuses.length, 31);
   app.currentZone = { guide: null, rawZoneName: 'The Khari Crossing', sceneKind: 'gameplay', actHint: 5 };
   const before = JSON.stringify(app.config.zoneProgress);
   assert.equal(getCurrentZoneCampaignBonuses(app.getOverlaySnapshot()).some(row => row.bonus.id === id), false);
@@ -278,4 +283,20 @@ test('release preview rewards are manually markable but never inferred from old 
   assert.equal(JSON.stringify(app.config.zoneProgress), before);
   assert.equal(app.setCampaignBonusDone(id, null), true);
   assert.equal(getBonusProgress(app, id), null);
+});
+
+test('each of the six provisional rewards is manual-only; retired Qimah cannot be marked', () => {
+  const app = createTestAppInstance();
+  const provisional = getCampaignBonuses().filter(b => b.releaseActs56Preview);
+  assert.equal(provisional.length, 6);
+  for (const bonus of provisional) {
+    assert.equal(app.setCampaignBonusDone(bonus.id, 'log', 'historical reward'), false);
+    assert.equal(app.setCampaignBonusDone(bonus.id, 'context'), false);
+    assert.equal(app.setCampaignBonusDone(bonus.id, 'manual'), true);
+    assert.equal(getBonusProgress(app, bonus.id)?.detectedBy, 'manual');
+  }
+  assert.equal(getDoneBonusIds(app).length, 6);
+  assert.equal(app.setCampaignBonusDone('int2_kima_pillar_choice', 'manual'), false);
+  for (const bonus of provisional) assert.equal(app.setCampaignBonusDone(bonus.id, null), true);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });

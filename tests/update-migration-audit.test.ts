@@ -139,7 +139,7 @@ function legacyFixture() {
 test('schema-3 upgrade preserves settings, retires old progress and records; original survives backup rotation', () => withConfig((file, dir) => {
   const legacy = legacyFixture(); const raw = JSON.stringify(legacy, null, 1); writeFileSync(file, raw);
   const store = new ConfigStore(file); const migrated = store.load();
-  assert.equal(CURRENT_CONFIG_SCHEMA_VERSION, 5); assert.equal(migrated.configSchemaVersion, 5);
+  assert.equal(CURRENT_CONFIG_SCHEMA_VERSION, 6); assert.equal(migrated.configSchemaVersion, 6);
   for (const key of ['appLanguage', 'gameNamesLanguage', 'theme', 'overlayScale', 'overlayEffectsEnabled', 'overlayOpacity', 'setupWizardCompleted', 'logFilePath', 'logFileSelectionMode', 'overlayBounds', 'companionBounds'] as const) assert.deepEqual(migrated[key], legacy[key], key);
   assert.equal(migrated.hotkeys.openCompanion, 'Ctrl+F9'); assert.deepEqual(migrated.runTimer, DEFAULT_RUN_TIMER); assert.equal(migrated.currentLevel, null); assert.equal(migrated.ignoreExistingLogOnNextStart, true);
   assert.equal(migrated.campaignProfile, 'release-1.0'); assert.deepEqual(migrated.bestRunsByProfile, {}); assert.equal(migrated.bestRun, null);
@@ -240,3 +240,22 @@ test('release installer launcher refuses invalid artifacts and invokes exact ver
   assert.equal(calls[1][1], join(process.cwd(), 'release', pkg.build.artifactName.replace('${version}', pkg.version).replace('${ext}', 'exe')));
   assert.equal(calls[1][3].shell, false); assert.equal(calls[1][3].detached, true);
 });
+
+test('schema-5 upgrade removes retired Qimah from active and archived release progress on disk', () => withConfig((file) => {
+  const old = legacyFixture();
+  const retired = 'int2_kima_pillar_choice';
+  const retained = 'act1_clearfell_beira_cold_res';
+  const mark = { state: 'done', timestamp: '2026-12-08T00:00:00Z', detectedBy: 'manual' };
+  const progress = { [retired]: { ...mark, selectedChoice: 'resistances' }, [retained]: mark };
+  const raw = { ...old, configSchemaVersion: 5, campaignProfile: 'release-1.0', campaignBonusProgress: progress,
+    runHistory: [{ ...old.runHistory[0], campaignProfile: 'release-1.0', progress: { campaignBonusProgress: progress } }] };
+  writeFileSync(file, JSON.stringify(raw));
+  const store = new ConfigStore(file); const migrated = store.load();
+  assert.equal(migrated.configSchemaVersion, 6);
+  assert.equal(migrated.campaignBonusProgress[retired], undefined);
+  assert.equal(migrated.campaignBonusProgress[retained]?.state, 'done');
+  assert.equal(migrated.runHistory[0].progress?.campaignBonusProgress[retired], undefined);
+  assert.equal(migrated.runHistory[0].progress?.campaignBonusProgress[retained]?.state, 'done');
+  assert.ok(!readFileSync(file, 'utf8').includes(retired));
+  assert.equal(new ConfigStore(file).load().campaignBonusProgress[retired], undefined);
+}));

@@ -5,7 +5,7 @@ import { RunShareCard } from '../RunSharePanel';
 import { AchievementSeal, RunAchievement, type AchievementKind } from '../RunAchievement';
 import { RiveDevPreview } from './RiveDevPreview';
 
-const demo: RunShareData = { profile: 'legacy-0.5', elapsedMs: 20538000, completedActs: 5, totalActs: 5, level: 65, bonuses: { done: 32, total: 32 }, pauses: 3, outcome: 't15', personalBest: true, previousBestDeltaMs: -1104000, recordedAt: Date.UTC(2026, 11, 6, 12), actTimes: [2100000, 2900000, 4100000, 3500000, 2400000].map((durationMs, index) => ({ act: index + 1, durationMs })), demo: true };
+const demo: RunShareData = { profile: 'release-1.0', elapsedMs: 20538000, completedActs: 6, totalActs: 6, level: 65, bonuses: { done: 31, total: 31 }, pauses: 3, outcome: 't15', personalBest: true, previousBestDeltaMs: -1104000, recordedAt: Date.UTC(2026, 11, 6, 12), actTimes: [2100000, 2900000, 4100000, 3500000, 2400000, 2300000].map((durationMs, index) => ({ act: index + 1, durationMs })), demo: true };
 export default function VisualEffectsLab({ language }: { language: AppLanguage }) {
   const ru = language === 'ru';
   const [mode, setMode] = useState<'record' | 'campaign' | 'saved'>('record');
@@ -13,7 +13,7 @@ export default function VisualEffectsLab({ language }: { language: AppLanguage }
   const [effects, setEffects] = useState(true);
   const [intensity, setIntensity] = useState<VisualFxIntensity>('rich');
   const [compactReplay, setCompactReplay] = useState(0);
-  const data: RunShareData = mode === 'record' ? demo : mode === 'campaign' ? { ...demo, outcome: 'campaign', personalBest: false, previousBestDeltaMs: null } : { ...demo, elapsedMs: 4903000, completedActs: 2, actTimes: [{ act: 1, durationMs: 2100000 }, { act: 2, durationMs: 2400000 }], level: 34, bonuses: { done: 8, total: 32 }, outcome: 'saved', personalBest: false, previousBestDeltaMs: null };
+  const data: RunShareData = mode === 'record' ? demo : mode === 'campaign' ? { ...demo, outcome: 'campaign', personalBest: false, previousBestDeltaMs: null } : { ...demo, elapsedMs: 4903000, completedActs: 2, actTimes: [{ act: 1, durationMs: 2100000 }, { act: 2, durationMs: 2400000 }], level: 34, bonuses: { done: 8, total: 31 }, outcome: 'saved', personalBest: false, previousBestDeltaMs: null };
   return <div className="settings-subsection visual-effects-lab">
     <h3 className="settings-subtitle">Visual Lab · DEV</h3>
     <p className="helper-text">{ru ? 'Тестовые данные не изменяют реальный забег, историю или Discord.' : 'Demo data does not change the actual run, history or Discord.'}</p>

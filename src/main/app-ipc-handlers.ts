@@ -423,7 +423,7 @@ export function runRegisterIpc(this: any) {
                 this.config.realtimePriorityEnabled !== previousRealtimePriorityEnabled) {
                 this.scheduleRealtimePriorityApply(this.config.realtimePriorityEnabled);
             }
-            if (patch.hotkeys !== undefined || patch.manualHotkeysEnabled !== undefined) {
+            if (patch.hotkeys !== undefined) {
                 this.registerGlobalHotkeys();
             }
             if (patch.mainOverlaySettings?.overlayMode) {
@@ -553,14 +553,6 @@ export function runRegisterIpc(this: any) {
             await this.refreshLogFileInfo(targetPath);
             await this.logWatcher.checkNow();
             this.broadcastState();
-            return this.getSnapshot();
-        });
-        ipcMain.handle('app:mark-current-checklist-item-done', async () => {
-            this.markCurrentChecklistItemDone();
-            return this.getSnapshot();
-        });
-        ipcMain.handle('app:undo-last-checklist-mark', async () => {
-            this.undoLastChecklistMark();
             return this.getSnapshot();
         });
         ipcMain.handle('app:arm-run-timer', async () => {
