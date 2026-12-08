@@ -10,7 +10,7 @@ const splits = Array.from({ length: 6 }, (_, index) => ({ act: index + 1, elapse
 const finished: RunTimerState = { ...DEFAULT_RUN_TIMER, status: 'finished', finishReason: 'endgame_t15', elapsedMs: 6000, actSplits: splits, finishedAt: 12000, pauseCount: 2 };
 const bonuses = [{ id: 'one', act: 1 }, { id: 'two', act: 2 }, { id: 'release', act: 5, campaignProfiles: ['release-1.0'] }] as CampaignBonusDefinition[];
 const progress = { one: { state: 'done' as const, timestamp: '2026-12-06', detectedBy: 'manual' as const, logLine: 'secret' } };
-const config: AppConfig = { ...DEFAULT_CONFIG, currentLevel: 34, campaignBonusProgress: progress, runTimer: finished,
+const config: AppConfig = { ...DEFAULT_CONFIG, campaignProfile: 'legacy-0.5', currentLevel: 34, campaignBonusProgress: progress, runTimer: finished,
   lastRunSummary: { totalElapsedMs: 6000, finishedAt: 12000, actSplits: splits, missedRequiredRewards: [], skippedRequiredItems: [], unfinishedChecklistItems: [], pauseCount: 2, longestZones: [], townTimeTotalMs: 0, isNewPb: true } };
 const previousSplits = splits.map(split => ({ ...split, elapsedMs: split.elapsedMs * 2, timestamp: split.timestamp - 12000 }));
 const prior: SavedRunHistoryEntry = { id: 'prior', label: 'private name', savedAt: 1, campaignProfile: 'legacy-0.5', totalElapsedMs: 12000, currentAct: 6, status: 'finished', actSplits: previousSplits, longestZones: [], zoneTimeHistory: [], runTimer: { ...finished, elapsedMs: 12000, actSplits: previousSplits, finishedAt: 1 } };

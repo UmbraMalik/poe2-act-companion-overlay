@@ -16,7 +16,7 @@ function temp<T>(fn: (path: string, dir: string) => T): T {
 }
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 function entry(i: number): SavedRunHistoryEntry {
-  return { id: `run-${i}`, label: `run-${i}`, campaignProfile: 'legacy-0.5', savedAt: i+1000,
+  return { id: `run-${i}`, label: `run-${i}`, campaignProfile: 'release-1.0', savedAt: i+1000,
     totalElapsedMs: 3000, currentAct: 1, status: 'paused', actSplits: [], longestZones: [], zoneTimeHistory: [],
     runTimer: { ...DEFAULT_RUN_TIMER, status: 'paused', elapsedMs: 3000 },
     progress: { lastZoneName: 'Clearfell', currentLevel: 12, zoneProgress: {}, visitedZones: [], campaignBonusProgress: {},
@@ -136,10 +136,10 @@ test('no-op update leaves both config and backup bytes unchanged', () => temp(pa
 test('history retains more than twenty entries on manual save, reset and reload; manual reset preserves PB', () => {
   const app: any = createTestAppInstance();
   const history = Array.from({ length: 30 }, (_, i) => entry(i));
-  const splits = Array.from({ length: 6 }, (_, i) => ({ act: i+1, elapsedMs: (i+1)*1000, timestamp: (i+2)*1000 }));
-  const pb = { totalElapsedMs: 6000, finishedAt: 7000, actSplits: splits };
-  app.config = app.configStore.update({ campaignProfile: 'legacy-0.5', runHistory: history,
-    bestRun: pb, bestRunsByProfile: { 'legacy-0.5': pb }, currentLevel: 25,
+  const splits = Array.from({ length: 7 }, (_, i) => ({ act: i+1, elapsedMs: (i+1)*1000, timestamp: (i+2)*1000 }));
+  const pb = { totalElapsedMs: 7000, finishedAt: 8000, actSplits: splits };
+  app.config = app.configStore.update({ campaignProfile: 'release-1.0', runHistory: history,
+    bestRunsByProfile: { 'release-1.0': pb }, currentLevel: 25,
     runTimer: makeRunTimer({ status: 'running', startedAt: 1000, resumedAt: 1000 }) });
   withMockedNow(5000, () => app.saveCurrentRunToHistory('manual'));
   assert.equal(app.config.runHistory.length, 31);
@@ -148,8 +148,8 @@ test('history retains more than twenty entries on manual save, reset and reload;
   assert.equal(app.config.runHistory[0].progress.currentLevel, 25);
   assert.equal(app.config.currentLevel, null);
   assert.equal(app.config.runTimer.status, 'not_started');
-  assert.deepEqual(app.config.bestRun, pb);
-  assert.deepEqual(app.config.bestRunsByProfile['legacy-0.5'], pb);
+  assert.equal(app.config.bestRun, null);
+  assert.deepEqual(app.config.bestRunsByProfile['release-1.0'], pb);
   assert.deepEqual(app.config.runHistory.slice(2).map((r: SavedRunHistoryEntry) => r.id), history.map(r => r.id));
   assert.equal(app.configStore.load().runHistory.length, 32);
   app.restoreSavedRun(app.config.runHistory[0].id);
@@ -195,12 +195,12 @@ test('manual reset with a failing disk write does not clear the runtime or curre
 });
 
 test('migration preserves original legacy data in the backup before replacing the primary', () => temp(path => {
-  const legacy = { appLanguage: 'en', overlayScale: 70, runHistory: [entry(1)] };
+  const legacy = { appLanguage: 'en', overlayScale: 70, runHistory: [{...entry(1), campaignProfile: 'legacy-0.5'}] };
   writeFileSync(path, JSON.stringify(legacy));
   const store = new ConfigStore(path);
   const migrated = store.load();
   assert.equal(migrated.configSchemaVersion, CURRENT_CONFIG_SCHEMA_VERSION);
-  assert.equal(migrated.runHistory.length, 1);
+  assert.equal(migrated.runHistory.length, 0);
   assert.deepEqual(read(`${path}.bak`), legacy);
   assert.equal(store.getRecoveryStatus(), null);
 }));

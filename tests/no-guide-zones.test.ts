@@ -24,16 +24,12 @@ function getRepresentativeZone(prefix: string) {
   throw new Error(`No guide zone found for prefix ${prefix}`);
 }
 
-test('no-guide zones keep raw name, act timer and guide recovery for every campaign prefix', () => {
+test('no-guide zones keep raw name, act timer and guide recovery for every populated release act', () => {
   const cases = [
     ['G1', 'G1', 1],
     ['G2', 'G2', 2],
     ['G3', 'G3', 3],
-    ['G4', 'G4', 4],
-    ['G5', 'P1', 5],
-    ['P1', 'P1', 5],
-    ['P2', 'P2', 5],
-    ['P3', 'P3', 5]
+    ['G4', 'G4', 4]
   ] as const;
 
   for (const [unknownPrefix, knownPrefix, expectedAct] of cases) {

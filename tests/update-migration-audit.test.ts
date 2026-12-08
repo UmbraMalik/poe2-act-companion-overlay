@@ -136,19 +136,62 @@ function legacyFixture() {
       totalElapsedMs: 3000, currentAct: 1, status: 'paused', actSplits: [], longestZones: [], zoneTimeHistory: [], runTimer: timer })) };
 }
 
-test('schema-3 upgrade preserves settings, active timer, legacy records and history; original survives backup rotation', () => withConfig((file, dir) => {
+test('schema-3 upgrade preserves settings, retires old progress and records; original survives backup rotation', () => withConfig((file, dir) => {
   const legacy = legacyFixture(); const raw = JSON.stringify(legacy, null, 1); writeFileSync(file, raw);
   const store = new ConfigStore(file); const migrated = store.load();
-  assert.equal(CURRENT_CONFIG_SCHEMA_VERSION, 4); assert.equal(migrated.configSchemaVersion, 4);
-  for (const key of ['appLanguage', 'gameNamesLanguage', 'theme', 'overlayScale', 'overlayEffectsEnabled', 'overlayOpacity', 'setupWizardCompleted', 'currentLevel', 'logFilePath', 'logFileSelectionMode', 'overlayBounds', 'companionBounds'] as const) assert.deepEqual(migrated[key], legacy[key], key);
-  assert.equal(migrated.hotkeys.openCompanion, 'Ctrl+F9'); assert.equal(migrated.runTimer.status, 'paused'); assert.equal(migrated.runTimer.elapsedMs, 3000);
-  assert.equal(migrated.campaignProfile, 'legacy-0.5'); assert.deepEqual(migrated.bestRunsByProfile['legacy-0.5'], legacy.bestRun);
-  assert.equal(migrated.runHistory.length, 25); assert.ok(migrated.runHistory.every(run => run.campaignProfile === 'legacy-0.5'));
+  assert.equal(CURRENT_CONFIG_SCHEMA_VERSION, 5); assert.equal(migrated.configSchemaVersion, 5);
+  for (const key of ['appLanguage', 'gameNamesLanguage', 'theme', 'overlayScale', 'overlayEffectsEnabled', 'overlayOpacity', 'setupWizardCompleted', 'logFilePath', 'logFileSelectionMode', 'overlayBounds', 'companionBounds'] as const) assert.deepEqual(migrated[key], legacy[key], key);
+  assert.equal(migrated.hotkeys.openCompanion, 'Ctrl+F9'); assert.deepEqual(migrated.runTimer, DEFAULT_RUN_TIMER); assert.equal(migrated.currentLevel, null); assert.equal(migrated.ignoreExistingLogOnNextStart, true);
+  assert.equal(migrated.campaignProfile, 'release-1.0'); assert.deepEqual(migrated.bestRunsByProfile, {}); assert.equal(migrated.bestRun, null);
+  assert.equal(migrated.runHistory.length, 0);
   store.update({ currentLevel: 29 }); store.update({ currentLevel: 30 });
   const archives = readdirSync(dir).filter(name => name.includes('.pre-migration-'));
   assert.equal(archives.length, 1); assert.equal(readFileSync(join(dir, archives[0]), 'utf8'), raw);
-  assert.equal(new ConfigStore(file).load().runHistory.length, 25);
+  assert.equal(new ConfigStore(file).load().runHistory.length, 0);
   assert.equal(readdirSync(dir).filter(name => name.includes('.pre-migration-')).length, 1);
+}));
+
+test('schema-4 upgrade removes only retired and mixed history, preserves clean release data, and stays clean after backup recovery', () => withConfig((file) => {
+  const old = legacyFixture();
+  const clean = { ...old.runHistory[0], id: 'release', campaignProfile: 'release-1.0' };
+  const retired = { ...old.runHistory[0], id: 'legacy', campaignProfile: 'legacy-0.5' };
+  const mixed = { ...clean, id: 'mixed', runTimer: { ...clean.runTimer, mixedCampaignProfiles: true } };
+  const pb = { totalElapsedMs: 7000, finishedAt: 9000, actSplits: Array.from({length: 7}, (_, i) => ({act: i + 1, elapsedMs: (i + 1) * 1000, timestamp: (i + 1) * 1000})) };
+  const raw = { ...old, configSchemaVersion: 4, campaignProfile: 'release-1.0',
+    runHistory: [retired, clean, mixed, old.runHistory[0]], bestRunsByProfile: {'legacy-0.5': old.bestRun, 'release-1.0': pb},
+    campaignBonusProgress: {fixture: {state: 'done', detectedBy: 'manual', timestamp: '2026-12-08T00:00:00Z'}},
+    overlayVisibleSections: {league: false}, currentLevel: 28 };
+  writeFileSync(file, JSON.stringify(raw));
+  const store = new ConfigStore(file); const migrated = store.load();
+  assert.equal(migrated.campaignProfile, 'release-1.0');
+  assert.deepEqual(migrated.runHistory.map(run => run.id), ['release']);
+  assert.deepEqual(migrated.bestRunsByProfile, {'release-1.0': pb});
+  assert.equal(migrated.bestRun, null);
+  assert.equal(migrated.currentLevel, 28); assert.equal(migrated.runTimer.status, 'paused');
+  assert.equal(migrated.campaignBonusProgress.fixture?.state, 'done');
+  assert.equal(migrated.overlayVisibleSections.league, false);
+  // The initial .bak is the pre-upgrade file. Recovery must apply the same filter.
+  writeFileSync(file, 'invalid');
+  const recovered = new ConfigStore(file).load();
+  assert.deepEqual(recovered, migrated);
+  assert.deepEqual(new ConfigStore(file).load(), migrated);
+}));
+
+test('schema-4 upgrade clears old active progress without deleting independently saved release runs', () => withConfig((file) => {
+  const old = legacyFixture();
+  const clean = { ...old.runHistory[0], id: 'release', campaignProfile: 'release-1.0' };
+  for (const profile of ['legacy-0.5', 'release-1.0']) {
+    writeFileSync(file, JSON.stringify({ ...old, configSchemaVersion: 4, campaignProfile: profile,
+      runTimer: { ...old.runTimer, ...(profile === 'release-1.0' ? {mixedCampaignProfiles: true} : {}) },
+      lastZoneName: 'Holten', campaignBonusProgress: {fixture: {state: 'done', detectedBy: 'manual', timestamp: '2026-12-08T00:00:00Z'}},
+      runHistory: [clean, old.runHistory[0]] }));
+    const migrated = new ConfigStore(file).load();
+    assert.deepEqual(migrated.runHistory.map(run => run.id), ['release']);
+    assert.equal(migrated.currentLevel, null); assert.equal(migrated.lastZoneName, null);
+    assert.deepEqual(migrated.campaignBonusProgress, {}); assert.deepEqual(migrated.zoneProgress, {});
+    assert.deepEqual(migrated.runTimer, DEFAULT_RUN_TIMER); assert.equal(migrated.ignoreExistingLogOnNextStart, true);
+    assert.equal(migrated.runTimerSettings.autoStart, false); assert.equal(migrated.theme, old.theme);
+  }
 }));
 
 test('migration archive write failure cannot overwrite original, even on a subsequent settings save', () => withConfig((file) => {

@@ -30,7 +30,7 @@ test('Rich Presence defaults to enabled; explicit opt-out and partial settings a
 test('activity uses actual campaign profile, correct timer anchor and official configured assets', () => {
   const activity = buildDiscordActivity(config, zone, 'log', bonuses)!;
   assert.equal(activity.details, 'Act 3 — The Lost City');
-  assert.equal(activity.state, 'Level 34 · Bonuses 1/2');
+  assert.equal(activity.state, 'Level 34 · Bonuses 1/3');
   assert.deepEqual(activity.timestamps, { start: 1699999880 });
   assert.equal(activity.assets.large_image, DISCORD_IMAGE_KEY);
   assert.equal(activity.buttons?.[0].url, DISCORD_RELEASE_URL);
@@ -52,7 +52,7 @@ test('paused timer is frozen; manual finish is not a campaign completion; RU sup
   assert.match(paused.state!, /02:00$/);
   assert.equal(buildDiscordActivity({ ...config, runTimer: { ...config.runTimer, status: 'finished', finishReason: 'manual' } }, zone, 'log', bonuses)?.details, 'Run ended');
   assert.equal(buildDiscordActivity({ ...config, runTimer: { ...config.runTimer, status: 'finished', finishReason: 'endgame_t15' } }, zone, 'log', bonuses)?.details, 'Run completed · T15');
-  assert.equal(buildDiscordActivity(config, { ...zone, guide: null, actHint: 6 }, 'log', bonuses)?.details, 'Endgame');
+  assert.equal(buildDiscordActivity(config, { ...zone, guide: null, actHint: 7 }, 'log', bonuses)?.details, 'Endgame');
 });
 test('Discord settings discoverable in both languages', () => {
   for (const query of ['discord', 'дискорд']) assert.equal(getSettingsSearchResult(query).visibleSectionIds.has('settings-discord'), true);

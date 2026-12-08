@@ -49,9 +49,6 @@ import {
   SettingsSelect
 } from '../settings/SettingsSelect';
 import {
-  CampaignProfileSelector
-} from '../settings/CampaignProfileSelector';
-import {
   OverlayLayoutEditor
 } from '../settings/OverlayLayoutEditor';
 import {
@@ -248,9 +245,9 @@ export function SettingsPage() {
 
   useEffect(() => { setSimulateAct(''); setSimulateZone(''); }, [snapshot?.config.campaignProfile]);
   const zoneOptions = useMemo(
-    () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'legacy-0.5') && (!simulateAct || String(entry.act) === simulateAct)).map((entry) => ({
+    () => (snapshot?.guideEntries ?? []).filter((entry) => isGuideInCampaign(entry, snapshot?.config.campaignProfile ?? 'release-1.0') && (!simulateAct || String(entry.act) === simulateAct)).map((entry) => ({
       value: entry.id,
-      label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'legacy-0.5', snapshot?.config.gameNamesLanguage)
+      label: formatZoneOption(entry, language, snapshot?.config.campaignProfile ?? 'release-1.0', snapshot?.config.gameNamesLanguage)
     })),
     [snapshot?.guideEntries, snapshot?.config.campaignProfile, language, snapshot?.config.gameNamesLanguage, simulateAct]
   );
@@ -627,7 +624,7 @@ export function SettingsPage() {
         </button>
         <SettingsOverview items={[
           { label: t('settings.currentVersion'), value: appVersion || autoUpdateState?.currentVersion || '—', icon: 'chest' },
-          { label: getSettingsSectionLabel('settings-campaign', appLanguage), value: config.campaignProfile === 'release-1.0' ? '1.0 · ' + (appLanguage === 'ru' ? 'Заготовка' : 'Preview') : '0.5', icon: 'map' },
+          { label: getSettingsSectionLabel('settings-campaign', appLanguage), value: '1.0 · ' + (appLanguage === 'ru' ? 'Заготовка' : 'Preview'), icon: 'map' },
           { label: t('settings.logFileTitle'), value: logFileStatusText, icon: 'panel', tone: logFileStatusTone },
           { label: t('settings.theme'), value: formatAppTheme(config.theme, appLanguage), icon: 'settings' }
         ]} />
@@ -711,8 +708,7 @@ export function SettingsPage() {
         </section>
         <section id="settings-campaign" className="settings-card" hidden={!isSettingsSectionVisible('settings-campaign')}>
           <SettingsSectionTitle id="settings-campaign">{getSettingsSectionLabel('settings-campaign', appLanguage)}</SettingsSectionTitle>
-          <CampaignProfileSelector language={appLanguage} value={config.campaignProfile} disabled={busy !== null}
-            onChange={(campaignProfile) => { void runTask('change-campaign-profile', () => window.poe2Overlay.updateSettings({ campaignProfile })); }} />
+          <p className="helper-text">{appLanguage === 'ru' ? 'PoE 2 1.0 · 6 актов. Маршруты актов 5–6 уточняются.' : 'PoE 2 1.0 · 6 acts. Act 5–6 routes pending verification.'}</p>
         </section>
         <section id="settings-updates" className="settings-card" hidden={!isSettingsSectionVisible('settings-updates')}>
           <div className="settings-card-header">
@@ -1425,7 +1421,7 @@ export function SettingsPage() {
           <SettingsSectionTitle id="settings-simulate">{t('settings.simulateTitle')}</SettingsSectionTitle>
           <p className="helper-text">{t('settings.simulateDescription')}</p>
           <div className="settings-grid settings-grid-actions">
-            <div className="settings-field settings-field-full"><span>{appLanguage === 'ru' ? 'Акт' : 'Act'}</span><SettingsSegments ariaLabel={appLanguage === 'ru' ? 'Акт' : 'Act'} value={simulateAct} options={[{ value: '', label: appLanguage === 'ru' ? 'Все' : 'All' }, ...Array.from({ length: config.campaignProfile === 'release-1.0' ? 6 : 4 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), ...(config.campaignProfile === 'legacy-0.5' ? [{ value: 'interlude', label: appLanguage === 'ru' ? 'Инт.' : 'Int.' }] : [])]} onChange={act => { setSimulateAct(act); setSimulateZone(''); }} /></div>
+            <div className="settings-field settings-field-full"><span>{appLanguage === 'ru' ? 'Акт' : 'Act'}</span><SettingsSegments ariaLabel={appLanguage === 'ru' ? 'Акт' : 'Act'} value={simulateAct} options={[{ value: '', label: appLanguage === 'ru' ? 'Все' : 'All' }, ...Array.from({ length: 6 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))]} onChange={act => { setSimulateAct(act); setSimulateZone(''); }} /></div>
             <label className="settings-field settings-field-full">
               <span>{t('settings.selectZone')}</span>
               <SettingsSelect

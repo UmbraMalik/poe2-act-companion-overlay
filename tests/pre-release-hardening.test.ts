@@ -23,12 +23,12 @@ test('only full monotonically ordered comparable distance can set a full-run rec
 });
 test('manual finish saves time but cannot set PB; restoring drops only synthetic final split',()=>{
   const app:any=createTestAppInstance();
-  app.config=app.configStore.update({campaignProfile:'legacy-0.5',runTimer:makeRunTimer({status:'running',startedAt:1000,resumedAt:1000,actSplits:splits.slice(0,1)})});
+  app.config=app.configStore.update({campaignProfile:'release-1.0',runTimer:makeRunTimer({status:'running',startedAt:1000,resumedAt:1000,actSplits:splits.slice(0,1)})});
   app.currentZone={rawZoneName:'fixture',guide:null,sceneKind:'gameplay',actHint:2};
   withMockedNow(5000,()=>app.finishRunTimer());
   assert.equal(app.config.runTimer.finishReason,'manual');
   assert.equal(app.config.lastRunSummary.isNewPb,false);
-  assert.equal(app.config.bestRunsByProfile['legacy-0.5'],undefined);
+  assert.equal(app.config.bestRunsByProfile['release-1.0'],undefined);
   assert.deepEqual(getConfirmedActSplits(app.config.runTimer).map(s=>s.act),[1]);
   withMockedNow(6000,()=>app.saveCurrentRunToHistory('manual'));
   const entry=app.config.runHistory[0];
@@ -40,11 +40,11 @@ test('manual finish saves time but cannot set PB; restoring drops only synthetic
 });
 test('actual endgame completion with all splits can set a record',()=>{
   const app:any=createTestAppInstance();
-  app.config=app.configStore.update({campaignProfile:'legacy-0.5',runTimer:makeRunTimer({status:'running',startedAt:1000,resumedAt:1000,actSplits:splits.slice(0,5)})});
-  app.currentZone={rawZoneName:'fixture',guide:null,sceneKind:'gameplay',actHint:6};
-  withMockedNow(7000,()=>app.finishRunTimer('endgame_t15'));
+  app.config=app.configStore.update({campaignProfile:'release-1.0',runTimer:makeRunTimer({status:'running',startedAt:1000,resumedAt:1000,actSplits:splits})});
+  app.currentZone={rawZoneName:'fixture',guide:null,sceneKind:'gameplay',actHint:7};
+  withMockedNow(8000,()=>app.finishRunTimer('endgame_t15'));
   assert.equal(app.config.lastRunSummary.isNewPb,true);
-  assert.equal(app.config.bestRunsByProfile['legacy-0.5'].totalElapsedMs,6000);
+  assert.equal(app.config.bestRunsByProfile['release-1.0'].totalElapsedMs,7000);
 });
 test('partial references allow checkpoint comparisons but no projection; exclude same run and capped tail',()=>{
   const partial=saved('partial','manual');

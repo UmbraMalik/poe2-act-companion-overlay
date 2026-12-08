@@ -63,7 +63,7 @@ test('confirmed maximums and normal rewards stay unchanged; Qimah adds only its 
 });
 
 test('config migration preserves marks and valid choices and strips choices belonging to other rewards', () => {
-  const config = normalizeAppConfig({ campaignBonusProgress: { [FIRE]: done('strength'), [COLD]: done('fire_resistance'), [LIGHTNING]: done(), [VOWS]:done('charm_duration'), [QIMAH_BONUS_ID]:done('movement') }} as never);
+  const config = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: { [FIRE]: done('strength'), [COLD]: done('fire_resistance'), [LIGHTNING]: done(), [VOWS]:done('charm_duration'), [QIMAH_BONUS_ID]:done('movement') }} as never);
   const p = config.campaignBonusProgress;
   assert.equal(p[FIRE].selectedChoice,'strength');
   assert.equal(p[COLD].selectedChoice,undefined);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCampaignActCount, getEndgameT15Act, isGuideInCampaign, isCampaignBonusInProfile, normalizeCampaignProfile } from '../src/shared/campaign-profile';
+import { getCampaignActCount, getEndgameT15Act, isGuideInCampaign, isCampaignBonusInProfile } from '../src/shared/campaign-profile';
 import { isEndgameT15Act } from '../src/shared/timers';
 import { inferActHintFromInternalAreaId, inferActHintFromTownScene } from '../src/main/scene-classifier';
 import { normalizeAppConfig, normalizeSavedRunHistoryEntry } from '../src/main/services/config-store';
@@ -34,12 +34,13 @@ test('area inference routes new release act 6 but never repurposes old P3 areas'
   assert.equal(inferActHintFromTownScene('ziggurat refuge', 'release-1.0'), 7);
 });
 
-test('older configs and saved history entries get the original campaign profile', () => {
-  assert.equal(normalizeCampaignProfile(undefined), 'legacy-0.5');
-  const config = normalizeAppConfig({});
-  assert.equal(config.campaignProfile, 'legacy-0.5');
-  const entry = normalizeSavedRunHistoryEntry({ id: 'old', savedAt: 100, totalElapsedMs: 1234, currentAct: 6 });
-  assert.equal(entry?.campaignProfile, 'legacy-0.5');
+test('new and old configs activate only 1.0; untagged and retired history is rejected', () => {
+  assert.equal(normalizeAppConfig({}).campaignProfile, 'release-1.0');
+  assert.equal(normalizeAppConfig({campaignProfile: 'legacy-0.5'}).campaignProfile, 'release-1.0');
+  const entry = { id: 'old', savedAt: 100, totalElapsedMs: 1234, currentAct: 6 };
+  assert.equal(normalizeSavedRunHistoryEntry(entry), null);
+  assert.equal(normalizeSavedRunHistoryEntry({...entry, campaignProfile: 'legacy-0.5'}), null);
+  assert.equal(normalizeSavedRunHistoryEntry({...entry, campaignProfile: 'release-1.0'})?.campaignProfile, 'release-1.0');
 });
 
 test('new Act 5 bonuses and explicit provisional rewards are allowed; other legacy rewards stay hidden', () => {
@@ -53,7 +54,7 @@ test('new Act 5 bonuses and explicit provisional rewards are allowed; other lega
 });
 
 for (const status of ['not_started', 'armed', 'running', 'paused', 'finished'] as const) {
-  test(`settings IPC switches campaign profiles in both directions without changing the ${status} timer`, async () => {
+  test(`settings IPC rejects retired profile switching without changing the ${status} timer`, async () => {
     resetElectronMockState();
     const app = createTestAppInstance() as any;
     const { BrowserWindow } = require('electron') as typeof import('electron');
@@ -71,15 +72,13 @@ for (const status of ['not_started', 'armed', 'running', 'paused', 'finished'] a
         actSplits: [{ act: 1, elapsedMs: 1000, timestamp: 2000 }]
       } : {})
     };
-    app.config = app.configStore.update({ campaignProfile: 'legacy-0.5', runTimer: timer });
+    app.config = app.configStore.update({ campaignProfile: 'release-1.0', runTimer: timer });
     const before = app.getSnapshot().config;
     app.registerIpc();
     for (const profile of ['release-1.0', 'legacy-0.5'] as const) {
       const snapshot = await invokeIpcHandlerWithEvent<AppSnapshot>('app:update-settings', event, { campaignProfile: profile });
-      assert.equal(snapshot.config.campaignProfile, profile);
-      const { mixedCampaignProfiles, ...unchangedTimer } = snapshot.config.runTimer;
-      assert.deepEqual(unchangedTimer, before.runTimer);
-      assert.equal(mixedCampaignProfiles, status === 'running' || status === 'paused' || status === 'finished' ? true : undefined);
+      assert.equal(snapshot.config.campaignProfile, 'release-1.0');
+      assert.deepEqual(snapshot.config.runTimer, before.runTimer);
       assert.deepEqual(snapshot.config.townTimer, before.townTimer);
       assert.deepEqual(snapshot.config.zoneProgress, before.zoneProgress);
       assert.deepEqual(snapshot.config.campaignBonusProgress, before.campaignBonusProgress);
@@ -88,3 +87,12 @@ for (const status of ['not_started', 'armed', 'running', 'paused', 'finished'] a
     }
   });
 }
+
+
+test('Settings exposes one read-only campaign status and no profile switch', () => {
+  const { readFileSync, existsSync } = require('node:fs') as typeof import('node:fs');
+  const page = readFileSync('src/renderer/pages/SettingsPage.tsx', 'utf8');
+  assert.doesNotMatch(page, /CampaignProfileSelector|change-campaign-profile/);
+  assert.match(page, /PoE 2 1\.0 · 6 acts/);
+  assert.equal(existsSync('src/renderer/settings/CampaignProfileSelector.tsx'), false);
+});

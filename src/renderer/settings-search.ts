@@ -70,7 +70,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: 'settings-campaign',
     groupId: 'first_run',
     label: { ru: 'Кампания', en: 'Campaign' },
-    searchText: { ru: 'профиль версия кампании акты интерлюдии 0.5 1.0', en: 'profile campaign version acts interludes 0.5 1.0' }
+    searchText: { ru: 'профиль версия кампании акты 1.0', en: 'profile campaign version acts 1.0' }
   },
   {
     id: 'settings-updates',

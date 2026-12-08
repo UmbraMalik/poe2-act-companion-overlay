@@ -73,6 +73,7 @@ test('normalizeAppConfig keeps the first-run wizard pending when the completion 
 
 test('normalizeAppConfig hardens corrupted user config values', () => {
   const normalized = normalizeAppConfig({
+    campaignProfile: 'release-1.0',
     currentLevel: -42,
     overlayScale: 999,
     overlayDensity: 'gigantic',
@@ -220,7 +221,9 @@ test('normalizeAppConfig trims saved run zone history payloads', () => {
   }));
 
   const normalized = normalizeAppConfig({
+    campaignProfile: 'release-1.0',
     runHistory: [{
+      campaignProfile: 'release-1.0',
       id: 'run-large-history',
       label: 'Large history',
       savedAt: 1_700_000_000_000,
@@ -241,6 +244,7 @@ test('normalizeAppConfig trims saved run zone history payloads', () => {
 
 test('normalizeAppConfig drops corrupted checklist and campaign bonus progress entries', () => {
   const normalized = normalizeAppConfig({
+    campaignProfile: 'release-1.0',
     zoneProgress: {
       a1_clearfell: {
         itemStates: {
@@ -470,11 +474,11 @@ test('settings defaults keep safe overlay bounds and hotkeys visible in user set
 
 test('saved Qimah permanent choice survives config normalization; invalid value is stripped', () => {
   const row = { state: 'done', timestamp: '2026-10-11T10:00:00.000Z', detectedBy: 'manual' };
-  const saved = normalizeAppConfig({ campaignBonusProgress: {
+  const saved = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: {
     int2_kima_pillar_choice: { ...row, selectedChoice: 'resistances' }
   }} as never);
   assert.equal(saved.campaignBonusProgress.int2_kima_pillar_choice?.selectedChoice, 'resistances');
-  const invalid = normalizeAppConfig({ campaignBonusProgress: {
+  const invalid = normalizeAppConfig({ campaignProfile: 'release-1.0', campaignBonusProgress: {
     int2_kima_pillar_choice: { ...row, selectedChoice: 'untrusted-value' }
   }} as never);
   assert.equal(invalid.campaignBonusProgress.int2_kima_pillar_choice?.selectedChoice, undefined);

@@ -100,7 +100,7 @@ test('history and live pace isolate the profile and exclude mixed runs', () => {
   const opts={runHistory:[old,fresh,mixed],campaignProfile:release,zoneId:'same',currentRunElapsedMs:2000,currentAct:1,currentActElapsedMs:2000,targetRunTimeMs:null,timerStatus:'running' as const};
   assert.equal(getRunPaceSnapshot(opts).referenceRun?.id,'fresh');
   assert.equal(getRunPaceSnapshot({...opts,mixedCampaignProfiles:true}).referenceRun,null);
-  assert.equal(normalizeSavedRunHistoryEntry(mixed)?.runTimer.mixedCampaignProfiles,true);
+  assert.equal(normalizeSavedRunHistoryEntry(mixed),null);
 });
 
 test('archive reward is explicitly marked as fallback in the release preview', () => {

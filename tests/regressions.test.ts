@@ -78,8 +78,7 @@ test('spirit rewards stay act-specific and do not chain into the next similar bo
   applyAppLogLines(app as never, loadLogFixtureLines('repeated-reward-lines.txt'));
 
   assert.deepEqual(getDoneBonusIds(app), [
-    'act1_freythorn_king_mists_spirit',
-    'int3_mount_cryer_lythara_spirit'
+    'act1_freythorn_king_mists_spirit'
   ]);
   assert.equal(getDoneBonusIds(app).includes('act3_azak_bog_ignagduk_spirit'), false);
 });

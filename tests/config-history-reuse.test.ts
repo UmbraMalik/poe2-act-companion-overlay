@@ -14,7 +14,7 @@ test('unrelated config updates preserve normalized archives and defensive copies
     const store = new ConfigStore(path);
     store.load();
     const entry: SavedRunHistoryEntry = {
-      id: 'archive', label: 'archive', campaignProfile: 'legacy-0.5', savedAt: 1000,
+      id: 'archive', label: 'archive', campaignProfile: 'release-1.0', savedAt: 1000,
       totalElapsedMs: 1000, currentAct: 1, status: 'paused',
       actSplits: [], longestZones: [], zoneTimeHistory: [], runTimer: { ...DEFAULT_RUN_TIMER, status: 'paused' },
       progress: { lastZoneName: null, currentLevel: 20, zoneProgress: {}, visitedZones: [], campaignBonusProgress: {}, levelRemindersState: { shown: [], dismissed: [], activeLevelReminderId: null } }

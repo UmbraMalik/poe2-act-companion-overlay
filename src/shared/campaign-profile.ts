@@ -3,10 +3,6 @@ import type { CampaignBonusDefinition, CampaignProfile, GuideEntry } from './typ
 export const LEGACY_CAMPAIGN_PROFILE: CampaignProfile = 'legacy-0.5';
 export const RELEASE_CAMPAIGN_PROFILE: CampaignProfile = 'release-1.0';
 
-export function normalizeCampaignProfile(value: unknown): CampaignProfile {
-  return value === RELEASE_CAMPAIGN_PROFILE ? RELEASE_CAMPAIGN_PROFILE : LEGACY_CAMPAIGN_PROFILE;
-}
-
 export function getCampaignActCount(profile: CampaignProfile): number {
   // The legacy Interludes occupy split/act 5 in historical data.
   return profile === RELEASE_CAMPAIGN_PROFILE ? 6 : 5;

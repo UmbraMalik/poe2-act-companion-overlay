@@ -1,5 +1,5 @@
 import { buildRunShareData, isSharePngDataUrl, MAX_SHARE_PNG_BYTES, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT } from '../shared/run-share';
-import { normalizeCampaignProfile, isCampaignBonusInProfile } from '../shared/campaign-profile';
+import { isCampaignBonusInProfile } from '../shared/campaign-profile';
 import { getCampaignBonusChoiceOptions, isCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { appendFile, writeFile } from 'node:fs/promises';
 import {
@@ -389,7 +389,6 @@ export function runRegisterIpc(this: any) {
             const previousOverlayDensity = this.config.overlayDensity;
             const previousOverlayScale = this.config.overlayScale;
             const previousRealtimePriorityEnabled = this.config.realtimePriorityEnabled;
-            const previousCampaignProfile = this.config.campaignProfile;
             const nextOverlayMode = patch.mainOverlaySettings?.overlayMode ?? previousOverlayMode;
             const nextOverlayDensity = patch.overlayDensity ?? previousOverlayDensity;
             const nextOverlayScale = patch.overlayScale ?? previousOverlayScale;
@@ -405,10 +404,6 @@ export function runRegisterIpc(this: any) {
                 }
                 this.persistOverlayBoundsForState(previousOverlayMode, previousOverlayDensity, previousOverlayBounds);
             }
-            // Resolve queued log events under the OLD profile before switching it.
-            if (patch.campaignProfile !== undefined && normalizeCampaignProfile(patch.campaignProfile) !== previousCampaignProfile) {
-                this.resetNewRunDetection();
-            }
             this.config = this.configStore.updateSettings({
                 ...patch,
                 ...(patch.overlayOpacity !== undefined
@@ -420,14 +415,6 @@ export function runRegisterIpc(this: any) {
             }
             if (patch.companionAlwaysOnTop !== undefined) {
                 this.companionWindow?.setAlwaysOnTop(this.config.companionAlwaysOnTop);
-            }
-            if (patch.campaignProfile !== undefined && this.config.campaignProfile !== previousCampaignProfile) {
-                this.zoneMatchExtractor.reset();
-                this.rebindCurrentZoneAfterGuideReload();
-                this.runtime.lastGameplayAct = this.currentZone.guide && typeof this.currentZone.guide.act === 'number'
-                    ? this.currentZone.guide.act
-                    : null;
-                this.currentZone.actHint = this.currentZone.guide?.act ?? null;
             }
             if (patch.runTimerSettings !== undefined) {
                 this.reconcileRunTimerState();

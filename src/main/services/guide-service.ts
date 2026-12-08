@@ -7,7 +7,7 @@ import type {
   PowerSpike,
   ZoneMatcherReason
 } from '../../shared/types';
-import { isGuideInCampaign, LEGACY_CAMPAIGN_PROFILE } from '../../shared/campaign-profile';
+import { isGuideInCampaign, RELEASE_CAMPAIGN_PROFILE } from '../../shared/campaign-profile';
 import { extractGeneratedAreaId, extractNamedZoneFromLine } from './log-parser';
 import { resolveRuntimePath } from './runtime-paths';
 import { diagnosticInfo, diagnosticWarn } from '../diagnostic-logger';
@@ -206,7 +206,7 @@ function normalizeEntry(
 
 export class GuideService {
   private entries: GuideEntry[] = [];
-  private campaignProfile: CampaignProfile = LEGACY_CAMPAIGN_PROFILE;
+  private campaignProfile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE;
   private powerSpikes: PowerSpike[] = [];
   private source: GuideDataFile = {
     zones: [],
@@ -340,7 +340,10 @@ export class GuideService {
   }
 
   getAll(): GuideEntry[] {
-    return this.entries.map(entry => this.idMap.get(entry.id) ?? entry);
+    return this.entries.flatMap(entry => {
+      const active = this.idMap.get(entry.id);
+      return active ? [active] : [];
+    });
   }
 
   setContextResolver(resolver: GuideContextResolver | null): void {

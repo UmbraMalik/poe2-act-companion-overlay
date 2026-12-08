@@ -100,23 +100,23 @@ test('Una lute reward can be claimed after Ogham Manor town return', () => {
 });
 
 
-test('Khari Crossing Risu turn-in can be claimed from Khari Bazaar town', () => {
+test('retired Khari Crossing Risu turn-in cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 02:25:08 123 [INFO Client] [SCENE] Set Source [Кхарийский базар]');
   applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int2_khari_crossing_aktu_anundr_weapon_points']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
-test('Khari Crossing molten shrine life reward matches by scene name', () => {
+test('retired Khari Crossing shrine cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 02:27:40 123 [INFO Client] [SCENE] Set Source [Кхарийский перевал]');
   applyAppLogLine(app as never, ': Игрок Umbra получил +5% к максимуму здоровья.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int2_khari_crossing_life_percent']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
-test('Olswin weapon-set reward can be claimed after checkpoint return to Holten', () => {
+test('retired Holten checkpoint cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 03:10:10 123 [DEBUG Client] Generating level 58 area "C_P1_5" with seed 1');
   applyAppLogLine(app as never, '[SCENE] Set Source [Вольфенхолд]');
@@ -124,7 +124,7 @@ test('Olswin weapon-set reward can be claimed after checkpoint return to Holten'
   applyAppLogLine(app as never, '[SCENE] Set Source [Холтен]');
   applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int1_wolvenholt_olswin_weapon_points']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
 test('reward in town uses last gameplay zone context instead of the first matching bonus', () => {
@@ -153,7 +153,7 @@ test('spirit rewards do not cross-mark another act and repeated lines are dedupe
   applyAppLogLines(app as never, loadLogFixtureLines('repeated-reward-lines.txt').slice(4));
   assert.deepEqual(
     getDoneBonusIds(app),
-    ['act1_freythorn_king_mists_spirit', 'int3_mount_cryer_lythara_spirit']
+    ['act1_freythorn_king_mists_spirit']
   );
 });
 
@@ -162,14 +162,13 @@ test('EN campaign bonus fixture marks the correct act-specific bonuses only', ()
   applyAppLogLines(app as never, loadLogFixtureLines('campaign-bonuses-en.txt'));
 
   assert.deepEqual(getDoneBonusIds(app), [
-    'act4_journeys_end_freya_tujen_weapon_points',
-    'int3_mount_cryer_lythara_spirit'
+    'act4_journeys_end_freya_tujen_weapon_points'
   ]);
 });
 
 
 
-test('Yeti tusks weapon-set reward can be claimed after returning to Kriar Village', () => {
+test('retired Kriar Village turn-in cannot auto-mark a release bonus', () => {
   const app = createTestAppInstance();
   applyAppLogLine(app as never, '2026/05/24 03:30:10 123 [DEBUG Client] Generating level 55 area "C_P3_4" with seed 1');
   applyAppLogLine(app as never, '[SCENE] Set Source [Воющие пещеры]');
@@ -177,10 +176,10 @@ test('Yeti tusks weapon-set reward can be claimed after returning to Kriar Villa
   applyAppLogLine(app as never, '[SCENE] Set Source [Деревня Криар]');
   applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-  assert.deepEqual(getDoneBonusIds(app), ['int3_howling_caves_yeti_weapon_points']);
+  assert.deepEqual(getDoneBonusIds(app), []);
 });
 
-test('Final interlude weapon-set reward is independent from the last completed branch', () => {
+test('retired final interlude reward cannot auto-mark a release bonus from any branch', () => {
   const lastBranchCases = [
     ['P1_6', 'Поместье Холтен'],
     ['P2_7', 'Водохранилище Кима'],
@@ -194,7 +193,7 @@ test('Final interlude weapon-set reward is independent from the last completed b
     applyAppLogLine(app as never, '[SCENE] Set Source [Кингсмарш]');
     applyAppLogLine(app as never, ': Вы получили 2 очка пассивных умений для набора оружия.');
 
-    assert.deepEqual(getDoneBonusIds(app), ['int3_final_zolin_zelina_weapon_points']);
+    assert.deepEqual(getDoneBonusIds(app), []);
   }
 });
 

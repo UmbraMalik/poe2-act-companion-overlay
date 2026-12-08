@@ -315,7 +315,7 @@ test('batched zone log lines use processing time for splits and zone history', (
   );
 });
 
-test('act splits survive transitions from Act 1 through Act 5 and finalise correctly', () => {
+test('act splits survive transitions from Act 1 through synthetic Act 5 and finalise correctly', () => {
   const app = createTestAppInstance();
   const lines = loadLogFixtureLines('act-transition.txt');
 
@@ -329,12 +329,13 @@ test('act splits survive transitions from Act 1 through Act 5 and finalise corre
   withMockedNow(5_000, () => applyAppLogLines(app as never, lines.slice(8, 10)));
   withMockedNow(6_000, () => applyAppLogLines(app as never, lines.slice(10, 12)));
   withMockedNow(7_000, () => applyAppLogLines(app as never, lines.slice(12, 14)));
-  withMockedNow(8_000, () => applyAppLogLines(app as never, lines.slice(14, 16)));
+  withMockedNow(8_000, () => applyAppLogLines(app as never, ['Generating level 64 area "G5_test" with seed 1', '[SCENE] Set Source [Synthetic Act 5]']));
 
   let runTimer = (app as any).config.runTimer;
   assert.deepEqual(runTimer.actSplits.map((split: { act: number }) => split.act), [1, 2, 3, 4]);
   assert.equal((app as any).runtime.lastGameplayAct, 5);
-  assert.equal((app as any).currentZone.guide?.act, 5);
+  assert.equal((app as any).currentZone.guide, null);
+  assert.equal((app as any).currentZone.actHint, 5);
 
   withMockedNow(9_000, () => {
     (app as any).finishRunTimer();
@@ -347,12 +348,12 @@ test('act splits survive transitions from Act 1 through Act 5 and finalise corre
 });
 
 
-test('Endgame refuge starts the To T15 segment after Act 5', () => {
+test('Endgame refuge starts the existing To T15 segment after synthetic Act 6', () => {
   const app = createTestAppInstance();
 
   withMockedNow(1_000, () => {
-    applyAppLogLine(app as never, '2026/05/24 16:50:00 123 [DEBUG Client] Generating level 59 area "P1_6" with seed 1');
-    applyAppLogLine(app as never, '[SCENE] Set Source [Поместье Холтен]');
+    applyAppLogLine(app as never, '2026/05/24 16:50:00 123 [DEBUG Client] Generating level 59 area "G6_test" with seed 1');
+    applyAppLogLine(app as never, '[SCENE] Set Source [Synthetic Act 6]');
     (app as any).startRunTimerFromAnchor(1_000);
   });
 
@@ -366,10 +367,10 @@ test('Endgame refuge starts the To T15 segment after Act 5', () => {
   assert.equal((app as any).currentZone.sceneKind, 'town');
   assert.equal((app as any).currentZone.rawZoneName, 'Убежище в зиккурате');
   assert.equal((app as any).currentZone.guide, null);
-  assert.equal((app as any).currentZone.actHint, 6);
-  assert.equal((app as any).runtime.lastGameplayAct, 6);
-  assert.deepEqual(runTimer.actSplits.map((split: { act: number }) => split.act), [5]);
-  assert.equal(getCurrentActElapsedMsForAct(runTimer, 6, 2_000), 0);
+  assert.equal((app as any).currentZone.actHint, 7);
+  assert.equal((app as any).runtime.lastGameplayAct, 7);
+  assert.deepEqual(runTimer.actSplits.map((split: { act: number }) => split.act), [6]);
+  assert.equal(getCurrentActElapsedMsForAct(runTimer, 7, 2_000), 0);
 });
 
 test('level 79 map area auto-finishes and saves the To T15 run', () => {
@@ -379,8 +380,8 @@ test('level 79 map area auto-finishes and saves the To T15 run', () => {
   });
 
   withMockedNow(1_000, () => {
-    applyAppLogLine(app as never, '2026/05/24 16:50:00 123 [DEBUG Client] Generating level 59 area "P1_6" with seed 1');
-    applyAppLogLine(app as never, '[SCENE] Set Source [Поместье Холтен]');
+    applyAppLogLine(app as never, '2026/05/24 16:50:00 123 [DEBUG Client] Generating level 59 area "G6_test" with seed 1');
+    applyAppLogLine(app as never, '[SCENE] Set Source [Synthetic Act 6]');
     (app as any).startRunTimerFromAnchor(1_000);
   });
 
@@ -396,7 +397,7 @@ test('level 79 map area auto-finishes and saves the To T15 run', () => {
   const runTimer = (app as any).config.runTimer;
   assert.equal(runTimer.status, 'finished');
   assert.equal(runTimer.elapsedMs, 4_000);
-  assert.deepEqual(runTimer.actSplits.map((split: { act: number }) => split.act), [5, 6]);
+  assert.deepEqual(runTimer.actSplits.map((split: { act: number }) => split.act), [6, 7]);
   assert.equal((app as any).config.runHistory.length, 1);
   assert.equal((app as any).config.runHistory[0].status, 'finished');
   assert.equal((app as any).config.runHistory[0].totalElapsedMs, 4_000);

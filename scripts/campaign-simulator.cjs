@@ -6,11 +6,11 @@ const { tmpdir } = require('node:os');
 const { setTimeout: sleep } = require('node:timers/promises');
 const guide = JSON.parse(readFileSync(join(__dirname, '../src/data/guide.json'), 'utf8'));
 
-const PROFILES = ['legacy-0.5', 'release-1.0'];
+const PROFILES = ['release-1.0'];
 const LANGUAGES = ['ru', 'en'];
 const START = Date.UTC(2026, 0, 1);
 
-function buildScenario({ profile = 'legacy-0.5', language = 'ru', chaos = false } = {}) {
+function buildScenario({ profile = 'release-1.0', language = 'ru', chaos = false } = {}) {
   if (!PROFILES.includes(profile) || !LANGUAGES.includes(language)) throw new Error('Unknown profile or language');
   const ru = language === 'ru';
   const steps = [];
@@ -25,8 +25,7 @@ function buildScenario({ profile = 'legacy-0.5', language = 'ru', chaos = false 
   }
   const rewards = {
     a1_freythorn: ['act1_freythorn_king_mists_spirit', ru ? ': Игрок Simulator получил +30 к [Spirit|духу].' : ': Simulator has received +30 to [Spirit|Spirit].'],
-    a4_journeys_end: ['act4_journeys_end_freya_tujen_weapon_points', ru ? ': Вы получили 2 очка пассивных умений для набора оружия.' : ': You have received 2 Weapon Set Passive Skill Points.'],
-    i2_mount_cryer: ['int3_mount_cryer_lythara_spirit', ru ? ': Игрок Simulator получил +40 к [Spirit|духу].' : ': Simulator has received +40 to [Spirit|Spirit].']
+    a4_journeys_end: ['act4_journeys_end_freya_tujen_weapon_points', ru ? ': Вы получили 2 очка пассивных умений для набора оружия.' : ': You have received 2 Weapon Set Passive Skill Points.']
   };
   add('client-login', ['***** LOG FILE OPENING *****', '[DEBUG Client 12345] Got Instance Details from login server']);
   for (const zone of guide.zones) {
@@ -50,10 +49,6 @@ function buildScenario({ profile = 'legacy-0.5', language = 'ru', chaos = false 
       add('recover-known-area', area(zone, areaLevel), { guideId: zone.id, level });
     }
   }
-  if (profile === 'legacy-0.5') {
-    add('endgame-town', ['Generating level 65 area "G_Endgame_Town" with seed 1', '[SCENE] Set Source [(null)]', `[SCENE] Set Source [${ru ? 'Убежище в зиккурате' : 'Ziggurat Refuge'}]`]);
-    add('t15-entry', ['Generating level 79 area "MapWorldsT15_Test" with seed 1'], { finished: true });
-  }
   return steps;
 }
 
@@ -63,7 +58,7 @@ function encodeStep(step, index, timestamp = START + index * 1000) {
 }
 
 function parseArgs(args) {
-  const opts = { profile: 'legacy-0.5', language: 'ru', chaos: false, intervalMs: 1000, waitMs: 30000 };
+  const opts = { profile: 'release-1.0', language: 'ru', chaos: false, intervalMs: 1000, waitMs: 30000 };
   for (const arg of args) {
     if (arg === '--chaos') opts.chaos = true;
     else if (arg.startsWith('--profile=')) opts.profile = arg.slice(10);
@@ -79,7 +74,7 @@ function parseArgs(args) {
 
 async function main(args) {
   if (args.includes('--help')) {
-    console.log('npm run simulate:campaign -- [--profile=legacy-0.5|release-1.0] [--lang=ru|en] [--chaos] [--interval-ms=1000] [--wait-ms=30000]');
+    console.log('npm run simulate:campaign -- [--profile=release-1.0] [--lang=ru|en] [--chaos] [--interval-ms=1000] [--wait-ms=30000]');
     return;
   }
   const opts = parseArgs(args);

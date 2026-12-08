@@ -2,7 +2,7 @@ import { normalizeDiscordPresence } from '../../shared/discord-presence';
 import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
 import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { isComparableBestRun } from '../../shared/run-completion';
-import { normalizeCampaignProfile } from '../../shared/campaign-profile';
+import { RELEASE_CAMPAIGN_PROFILE } from '../../shared/campaign-profile';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { TextDecoder } from 'node:util';
@@ -562,7 +562,8 @@ function normalizeZoneProgress(value: unknown): AppConfig['zoneProgress'] {
 }
 
 export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | null {
-  if (!isRecord(value)) {
+  if (!isRecord(value) || value.campaignProfile !== RELEASE_CAMPAIGN_PROFILE ||
+      (isRecord(value.runTimer) && value.runTimer.mixedCampaignProfiles === true)) {
     return null;
   }
 
@@ -579,7 +580,7 @@ export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEn
   const totalElapsedMs = nonNegativeMs(value.totalElapsedMs);
 
   return {
-    campaignProfile: normalizeCampaignProfile(value.campaignProfile),
+    campaignProfile: RELEASE_CAMPAIGN_PROFILE,
     id,
     label: safeString(value.label, '') ?? '',
     savedAt,
@@ -613,23 +614,27 @@ export function normalizeAppConfig(config: Partial<AppConfig> = {}): AppConfig {
 // Only ConfigStore may reuse its own previously normalized history. Untrusted
 // config loads and explicit history changes must still normalize every entry.
 function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistory?: AppConfig['runHistory']): AppConfig {
-  const rawConfig = isRecord(config) ? config : {};
+  const sourceConfig: Record<string, unknown> = isRecord(config) ? config : {};
+  // Untagged saves predate campaign profiles; never reinterpret their splits,
+  // checklist or rewards as 1.0. Preserve unrelated user preferences.
+  const retiredCampaign = (sourceConfig.campaignProfile !== RELEASE_CAMPAIGN_PROFILE &&
+    Object.keys(sourceConfig).length > 0) ||
+    (isRecord(sourceConfig.runTimer) && sourceConfig.runTimer.mixedCampaignProfiles === true);
+  const rawConfig: Record<string, unknown> = retiredCampaign ? {
+    ...sourceConfig,
+    lastZoneName: null, currentLevel: null, zoneProgress: {}, visitedZones: [],
+    zoneTimeHistory: [], campaignBonusProgress: {}, lastRunSummary: null,
+    levelRemindersState: DEFAULT_CONFIG.levelRemindersState,
+    runTimer: DEFAULT_RUN_TIMER, townTimer: DEFAULT_TOWN_TIMER,
+    ignoreExistingLogOnNextStart: Boolean(sourceConfig.lastZoneName || sourceConfig.runTimer || sourceConfig.logFilePath),
+    runTimerSettings: { ...normalizeRunTimerSettings(sourceConfig.runTimerSettings), autoStart: false }
+  } : sourceConfig;
   const mergedZoneProgress = normalizeZoneProgress(rawConfig.zoneProgress);
 
-  const legacyBestRun = isRecord(rawConfig.bestRun)
-    ? {
-        totalElapsedMs: nonNegativeMs(rawConfig.bestRun.totalElapsedMs),
-        finishedAt: finiteTimestamp(rawConfig.bestRun.finishedAt) ?? 0,
-        actSplits: Array.isArray(rawConfig.bestRun.actSplits)
-          ? rawConfig.bestRun.actSplits.map(normalizeRunTimerActSplit).filter((split): split is RunTimerActSplit => split !== null)
-          : []
-      }
-    : DEFAULT_CONFIG.bestRun;
-
-  const bestRun = isComparableBestRun(legacyBestRun, 'legacy-0.5') ? legacyBestRun : null;
+  const bestRun = null; // The unversioned record belongs to retired 0.5.
   const savedBestRuns = isRecord(rawConfig.bestRunsByProfile) ? rawConfig.bestRunsByProfile : {};
   const bestRunsByProfile: AppConfig['bestRunsByProfile'] = {};
-  for (const profile of ['legacy-0.5', 'release-1.0'] as const) {
+  for (const profile of [RELEASE_CAMPAIGN_PROFILE] as const) {
     const source = savedBestRuns[profile];
     if (isRecord(source)) {
       const candidate = {
@@ -642,11 +647,6 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
       if (isComparableBestRun(candidate, profile)) bestRunsByProfile[profile] = candidate;
     }
   }
-  // Old configs have only bestRun. In the old data it always belongs to 0.5.
-  if (!bestRunsByProfile['legacy-0.5'] && bestRun) {
-    bestRunsByProfile['legacy-0.5'] = bestRun;
-  }
-
   const lastRunSummary = isRecord(rawConfig.lastRunSummary)
     ? {
         totalElapsedMs: nonNegativeMs(rawConfig.lastRunSummary.totalElapsedMs),
@@ -661,8 +661,8 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
         longestZones: normalizeZoneTimeHistory(rawConfig.lastRunSummary.longestZones),
         townTimeTotalMs: nonNegativeMs(rawConfig.lastRunSummary.townTimeTotalMs),
         isNewPb: safeBoolean(rawConfig.lastRunSummary.isNewPb, false) &&
-          isComparableBestRun(bestRunsByProfile[normalizeCampaignProfile(rawConfig.campaignProfile)], normalizeCampaignProfile(rawConfig.campaignProfile)) &&
-          bestRunsByProfile[normalizeCampaignProfile(rawConfig.campaignProfile)]?.finishedAt === rawConfig.lastRunSummary.finishedAt
+          isComparableBestRun(bestRunsByProfile[RELEASE_CAMPAIGN_PROFILE], RELEASE_CAMPAIGN_PROFILE) &&
+          bestRunsByProfile[RELEASE_CAMPAIGN_PROFILE]?.finishedAt === rawConfig.lastRunSummary.finishedAt
       }
     : DEFAULT_CONFIG.lastRunSummary;
 
@@ -675,7 +675,7 @@ function normalizeAppConfigInternal(config: Partial<AppConfig>, normalizedHistor
   return {
     ...DEFAULT_CONFIG,
     configSchemaVersion: CURRENT_CONFIG_SCHEMA_VERSION,
-    campaignProfile: normalizeCampaignProfile(rawConfig.campaignProfile),
+    campaignProfile: RELEASE_CAMPAIGN_PROFILE,
     gameNamesLanguage: normalizeGameNamesLanguage(rawConfig.gameNamesLanguage),
     appLanguage: rawConfig.appLanguage === 'en' ? 'en' : DEFAULT_CONFIG.appLanguage,
     logFilePath: safeString(rawConfig.logFilePath, DEFAULT_CONFIG.logFilePath),
@@ -886,7 +886,8 @@ export class ConfigStore {
     const reuseHistory = !Object.prototype.hasOwnProperty.call(patch, 'runHistory');
     const nextConfig = normalizeAppConfigInternal({
       ...this.config,
-      ...patch
+      ...patch,
+      campaignProfile: RELEASE_CAMPAIGN_PROFILE
     }, reuseHistory ? this.config.runHistory : undefined);
     // Skip serializing an unchanged archive twice for ordinary timer/settings
     // writes. Keep the full atomic write and defensive copy on actual changes.
@@ -902,17 +903,8 @@ export class ConfigStore {
   }
 
   updateSettings(patch: SettingsPatch): AppConfig {
-    const profileChanged = patch.campaignProfile !== undefined && normalizeCampaignProfile(patch.campaignProfile) !== this.config.campaignProfile;
-    const timer = this.config.runTimer;
     return this.update({
-      // Persist the profile and the mixed-run marker atomically. A failed second
-      // write must never leave the old splits eligible under the new profile.
-      ...(profileChanged ? { lastRunSummary: null,
-        ...(['running', 'paused', 'finished'].includes(timer.status) ? { runTimer: { ...timer, mixedCampaignProfiles: true as const } } : {})
-      } : {}),
-      ...(patch.campaignProfile !== undefined
-        ? { campaignProfile: normalizeCampaignProfile(patch.campaignProfile) }
-        : {}),
+      // Obsolete clients may send a profile field; it cannot switch the campaign.
       ...(patch.gameNamesLanguage !== undefined
         ? { gameNamesLanguage: normalizeGameNamesLanguage(patch.gameNamesLanguage) }
         : {}),

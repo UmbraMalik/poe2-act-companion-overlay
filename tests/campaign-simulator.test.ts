@@ -4,7 +4,6 @@ import { appendFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createTestAppInstance } from './helpers/zoneTestUtils';
-import { isComparableSavedRun } from '../src/shared/run-completion';
 
 interface Step { label: string; lines: string[]; expected: { guideId?: string; level?: number; bonusId?: string; unknown?: boolean; finished?: boolean } }
 const { buildScenario, encodeStep, parseArgs } = require(join(process.cwd(), 'scripts/campaign-simulator.cjs')) as {
@@ -13,7 +12,8 @@ const { buildScenario, encodeStep, parseArgs } = require(join(process.cwd(), 'sc
   parseArgs(args: string[]): unknown;
 };
 
-for (const profile of ['legacy-0.5', 'release-1.0']) for (const language of ['ru', 'en']) {
+const profile = 'release-1.0';
+for (const language of ['ru', 'en']) {
   test(`campaign replay through actual LogWatcher and Main Process: ${profile}/${language}`, async () => {
     const app: any = createTestAppInstance();
     const dir = mkdtempSync(join(tmpdir(), 'poe-sim-test-'));
@@ -29,7 +29,6 @@ for (const profile of ['legacy-0.5', 'release-1.0']) for (const language of ['ru
       const steps = buildScenario({ profile, language, chaos: true });
       const expectedBonuses = new Set<string>();
       let startedAt = 0;
-      let pausedMs = 0;
       for (const [index, step] of steps.entries()) {
         now += 1000;
         appendFileSync(path, encodeStep(step, index));
@@ -48,36 +47,21 @@ for (const profile of ['legacy-0.5', 'release-1.0']) for (const language of ['ru
         if (step.label === 'a1_grelwood') {
           app.pauseRunTimer();
           const elapsed = app.getRunTimerDisplayElapsedMs(now);
-          now += 5000; pausedMs += 5000;
+          now += 5000;
           assert.equal(app.getRunTimerDisplayElapsedMs(now), elapsed);
           app.resumeRunTimer();
         }
       }
       assert.equal(app.pendingNewRun, null);
-      if (profile === 'legacy-0.5') {
-        assert.equal(app.config.runTimer.status, 'finished');
-        assert.equal(app.config.runTimer.elapsedMs, now - startedAt - pausedMs);
-        assert.deepEqual(app.config.runTimer.actSplits.map((s: any) => s.act), [1, 2, 3, 4, 5, 6]);
-        assert.equal(app.config.runHistory.length, 1);
-        assert.equal(isComparableSavedRun(app.config.runHistory[0]), true);
-      } else {
-        assert.equal(app.config.runTimer.status, 'running');
-        assert.deepEqual(app.config.runTimer.actSplits.map((s: any) => s.act), [1, 2, 3]);
-        assert.equal(app.config.runHistory.length, 0);
-        assert.ok(steps.every(step => !step.label.startsWith('interlude_')));
-      }
+      assert.equal(app.config.runTimer.status, 'running');
+      assert.equal(app.config.runTimer.elapsedMs + now - app.config.runTimer.resumedAt, now - startedAt - 5000);
+      assert.deepEqual(app.config.runTimer.actSplits.map((s: any) => s.act), [1, 2, 3]);
+      assert.equal(app.config.runHistory.length, 0);
+      assert.ok(steps.every(step => !step.label.startsWith('interlude_')));
       const persisted = app.configStore.load();
       assert.deepEqual(persisted.runTimer, app.config.runTimer);
       assert.deepEqual(persisted.campaignBonusProgress, app.config.campaignBonusProgress);
       assert.deepEqual(persisted.runHistory, app.config.runHistory);
-      if (profile === 'legacy-0.5') {
-        const saved = app.config.runHistory[0];
-        now += 1000;
-        app.restoreSavedRun(saved.id);
-        assert.equal(app.config.runTimer.status, 'paused');
-        assert.equal(app.config.runTimer.elapsedMs, saved.totalElapsedMs);
-        assert.deepEqual(app.config.campaignBonusProgress, saved.progress.campaignBonusProgress);
-      }
     } finally {
       Date.now = realNow;
       app.prepareForQuit();
@@ -87,7 +71,7 @@ for (const profile of ['legacy-0.5', 'release-1.0']) for (const language of ['ru
 }
 
 test('simulator accepts only bounded options and never accepts output paths', () => {
-  for (const args of [['--output=C:/Games/Client.txt'], ['--interval-ms=-1'], ['--wait-ms=999999999'], ['--profile=bogus'], ['--lang=xx']]) assert.throws(() => parseArgs(args));
+  for (const args of [['--output=C:/Games/Client.txt'], ['--interval-ms=-1'], ['--wait-ms=999999999'], ['--profile=bogus'], ['--profile=legacy-0.5'], ['--lang=xx']]) assert.throws(() => parseArgs(args));
   assert.doesNotThrow(() => parseArgs(['--lang=en', '--profile=release-1.0', '--chaos', '--interval-ms=0', '--wait-ms=0']));
 });
 
@@ -105,7 +89,7 @@ for (const response of [0, 1]) {
     };
     try {
       await app.logWatcher.start(path, { skipBootstrap: true });
-      const steps = buildScenario({ profile: 'legacy-0.5', language: 'ru' });
+      const steps = buildScenario({ profile: 'release-1.0', language: 'ru' });
       const rewardIndex = steps.findIndex(step => step.expected.bonusId === 'act1_freythorn_king_mists_spirit');
       for (let i = 0; i <= rewardIndex; i++) {
         appendFileSync(path, encodeStep(steps[i], i));

@@ -63,17 +63,14 @@ test('restoring a finished run does not count its already archived zone duration
   assert.equal(app.getRunTimerDisplayElapsedMs(9000), 5000);
 });
 
-test('profile switch and mixed marker persist together, even if a later operation fails', () => {
+test('obsolete profile settings cannot change or invalidate an active release run', () => {
   const app = started();
-  const oldProfile = app.config.campaignProfile;
-  const newProfile = oldProfile === 'release-1.0' ? 'legacy-0.5' : 'release-1.0';
   const before = structuredClone(app.config.runTimer);
-  const next = app.configStore.updateSettings({ campaignProfile: newProfile });
+  const next = app.configStore.updateSettings({ campaignProfile: 'legacy-0.5' });
   const reloaded = app.configStore.load();
-  assert.equal(next.campaignProfile, newProfile);
-  assert.equal(reloaded.campaignProfile, newProfile);
-  assert.deepEqual(reloaded.runTimer, { ...before, mixedCampaignProfiles: true });
-  assert.equal(reloaded.lastRunSummary, null);
+  assert.equal(next.campaignProfile, 'release-1.0');
+  assert.equal(reloaded.campaignProfile, 'release-1.0');
+  assert.deepEqual(reloaded.runTimer, before);
 });
 
 test('invalid future or non-finite start anchors cannot create a running timer', () => {

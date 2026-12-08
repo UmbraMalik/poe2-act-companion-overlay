@@ -231,6 +231,7 @@ test('debug bundle limits copied log tail to the last safe lines', () => {
 
 test('report zone labels distinguish legacy Interludes and future Act 5', () => {
   const snapshot = makeSnapshot();
+  snapshot.config.campaignProfile = 'legacy-0.5';
   assert.match(getReportZoneLabel(snapshot, 'ru'), /\(интерлюдии\)$/);
   assert.match(getReportZoneLabel(snapshot, 'en'), /\(interludes\)$/);
   snapshot.config.campaignProfile = 'release-1.0';

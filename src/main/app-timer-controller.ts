@@ -561,7 +561,7 @@ export function runRestoreSavedRun(this: any, runId: string) {
         if (!this.config.runHistory.some((item: SavedRunHistoryEntry) => item.id === runId)) return;
         this.resetNewRunDetection();
         const entry: SavedRunHistoryEntry | undefined = this.config.runHistory.find((item: SavedRunHistoryEntry) => item.id === runId);
-        if (!entry) return;
+        if (!entry || entry.campaignProfile !== this.config.campaignProfile) return;
         const now = Date.now();
         const outgoing: SavedRunHistoryEntry | null = this.buildSavedRunHistoryEntry(null, now, true);
         // Do not create another copy if the exact current progress is already archived.
@@ -671,7 +671,6 @@ export function runFinishRunTimer(this: any, finishReason: NonNullable<RunTimerS
         this.config = this.configStore.update({
             runTimer: nextRunTimer,
             ...(isNewPb ? {
-                bestRun: profile === 'legacy-0.5' ? nextBestRun : this.config.bestRun,
                 bestRunsByProfile: { ...this.config.bestRunsByProfile, [profile]: nextBestRun }
             } : {}),
             lastRunSummary: {
