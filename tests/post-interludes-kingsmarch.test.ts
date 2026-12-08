@@ -17,7 +17,7 @@ function assertOrdinary(snapshot: AppSnapshot) {
 
 test('release snapshot and route omit all retired interlude cards', () => {
   const app = createTestAppInstance();
-  const snapshot = app.getSnapshot();
+  const snapshot: AppSnapshot = app.getSnapshot();
   assert.equal(snapshot.config.campaignProfile, 'release-1.0');
   assert.equal(snapshot.guideEntries.length, 70);
   assert.ok(snapshot.guideEntries.every(guide => typeof guide.act === 'number' && guide.act <= 4));
