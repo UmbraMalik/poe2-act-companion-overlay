@@ -300,3 +300,41 @@ test('each of the six provisional rewards is manual-only; retired Qimah cannot b
   for (const bonus of provisional) assert.equal(app.setCampaignBonusDone(bonus.id, null), true);
   assert.deepEqual(getDoneBonusIds(app), []);
 });
+
+
+test('unknown act 5/6 areas cannot complete an old reward from the preceding guide (RU/EN)', () => {
+  for (const [prefix, line] of [
+    ['G5', ': Вы получили 2 очка пассивных умений для набора оружия.'],
+    ['G6', ': You have received 2 Weapon Set Passive Skill Points.']
+  ] as const) {
+    const app = createTestAppInstance();
+    applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+    applyAppLogLine(app as never, `Generating level 55 area "${prefix}_unknown_test" with seed 1`);
+    applyAppLogLine(app as never, '[SCENE] Set Source [Unknown fixture area]');
+    applyAppLogLine(app as never, line);
+    assert.deepEqual(getDoneBonusIds(app), []);
+    assert.equal((app as any).currentZone.guide, null);
+    assert.equal((app as any).currentZone.actHint, Number(prefix[1]));
+    applyAppLogLine(app as never, '[SCENE] Set Source [Лагерь Клирфелл]');
+    applyAppLogLine(app as never, line);
+    assert.deepEqual(getDoneBonusIds(app), []);
+    applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+    applyAppLogLine(app as never, line);
+    assert.deepEqual(getDoneBonusIds(app), ['act1_hunting_grounds_crowbell_weapon_points']);
+  }
+});
+
+test('unscoped act 3 reward rule cannot mark a bonus in act 1', () => {
+  const app = createTestAppInstance();
+  applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+  applyAppLogLine(app as never, ': Umbra has received 30% increased [AilmentThreshold|Elemental Ailment Threshold].');
+  assert.deepEqual(getDoneBonusIds(app), []);
+});
+
+test('town in another act cannot use the preceding act reward context', () => {
+  const app = createTestAppInstance();
+  applyAppLogLine(app as never, '[SCENE] Set Source [Hunting Grounds]');
+  applyAppLogLine(app as never, '[SCENE] Set Source [Kingsmarch]');
+  applyAppLogLine(app as never, ': You have received 2 Weapon Set Passive Skill Points.');
+  assert.deepEqual(getDoneBonusIds(app), []);
+});

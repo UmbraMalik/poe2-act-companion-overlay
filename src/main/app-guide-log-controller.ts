@@ -67,12 +67,12 @@ export function runRestoreLastZoneFromConfig(this: any) {
         this.currentZone = {
             rawZoneName: this.config.lastZoneName,
             guide,
-            sceneKind: guide && this.isTownSceneWithGuide(this.config.lastZoneName, guide)
+            sceneKind: this.isTownSceneWithGuide(this.config.lastZoneName, guide)
                 ? 'town'
                 : guide
                     ? 'gameplay'
                     : 'unknown',
-            actHint: guide?.act ?? null
+            actHint: guide?.act ?? this.currentZone.actHint ?? null
         };
         this.syncRuntimeZoneFields(this.config.lastZoneName, this.currentZone.guide);
         this.runtime.lastZoneSource = 'config';
@@ -277,6 +277,10 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
             sceneKind,
             actHint: nextActHint
         };
+        if (sceneKind === 'gameplay' || sceneKind === 'unknown' || sceneKind === 'login') {
+            // Keep the act hint for the timer, but not the reward-zone identity.
+            this.runtime.lastGameplayGuideId = null;
+        }
         if ((sceneKind === 'gameplay' || sceneKind === 'unknown') && typeof nextActHint === 'number') {
             this.runtime.lastGameplayAct = nextActHint;
             this.runtime.lastValidGameplayZoneAt = new Date(now).toISOString();
@@ -305,7 +309,7 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
         this.broadcastState();
     }
 
-export function runSetTownScene(this: any, rawZoneName: any, source: any) {
+export function runSetTownScene(this: any, rawZoneName: any, source: any, explicitActHint: number | null = null) {
         const now = Date.now();
         const previousActHint = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
         const sceneChanged = this.currentZone.rawZoneName !== rawZoneName ||
@@ -314,9 +318,10 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any) {
             this,
             rawZoneName ? this.guideService.findByZoneName(rawZoneName) : null
         );
-        const townActHint = matchedTownGuide?.act ?? inferActHintFromTownScene(rawZoneName, this.config.campaignProfile);
+        const townActHint = matchedTownGuide?.act ?? inferActHintFromTownScene(rawZoneName, this.config.campaignProfile) ?? explicitActHint;
         const shouldClearGuide = townActHint === getEndgameT15Act(this.config.campaignProfile) ||
-            this.normalizeSceneSource(rawZoneName) === 'clearfell encampment';
+            this.normalizeSceneSource(rawZoneName) === 'clearfell encampment' ||
+            (townActHint !== null && this.currentZone.guide?.act !== townActHint);
         const nextTownGuide = matchedTownGuide ??
             (shouldClearGuide ? null : this.currentZone.guide);
         const nextActHint = townActHint ?? nextTownGuide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
@@ -329,6 +334,7 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any) {
             actHint: nextActHint
         };
         if (typeof townActHint === 'number') {
+            if (previousActHint !== townActHint) this.runtime.lastGameplayGuideId = null;
             this.runtime.lastGameplayAct = townActHint;
             this.recordActTransitionByHint(previousActHint, townActHint, now);
         }

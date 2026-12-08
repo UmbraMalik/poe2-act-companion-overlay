@@ -35,15 +35,14 @@ export function runGetCampaignBonusContextGuideIds(this: any) {
         const currentGuideId = this.currentZone.guide?.id ?? null;
         const lastGameplayGuideId = this.runtime.lastGameplayGuideId ?? null;
         if (this.currentZone.sceneKind === 'town') {
-            if (lastGameplayGuideId) {
-                ids.add(lastGameplayGuideId);
+            // A town in another act must not inherit reward context from the old act.
+            const lastGuide = lastGameplayGuideId ? this.guideService.findById(lastGameplayGuideId) : null;
+            if (lastGuide && lastGuide.act === this.currentZone.actHint) {
+                ids.add(lastGuide.id);
             }
         }
-        else if (currentGuideId) {
+        else if (this.currentZone.sceneKind === 'gameplay' && currentGuideId) {
             ids.add(currentGuideId);
-        }
-        if (ids.size === 0 && this.currentZone.sceneKind !== 'town' && lastGameplayGuideId) {
-            ids.add(lastGameplayGuideId);
         }
         return ids;
     }
@@ -71,7 +70,7 @@ export function runCampaignBonusRuleMatches(this: any, rule: any, line: any) {
         }
         if (rule.sceneNames && rule.sceneNames.length > 0) {
             const currentScene = this.normalizeCampaignBonusSceneName(this.currentZone.rawZoneName);
-            const currentGuideName = this.normalizeCampaignBonusSceneName(this.currentZone.guide?.zone_ru);
+            const currentGuideName = this.currentZone.sceneKind === 'town' ? '' : this.normalizeCampaignBonusSceneName(this.currentZone.guide?.zone_ru);
             const allowedScenes = rule.sceneNames.map((scene: any) => this.normalizeCampaignBonusSceneName(scene));
             if (!allowedScenes.includes(currentScene) && !allowedScenes.includes(currentGuideName)) {
                 return false;
@@ -301,7 +300,7 @@ export function runGetCampaignBonusRewardFallbackScore(this: any, bonus: any) {
         let score = 0;
         const contextGuideIds = this.getCampaignBonusContextGuideIds();
         const currentAct = this.currentZone.sceneKind === 'town'
-            ? (this.runtime.lastGameplayAct ?? this.currentZone.actHint ?? null)
+            ? (this.currentZone.actHint ?? null)
             : (this.currentZone.guide?.act ?? this.currentZone.actHint ?? null);
         const currentScene = this.normalizeCampaignBonusSceneName(this.currentZone.rawZoneName);
         const currentGuideName = this.currentZone.sceneKind === 'town'
@@ -372,7 +371,7 @@ export function runFindCampaignBonusFromParsedReward(this: any, line: any, parse
         const minScore = getLoggedCampaignBonusChoice(best.bonus.id, reward)
             ? Math.max(60, this.getCampaignBonusRewardFallbackMinScore(reward))
             : this.getCampaignBonusRewardFallbackMinScore(reward);
-        if (best.score < minScore) {
+        if (best.score < minScore || candidates[1]?.score === best.score) {
             return null;
         }
         return best.bonus;
@@ -404,7 +403,10 @@ export function runRememberCampaignBonusLogLineKey(this: any, key: any) {
 export function runApplyCampaignBonusMatchesFromLogLine(this: any, line: any, source: any) {
         // Old log tail must not resurrect progress after reset. Only live appended
         // lines are allowed to softly tick campaign bonuses.
-        if (source !== 'append') {
+        if (source !== 'append' || (this.currentZone.sceneKind !== 'town' &&
+            (this.currentZone.sceneKind !== 'gameplay' || !this.currentZone.guide))) {
+            // An unrecognized new area, login screen or inactive scene cannot
+            // establish which permanent reward was earned. Prefer a manual mark.
             return;
         }
         const parsedReward = parsePermanentReward(line);
@@ -426,6 +428,10 @@ export function runApplyCampaignBonusMatchesFromLogLine(this: any, line: any, so
             if (this.config.campaignBonusProgress[bonus.id]) {
                 return false;
             }
+            const currentAct = this.currentZone.sceneKind === 'town'
+                ? this.currentZone.actHint
+                : this.currentZone.guide?.act;
+            if (bonus.act !== currentAct) return false;
             return bonus.eventRules.some((rule: any) => this.campaignBonusRuleMatches(rule, line));
         });
         const matchedBonus = matchedByExplicitRule ?? this.findCampaignBonusFromParsedReward(line, parsedReward);

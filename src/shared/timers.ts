@@ -1,4 +1,4 @@
-import { getEndgameT15Act } from './campaign-profile';
+import { getEndgameT15Act, RELEASE_CAMPAIGN_PROFILE } from './campaign-profile';
 import type { CampaignProfile } from './types';
 import type {
   RunTimerSettings,
@@ -7,11 +7,11 @@ import type {
 } from './types';
 
 // Historical saves use split 6 for endgame; release-1.0 uses split 7.
-export const ENDGAME_T15_ACT = 6;
+export const ENDGAME_T15_ACT = getEndgameT15Act(RELEASE_CAMPAIGN_PROFILE);
 
 export function isEndgameT15Act(
   act: number | null | undefined,
-  profile: CampaignProfile = 'legacy-0.5'
+  profile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE
 ): boolean {
   return act === getEndgameT15Act(profile);
 }

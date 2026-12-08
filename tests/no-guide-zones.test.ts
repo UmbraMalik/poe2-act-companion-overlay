@@ -129,3 +129,56 @@ test('no-guide zone between acts keeps the split and does not break the next act
   assert.equal((app as any).currentZone.guide?.id, act2.zone.id);
   assert.equal(getCurrentActElapsedMsForAct(runTimer, 2, 3_000), 1_000);
 });
+
+
+test('new unmapped town with a known act prefix does not carry the old guide across acts', () => {
+  for (const source of ['append', 'bootstrap'] as const) {
+    const app = createTestAppInstance() as any;
+    applyAppLogLine(app, '[SCENE] Set Source [Kingsmarch]', source);
+    applyAppLogLine(app, 'Generating level 55 area "G5_unknown_test" with seed 1', source);
+    applyAppLogLine(app, '[SCENE] Set Source [Fixture Camp]', source);
+    assert.equal(app.currentZone.sceneKind, 'town');
+    assert.equal(app.currentZone.actHint, 5);
+    assert.equal(app.currentZone.guide, null);
+    assert.equal(app.runtime.lastGameplayAct, 5);
+  }
+});
+
+test('saved run in an uncharted release area restores raw zone and actual act, not the last known guide', () => {
+  const app = createTestAppInstance() as any;
+  withMockedNow(1000, () => {
+    applyAppLogLine(app, '[SCENE] Set Source [Hunting Grounds]');
+    app.startRunTimerNow();
+  });
+  withMockedNow(2000, () => {
+    applyAppLogLine(app, 'Generating level 55 area "G6_unknown_test" with seed 1');
+    applyAppLogLine(app, '[SCENE] Set Source [Fixture Uncharted Area]');
+  });
+  withMockedNow(3000, () => app.saveCurrentRunToHistory('unknown area'));
+  const saved = app.config.runHistory[0];
+  assert.equal(saved.currentAct, 6);
+  assert.equal(saved.progress.lastZoneName, 'Fixture Uncharted Area');
+  withMockedNow(4000, () => app.restoreSavedRun(saved.id));
+  assert.equal(app.currentZone.guide, null);
+  assert.equal(app.currentZone.actHint, 6);
+  assert.equal(app.currentZone.rawZoneName, 'Fixture Uncharted Area');
+  assert.equal(app.config.runTimer.status, 'paused');
+  assert.equal(app.config.runTimer.elapsedMs, 2000);
+});
+
+
+test('older release save with an out-of-act guide name cannot restore that stale guide', () => {
+  const app = createTestAppInstance() as any;
+  withMockedNow(1000, () => {
+    applyAppLogLine(app, '[SCENE] Set Source [Hunting Grounds]');
+    app.startRunTimerNow();
+  });
+  withMockedNow(2000, () => app.saveCurrentRunToHistory('old checkpoint'));
+  const saved = app.config.runHistory[0];
+  app.config = app.configStore.update({ runHistory: [{ ...saved, currentAct: 6 }] });
+  withMockedNow(3000, () => app.restoreSavedRun(saved.id));
+  assert.equal(app.currentZone.guide, null);
+  assert.equal(app.currentZone.actHint, 6);
+  assert.equal(app.config.lastZoneName, null);
+  assert.equal(app.config.runTimer.elapsedMs, 1000);
+});

@@ -1,4 +1,5 @@
 import { isComparableSavedRun } from '../shared/run-completion';
+import { RELEASE_CAMPAIGN_PROFILE } from '../shared/campaign-profile';
 import type {
   CampaignProfile,
   RunTimerStatus,
@@ -142,7 +143,7 @@ export function getRunPaceSnapshot(options: {
     return empty;
   }
 
-  const reference = getReferenceRun(runHistory.filter(run => !run.runTimer?.mixedCampaignProfiles && run.campaignProfile === (options.campaignProfile ?? 'legacy-0.5') &&
+  const reference = getReferenceRun(runHistory.filter(run => !run.runTimer?.mixedCampaignProfiles && run.campaignProfile === (options.campaignProfile ?? RELEASE_CAMPAIGN_PROFILE) &&
     (options.currentRunStartedAt == null || run.runTimer?.startedAt !== options.currentRunStartedAt)), zoneId);
   if (!reference) {
     return empty;

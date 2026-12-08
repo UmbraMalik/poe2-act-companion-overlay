@@ -15,6 +15,8 @@ test('legacy act 5 and endgame 6 stay intact while 1.0 separates act 6 from endg
   assert.equal(getEndgameT15Act('legacy-0.5'), 6);
   assert.equal(getEndgameT15Act('release-1.0'), 7);
   assert.equal(isEndgameT15Act(6, 'release-1.0'), false);
+  assert.equal(isEndgameT15Act(6), false);
+  assert.equal(isEndgameT15Act(7), true);
   assert.equal(isEndgameT15Act(7, 'release-1.0'), true);
   assert.equal(isEndgameT15Act(6, 'legacy-0.5'), true);
 });

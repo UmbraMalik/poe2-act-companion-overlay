@@ -67,3 +67,14 @@ test('settings current-route label renders for every guide and both campaign pro
     assert.match(formatGuideLabel(future, language, 'release-1.0'), language === 'ru' ? /^Акт 5 / : /^Act 5 /);
   }
 });
+
+
+test('implicit current profile labels Act 5 and Act 6 as campaign acts', () => {
+  for (const act of [5, 6]) {
+    for (const language of ['ru', 'en'] as const) {
+      const entry = { ...guides[0], act };
+      assert.match(formatZoneOption(entry, language), new RegExp(`^${language === 'ru' ? 'Акт' : 'Act'} ${act} · `));
+      assert.equal(formatGuideLabel(entry, language), formatZoneOption(entry, language));
+    }
+  }
+});

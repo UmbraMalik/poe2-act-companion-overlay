@@ -156,9 +156,10 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
         if (source === 'bootstrap') {
             if (this.isTownSceneWithGuide(rawSceneSource, matchedGuide)) {
                 const matchedTownGuide = rawSceneSource ? this.guideService.findByZoneName(rawSceneSource) : null;
-                const townActHint = inferActHintFromTownScene(rawSceneSource, this.config.campaignProfile);
+                const townActHint = matchedTownGuide?.act ?? inferActHintFromTownScene(rawSceneSource, this.config.campaignProfile) ?? this.getZoneMatchActHint(zoneMatch);
                 const shouldClearGuide = townActHint === getEndgameT15Act(this.config.campaignProfile) ||
-                    this.normalizeSceneSource(rawSceneSource) === 'clearfell encampment';
+                    this.normalizeSceneSource(rawSceneSource) === 'clearfell encampment' ||
+                    (townActHint !== null && this.currentZone.guide?.act !== townActHint);
                 const nextTownGuide = matchedTownGuide ??
                     (shouldClearGuide ? null : this.currentZone.guide);
                 this.currentZone = {
@@ -168,6 +169,7 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
                     actHint: townActHint ?? nextTownGuide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null
                 };
                 if (typeof townActHint === 'number') {
+                    if (this.runtime.lastGameplayAct !== townActHint) this.runtime.lastGameplayGuideId = null;
                     this.runtime.lastGameplayAct = townActHint;
                 }
                 this.syncRuntimeZoneFields(rawSceneSource, this.currentZone.guide);
@@ -190,6 +192,8 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
                     this.runtime.lastGameplayZoneRu = matchedGuide.zone_ru;
                     this.runtime.lastGameplayAct = typeof matchedGuide.act === 'number' ? matchedGuide.act : null;
                     this.runtime.lastValidGameplayZoneAt = nowIso;
+                } else {
+                    this.runtime.lastGameplayGuideId = null;
                 }
                 this.syncRuntimeZoneFields(rawSceneSource, matchedGuide);
                 this.logZoneEventDecision(zoneMatch, 'updated');
@@ -209,7 +213,7 @@ export function runProcessRunTimerActivityFromLogLine(this: any, line: any, sour
             return;
         }
         if (this.isTownSceneWithGuide(rawSceneSource, matchedGuide)) {
-            this.setTownScene(rawSceneSource ?? 'Город', 'log');
+            this.setTownScene(rawSceneSource ?? 'Город', 'log', this.getZoneMatchActHint(zoneMatch));
             this.logZoneEventDecision(zoneMatch, 'updated');
             return;
         }
@@ -580,8 +584,14 @@ export function runRestoreSavedRun(this: any, runId: string) {
             campaignBonusProgress: {}, levelRemindersState: DEFAULT_CONFIG.levelRemindersState
         };
         const zoneAlreadyClosed = entry.runTimer.status === 'finished' || !entry.progress;
+        const savedGuide = progress.lastZoneName ? this.guideService.matchByZoneName(progress.lastZoneName).guide : null;
+        // Older archives can store the previous known area's name rather than
+        // the uncharted area. Do not bind a stale guide from another act.
+        const lastZoneName = typeof entry.currentAct === 'number' && savedGuide && savedGuide.act !== entry.currentAct
+            ? null : progress.lastZoneName;
         this.config = this.configStore.update({
             ...progress,
+            lastZoneName,
             ...(archived ? { runHistory: [outgoing, ...this.config.runHistory] } : {}),
             campaignProfile: entry.campaignProfile,
             ignoreExistingLogOnNextStart: true,

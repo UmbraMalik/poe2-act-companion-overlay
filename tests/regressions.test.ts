@@ -54,7 +54,7 @@ test('unknown zone does not reuse the previous guide card and keeps the act time
   const runTimer = (app as any).config.runTimer;
   assert.equal((app as any).currentZone.guide, null);
   assert.equal((app as any).currentZone.rawZoneName, 'Misty Side Zone');
-  assert.equal((app as any).runtime.lastGameplayGuideId, 'a1_hunting_grounds');
+  assert.equal((app as any).runtime.lastGameplayGuideId, null); // Unknown zone invalidates reward context, not the act timer.
   assert.equal(getCurrentActElapsedMsForAct(runTimer, 1, 2_000), 1_000);
 });
 

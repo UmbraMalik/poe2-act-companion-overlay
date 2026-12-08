@@ -49,7 +49,7 @@ test('actual endgame completion with all splits can set a record',()=>{
 test('partial references allow checkpoint comparisons but no projection; exclude same run and capped tail',()=>{
   const partial=saved('partial','manual');
   const full=saved('full','endgame_t15',2000);
-  const options={runHistory:[partial],zoneId:'b',currentAct:2,currentActElapsedMs:1000,currentRunElapsedMs:1500,targetRunTimeMs:6000,timerStatus:'running' as const};
+  const options={campaignProfile:'legacy-0.5' as const,runHistory:[partial],zoneId:'b',currentAct:2,currentActElapsedMs:1000,currentRunElapsedMs:1500,targetRunTimeMs:6000,timerStatus:'running' as const};
   const pace=getRunPaceSnapshot(options);
   assert.equal(pace.checkpointDeltaMs,500);
   assert.equal(pace.projectedFinishMs,null); assert.equal(pace.targetDeltaMs,null);

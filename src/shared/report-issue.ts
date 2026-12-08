@@ -1,5 +1,5 @@
 import type { AppLanguage, AppSnapshot } from './types';
-import { isLegacyInterludeAct } from './campaign-profile';
+import { isLegacyInterludeAct, RELEASE_CAMPAIGN_PROFILE } from './campaign-profile';
 import { PROJECT_FEEDBACK_URL } from './community-links';
 import { getGuideView, translateDataText } from '../i18n/data';
 import {
@@ -36,7 +36,7 @@ export function getReportZoneLabel(
 
   if (guide) {
     const actLabel =
-      guide.act === 'interlude' || isLegacyInterludeAct(guide.act, snapshot?.config.campaignProfile ?? 'legacy-0.5')
+      guide.act === 'interlude' || isLegacyInterludeAct(guide.act, snapshot?.config.campaignProfile ?? RELEASE_CAMPAIGN_PROFILE)
         ? translate(language, 'reportBody.actInterlude')
         : translate(language, 'reportBody.actLabel', { act: guide.act });
     const guideView = getGuideView(guide, language);

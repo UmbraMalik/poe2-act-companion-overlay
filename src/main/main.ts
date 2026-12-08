@@ -960,7 +960,7 @@ export class PoeOverlayApp {
     completeEndgameT15Run(line: any) {
         return runCompleteEndgameT15RunMethod.apply(this, arguments as any);
     }
-    setTownScene(rawZoneName: any, source: any) {
+    setTownScene(rawZoneName: any, source: any, _explicitActHint: number | null = null) {
         return runSetTownSceneMethod.apply(this, arguments as any);
     }
     recordVisitedZone(guide: any, enteredAt: any) {
@@ -1089,7 +1089,11 @@ export class PoeOverlayApp {
             longestZones,
             zoneTimeHistory: [...this.config.zoneTimeHistory],
             ...(includeProgress ? { progress: {
-                lastZoneName: this.runtime.lastGameplayZoneRu ?? this.config.lastZoneName,
+                // Do not restore an old known guide when the last scene was an
+                // uncharted area. Preserve its raw name and the saved act hint.
+                lastZoneName: (this.currentZone.sceneKind === 'gameplay' || this.currentZone.sceneKind === 'unknown' || this.currentZone.sceneKind === 'town') && !this.runtime.lastGameplayGuideId
+                    ? (this.currentZone.rawZoneName ?? this.config.lastZoneName)
+                    : (this.runtime.lastGameplayZoneRu ?? this.config.lastZoneName),
                 currentLevel: this.config.currentLevel,
                 zoneProgress: this.config.zoneProgress,
                 visitedZones: this.config.visitedZones,

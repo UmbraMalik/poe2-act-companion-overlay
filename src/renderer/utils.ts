@@ -3,6 +3,7 @@ import type { AppLanguage, AppSnapshot, CampaignProfile, GuideEntry } from '../s
 import { getGuideView, translateDataText } from '../i18n/data';
 import { translate } from '../i18n/translations';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
+import { RELEASE_CAMPAIGN_PROFILE } from '../shared/campaign-profile';
 
 export { formatDuration } from '../shared/timers';
 
@@ -54,7 +55,7 @@ export function getLevelState(snapshot: LevelStateSnapshot | null): {
   };
 }
 
-export function formatZoneOption(entry: GuideEntry, language: AppLanguage, profile: CampaignProfile = 'legacy-0.5', names?: GameNamesLanguage): string {
+export function formatZoneOption(entry: GuideEntry, language: AppLanguage, profile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE, names?: GameNamesLanguage): string {
   const guideView = getGuideView(entry, language, names);
   const zoneName = guideView?.zoneName ?? entry.zone_ru;
   return `${formatCampaignActLabel(entry.act, language, profile)} · ${zoneName}`;
@@ -152,7 +153,7 @@ export function getReleaseNoteItems(body: unknown): ReleaseNoteItem[] {
 export function formatGuideLabel(
   guide: GuideEntry | null | undefined,
   language: AppLanguage,
-  profile: CampaignProfile = 'legacy-0.5',
+  profile: CampaignProfile = RELEASE_CAMPAIGN_PROFILE,
   names?: GameNamesLanguage
 ): string {
   if (!guide) {

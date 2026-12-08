@@ -48,6 +48,7 @@ function savedRun(id: string, totalElapsedMs: number, status: SavedRunHistoryEnt
 
 test('live pace uses the fastest finished comparable run and advances with the live timer', () => {
   const snapshot = getRunPaceSnapshot({
+    campaignProfile: 'legacy-0.5' as const,
     runHistory: [savedRun('slow', 6 * 60 * 60_000), savedRun('fast', 5 * 60 * 60_000)],
     zoneId: 'zone-3',
     currentRunElapsedMs: 40 * 60_000,
@@ -70,6 +71,7 @@ test('live pace uses the fastest finished comparable run and advances with the l
 
 test('live pace delta changes while the current zone timer advances', () => {
   const base = {
+    campaignProfile: 'legacy-0.5' as const,
     runHistory: [savedRun('fast', 5 * 60 * 60_000)],
     zoneId: 'zone-3',
     currentAct: 2 as const,
@@ -95,6 +97,7 @@ test('live pace delta changes while the current zone timer advances', () => {
 
 test('live pace stays empty until the timer is active or a comparable checkpoint exists', () => {
   const notStarted = getRunPaceSnapshot({
+    campaignProfile: 'legacy-0.5' as const,
     runHistory: [savedRun('fast', 5 * 60 * 60_000)],
     zoneId: 'zone-3',
     currentRunElapsedMs: 0,
@@ -104,6 +107,7 @@ test('live pace stays empty until the timer is active or a comparable checkpoint
     timerStatus: 'not_started'
   });
   const missingZone = getRunPaceSnapshot({
+    campaignProfile: 'legacy-0.5' as const,
     runHistory: [savedRun('fast', 5 * 60 * 60_000)],
     zoneId: 'unknown-zone',
     currentRunElapsedMs: 40 * 60_000,
@@ -124,4 +128,15 @@ test('signed pace formatting makes direction explicit', () => {
   assert.equal(formatSignedPaceDuration(65_000), '+01:05');
   assert.equal(formatSignedPaceDuration(0), '±00:00');
   assert.equal(formatSignedPaceDuration(null), '—');
+});
+
+
+test('current pace defaults to release 1.0 instead of retired history', () => {
+  const old = savedRun('old', 6 * 60 * 60_000, 'paused');
+  const release: SavedRunHistoryEntry = { ...old, id: 'release', campaignProfile: 'release-1.0' };
+  const pace = getRunPaceSnapshot({
+    runHistory: [old, release], zoneId: 'zone-3', currentRunElapsedMs: 40 * 60_000,
+    currentAct: 2, currentActElapsedMs: 40 * 60_000, targetRunTimeMs: null, timerStatus: 'running'
+  });
+  assert.equal(pace.referenceRun?.id, 'release');
 });
