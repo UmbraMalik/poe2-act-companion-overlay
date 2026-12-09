@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "totalDownloads": 1269,
+  "totalDownloads": 1319,
   "manualAdjustmentDownloads": 0,
-  "updatedAt": "2026-12-08T18:16:13.148Z",
+  "updatedAt": "2026-12-09T01:45:33.919Z",
   "sourceRepo": "UmbraMalik/poe2-act-companion-overlay",
   "assets": {
     "420893788": {
@@ -12,10 +12,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.0",
       "size": 95397228,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 2,
-      "highestSeenDownloadCount": 2,
-      "countedDownloads": 2,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 3,
+      "highestSeenDownloadCount": 3,
+      "countedDownloads": 3,
       "missingSince": null
     },
     "420909706": {
@@ -25,10 +25,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.1",
       "size": 95403428,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 2,
-      "highestSeenDownloadCount": 2,
-      "countedDownloads": 2,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 3,
+      "highestSeenDownloadCount": 3,
+      "countedDownloads": 3,
       "missingSince": null
     },
     "420923380": {
@@ -38,10 +38,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.2",
       "size": 95882532,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 1,
-      "highestSeenDownloadCount": 1,
-      "countedDownloads": 1,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 2,
+      "highestSeenDownloadCount": 2,
+      "countedDownloads": 2,
       "missingSince": null
     },
     "420928255": {
@@ -51,10 +51,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.3",
       "size": 95883897,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 1,
-      "highestSeenDownloadCount": 1,
-      "countedDownloads": 1,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 2,
+      "highestSeenDownloadCount": 2,
+      "countedDownloads": 2,
       "missingSince": null
     },
     "420939932": {
@@ -64,10 +64,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.4",
       "size": 95868412,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 2,
-      "highestSeenDownloadCount": 2,
-      "countedDownloads": 2,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 3,
+      "highestSeenDownloadCount": 3,
+      "countedDownloads": 3,
       "missingSince": null
     },
     "420941920": {
@@ -77,10 +77,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.5",
       "size": 95868398,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 2,
-      "highestSeenDownloadCount": 2,
-      "countedDownloads": 2,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 3,
+      "highestSeenDownloadCount": 3,
+      "countedDownloads": 3,
       "missingSince": null
     },
     "420944342": {
@@ -90,10 +90,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.6",
       "size": 95868856,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 5,
-      "highestSeenDownloadCount": 5,
-      "countedDownloads": 5,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 6,
+      "highestSeenDownloadCount": 6,
+      "countedDownloads": 6,
       "missingSince": null
     },
     "420986791": {
@@ -103,10 +103,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.7",
       "size": 95869034,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 4,
-      "highestSeenDownloadCount": 4,
-      "countedDownloads": 4,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 5,
+      "highestSeenDownloadCount": 5,
+      "countedDownloads": 5,
       "missingSince": null
     },
     "420994736": {
@@ -116,10 +116,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.8",
       "size": 95869392,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 2,
-      "highestSeenDownloadCount": 2,
-      "countedDownloads": 2,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 3,
+      "highestSeenDownloadCount": 3,
+      "countedDownloads": 3,
       "missingSince": null
     },
     "421037122": {
@@ -129,10 +129,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.12",
       "size": 95870777,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 2,
-      "highestSeenDownloadCount": 2,
-      "countedDownloads": 2,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 3,
+      "highestSeenDownloadCount": 3,
+      "countedDownloads": 3,
       "missingSince": null
     },
     "421128251": {
@@ -142,10 +142,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.13",
       "size": 95870963,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 4,
-      "highestSeenDownloadCount": 4,
-      "countedDownloads": 4,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 5,
+      "highestSeenDownloadCount": 5,
+      "countedDownloads": 5,
       "missingSince": null
     },
     "421220221": {
@@ -155,10 +155,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.15",
       "size": 95873888,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 4,
-      "highestSeenDownloadCount": 4,
-      "countedDownloads": 4,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 5,
+      "highestSeenDownloadCount": 5,
+      "countedDownloads": 5,
       "missingSince": null
     },
     "421338305": {
@@ -168,10 +168,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.1.16",
       "size": 95881438,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 7,
-      "highestSeenDownloadCount": 7,
-      "countedDownloads": 7,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 8,
+      "highestSeenDownloadCount": 8,
+      "countedDownloads": 8,
       "missingSince": null
     },
     "421729825": {
@@ -181,10 +181,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.0",
       "size": 95883270,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 6,
-      "highestSeenDownloadCount": 6,
-      "countedDownloads": 6,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 7,
+      "highestSeenDownloadCount": 7,
+      "countedDownloads": 7,
       "missingSince": null
     },
     "421850054": {
@@ -194,10 +194,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.1",
       "size": 95885217,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 6,
-      "highestSeenDownloadCount": 6,
-      "countedDownloads": 6,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 7,
+      "highestSeenDownloadCount": 7,
+      "countedDownloads": 7,
       "missingSince": null
     },
     "421986688": {
@@ -207,10 +207,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.2",
       "size": 95885283,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 5,
-      "highestSeenDownloadCount": 5,
-      "countedDownloads": 5,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 6,
+      "highestSeenDownloadCount": 6,
+      "countedDownloads": 6,
       "missingSince": null
     },
     "422155342": {
@@ -220,10 +220,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.3",
       "size": 95888617,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 12,
-      "highestSeenDownloadCount": 12,
-      "countedDownloads": 12,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 13,
+      "highestSeenDownloadCount": 13,
+      "countedDownloads": 13,
       "missingSince": null
     },
     "422556995": {
@@ -233,10 +233,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.4",
       "size": 95894222,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 6,
-      "highestSeenDownloadCount": 6,
-      "countedDownloads": 6,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 7,
+      "highestSeenDownloadCount": 7,
+      "countedDownloads": 7,
       "missingSince": null
     },
     "422655119": {
@@ -246,10 +246,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.5",
       "size": 95904658,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 5,
-      "highestSeenDownloadCount": 5,
-      "countedDownloads": 5,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 6,
+      "highestSeenDownloadCount": 6,
+      "countedDownloads": 6,
       "missingSince": null
     },
     "422818854": {
@@ -259,10 +259,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.6",
       "size": 95908910,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 37,
-      "highestSeenDownloadCount": 37,
-      "countedDownloads": 37,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 38,
+      "highestSeenDownloadCount": 38,
+      "countedDownloads": 38,
       "missingSince": null
     },
     "423378669": {
@@ -272,10 +272,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.7",
       "size": 95976935,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 11,
-      "highestSeenDownloadCount": 11,
-      "countedDownloads": 11,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 12,
+      "highestSeenDownloadCount": 12,
+      "countedDownloads": 12,
       "missingSince": null
     },
     "423596422": {
@@ -285,10 +285,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.8",
       "size": 96136017,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 21,
-      "highestSeenDownloadCount": 21,
-      "countedDownloads": 21,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 22,
+      "highestSeenDownloadCount": 22,
+      "countedDownloads": 22,
       "missingSince": null
     },
     "424152379": {
@@ -298,10 +298,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.9",
       "size": 96139648,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 13,
-      "highestSeenDownloadCount": 13,
-      "countedDownloads": 13,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 14,
+      "highestSeenDownloadCount": 14,
+      "countedDownloads": 14,
       "missingSince": null
     },
     "424421635": {
@@ -311,10 +311,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.10",
       "size": 96146643,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 18,
-      "highestSeenDownloadCount": 18,
-      "countedDownloads": 18,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 19,
+      "highestSeenDownloadCount": 19,
+      "countedDownloads": 19,
       "missingSince": null
     },
     "425073774": {
@@ -324,10 +324,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.2.11",
       "size": 96155163,
       "firstSeenAt": "2026-05-20T11:49:52.345Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 5,
-      "highestSeenDownloadCount": 5,
-      "countedDownloads": 5,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 6,
+      "highestSeenDownloadCount": 6,
+      "countedDownloads": 6,
       "missingSince": null
     },
     "425182592": {
@@ -337,10 +337,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.3.0",
       "size": 96427473,
       "firstSeenAt": "2026-05-20T12:46:45.845Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 6,
-      "highestSeenDownloadCount": 6,
-      "countedDownloads": 6,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 7,
+      "highestSeenDownloadCount": 7,
+      "countedDownloads": 7,
       "missingSince": null
     },
     "425413546": {
@@ -350,10 +350,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.3.1",
       "size": 96488913,
       "firstSeenAt": "2026-05-20T17:19:15.061Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 4,
-      "highestSeenDownloadCount": 4,
-      "countedDownloads": 4,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 5,
+      "highestSeenDownloadCount": 5,
+      "countedDownloads": 5,
       "missingSince": null
     },
     "425475313": {
@@ -363,10 +363,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.3.2",
       "size": 96493631,
       "firstSeenAt": "2026-05-20T18:55:20.389Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 37,
-      "highestSeenDownloadCount": 37,
-      "countedDownloads": 37,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 38,
+      "highestSeenDownloadCount": 38,
+      "countedDownloads": 38,
       "missingSince": null
     },
     "426965363": {
@@ -376,10 +376,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.3.3",
       "size": 96450384,
       "firstSeenAt": "2026-05-23T08:24:50.265Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 31,
-      "highestSeenDownloadCount": 31,
-      "countedDownloads": 31,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 32,
+      "highestSeenDownloadCount": 32,
+      "countedDownloads": 32,
       "missingSince": null
     },
     "427866683": {
@@ -389,10 +389,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.3.4",
       "size": 96511094,
       "firstSeenAt": "2026-05-23T12:29:29.609Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 4,
-      "highestSeenDownloadCount": 4,
-      "countedDownloads": 4,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 5,
+      "highestSeenDownloadCount": 5,
+      "countedDownloads": 5,
       "missingSince": null
     },
     "427913737": {
@@ -402,10 +402,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.3.5",
       "size": 96511359,
       "firstSeenAt": "2026-05-23T14:07:59.547Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 47,
-      "highestSeenDownloadCount": 47,
-      "countedDownloads": 47,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 48,
+      "highestSeenDownloadCount": 48,
+      "countedDownloads": 48,
       "missingSince": null
     },
     "428659710": {
@@ -415,10 +415,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.4.0",
       "size": 96532659,
       "firstSeenAt": "2026-05-24T16:35:30.330Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 137,
-      "highestSeenDownloadCount": 137,
-      "countedDownloads": 137,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 138,
+      "highestSeenDownloadCount": 138,
+      "countedDownloads": 138,
       "missingSince": null
     },
     "432982119": {
@@ -441,10 +441,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.4.1",
       "size": 96483039,
       "firstSeenAt": "2026-07-05T11:55:41.131Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 398,
-      "highestSeenDownloadCount": 398,
-      "countedDownloads": 398,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 399,
+      "highestSeenDownloadCount": 399,
+      "countedDownloads": 399,
       "missingSince": null
     },
     "455748010": {
@@ -454,10 +454,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.4.2",
       "size": 105154480,
       "firstSeenAt": "2026-07-05T11:55:41.131Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 29,
-      "highestSeenDownloadCount": 29,
-      "countedDownloads": 29,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 30,
+      "highestSeenDownloadCount": 30,
+      "countedDownloads": 30,
       "missingSince": null
     },
     "467048005": {
@@ -467,10 +467,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.4.3",
       "size": 105161236,
       "firstSeenAt": "2026-07-05T11:55:41.131Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 7,
-      "highestSeenDownloadCount": 7,
-      "countedDownloads": 7,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 8,
+      "highestSeenDownloadCount": 8,
+      "countedDownloads": 8,
       "missingSince": null
     },
     "468587379": {
@@ -480,10 +480,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.4.4",
       "size": 105211806,
       "firstSeenAt": "2026-07-06T23:33:16.629Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 15,
-      "highestSeenDownloadCount": 15,
-      "countedDownloads": 15,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 16,
+      "highestSeenDownloadCount": 16,
+      "countedDownloads": 16,
       "missingSince": null
     },
     "475397165": {
@@ -493,10 +493,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.5.0",
       "size": 105097545,
       "firstSeenAt": "2026-07-13T11:12:07.163Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 61,
-      "highestSeenDownloadCount": 61,
-      "countedDownloads": 61,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 62,
+      "highestSeenDownloadCount": 62,
+      "countedDownloads": 62,
       "missingSince": null
     },
     "543312933": {
@@ -506,10 +506,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.5.5",
       "size": 96426388,
       "firstSeenAt": "2026-09-05T17:22:15.797Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 48,
-      "highestSeenDownloadCount": 48,
-      "countedDownloads": 48,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 49,
+      "highestSeenDownloadCount": 49,
+      "countedDownloads": 49,
       "missingSince": null
     },
     "545680783": {
@@ -519,10 +519,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.5.5b",
       "size": 96427503,
       "firstSeenAt": "2026-09-05T17:22:15.797Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 24,
-      "highestSeenDownloadCount": 24,
-      "countedDownloads": 24,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 25,
+      "highestSeenDownloadCount": 25,
+      "countedDownloads": 25,
       "missingSince": null
     },
     "554681389": {
@@ -532,10 +532,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.5.5c",
       "size": 96429605,
       "firstSeenAt": "2026-09-10T09:23:32.334Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 46,
-      "highestSeenDownloadCount": 46,
-      "countedDownloads": 46,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 47,
+      "highestSeenDownloadCount": 47,
+      "countedDownloads": 47,
       "missingSince": null
     },
     "631337442": {
@@ -545,10 +545,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.6.0",
       "size": 96438627,
       "firstSeenAt": "2026-10-11T17:21:47.459Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 14,
-      "highestSeenDownloadCount": 14,
-      "countedDownloads": 14,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 15,
+      "highestSeenDownloadCount": 15,
+      "countedDownloads": 15,
       "missingSince": null
     },
     "674700319": {
@@ -558,10 +558,10 @@
       "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.6.1",
       "size": 96514162,
       "firstSeenAt": "2026-10-25T10:07:38.135Z",
-      "lastSeenAt": "2026-12-08T18:16:13.148Z",
-      "lastSeenDownloadCount": 178,
-      "highestSeenDownloadCount": 178,
-      "countedDownloads": 178,
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 179,
+      "highestSeenDownloadCount": 179,
+      "countedDownloads": 179,
       "missingSince": null
     },
     "851680752": {
@@ -575,18 +575,23 @@
       "lastSeenDownloadCount": 0,
       "highestSeenDownloadCount": 0,
       "countedDownloads": 0,
+      "missingSince": "2026-12-09T01:45:33.919Z"
+    },
+    "851693562": {
+      "version": "0.9.0",
+      "file": "POE2-Act-Companion-Overlay-Setup-0.9.0.exe",
+      "browserDownloadUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/download/0.9.0/POE2-Act-Companion-Overlay-Setup-0.9.0.exe",
+      "releaseUrl": "https://github.com/UmbraMalik/poe2-act-companion-overlay/releases/tag/0.9.0",
+      "size": 123325598,
+      "firstSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenAt": "2026-12-09T01:45:33.919Z",
+      "lastSeenDownloadCount": 8,
+      "highestSeenDownloadCount": 8,
+      "countedDownloads": 8,
       "missingSince": null
     }
   },
   "runs": [
-    {
-      "ranAt": "2026-11-27T12:57:50.355Z",
-      "latestVersion": "0.6.1",
-      "visibleInstallerAssets": 42,
-      "githubCurrentInstallerDownloads": 1127,
-      "totalDownloads": 1127,
-      "warningsCount": 1
-    },
     {
       "ranAt": "2026-11-27T21:48:42.427Z",
       "latestVersion": "0.6.1",
@@ -818,6 +823,14 @@
       "githubCurrentInstallerDownloads": 1269,
       "totalDownloads": 1269,
       "warningsCount": 1
+    },
+    {
+      "ranAt": "2026-12-09T01:45:33.919Z",
+      "latestVersion": "0.9.0",
+      "visibleInstallerAssets": 43,
+      "githubCurrentInstallerDownloads": 1319,
+      "totalDownloads": 1319,
+      "warningsCount": 2
     }
   ]
 }
