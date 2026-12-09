@@ -165,11 +165,12 @@ export function formatGuideLabel(
 
 export function formatRecommendedLevelLabel(
   guide: GuideEntry | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): string {
   if (!guide) {
     return translate(language, 'common.notAvailable');
   }
 
-  return translateDataText(guide.recommended_level_label, language);
+  return translateDataText(guide.recommended_level_label, language, names);
 }

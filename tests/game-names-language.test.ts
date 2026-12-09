@@ -45,7 +45,13 @@ test('all current zone titles follow the independent names language; auto and ma
       assert.deepEqual(getGuideView(entry, language, language), original, entry.id);
       const mixed = getGuideView(entry, language, other)!;
       assert.equal(mixed.zoneName, getGuideZoneName(entry, other), entry.id);
-      assert.equal(mixed.recommendedLevelLabel, original.recommendedLevelLabel, entry.id);
+      if (entry.id === 'a1_manor_ramparts') {
+        assert.equal(mixed.recommendedLevelLabel, language === 'ru' ? '11+ / перед Ogham Manor 13' : '11+ / before Замок Огам 13');
+      } else if (entry.id === 'a2_halani_gates') {
+        assert.equal(mixed.recommendedLevelLabel, language === 'ru' ? '17.5+ / перед Jamanra 18' : '17.5+ / before Яманра 18');
+      } else {
+        assert.equal(mixed.recommendedLevelLabel, original.recommendedLevelLabel, entry.id);
+      }
       assert.deepEqual(mixed.checklist.map(({ text, ...item }) => item), original.checklist.map(({ text, ...item }) => item), entry.id);
       const next = zones.find(z => z.zone_ru === entry.next_zone_ru);
       if (next) assert.equal(mixed.nextZoneName, getGuideZoneName(next, other), entry.id);
@@ -58,20 +64,20 @@ test('mixed names preserve instructions and rewards in both directions', () => {
   const ru = getGuideView(entry, 'ru', 'en')!;
   assert.equal(ru.zoneName, 'Clearfell');
   assert.equal(ru.nextZoneName, 'The Grelwood');
-  assert.ok(ru.checklist.some(item => item.text === 'Убить Beira у ритуала.'));
+  assert.ok(ru.checklist.some(item => item.text === 'Убить Beira of the Rotten Pack у ритуала.'));
   assert.ok(ru.checklist.some(item => item.text.includes('+10% сопротивления холоду')));
   const en = getGuideView(entry, 'en', 'ru')!;
   assert.equal(en.zoneName, 'Клирфелл');
-  assert.ok(en.checklist.some(item => item.text === 'Defeat Бейра at the ritual site.'));
+  assert.ok(en.checklist.some(item => item.text === 'Defeat Бейра из Гнилой стаи at the ritual site.'));
   assert.equal(formatZoneOption(entry, 'ru', 'legacy-0.5', 'en'), 'Акт 1 · Clearfell');
   const bonus = getCampaignBonusView(bonuses.find(b => b.id === 'act1_clearfell_beira_cold_res'), 'ru', 'en')!;
-  assert.equal(bonus.displaySource, 'Beira');
+  assert.equal(bonus.displaySource, 'Beira of the Rotten Pack');
   assert.equal(bonus.displayTitle, '+10% сопротивления холоду');
   assert.equal(bonus.displayZoneName, 'Clearfell');
 });
 
 test('curated cases and longest aliases translate without replacing ordinary words or quest item names', () => {
-  assert.equal(localizeGameNames('В Дредноуте победить Яманру, Чудовище.', 'ru', 'en'), 'В The Dreadnought победить Jamanra, the Abomination.');
+  assert.equal(localizeGameNames('В Дредноуте победить Яманру, Чудовище.', 'ru', 'en'), 'В Dreadnought победить Jamanra, the Abomination.');
   assert.equal(localizeGameNames('В Кете найти Сердце Кета.', 'ru', 'en'), 'В Keth найти Сердце Кета.');
   assert.equal(localizeGameNames('Найти Жертвенное сердце.', 'ru', 'en'), 'Найти Жертвенное сердце.');
   assert.equal(localizeGameNames('Keep moving on the riverbank.', 'en', 'ru'), 'Keep moving on the riverbank.');
@@ -108,7 +114,7 @@ test('raw scene titles follow the name preference independently of the client an
     ['Искажённое убежище', 'Twisted Hideout'],
     ['Убежище в Чёрном соборе', 'Black Cathedral Hideout'],
     ['Убежище на Дредноуте', 'The Dreadnought Hideout'],
-    ['Колодец душ', 'Well of Souls'],
+    ['Колодец душ', 'The Well of Souls'],
     ['Клирфелл', 'Clearfell']
   ] as const;
   for (const [ru, en] of pairs) {
@@ -147,18 +153,18 @@ test('overlay and companion scene resolver translates raw titles without a guide
 test('Grelwood screenshot: both language directions cover declined names, landmarks and optional bosses', () => {
   const entry = zone('a1_grelwood');
   const ru = getGuideView(entry, 'ru', 'en')!;
-  assert.ok(getOverlaySpeedrunLines(entry, 'ru', 'en').includes('Река — к The Red Vale; корни — к Tree of Souls; грибы — к The Grim Tangle.'));
+  assert.ok(getOverlaySpeedrunLines(entry, 'ru', 'en').includes('Река — к The Red Vale; корни — к The Tree of Souls; грибы — к The Grim Tangle.'));
   assert.ok(ru.skip.includes('The Brambleghast можно пропустить, если не нужен камень умения 2-го уровня.'));
   assert.ok(ru.checklist.some(item => item.text === 'Найти хижину Areagne и взаимодействовать с котлом.'));
   assert.ok(ru.important.some(line => line.includes('Tree of Souls')));
-  assert.ok(getOverlaySpeedrunLines(entry, 'en', 'ru').includes('River: Красная Долина; roots: Древо душ; mushrooms: Мрачные заросли.'));
-  assert.ok(getGuideView(entry, 'en', 'ru')!.skip.includes('Skip Брамблгаст if you do not need a level 2 skill gem.'));
+  assert.ok(getOverlaySpeedrunLines(entry, 'en', 'ru').includes('River: Красная Долина; roots: Дерево Душ; mushrooms: Мрачные заросли.'));
+  assert.ok(getGuideView(entry, 'en', 'ru')!.skip.includes('Skip Жуткий колючник if you do not need a level 2 skill gem.'));
   assert.equal(getGuideView(entry, 'ru', 'auto')!.zoneName, 'Грельвуд');
 });
 
 test('declined and shortened names are covered across acts 1–4', () => {
   const pairs = [
-    ['к Замку Огам', 'к Ogham Manor'], ['к Колокольщику', 'к Crowbell'],
+    ['к Замку Огам', 'к Ogham Manor'], ['к Колокольщику', 'к The Crowbell'],
     ['к Фрейторну', 'к Freythorn'], ['к Стенам замка', 'к The Manor Ramparts'],
     ['к Разрушителю гнева', 'к Rathbreaker'], ['к Балбале', 'к Balbala'],
     ['к Костяным ямам', 'к The Bone Pits'], ['над Рэттлкейджем', 'над Rattlecage'],
@@ -176,10 +182,10 @@ test('declined and shortened names are covered across acts 1–4', () => {
 
 test('English articles, aliases and apostrophes resolve without partially translated names', () => {
   for (const [source, expected] of [
-    ['The Bloated Miller', 'Миллер'], ['the Miller', 'Миллер'], ['Red Vale', 'Красная Долина'],
+    ['The Bloated Miller', 'Раздувшийся мельник'], ['the Miller', 'Раздувшийся мельник'], ['Red Vale', 'Красная Долина'],
     ['the Red Vale', 'Красная Долина'], ['the Grim Tangle', 'Мрачные заросли'],
-    ['the Temple of Chaos', 'Храм Хаоса'], ['Rattlecage, the Earthbreaker', 'Рэттлкейдж'],
-    ['Areagne, Forgotten Witch', 'Ариадна'], ['the Brambleghast', 'Брамблгаст'],
+    ['the Temple of Chaos', 'Храм Хаоса'], ['Rattlecage, the Earthbreaker', 'Громокост, Сотрясатель земли'],
+    ['Areagne, Forgotten Witch', 'Ареагна, забытая ведьма'], ['the Brambleghast', 'Жуткий колючник'],
     ['Jiquani’s Sanctum', 'Святилище Джиквани'], ['Well of Souls', 'Колодец душ'],
     ['Whakapanu', 'Остров Вакапану'], ['the Mad Butcher', 'Безумный Мясник'],
   ]) assert.equal(localizeGameNames(source, 'en', 'ru'), expected, source);
@@ -215,7 +221,7 @@ test('reminders and settings previews honor independent names without changing t
   const power = { id: 'named-power', level: 4, title: 'Грельвуд', items: ['Убить Бейру у ритуала.'] };
   for (const view of [getLevelReminderView(reminder, 'ru', 'en'), getPowerSpikeView(power, 'ru', 'en')]) {
     assert.equal(view?.displayTitle, 'The Grelwood');
-    assert.deepEqual(view?.displayItems, ['Убить Beira у ритуала.']);
+    assert.deepEqual(view?.displayItems, ['Убить Beira of the Rotten Pack у ритуала.']);
   }
   assert.match(readText('src/renderer/CompanionReminders.tsx'), /translateDataText\(value, language, config\.gameNamesLanguage\)/);
   assert.match(readText('src/renderer/pages/overlay-content.ts'), /getLevelReminderView\(entry, language, snapshot\.config\.gameNamesLanguage\)/);

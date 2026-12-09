@@ -19,7 +19,7 @@ const contextualAliases: Record<AppLanguage, ReadonlyArray<readonly [string, str
     ['спуск в Сердце Кета', 'спуск в Heart of Keth'],
     ['Глаз и Залы', 'Eye of Hinekora и Halls of the Dead'],
     ['После Кладбища пройти', 'После Cemetery of the Eternals пройти'],
-    ['путевую точку Колодца', 'путевую точку Well of Souls'],
+    ['путевую точку Колодца и', 'путевую точку The Well of Souls и'],
     ['к Фрейторну и фермерским землям', 'к Freythorn и Ogham Farmlands'],
     ['Чёрные палаты (Чёрные залы)', 'The Black Chambers'],
     ['направление к Топям и', 'направление к Chimeral Wetlands и'],
@@ -71,8 +71,14 @@ function createNameMatcher(source: AppLanguage) {
   const protectedNames = source === 'ru'
     ? ['Жертвенное сердце', 'Жертвенного сердца', 'Жертвенному сердцу', 'Жертвенным сердцем', 'Жертвенном сердце',
        'Сердце Кета', 'Сердца Кета', 'Сердцу Кета', 'Сердцем Кета',
-       'Реликвия клана Кабалы', 'Реликвии клана Кабалы', 'Реликвию клана Кабалы', 'Реликвией клана Кабалы']
-    : ['Sacrificial Heart', 'Heart of Keth', 'Kabala Clan Relic'];
+       'Бария Балбалы', 'Барьи Балбалы', 'Барию Балбалы', 'Барией Балбалы', 'Барии Балбалы', 'Барья Балбалы', 'Барью Балбалы', 'Барье Балбалы', 'Барьей Балбалы',
+       'Реликвия клана Кабалы', 'Реликвии клана Кабалы', 'Реликвию клана Кабалы', 'Реликвией клана Кабалы',
+       'Кольцо графа Лакланна', 'кольцо графа Лакланна', 'кольцом графа Лакланна', 'кольца графа Лакланна',
+       'Часть мемориального ключа Азинии', 'часть мемориального ключа Азинии', 'части мемориального ключа Азинии',
+       'Часть мемориального ключа Дрейвена', 'часть мемориального ключа Дрейвена', 'части мемориального ключа Дрейвена',
+       'Сущность Сретения', 'Сущности Сретения', 'сущность Сретения', 'сущности Сретения']
+    : ['Sacrificial Heart', 'Heart of Keth', 'Kabala Clan Relic', "Balbala's Barya", "Count Lachlann's Ring",
+       "Asinia's Memorial Key Piece", "Draven's Memorial Key Piece", "Candlemass' Essence", "Candlemass's Essence", 'Candlemass Essence'];
   for (const value of protectedNames) {
     for (const variant of source === 'en' ? englishVariants(value) : [value]) {
       lookup.set(spellingKey(variant), variant);
@@ -132,7 +138,7 @@ const sceneNames: ReadonlyArray<readonly [string, string]> = [
   ["Караван", "Caravan"],
   ["Зиккурат", "Ziggurat"],
   ["Ориат", "Oriath"],
-  ["Колодец душ", "Well of Souls"],
+  ["Колодец душ", "The Well of Souls"],
   ["Убежище в зиккурате", "Ziggurat Refuge"],
 ];
 

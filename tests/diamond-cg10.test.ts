@@ -89,7 +89,7 @@ test('CG-10 verified English display names preserve locked matcher labels and le
     "a2_lost_city": "The Lost City",
     "a2_titan_grotto": "The Titan Grotto",
     "a2_spires_deshar": "The Spires of Deshar",
-    "a2_dreadnought": "The Dreadnought",
+    "a2_dreadnought": "Dreadnought",
     "a3_venom_crypts": "The Venom Crypts",
     "a3_chimera_wetlands": "Chimeral Wetlands",
     "a3_matlan_waterways": "The Matlan Waterways",

@@ -1,6 +1,8 @@
 import { localizeGameNames, localizeKnownGameName, localizeRawSceneName } from './game-names';
 import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import cleanDataTranslations from './clean-data-translations.en.json';
+import act1NameTextOverrides from './act1-name-text-overrides.json';
+import act2NameTextOverrides from './act2-name-text-overrides.json';
 import type {
   AppLanguage,
   GameNamesLanguage,
@@ -13,6 +15,13 @@ import type {
 import type { CommunityLinkDefinition } from '../shared/community-links';
 
 const CLEAN_DATA_TRANSLATIONS = cleanDataTranslations as Record<string, string>;
+
+// Audited act-by-act display copy. Keep the original data keys for the parser and
+// checklist identities; exact text overrides avoid rewriting ordinary nouns
+// and quest item names throughout the rest of the campaign.
+const AUDITED_NAME_TEXT_OVERRIDES = new Map(
+  Object.entries({ ...act1NameTextOverrides, ...act2NameTextOverrides }).map(([source, pair]) => [normalizeTranslationKey(source), pair])
+);
 
 const DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   'Акт 5 — маршрут уточняется': 'Act 5 — route pending verification',
@@ -306,6 +315,9 @@ function translateDataTextBase(
     return rawValue;
   }
 
+  const corrected = AUDITED_NAME_TEXT_OVERRIDES.get(normalizeTranslationKey(rawValue));
+  if (corrected) return corrected[language === 'en' ? 1 : 0];
+
   if (language === 'ru') {
     return translateExactText(rawValue, language);
   }
@@ -397,7 +409,7 @@ export function getGuideView(
   return {
     zoneName: getGuideZoneName(guide, resolveGameNamesLanguage(language, names)),
     nextZoneName: getDisplayZoneName(guide.next_zone_ru, language, names),
-    recommendedLevelLabel: translateDataText(guide.recommended_level_label, language),
+    recommendedLevelLabel: translateDataText(guide.recommended_level_label, language, names),
     checklist: (guide.checklist ?? []).map((item) => ({
       ...item,
       text: translateDataText(item.text, language, names)

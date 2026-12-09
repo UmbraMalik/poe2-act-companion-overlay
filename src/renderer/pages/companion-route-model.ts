@@ -155,7 +155,7 @@ export function getRouteCardModels(
     const routeGuideView = getGuideView(entry.guide, language, names);
     const missedItemTexts = entry.missedItems.slice(0, 2).map((item) => translateDataText(item.text, language, names));
     const routeCardTitle = formatRouteCardTitle(entry.guide, language, names);
-    const recommendedLevelLabel = routeGuideView?.recommendedLevelLabel ?? formatRecommendedLevelLabel(entry.guide, language);
+    const recommendedLevelLabel = routeGuideView?.recommendedLevelLabel ?? formatRecommendedLevelLabel(entry.guide, language, names);
     const bonusRewards = getRouteCampaignBonusModels(entry.guide, snapshot, language);
     const hasBonusRewards = bonusRewards.length > 0;
     const guideRu = getGuideView(entry.guide, 'ru');
