@@ -96,6 +96,7 @@ test('CG-10 verified English display names preserve locked matcher labels and le
     "a3_azak_bog": "The Azak Bog",
     "a3_drowned_city": "The Drowned City",
     "a3_molten_vault": "The Molten Vault",
+    "a3_apex_of_filth": "Apex of Filth",
     "a3_black_chambers": "The Black Chambers",
     "a4_journeys_end": "Journey's End",
     "a4_solitary_chambers": "Solitary Confinement",
@@ -105,8 +106,14 @@ test('CG-10 verified English display names preserve locked matcher labels and le
   for (const [id, name] of Object.entries(expected)) {
     const zone = byId.get(id)!;
     assert.equal(getGuideZoneName(zone, 'en'), name, id);
-    assert.equal(getGuideZoneName(zone, 'ru'), zone.zone_ru, id);
-    assert.equal(translateDataText(zone.zone_en, 'ru'), zone.zone_ru, id);
+    const correctedRussian: Record<string, string> = {
+      a3_matlan_waterways: 'Водотоки Матлан',
+      a3_apex_of_filth: 'Вершина мерзости',
+      a3_black_chambers: 'Чёрные залы'
+    };
+    const russianName = correctedRussian[id] ?? zone.zone_ru;
+    assert.equal(getGuideZoneName(zone, 'ru'), russianName, id);
+    assert.equal(translateDataText(zone.zone_en, 'ru'), russianName, id);
   }
   assert.equal(translateDataText('Journey’s End', 'ru'), 'Конец странствия');
   const future = { act: 6, zone_en: 'Future zone', zone_ru: 'Будущая зона' } as GuideEntry;

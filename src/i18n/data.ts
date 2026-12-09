@@ -3,6 +3,7 @@ import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import cleanDataTranslations from './clean-data-translations.en.json';
 import act1NameTextOverrides from './act1-name-text-overrides.json';
 import act2NameTextOverrides from './act2-name-text-overrides.json';
+import act3NameTextOverrides from './act3-name-text-overrides.json';
 import type {
   AppLanguage,
   GameNamesLanguage,
@@ -20,7 +21,7 @@ const CLEAN_DATA_TRANSLATIONS = cleanDataTranslations as Record<string, string>;
 // checklist identities; exact text overrides avoid rewriting ordinary nouns
 // and quest item names throughout the rest of the campaign.
 const AUDITED_NAME_TEXT_OVERRIDES = new Map(
-  Object.entries({ ...act1NameTextOverrides, ...act2NameTextOverrides }).map(([source, pair]) => [normalizeTranslationKey(source), pair])
+  Object.entries({ ...act1NameTextOverrides, ...act2NameTextOverrides, ...act3NameTextOverrides }).map(([source, pair]) => [normalizeTranslationKey(source), pair])
 );
 
 const DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
@@ -389,6 +390,10 @@ export interface LocalizedGuideEntryView {
 
 /** Localized display names must not change the locked zone matcher identities. */
 export function getGuideZoneName(guide: Pick<GuideEntry, 'act' | 'zone_en' | 'zone_ru'>, language: AppLanguage): string {
+  if (guide.act === 3) {
+    const canonical = localizeKnownGameName(guide.zone_ru, language);
+    if (canonical) return canonical;
+  }
   if (language === 'ru') return guide.zone_ru;
   if (typeof guide.act === 'number' && guide.act >= 1 && guide.act <= 4) {
     const localized = translateDataText(guide.zone_ru, 'en');

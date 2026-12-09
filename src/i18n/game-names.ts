@@ -62,8 +62,8 @@ function createNameMatcher(source: AppLanguage) {
       }
     }
   }
-  // Longer exact contexts take precedence over individual names. For the
-  // Heart of Keth, these two contexts identify the area, not the quest item.
+  // Longer exact contexts take precedence over individual names and distinguish
+  // route shorthand from item names and ordinary nouns.
   for (const [alias, replacement] of contextualAliases[source]) {
     register(alias, replacement);
   }
@@ -71,13 +71,16 @@ function createNameMatcher(source: AppLanguage) {
   const protectedNames = source === 'ru'
     ? ['Жертвенное сердце', 'Жертвенного сердца', 'Жертвенному сердцу', 'Жертвенным сердцем', 'Жертвенном сердце',
        'Сердце Кета', 'Сердца Кета', 'Сердцу Кета', 'Сердцем Кета',
+       'Жуткое копьё Игнагдук', 'Жуткого копья Игнагдук', 'Жуткому копью Игнагдук', 'Жутким копьём Игнагдук', 'Жутком копье Игнагдук',
+       'Призрачное копьё Игнагдук', 'Призрачного копья Игнагдук', 'призрачное копьё Игнагдук',
+       'Ядро пламени Чёрнозева', 'Ядра пламени Чёрнозева', 'Ядром пламени Чёрнозева', 'ядро пламени Чёрнозева',
        'Бария Балбалы', 'Барьи Балбалы', 'Барию Балбалы', 'Барией Балбалы', 'Барии Балбалы', 'Барья Балбалы', 'Барью Балбалы', 'Барье Балбалы', 'Барьей Балбалы',
        'Реликвия клана Кабалы', 'Реликвии клана Кабалы', 'Реликвию клана Кабалы', 'Реликвией клана Кабалы',
        'Кольцо графа Лакланна', 'кольцо графа Лакланна', 'кольцом графа Лакланна', 'кольца графа Лакланна',
        'Часть мемориального ключа Азинии', 'часть мемориального ключа Азинии', 'части мемориального ключа Азинии',
        'Часть мемориального ключа Дрейвена', 'часть мемориального ключа Дрейвена', 'части мемориального ключа Дрейвена',
        'Сущность Сретения', 'Сущности Сретения', 'сущность Сретения', 'сущности Сретения']
-    : ['Sacrificial Heart', 'Heart of Keth', 'Kabala Clan Relic', "Balbala's Barya", "Count Lachlann's Ring",
+    : ['Sacrificial Heart', 'Heart of Keth', 'Kabala Clan Relic', "Ignagduk's Ghastly Spear", "Blackjaw's Flame Core", "Balbala's Barya", "Count Lachlann's Ring",
        "Asinia's Memorial Key Piece", "Draven's Memorial Key Piece", "Candlemass' Essence", "Candlemass's Essence", 'Candlemass Essence'];
   for (const value of protectedNames) {
     for (const variant of source === 'en' ? englishVariants(value) : [value]) {
