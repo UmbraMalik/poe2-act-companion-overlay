@@ -648,6 +648,9 @@
 }
 
 .overlay-page.is-overlay-collapsed {
+  /* Match the outer clipping mask to the collapsed shell, not the full HUD. */
+  --overlay-collapsed-radius: 14px;
+  clip-path: inset(0 round var(--overlay-collapsed-radius));
   display: block !important;
   height: auto !important;
   min-height: 0 !important;
@@ -664,7 +667,7 @@
   min-height: 0 !important;
   padding: 6px 8px !important;
   overflow: hidden !important;
-  border-radius: 14px !important;
+  border-radius: var(--overlay-collapsed-radius) !important;
 }
 
 .hud-collapsed-bar {

@@ -91,7 +91,7 @@ export function runCreateOverlayWindow(this: any) {
             minHeight: minimumSize.height,
             show: false,
             alwaysOnTop: true,
-            skipTaskbar: false,
+            skipTaskbar: true,
             // Keep the overlay focusable so local buttons and fallback hotkeys still work.
             // Showing is done through showInactive(), so the game should not lose focus on expand/show.
             focusable: true,
@@ -117,6 +117,8 @@ export function runCreateOverlayWindow(this: any) {
         this.overlayWindow.setOpacity(this.config.overlayOpacity);
         this.overlayWindow.setMenuBarVisibility(false);
         this.overlayWindow.setFocusable(true);
+        // Reassert after changing focusability, which can reset this flag on Windows.
+        this.overlayWindow.setSkipTaskbar(true);
         this.overlayWindow.on('close', (event: any) => {
             this.persistOverlayBoundsImmediately();
             if (this.isClosingOverlayWindow) {
@@ -618,6 +620,7 @@ export function runShowOverlayInactive(this: any) {
         // and fallback local hotkeys, but showInactive() keeps the game focused on show/expand.
         recoverWindowPosition(this.overlayWindow, true);
         this.overlayWindow.setFocusable(true);
+        this.overlayWindow.setSkipTaskbar(true);
         this.overlayWindow.setAlwaysOnTop(true, 'screen-saver');
         this.overlayWindow.showInactive();
         this.broadcastState();
@@ -669,6 +672,7 @@ export function runSetOverlayMode(this: any, mode: any) {
                 : targetModeBounds;
             this.applyOverlayWindowBounds('modeSwitch', nextBounds, { minimumSize });
             this.overlayWindow.setFocusable(true);
+            this.overlayWindow.setSkipTaskbar(true);
             this.overlayWindow.setAlwaysOnTop(true, 'screen-saver');
         }
         this.broadcastState();

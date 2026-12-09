@@ -49,6 +49,7 @@
       "src/data/**/*.json",
       "package.json",
       "assets/**/*",
+      "favicon.ico",
       "!dist/**/*.map",
       "!dist-electron/**/*.map"
     ],

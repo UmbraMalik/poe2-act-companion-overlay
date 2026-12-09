@@ -20,6 +20,7 @@ import {
   shouldIgnoreOverlayAutoHeight
 } from './overlay-window-bounds';
 import { isTimerDiagnosticsEnabled } from './timer-diagnostics-log';
+import { COLLAPSED_OVERLAY_MINIMUM_HEIGHT } from '../shared/overlay-layout';
 import type { CampaignBonusDefinition, OverlayMode, SettingsPatch, SettingsWindowBoundsPatch, TimerDiagnosticsPayload } from '../shared/types';
 import {
   resolveSettingsWindowResizeBounds,
@@ -758,31 +759,41 @@ export function runRegisterIpc(this: any) {
                 height: requestedHeight
             }, this.overlayMode, this.config.overlayDensity);
             const minimumSize = this.getOverlayMinimumSize(this.overlayMode, this.config.overlayDensity, this.config.overlayScale);
-            if (
-                allowBelowMinimum &&
-                this.overlayMode !== 'timer_only' &&
-                requestedHeight < minimumSize.height
-            ) {
+            const isCollapsedHeight = allowBelowMinimum && this.overlayMode !== 'timer_only' && requestedHeight < minimumSize.height;
+            const nativeMinimumSize = {
+                width: minimumSize.width,
+                height: isCollapsedHeight ? COLLAPSED_OVERLAY_MINIMUM_HEIGHT : minimumSize.height
+            };
+            if (isCollapsedHeight) {
                 const display = screen.getDisplayMatching(currentBounds);
                 const virtualArea = this.getOverlayVirtualWorkArea();
                 const collapsedHeight = Math.min(
-                    Math.max(44, requestedHeight),
-                    Math.max(44, display.workArea.height - 16)
+                    Math.max(COLLAPSED_OVERLAY_MINIMUM_HEIGHT, requestedHeight),
+                    Math.max(COLLAPSED_OVERLAY_MINIMUM_HEIGHT, display.workArea.height - 16)
                 );
                 const minVisibleHeight = this.getOverlayMinimumVisibleHeight(collapsedHeight);
                 const minY = virtualArea.y;
                 const maxY = virtualArea.y + virtualArea.height - minVisibleHeight;
                 nextBounds = {
                     ...nextBounds,
-                    y: Math.min(Math.max(nextBounds.y, minY), Math.max(minY, maxY)),
+                    y: Math.min(Math.max(currentBounds.y, minY), Math.max(minY, maxY)),
                     height: collapsedHeight
                 };
             }
-            if (areOverlayBoundsEqual(currentBounds, nextBounds)) {
+            // The IPC's requested rectangle alone is not enough: a stale native
+            // minHeight can clamp setBounds to the expanded window's height.
+            // Lower it before collapse and restore the normal limit on expansion.
+            const [nativeMinWidth, nativeMinHeight] = targetWindow.getMinimumSize();
+            const minimumChanged = nativeMinWidth !== nativeMinimumSize.width || nativeMinHeight !== nativeMinimumSize.height;
+            if (areOverlayBoundsEqual(currentBounds, nextBounds) && !minimumChanged) {
                 return false;
             }
-            this.applyOverlayWindowBounds('autoHeight', nextBounds);
-            const changed = this.persistOverlayBoundsForCurrentState(targetWindow.getBounds());
+            this.applyOverlayWindowBounds('autoHeight', nextBounds, minimumChanged ? { minimumSize: nativeMinimumSize } : {});
+            const appliedBounds = targetWindow.getBounds();
+            if (areOverlayBoundsEqual(currentBounds, appliedBounds)) {
+                return false;
+            }
+            const changed = this.persistOverlayBoundsForCurrentState(appliedBounds);
             if (changed) {
                 this.broadcastState();
             }

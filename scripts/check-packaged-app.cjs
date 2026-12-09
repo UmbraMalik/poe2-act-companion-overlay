@@ -3,6 +3,7 @@ const path = require('node:path');
 
 const pages = ['overlay', 'settings', 'companion', 'info', 'community', 'support', 'report', 'close-confirm', 'new-run-confirm', 'update'];
 const required = [
+  'favicon.ico',
   ...pages.map(page => `dist/${page}.html`),
   'dist-electron/main/main.js', 'dist-electron/main/preload.js',
   'src/data/guide.json', 'src/data/power-spikes.json', 'src/data/internal-area-aliases.en.json',
@@ -38,6 +39,10 @@ function inspectPackagedApp(projectRoot, appRoot) {
     if (!fs.existsSync(full) || !fs.statSync(full).isFile() || fs.statSync(full).size === 0) {
       problems.push(`Missing or empty required file: ${file}`);
     }
+  }
+  const iconPath = path.join(appRoot, 'favicon.ico');
+  if (fs.existsSync(iconPath) && !fs.readFileSync(iconPath).equals(fs.readFileSync(path.join(projectRoot, 'favicon.ico')))) {
+    problems.push('Packaged file differs from source: favicon.ico');
   }
   const sizes = {};
   for (const group of groups) {

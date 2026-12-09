@@ -12,6 +12,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
 const pages = ['overlay', 'settings', 'companion', 'info', 'community', 'support', 'report', 'close-confirm', 'new-run-confirm', 'update'];
 const outputs = [
+  'favicon.ico',
   ...pages.map(page => `dist/${page}.html`), 'dist/assets/main-example.js', 'dist/assets/style-example.css',
   'dist-electron/main/main.js', 'dist-electron/main/preload.js',
   'src/data/guide.json', 'src/data/power-spikes.json', 'src/data/internal-area-aliases.en.json',
@@ -93,4 +94,13 @@ test('packaging check rejects omitted or mismatched updater and duplicated rende
 test('packaging check rejects a package with the wrong version', () => fixture((project, app) => {
   put(app, 'package.json', JSON.stringify({ name: pkg.name, version: '0.0.0', main: pkg.main }));
   assert.throws(() => inspectPackagedApp(project, app), /Packaged name\/version\/main does not match/);
+}));
+
+
+test('packaging includes the real runtime tray icon and rejects missing or mismatched copies', () => fixture((project, app) => {
+  assert.ok(pkg.build.files.includes('favicon.ico'));
+  rmSync(join(app, 'favicon.ico'));
+  assert.throws(() => inspectPackagedApp(project, app), /Missing or empty required file: favicon.ico/);
+  put(app, 'favicon.ico', 'not the original icon');
+  assert.throws(() => inspectPackagedApp(project, app), /Packaged file differs from source: favicon.ico/);
 }));
