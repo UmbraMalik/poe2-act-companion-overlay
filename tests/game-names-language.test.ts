@@ -83,7 +83,7 @@ test('curated cases and longest aliases translate without replacing ordinary wor
   assert.equal(localizeGameNames('Keep moving on the riverbank.', 'en', 'ru'), 'Keep moving on the riverbank.');
   assert.equal(localizeGameNames('Кетчуп и неизвестный босс.', 'ru', 'en'), 'Кетчуп и неизвестный босс.');
   assert.equal(getDisplayZoneName('Жертвенное сердце', 'ru', 'en'), 'Sacrificial Heart');
-  assert.equal(getDisplayZoneName('Shrike Island', 'en', 'ru', true), 'Остров криков');
+  assert.equal(getDisplayZoneName('Shrike Island', 'en', 'ru', true), 'Остров сорокопутов');
   assert.equal(getDisplayZoneName('New unknown zone', 'en', 'ru', true), 'New unknown zone');
 });
 
@@ -173,8 +173,8 @@ test('declined and shortened names are covered across acts 1–4', () => {
     ['к Затопленному городу', 'к The Drowned City'], ['к Азаку', 'к The Azak Bog'],
     ['в Руинах ваал', 'в Vaal Ruins'], ['в Глазе Хинекоры', 'в Eye of Hinekora'],
     ['к Торвиану', 'к Torvian'], ['к Раскопкам', 'к The Excavation'],
-    ['к Сердцу племени', 'к Heart of the Tribe'], ['в Заброшенном посту', 'в Deserted Post'],
-    ['Клешнехруст', 'Clawcrunch'], ['Безумного Мясника', 'the Mad Butcher'],
+    ['к Сердцу племени', 'к Heart of the Tribe'], ['в Заброшенном посту', 'в Remote Station'],
+    ['Клешнехруст', 'Clawcrunch'], ['Безумного Мясника', 'Mad Butcher'],
     ['в Обреченной шахте', 'в Doomed Mine'], ['в Черных палатах', 'в The Black Chambers'],
   ];
   for (const [source, expected] of pairs) assert.equal(localizeGameNames(source, 'ru', 'en'), expected, source);
@@ -187,7 +187,7 @@ test('English articles, aliases and apostrophes resolve without partially transl
     ['the Temple of Chaos', 'Храм Хаоса'], ['Rattlecage, the Earthbreaker', 'Громокост, Сотрясатель земли'],
     ['Areagne, Forgotten Witch', 'Ареагна, забытая ведьма'], ['the Brambleghast', 'Жуткий колючник'],
     ['Jiquani’s Sanctum', 'Святилище Джиквани'], ['Well of Souls', 'Колодец душ'],
-    ['Whakapanu', 'Остров Вакапану'], ['the Mad Butcher', 'Безумный Мясник'],
+    ['Whakapanu', 'Остров Вакапану'], ['the Mad Butcher', 'Безумный мясник'],
   ]) assert.equal(localizeGameNames(source, 'en', 'ru'), expected, source);
 });
 

@@ -15,7 +15,7 @@ test('campaign routing keeps seasonal loot separate from permanent rewards', () 
 
 test('Boat Charter and trial retry hints have full RU/EN translations', () => {
   for (const [zoneId, ruTerm, enTerm] of [
-    ['a4_kingsmarch', 'Чартер корабля', 'Boat Charter'],
+    ['a4_kingsmarch', 'Подорожную грамоту', 'Boat Charter'],
     ['a3_temple_of_chaos', 'Мастера испытаний', 'Trialmaster']
   ] as const) {
     const zone = zones.get(zoneId)!;

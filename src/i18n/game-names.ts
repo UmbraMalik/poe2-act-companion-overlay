@@ -34,7 +34,7 @@ const contextualAliases: Record<AppLanguage, ReadonlyArray<readonly [string, str
     ['After the cemetery, follow', 'After Кладбище Вечных, follow'],
     ['the Well waypoint', 'Колодец душ waypoint'],
     ['to Freythorn and the farmlands', 'to Фрейторн and Фермерские земли Огама'],
-    ['Shrike, prison, Kin,', 'Остров криков, prison, Остров Рода,'],
+    ['Shrike, prison, Kin,', 'Остров сорокопутов, prison, Остров Рода,'],
   ],
 };
 
@@ -79,9 +79,12 @@ function createNameMatcher(source: AppLanguage) {
        'Кольцо графа Лакланна', 'кольцо графа Лакланна', 'кольцом графа Лакланна', 'кольца графа Лакланна',
        'Часть мемориального ключа Азинии', 'часть мемориального ключа Азинии', 'части мемориального ключа Азинии',
        'Часть мемориального ключа Дрейвена', 'часть мемориального ключа Дрейвена', 'части мемориального ключа Дрейвена',
-       'Сущность Сретения', 'Сущности Сретения', 'сущность Сретения', 'сущности Сретения']
+       'Сущность Сретения', 'Сущности Сретения', 'сущность Сретения', 'сущности Сретения',
+       'Татуировка Хинекоры', 'татуировка Хинекоры', 'Татуировку Хинекоры', 'татуировку Хинекоры', 'татуировки Хинекоры', 'Татуировки Хинекоры',
+       'Татуировка ловкости Тахоа', 'Татуировка молнии Тахоа', 'Татуировка интеллекта Тасалио', 'Татуировка холода Тасалио', 'Татуировка силы Нгамаху', 'Татуировка огня Нгамаху',
+       'серебряную монету Ямы', 'серебряная монета Ямы', 'Серебряная монета Ямы']
     : ['Sacrificial Heart', 'Heart of Keth', 'Kabala Clan Relic', "Ignagduk's Ghastly Spear", "Blackjaw's Flame Core", "Balbala's Barya", "Count Lachlann's Ring",
-       "Asinia's Memorial Key Piece", "Draven's Memorial Key Piece", "Candlemass' Essence", "Candlemass's Essence", 'Candlemass Essence'];
+       "Asinia's Memorial Key Piece", "Draven's Memorial Key Piece", "Candlemass' Essence", "Candlemass's Essence", 'Candlemass Essence', 'Tattoo of Hinekora', 'Dexterity Tattoo of Tawhoa', 'Lightning Tattoo of Tawhoa', 'Intelligence Tattoo of Tasalio', 'Cold Tattoo of Tasalio', 'Strength Tattoo of Ngamahu', 'Fire Tattoo of Ngamahu', "Yama's Silver Coin"];
   for (const value of protectedNames) {
     for (const variant of source === 'en' ? englishVariants(value) : [value]) {
       lookup.set(spellingKey(variant), variant);

@@ -109,7 +109,8 @@ test('CG-10 verified English display names preserve locked matcher labels and le
     const correctedRussian: Record<string, string> = {
       a3_matlan_waterways: 'Водотоки Матлан',
       a3_apex_of_filth: 'Вершина мерзости',
-      a3_black_chambers: 'Чёрные залы'
+      a3_black_chambers: 'Чёрные залы',
+      a4_isle_of_screams: 'Остров сорокопутов'
     };
     const russianName = correctedRussian[id] ?? zone.zone_ru;
     assert.equal(getGuideZoneName(zone, 'ru'), russianName, id);
