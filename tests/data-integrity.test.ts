@@ -553,7 +553,7 @@ test('Sacrificial Heart keeps one canonical display name and legacy resolution',
 test('Act 4 ordinary quest rewards stay in guide cards and separate from permanent bonuses', () => {
   const guideById = new Map(getGuideZones().map((zone) => [zone.id, zone]));
   const expectedText = new Map<string, RegExp[]>([
-    ['a4_isle_of_kin', [/зелье сульфита/i, /Неогранённый камень умения/i, /Большая пустая руна/i]],
+    ['a4_isle_of_kin', [/камень поддержки 4-го уровня/i, /Большая пустая руна/i]],
     ['a4_isle_of_screams', [/выбор кольца сопротивления/i, /Неогранённый камень умения/i]],
     ['a4_whakapanu_island', [/Награда квеста Вакапану/i, /Неогранённый камень умения/i]],
     ['a4_abandoned_prison', [/выбор амулета характеристик/i, /Неогранённый камень умения/i]]

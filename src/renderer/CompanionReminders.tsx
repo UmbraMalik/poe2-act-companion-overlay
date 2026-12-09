@@ -16,7 +16,7 @@ export function CompanionReminders({ snapshot, language, nowAct }: Props) {
   const current = config.currentLevel;
   const tr = (ru: string, en: string) => language === 'ru' ? ru : en;
   const t = (key: string) => translate(language, key);
-  const text = (value: string) => translateDataText(value, language);
+  const text = (value: string) => translateDataText(value, language, config.gameNamesLanguage);
   const [filter, setFilter] = useState<ReminderFilter>('all');
   const [hidePast, setHidePast] = useState(false);
   const [selected, setSelected] = useState<Record<string, string>>({});

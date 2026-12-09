@@ -853,14 +853,14 @@ export function CompanionPage() {
     const success = await runTask('save-run', async () => {
       await window.poe2Overlay.saveCurrentRunToHistory(label);
     });
-    if (success) showRunSaveNotice(t('companion.runSavedNotice'));
+    if (success) showRunSaveNotice('companion.runSavedNotice');
   };
 
   const resetRunWithoutSaving = async () => {
     const success = await runTask('reset-run', async () => {
       await window.poe2Overlay.resetRunTimer();
     });
-    if (success) showRunSaveNotice(t('companion.runResetNotice'));
+    if (success) showRunSaveNotice('companion.runResetNotice');
   };
 
   const saveAndResetRun = async () => {
@@ -869,7 +869,7 @@ export function CompanionPage() {
       await window.poe2Overlay.saveCurrentRunToHistory(defaultLabel);
       await window.poe2Overlay.resetRunTimer();
     });
-    if (success) showRunSaveNotice(t('companion.runSavedAndResetNotice'));
+    if (success) showRunSaveNotice('companion.runSavedAndResetNotice');
   };
 
   const resetRunWithOptionalSave = async () => {
@@ -887,14 +887,14 @@ export function CompanionPage() {
     const success = await runTask('restore-run', async () => {
       await window.poe2Overlay.restoreSavedRun(runId);
     });
-    if (success) showRunSaveNotice(t('companion.runRestoredNotice'));
+    if (success) showRunSaveNotice('companion.runRestoredNotice');
   };
 
   const confirmDeleteSavedRun = async (runId: string) => {
     const success = await runTask('delete-run', async () => {
       await window.poe2Overlay.deleteSavedRun(runId);
     });
-    if (success) showRunSaveNotice(t('companion.runDeletedNotice'));
+    if (success) showRunSaveNotice('companion.runDeletedNotice');
   };
 
   const openExternalLink = async (name: string, url: string) => {

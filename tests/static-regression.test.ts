@@ -465,7 +465,11 @@ test('settings window opens comfortably and remains shrinkable', () => {
   assert.match(resizeGrip, /resizeRequestInFlight/);
   assert.doesNotMatch(resizeGrip, /queuedDeltaX|queuedDeltaY/);
   assert.match(readText('src/main/app-ipc-handlers.ts'), /targetWindow === this\.settingsWindow[\s\S]*?UTILITY_WINDOW_MINIMUM_SIZES\.settings/);
-  assert.doesNotMatch(readText('src/main/app-ipc-handlers.ts'), /targetWindow\.getMinimumSize\(\)/);
+  const ipcHandlers = readText('src/main/app-ipc-handlers.ts');
+  const settingsResizeStart = ipcHandlers.indexOf("ipcMain.handle('app:resize-settings-window'");
+  const settingsResizeEnd = ipcHandlers.indexOf("ipcMain.handle('app:set-overlay-auto-resize-suspended'", settingsResizeStart);
+  assert.ok(settingsResizeStart >= 0 && settingsResizeEnd > settingsResizeStart);
+  assert.doesNotMatch(ipcHandlers.slice(settingsResizeStart, settingsResizeEnd), /targetWindow\.getMinimumSize\(\)/);
   assert.match(styles, /@media \(max-width:\s*640px\)[\s\S]*?\.settings-page:not\(\.companion-page\) \.settings-header\.window-drag-strip[\s\S]*?flex-direction:\s*column/);
   assert.match(styles, /@media \(max-height:\s*560px\)[\s\S]*?--settings-quick-nav-offset:\s*170px/);
 });

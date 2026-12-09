@@ -15,8 +15,8 @@ test('campaign routing keeps seasonal loot separate from permanent rewards', () 
 
 test('Boat Charter and trial retry hints have full RU/EN translations', () => {
   for (const [zoneId, ruTerm, enTerm] of [
-    ['a4_kingsmarch', 'Чартер корабля', 'Boat Charter'],
-    ['a3_temple_of_chaos', 'Распорядителя испытаний', 'Trialmaster']
+    ['a4_kingsmarch', 'Подорожную грамоту', 'Boat Charter'],
+    ['a3_temple_of_chaos', 'Мастера испытаний', 'Trialmaster']
   ] as const) {
     const zone = zones.get(zoneId)!;
     const ru = getGuideView(zone, 'ru')!;
@@ -73,7 +73,7 @@ test('1.0 guide reflects confirmed quest changes without removing the initial sp
 test('1.0 ordinary trial reward and Ward change do not add a permanent bonus', () => {
   for (const lang of ['ru', 'en'] as const) {
     const trial = getGuideView(zones.get('a2_trial_of_the_sekhemas')!, lang)!;
-    assert.match(trial.rewards.join(' '), lang === 'ru' ? /Рэттлкейджем.*неогранённый камень духа/ : /Rattlecage.*Uncut Spirit Gem/i);
+    assert.match(trial.rewards.join(' '), lang === 'ru' ? /Громокостом, Сотрясателем земли.*неогранённый камень духа/ : /Rattlecage.*Uncut Spirit Gem/i);
     assert.match(trial.important.join(' '), lang === 'ru' ? /урон по рунической защите.*потере Чести/ : /Ward.*Honour loss/i);
   }
   assert.ok(!getCampaignBonuses().some(b => b.zoneId === 'a2_trial_of_the_sekhemas'));

@@ -1,0 +1,342 @@
+{
+  "Перед сильным ударом Миллера отойди или уклонись.": [
+    "Перед сильным ударом Раздувшегося мельника отойди или уклонись.",
+    "Move away or dodge before the heavy slam of the Bloated Miller."
+  ],
+  "Когда Миллер замахивается для удара сверху, уйди из зоны удара и атакуй после него.": [
+    "Когда Раздувшийся мельник замахивается для удара сверху, уйди из зоны удара и атакуй после него.",
+    "When the Bloated Miller winds up his overhead slam, move out and attack during recovery."
+  ],
+  "Убей Миллера, чтобы открыть путь в лагерь.": [
+    "Убей Раздувшегося мельника, чтобы открыть путь в лагерь.",
+    "Defeat the Bloated Miller to open the way to camp."
+  ],
+  "После Миллера проходи в лагерь, не возвращаясь за обычными монстрами.": [
+    "После Раздувшегося мельника проходи в лагерь, не возвращаясь за обычными монстрами.",
+    "After the Bloated Miller, enter camp instead of backtracking for normal monsters."
+  ],
+  "Ренли выдаёт камень после Миллера; не забудь выбрать и экипировать умение.": [
+    "Ренли выдаёт камень после Раздувшегося мельника; не забудь выбрать и экипировать умение.",
+    "Renly gives a gem after the Bloated Miller; choose and equip a skill."
+  ],
+  "Пройти через Грельвуд и Красную Долину к Кладбищу Вечных.": [
+    "Пройти через Грельвуд и Красную Долину к Кладбищу Вечных.",
+    "Travel through the Grelwood and the Red Vale toward the Cemetery of the Eternals."
+  ],
+  "После Кладбища пройти охотничью ветку к Замку Огам.": [
+    "После Кладбища Вечных пройти Охотничьи угодья к Замку Огам.",
+    "After the Cemetery of the Eternals, follow the Hunting Grounds route toward Ogham Manor."
+  ],
+  "Убить Бейру у ритуала.": [
+    "Убить Бейру из Гнилой стаи у ритуала.",
+    "Defeat Beira of the Rotten Pack at the ritual site."
+  ],
+  "Если обе награды собраны, ищи выход в Грельвуд.": [
+    "Если обе награды собраны, ищи выход в Грельвуд.",
+    "Once both rewards are collected, look for the exit to the Grelwood."
+  ],
+  "Вернись в Клирфелл, сдай задание в лагере при удобном возвращении и продолжи в Грельвуд.": [
+    "Вернись в Клирфелл, сдай задание в лагере при удобном возвращении и продолжи в Грельвуд.",
+    "Return to Clearfell, turn in the quest on a convenient town visit and continue to the Grelwood."
+  ],
+  "Камень умения 2-го уровня с побочного босса Брамблгаста.": [
+    "Камень умения 2-го уровня с побочного босса Жуткого колючника.",
+    "Level 2 Uncut Skill Gem from the optional boss, the Brambleghast."
+  ],
+  "Брамблгаста можно пропустить, если не нужен камень умения 2-го уровня.": [
+    "Жуткого колючника можно пропустить, если не нужен камень умения 2-го уровня.",
+    "Skip the Brambleghast if you do not need a level 2 skill gem."
+  ],
+  "Для сюжета найди Древо душ; шипы для него получишь после Красной Долины.": [
+    "Для сюжета найди Дерево Душ; шипы для него получишь после Красной Долины.",
+    "Find the Tree of Souls for the story; its spikes come after the Red Vale."
+  ],
+  "Найти хижину Ариадны и взаимодействовать с котлом.": [
+    "Найти хижину Ареагны и взаимодействовать с котлом.",
+    "Find the hut of Areagne and interact with the cauldron."
+  ],
+  "Победить ведьму и забрать камень поддержки.": [
+    "Победить Ареагну, забытую ведьму, и забрать камень поддержки.",
+    "Defeat Areagne, Forgotten Witch, and collect the support gem."
+  ],
+  "Активировать путевую точку Мрачных зарослей и идти к Красной Долине.": [
+    "Активировать путевую точку Мрачных зарослей и идти к Красной Долине.",
+    "Activate the Grim Tangle waypoint and head to the Red Vale."
+  ],
+  "Если первым найден вход в Мрачные заросли, активируй там путевую точку и вернись в Грельвуд.": [
+    "Если первым найден вход в Мрачные заросли, активируй там путевую точку и вернись в Грельвуд.",
+    "If you find the Grim Tangle first, activate its waypoint and return to the Grelwood."
+  ],
+  "Река помогает найти Красную Долину, светящиеся корни — Древо душ, оранжевые грибы — Мрачные заросли.": [
+    "Река помогает найти Красную Долину, светящиеся корни — Дерево Душ, оранжевые грибы — Мрачные заросли.",
+    "The river points toward the Red Vale, glowing roots toward the Tree of Souls, and orange mushrooms toward the Grim Tangle."
+  ],
+  "Отметь Древо душ до возвращения за шипами.": [
+    "Отметь Дерево Душ до возвращения за шипами.",
+    "Locate the Tree of Souls before returning with the spikes."
+  ],
+  "Река — к Красной Долине; корни — к Древу душ; грибы — к Мрачным зарослям.": [
+    "Река — к Красной Долине; корни — к Дереву Душ; грибы — к Мрачным зарослям.",
+    "River: The Red Vale; roots: The Tree of Souls; mushrooms: The Grim Tangle."
+  ],
+  "Камень умения 3-го уровня с Ржавого Короля.": [
+    "Камень умения 3-го уровня с Ржавого короля.",
+    "Level 3 Uncut Skill Gem from the Rust King."
+  ],
+  "Вернись к Древу душ в Грельвуде, вставь шипы в печати и освободи Скрытого. Призови Уну в Мрачных зарослях, не возвращаясь в лагерь.": [
+    "Вернись к Дереву Душ в Грельвуде, вставь шипы в печати и освободи Скрытого. Призови Уну в Мрачных зарослях, не возвращаясь в лагерь.",
+    "Return to the Tree of Souls in the Grelwood, insert the spikes into the seals and free the Hooded One. Summon Una in the Grim Tangle without returning to town."
+  ],
+  "Убить Ржавого Короля у третьего обелиска.": [
+    "Убить Ржавого короля у третьего обелиска.",
+    "Defeat the Rust King at the third obelisk."
+  ],
+  "Если остался лишний камень умения 3-го уровня, подготовь «Наскок» с талисманом для срезки на фермах.": [
+    "Если остался лишний камень умения 3-го уровня, подготовь «Наскок» с талисманом для срезки на Фермерских землях Огама.",
+    "If you have a spare level 3 skill gem, prepare Pounce with a talisman for a shortcut in Ogham Farmlands."
+  ],
+  "Гнилого друида можно пропустить, если не нужен камень поддержки.": [
+    "Сгнившего друида можно пропустить, если не нужен камень поддержки.",
+    "Skip the Rotten Druid if you do not need a support gem."
+  ],
+  "Освободить Скрытого из Древа душ с помощью шипов и призвать Уну в Мрачных зарослях.": [
+    "Освободить Скрытого из Дерева Душ с помощью шипов и призвать Уну в Мрачных зарослях.",
+    "Free the Hooded One from the Tree of Souls with the spikes and summon Una in the Grim Tangle."
+  ],
+  "При необходимости убить гнилого друида за камень поддержки.": [
+    "При необходимости убить Эрвига, сгнившего друида, за камень поддержки.",
+    "If needed, defeat Ervig, the Rotten Druid, for a support gem."
+  ],
+  "Грибы помогают найти друида, гробы — путь к Кладбищу Вечных.": [
+    "Грибы помогают найти Сгнившего друида, гробы — путь к Кладбищу Вечных.",
+    "Mushrooms help locate the Rotten Druid; coffins point toward the Cemetery of the Eternals."
+  ],
+  "Две части ключа от ворот кладбища.": [
+    "Две части ключа от ворот Кладбища Вечных.",
+    "Two key pieces for the Cemetery of the Eternals gate."
+  ],
+  "После задания Лахланна забери в лагере неогранённый камень поддержки за сдачу задания.": [
+    "После задания Лакланна забери в лагере неогранённый камень поддержки за сдачу задания.",
+    "After Lachlann’s quest, collect the uncut support gem in town when turning it in."
+  ],
+  "С двумя частями ключа вернись к воротам, открой их и победи Лахланна.": [
+    "С двумя частями ключа вернись к воротам, открой их и победи Лакланна вечностенающего.",
+    "Return to the gate with both pieces, open it and defeat Lachlann of Endless Lament."
+  ],
+  "Пройти Супружескую гробницу и забрать часть ключа Асинии.": [
+    "Пройти Супружескую гробницу и забрать часть мемориального ключа Азинии.",
+    "Clear the Tomb of the Consort and collect Asinia's Memorial Key Piece."
+  ],
+  "Поговори с Лахланном, затем обследуй периметр в поисках двух входов. Саркофаг — отдельная необязательная находка.": [
+    "Поговори с Лакланном Потерянным, затем обследуй периметр в поисках двух входов. Саркофаг — отдельная необязательная находка.",
+    "Speak to Lachlann the Lost, then search the perimeter for both entrances. The sarcophagus is a separate optional find."
+  ],
+  "Часть ключа Асинии для сюжетных ворот.": [
+    "Часть мемориального ключа Азинии для сюжетных ворот.",
+    "Asinia's Memorial Key Piece for the story gate."
+  ],
+  "Асиния — сюжетная цель; редкий страж не заменяет её.": [
+    "Азиния — сюжетная цель; редкий страж не заменяет её.",
+    "Asinia is the story objective; the rare guardian is not a substitute."
+  ],
+  "Вернись на Кладбище Вечных. Если второй ключ ещё не получен, пройди Мавзолей претора.": [
+    "Вернись на Кладбище Вечных. Если второй ключ ещё не получен, пройди Мавзолей претора.",
+    "Return to the Cemetery of the Eternals. If you still need the other key piece, clear the Mausoleum of the Praetor."
+  ],
+  "Асиния окружает героя костяной клеткой: пробей стенку и покинь область до падения костяных копий.": [
+    "Азиния окружает героя костяной клеткой: пробей стенку и покинь область до падения костяных копий.",
+    "Asinia traps you in a bone cage: break a wall and escape before the bone spears land."
+  ],
+  "Убить Асинию и забрать её часть ключа.": [
+    "Убить Азинию, супругу претора, и забрать её часть ключа.",
+    "Defeat Asinia, the Praetor's Consort, and collect her key piece."
+  ],
+  "Ищи арену Асинии и контрольную точку перед ней. Сокровище находится в отдельной части гробницы.": [
+    "Ищи арену Азинии и контрольную точку перед ней. Сокровище находится в отдельной части гробницы.",
+    "Look for the arena of Asinia and its checkpoint. The treasure is a separate point of interest."
+  ],
+  "После получения ключа возвращайся на кладбище, если боковые цели уже закрыты.": [
+    "После получения ключа возвращайся на Кладбище Вечных, если боковые цели уже закрыты.",
+    "After collecting the key piece, return to the Cemetery of the Eternals if side objectives are done."
+  ],
+  "Камень поддержки из тайника; камень умения 3-го уровня с Лахланна.": [
+    "Камень поддержки из тайника; камень умения 3-го уровня с Лакланна.",
+    "Support gem from Forgotten Riches; level 3 Uncut Skill Gem from Lachlann."
+  ],
+  "Кольцо Лахланна можно пропустить ради сюжета, но для раннего задания Ренли сначала исцели Скрытого в Клирфелле.": [
+    "Кольцо графа Лакланна можно пропустить ради сюжета, но для раннего задания Ренли сначала исцели Скрытого в Клирфелле.",
+    "Count Lachlann’s Ring may be skipped for the story, but for Renly’s early quest, heal the Hooded One in Clearfell first."
+  ],
+  "Если ключ Асинии ещё не получен, сначала пройди Супружескую гробницу.": [
+    "Если часть мемориального ключа Азинии ещё не получена, сначала пройди Супружескую гробницу.",
+    "If you still need Asinia's Memorial Key Piece, clear the Tomb of the Consort first."
+  ],
+  "Если хочешь открыть станок для разборки до конца акта, с кольцом Лахланна вернись к Уне, исцели Скрытого и возьми задание Ренли. Затем иди в Охотничьи угодья.": [
+    "Если хочешь открыть станок для разборки до конца акта, с кольцом графа Лакланна вернись к Уне, исцели Скрытого и возьми задание Ренли. Затем иди в Охотничьи угодья.",
+    "To unlock the Salvage Bench before the act ends, bring Count Lachlann’s Ring to Una, heal the Hooded One and accept Renly’s quest. Then head to the Hunting Grounds."
+  ],
+  "Убить Дрейвена и забрать его часть ключа.": [
+    "Убить Дрейвена, претора Вечных, и забрать его часть ключа.",
+    "Defeat Draven, the Eternal Praetor, and collect his key piece."
+  ],
+  "С обеими частями ключа вернуться на кладбище, открыть ворота и убить Лахланна.": [
+    "С обеими частями ключа вернуться на Кладбище Вечных, открыть ворота и убить Лакланна.",
+    "With both key pieces, return to the Cemetery of the Eternals, open the gate and defeat Lachlann."
+  ],
+  "Проверь центральную часть мавзолея и дальние стены: арена Дрейвена имеет характерный ребристый край. Тайник открывается скрытым рычагом.": [
+    "Проверь центральную часть Мавзолея претора и дальние стены: арена Дрейвена имеет характерный ребристый край. Тайник открывается скрытым рычагом.",
+    "Check the central area of the Mausoleum of the Praetor and far walls: the arena of Draven has a distinctive ribbed edge. A hidden lever opens Forgotten Riches."
+  ],
+  "После Дрейвена вернись на кладбище через доступный переход к входу.": [
+    "После Дрейвена вернись на Кладбище Вечных через доступный переход к входу.",
+    "After Draven, return to the Cemetery of the Eternals using the available route back to the entrance."
+  ],
+  "Собери оба ключа, затем открой ворота и убей Лахланна.": [
+    "Собери оба ключа, затем открой ворота и убей Лакланна.",
+    "Collect both keys, then open the gate and defeat Lachlann."
+  ],
+  "На Колокольщике держать постоянный урон по пути ко второй арене, чтобы ускорить фазу.": [
+    "На Колокольщике держать постоянный урон по пути ко второй арене, чтобы ускорить фазу.",
+    "Keep damaging the Crowbell on the way to the second arena to speed up the phase."
+  ],
+  "Если не хватает опыта, зачищай плотные группы по пути к Колокольщику; затем продолжай сюжет.": [
+    "Если не хватает опыта, зачищай плотные группы по пути к Колокольщику; затем продолжай сюжет.",
+    "If short on XP, clear dense packs on the way to the Crowbell, then continue the story."
+  ],
+  "Отмечай найденные проходы к Фрейторну и фермерским землям для возврата.": [
+    "Отмечай найденные проходы к Фрейторну и Фермерским землям Огама для возврата.",
+    "Locate the entrances to Freythorn and Ogham Farmlands for your return."
+  ],
+  "Колокольщик: бей по пути к следующей арене, чтобы ускорить его перемещение между фазами.": [
+    "Колокольщик: бей по пути к следующей арене, чтобы ускорить его перемещение между фазами.",
+    "The Crowbell: hit him on the way to the next arena to speed up his movement between phases."
+  ],
+  "Трупы скота помогают найти Колокольщика, указатель — путь к фермерским землям, рой после ритуала — Фрейторн.": [
+    "Трупы скота помогают найти Колокольщика, указатель — путь к Фермерским землям Огама, рой после ритуала — Фрейторн.",
+    "Livestock corpses point toward the Crowbell, a signpost toward Ogham Farmlands, and the ritual swarm toward Freythorn."
+  ],
+  "При поиске Колокольщика и дриадического ритуала держись края локации.": [
+    "При поиске Колокольщика и дриадического ритуала держись края локации.",
+    "Follow the edge of the zone when searching for the Crowbell and the Dryadic Ritual."
+  ],
+  "В лагере проверь награду у Фина и подходящий оберег, затем вернись в Охотничьи угодья к выходу на фермы.": [
+    "В лагере проверь награду у Фина и подходящий оберег, затем вернись в Охотничьи угодья к выходу на Фермерские земли Огама.",
+    "Check Finn's reward and a suitable charm in camp, then return to the Hunting Grounds for the exit to Ogham Farmlands."
+  ],
+  "Активировать большой ритуал и убить Короля в туманах.": [
+    "Активировать большой ритуал и убить Хозяина в Туманах.",
+    "Activate the final ritual and defeat the King in the Mists."
+  ],
+  "У Фина проверь оберег от холода для Геонора, у Уны — флаконы; используй камень духа, если подходит твоим умениям.": [
+    "У Фина проверь оберег от холода для Жеонора, у Уны — флаконы; используй камень духа, если подходит твоим умениям.",
+    "Check Finn for a cold-protection charm for Geonor and Una for flasks; use the Spirit Gem if it suits your skills."
+  ],
+  "11+ / перед замком 13": [
+    "11+ / перед Замком Огам 13",
+    "11+ / before Ogham Manor 13"
+  ],
+  "Если отстаёшь по уровню перед Геонором, добери опыт на группах вдоль стен: возле виселицы с камнем поддержки есть гарантированная группа магических монстров.": [
+    "Если отстаёшь по уровню перед Жеонором, добери опыт на группах вдоль Стен замка: возле виселицы с камнем поддержки есть гарантированная группа магических монстров.",
+    "If underlevelled before Geonor, gain XP from packs along the Manor Ramparts: a guaranteed magic pack is near the gallows with the support gem."
+  ],
+  "Если не хватает опыта, добрать примерно до 13-го уровня перед замком.": [
+    "Если не хватает опыта, добрать примерно до 13-го уровня перед Замком Огам.",
+    "If underlevelled, aim for around level 13 before entering Ogham Manor."
+  ],
+  "Если отстаёшь по уровню, зачищай плотные группы монстров вдоль пути к замку; при хорошем темпе двигайся дальше.": [
+    "Если отстаёшь по уровню, зачищай плотные группы монстров вдоль пути к Замку Огам; при хорошем темпе двигайся дальше.",
+    "If underlevelled, clear dense monster packs on the way to Ogham Manor; otherwise continue onward."
+  ],
+  "Ищи виселицу возле контрольной точки, затем переход в замок.": [
+    "Ищи виселицу возле контрольной точки, затем переход в Замок Огам.",
+    "Look for the gallows near the checkpoint, then the entrance to Ogham Manor."
+  ],
+  "Проверь виселицу по пути, затем иди в замок без полной зачистки.": [
+    "Проверь виселицу по пути, затем иди в Замок Огам без полной зачистки.",
+    "Check the gallows on the way, then enter Ogham Manor without a full clear."
+  ],
+  "После завершения задания Геонора забери в лагере неогранённый камень поддержки.": [
+    "После завершения задания Жеонора забери в лагере неогранённый камень поддержки.",
+    "After completing Geonor’s quest, collect the uncut support gem in town."
+  ],
+  "Не уходи из замка без эссенции босса за постоянное здоровье.": [
+    "Не уходи из Замка Огам без Сущности Сретения за постоянное здоровье.",
+    "Do not leave Ogham Manor without Candlemass' Essence for permanent life."
+  ],
+  "Перед Геонором проверь флакон жизни и защиту от холода.": [
+    "Перед Жеонором проверь флакон жизни и защиту от холода.",
+    "Check your life flask and cold protection before Geonor."
+  ],
+  "Босс в зале со свечами заряжает огненный взрыв: отойди до завершения атаки.": [
+    "Сретение, оживший ритуал, заряжает огненный взрыв: отойди до завершения атаки.",
+    "Candlemass, the Living Rite, charges a fire explosion: move away before it resolves."
+  ],
+  "Геонор переходит во вторую форму около половины здоровья; не трать сильные умения во время превращения.": [
+    "Граф Жеонор переходит во вторую форму (Жеонор, порочный волк) около половины здоровья; не трать сильные умения во время превращения.",
+    "Count Geonor changes to his second form (Geonor, the Putrid Wolf) around half life; save burst skills during the transformation."
+  ],
+  "Убить босса в зале со свечами и использовать эссенцию за +20 здоровья.": [
+    "Убить Сретение, оживший ритуал, в зале со свечами и использовать Сущность Сретения за +20 здоровья.",
+    "Defeat Candlemass, the Living Rite, in the candlelit hall and use Candlemass' Essence for +20 Maximum Life."
+  ],
+  "Проверить флаконы, сопротивление холоду и основное умение перед Геонором.": [
+    "Проверить флаконы, сопротивление холоду и основное умение перед Жеонором.",
+    "Check flasks, Cold Resistance and your main skill before Geonor."
+  ],
+  "Убить Геонора и вернуться в лагерь.": [
+    "Убить графа Жеонора и вернуться в лагерь.",
+    "Defeat Count Geonor and return to camp."
+  ],
+  "Ищи боковой зал со свечами по пути через этажи. Для финала найди спуск к арене Геонора.": [
+    "Ищи боковой зал со свечами по пути через этажи. Для финала найди спуск к арене Жеонора.",
+    "Look for the candlelit side hall while moving through the floors. For the finale, find the descent to the arena of Geonor."
+  ],
+  "Забери постоянное здоровье до спуска к Геонору.": [
+    "Забери постоянное здоровье до спуска к Жеонору.",
+    "Collect the permanent life bonus before descending to Geonor."
+  ],
+  "Бейра": [
+    "Бейра из Гнилой стаи",
+    "Beira of the Rotten Pack"
+  ],
+  "Колокольщик": [
+    "Колокольщик",
+    "The Crowbell"
+  ],
+  "Хозяин в Туманах / Король в туманах": [
+    "Хозяин в Туманах",
+    "The King in the Mists"
+  ],
+  "Босс в церковном зале": [
+    "Сретение, оживший ритуал",
+    "Candlemass, the Living Rite"
+  ],
+  "Найти зал со свечами и победить босса.": [
+    "Найти зал со свечами и победить Сретение, оживший ритуал.",
+    "Find the candlelit hall and defeat Candlemass, the Living Rite."
+  ],
+  "Пройти Мавзолей претора и забрать часть ключа Дрейвена.": [
+    "Пройти Мавзолей претора и забрать часть мемориального ключа Дрейвена.",
+    "Clear the Mausoleum of the Praetor and collect Draven's Memorial Key Piece."
+  ],
+  "Часть ключа Дрейвена.": [
+    "Часть мемориального ключа Дрейвена.",
+    "Draven's Memorial Key Piece."
+  ],
+  "Подобрать эссенцию и использовать её правой кнопкой мыши в инвентаре: +20 к максимуму здоровья.": [
+    "Подобрать Сущность Сретения и использовать её правой кнопкой мыши в инвентаре: +20 к максимуму здоровья.",
+    "Pick up Candlemass' Essence and right-click it in your inventory for +20 Maximum Life."
+  ],
+  "Использовать награду Бейры: +10% сопротивления холоду.": [
+    "Использовать награду Бейры: +10% сопротивления холоду.",
+    "Use the reward from Beira: +10% Cold Resistance."
+  ],
+  "Ищи костёр заброшенного лагеря и ритуальную площадку Бейры. Боковой вход ведёт в Грязевую нору; расположение ориентиров может меняться.": [
+    "Ищи костёр заброшенного лагеря и ритуальную площадку Бейры. Боковой вход ведёт в Грязевую нору; расположение ориентиров может меняться.",
+    "Look for the abandoned campfire and the ritual site of Beira. A side entrance leads to Mud Burrow; landmarks may vary."
+  ],
+  "Ищи заброшенную кузницу с инструментами и сундуком, затем помост Палача.": [
+    "Ищи заброшенную кузницу с инструментами и сундуком, затем помост Палача.",
+    "Look for the abandoned smithy with tools and a chest, then the scaffold of the Executioner."
+  ]
+}

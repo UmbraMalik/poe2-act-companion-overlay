@@ -32,7 +32,8 @@ import {
   getLevelState
 } from '../utils';
 import {
-  getOverlayMinimumSize
+  getOverlayMinimumSize,
+  COLLAPSED_OVERLAY_MINIMUM_HEIGHT
 } from '../../shared/overlay-layout';
 import {
   shouldStartOverlayDrag
@@ -456,9 +457,7 @@ export function OverlayPage() {
   const isTimerOnlySnapshot = snapshot?.runtime.overlayMode === 'timer_only';
   const autoResizeMinimumHeight = snapshot
     ? isOverlayCollapsed && !isTimerOnlySnapshot
-      ? snapshot.config.overlayDensity === 'compact'
-        ? 52
-        : 56
+      ? COLLAPSED_OVERLAY_MINIMUM_HEIGHT
       : getOverlayMinimumSize(
           snapshot.runtime.overlayMode,
           snapshot.config.overlayDensity,
@@ -544,7 +543,7 @@ export function OverlayPage() {
     if (isEmbeddedPreview) return;
     const allowDuringManualResize = Boolean(options?.allowDuringManualResize);
     const force = Boolean(options?.force);
-    const allowBelowMinimum = Boolean(options?.allowBelowMinimum ?? isOverlayCollapsed);
+    const allowBelowMinimum = !isTimerOnlySnapshot && Boolean(options?.allowBelowMinimum ?? isOverlayCollapsed);
 
     if (autoResizeFrameRef.current !== null) {
       // A routine observer notification must not cancel the explicit post-resize fit.
@@ -592,20 +591,24 @@ export function OverlayPage() {
       }, 0);
       const dragStripHeight = dragStrip?.getBoundingClientRect().height ?? 0;
       const contentHeight = Math.max(shell.scrollHeight, contentBottom + shellPaddingBottom);
-      const desiredHeight = Math.ceil(
-        pagePaddingY +
-          dragStripHeight +
-          contentHeight +
-          shellBorderY +
-          2
-      );
+      // The one-line bar must fit its visible shell, not its previous native
+      // viewport or overflow from decorative effects.
+      const desiredHeight = allowBelowMinimum
+        ? Math.ceil(shell.getBoundingClientRect().bottom + (Number.parseFloat(pageStyle.paddingBottom) || 0))
+        : Math.ceil(
+            pagePaddingY +
+              dragStripHeight +
+              contentHeight +
+              shellBorderY +
+              2
+          );
       const nextHeight = Math.max(autoResizeMinimumHeight, desiredHeight);
       const currentHeight = getRendererViewportHeight();
       const viewportWidth = getRendererViewportWidth();
 
       // Never suppress small growth: that can hide the footer or bottom border.
-      // Keep the existing shrink hysteresis to avoid one-pixel resize oscillation.
-      if (currentHeight === nextHeight || (!force && currentHeight > nextHeight && currentHeight - nextHeight < 8)) {
+      // Keep shrink hysteresis for expanded layouts only; the collapsed bar is fixed by its visible shell.
+      if (currentHeight === nextHeight || (!force && !allowBelowMinimum && currentHeight > nextHeight && currentHeight - nextHeight < 8)) {
         lastAdaptiveOverlayHeightRequestRef.current = null;
         return;
       }
@@ -627,7 +630,7 @@ export function OverlayPage() {
       void api.resizeOverlayHeight(nextHeight, { force, allowBelowMinimum }).catch(() => false);
       }
     });
-  }, [autoResizeMinimumHeight, isAdaptiveOverlayHeightSuspended, isOverlayCollapsed, isEmbeddedPreview]);
+  }, [autoResizeMinimumHeight, isAdaptiveOverlayHeightSuspended, isOverlayCollapsed, isTimerOnlySnapshot, isEmbeddedPreview]);
   scheduleAdaptiveOverlayHeightRef.current = scheduleAdaptiveOverlayHeight;
 
   useEffect(() => {

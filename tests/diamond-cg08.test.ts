@@ -42,9 +42,10 @@ test('CG-08 distinguishes equipment sockets from skill support sockets and speci
   assert.doesNotMatch(JSON.stringify(village), /златокузнеца/);
   assert.match(zone('a3_sandswept_marsh').crafting_tips!.join(' '), /до трёх/);
   assert.match(zone('a3_molten_vault').rewards.join(' '), /11-го уровня/);
-  for (const id of ['a4_isle_of_kin','a4_whakapanu_island','a4_abandoned_prison','a4_isle_of_screams']) {
+  for (const id of ['a4_whakapanu_island','a4_abandoned_prison','a4_isle_of_screams']) {
     assert.match(zone(id).rewards.join(' '), /12-го уровня/, id);
   }
+  assert.match(zone('a4_isle_of_kin').rewards.join(' '), /камень поддержки 4-го уровня/);
   assert.match(zone('a4_journeys_end').rewards.join(' '), /13-го уровня/);
   assert.match(spikes.find(r => r.id === 'core_setup_52')!.items.join(' '), /четыре гнезда поддержки/);
 });

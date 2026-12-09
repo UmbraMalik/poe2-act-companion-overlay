@@ -1,5 +1,8 @@
 import type { OverlayDensity, OverlayMode, OverlayScale } from './types';
 
+// Native minimum for the temporary one-line overlay, not the compact density.
+export const COLLAPSED_OVERLAY_MINIMUM_HEIGHT = 44;
+
 interface OverlayMinimumSize {
   width: number;
   height: number;

@@ -36,14 +36,16 @@ class MockBrowserWindow {
   private visible = false;
   private bounds = { x: 0, y: 0, width: 500, height: 500 };
   private minimumSize: [number, number] = [0, 0];
+  skipTaskbar = false;
 
   private readyToShowHandler: (() => void) | undefined;
 
-  constructor(readonly constructorOptions?: { width?: number; height?: number; minWidth?: number; minHeight?: number; focusable?: boolean; modal?: boolean; parent?: unknown }) {
+  constructor(readonly constructorOptions?: { width?: number; height?: number; minWidth?: number; minHeight?: number; focusable?: boolean; skipTaskbar?: boolean; modal?: boolean; parent?: unknown }) {
     const options = constructorOptions;
     this.bounds.width = options?.width ?? this.bounds.width;
     this.bounds.height = options?.height ?? this.bounds.height;
     this.minimumSize = [options?.minWidth ?? 0, options?.minHeight ?? 0];
+    this.skipTaskbar = options?.skipTaskbar ?? false;
   }
 
   on(): void {}
@@ -83,7 +85,11 @@ class MockBrowserWindow {
   getMinimumSize(): [number, number] {
     return [this.minimumSize[0], this.minimumSize[1]];
   }
-  setFocusable(): void {}
+  setFocusable(focusable: boolean): void {
+    // Windows Electron may also update taskbar visibility when focusability changes.
+    this.skipTaskbar = !focusable;
+  }
+  setSkipTaskbar(skip: boolean): void { this.skipTaskbar = skip; }
   setVisibleOnAllWorkspaces(): void {}
   showInactive(): void {
     this.visible = true;

@@ -11,17 +11,17 @@ export interface CampaignBonusChoiceOption {
 
 const CHOICE_OPTIONS: Readonly<Record<string, readonly CampaignBonusChoiceOption[]>> = {
   act2_valley_titans_ancient_vows_choice: [
-    { value: 'charm_charges', ru: '+30% получаемых зарядов оберегов', en: '+30% Charm Charges gained' },
-    { value: 'charm_duration', ru: '+30% длительности эффектов оберегов', en: '+30% Charm Effect Duration' }
+    { value: 'charm_charges', ru: '30% увеличение получаемых зарядов оберегов', en: '30% increased Charm Charges gained' },
+    { value: 'charm_duration', ru: '30% увеличение длительности эффектов оберегов', en: '30% increased Charm Effect Duration' }
   ],
   act3_venom_crypts_choice: [
-    { value: 'stun', ru: '+25% порога оглушения', en: '25% increased Stun Threshold' },
-    { value: 'ailment', ru: '+30% порога стихийных состояний', en: '30% increased Elemental Ailment Threshold' },
-    { value: 'mana_regeneration', ru: '+25% скорости регенерации маны', en: '25% increased Mana Regeneration Rate' }
+    { value: 'stun', ru: '25% повышение порога оглушения', en: '25% increased Stun Threshold' },
+    { value: 'ailment', ru: '30% повышение порога наложения стихийных состояний', en: '30% increased Elemental Ailment Threshold' },
+    { value: 'mana_regeneration', ru: '25% повышение скорости регенерации маны', en: '25% increased Mana Regeneration Rate' }
   ],
   act4_abandoned_prison_flask_choice: [
-    { value: 'life_flask', ru: '+30% восстановления жизни от флаконов', en: '30% increased Life Recovery from Flasks' },
-    { value: 'mana_flask', ru: '+30% восстановления маны от флаконов', en: '30% increased Mana Recovery from Flasks' }
+    { value: 'life_flask', ru: '30% увеличение восстановления жизни от флаконов', en: '30% increased Life Recovery from Flasks' },
+    { value: 'mana_flask', ru: '30% увеличение восстановления маны от флаконов', en: '30% increased Mana Recovery from Flasks' }
   ],
   act4_whakapanu_shark_fin_choice: [
     { value: 'kaom', ru: 'Урок Каома', en: "Kaom's Lesson" },

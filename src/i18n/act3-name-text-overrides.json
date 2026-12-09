@@ -1,0 +1,330 @@
+{
+  "При встрече зачистить маяк ваал 1/6 для Руин ваал.": [
+    "При встрече зачистить Маяк ваал 1/6 для Руин ваал.",
+    "Clear Vaal Beacon 1/6 when encountered for the Vaal Ruins."
+  ],
+  "По пути зачистить маяк ваал 2/6, если собираешь цепочку.": [
+    "По пути зачистить Маяк ваал 2/6, если собираешь цепочку.",
+    "Clear Vaal Beacon 2/6 on the way if pursuing the questline."
+  ],
+  "Зачистить маяк ваал 3/6, если проходишь эту цепочку.": [
+    "Зачистить Маяк ваал 3/6, если проходишь эту цепочку.",
+    "Clear Vaal Beacon 3/6 if pursuing that questline."
+  ],
+  "Зачистить маяк ваал 4/6 для Руин ваал по пути.": [
+    "Зачистить Маяк ваал 4/6 для Руин ваал по пути.",
+    "Clear Vaal Beacon 4/6 for the Vaal Ruins on the way."
+  ],
+  "Водные пути Матлана": [
+    "Водотоки Матлан",
+    "The Matlan Waterways"
+  ],
+  "Большое ядро души открывает Водные пути Матлана.": [
+    "Большое ядро души открывает Водотоки Матлан.",
+    "The Large Soul Core unlocks the Matlan Waterways."
+  ],
+  "По пути зачистить маяк ваал 5/6, если собираешь цепочку.": [
+    "По пути зачистить Маяк ваал 5/6, если собираешь цепочку.",
+    "Clear Vaal Beacon 5/6 on the way if pursuing the questline."
+  ],
+  "Зачистить маяк ваал 6/6; войти в Руины ваал, если портал открыт и нужна цепочка.": [
+    "Зачистить Маяк ваал 6/6; войти в Руины ваал, если портал открыт и нужна цепочка.",
+    "Clear Vaal Beacon 6/6; enter the Vaal Ruins if the portal is open and you want the questline."
+  ],
+  "Два ответвления: сюжетная Осквернённая вершина и необязательные Расплавленные залы.": [
+    "Два ответвления: сюжетная Вершина мерзости и необязательные Расплавленные залы.",
+    "Two branches: story-critical Apex of Filth and optional Molten Vault."
+  ],
+  "Для сюжета нужен идол из Осквернённой вершины; верстак из Расплавленных залов не обязателен.": [
+    "Для сюжета нужен идол из Вершины мерзости; верстак из Расплавленных залов не обязателен.",
+    "The story needs the idol from Apex of Filth; the Molten Vault bench is optional."
+  ],
+  "Найти вход в Осквернённую вершину и активировать её путевую точку.": [
+    "Найти вход в Вершину мерзости и активировать её путевую точку.",
+    "Find the Apex of Filth entrance and activate its waypoint."
+  ],
+  "Открой путевую точку Осквернённой вершины, прежде чем уходить в Расплавленные залы: вернёшься без повторного поиска.": [
+    "Открой путевую точку Вершины мерзости, прежде чем уходить в Расплавленные залы: вернёшься без повторного поиска.",
+    "Unlock the Apex of Filth waypoint before visiting the Molten Vault to avoid searching again."
+  ],
+  "Осквернённая вершина": [
+    "Вершина мерзости",
+    "Apex of Filth"
+  ],
+  "После сдачи молота продолжай к Осквернённой вершине через её путевую точку или Затопленный город.": [
+    "После сдачи молота продолжай к Вершине мерзости через её путевую точку или Затопленный город.",
+    "After turning in the hammer, continue to Apex of Filth via its waypoint or the Drowned City."
+  ],
+  "Чёрные палаты": [
+    "Чёрные залы",
+    "The Black Chambers"
+  ],
+  "Найти переход в Чёрные палаты (Чёрные залы).": [
+    "Найти переход в Чёрные залы.",
+    "Find the entrance to the Black Chambers."
+  ],
+  "Костёр и Древокорень — дополнительные цели, сюжет продолжается через лагерь.": [
+    "Орокский костёр и Древокорень — дополнительные цели, сюжет продолжается через лагерь.",
+    "The Orok Campfire and Rootdredge are optional; the story continues through town."
+  ],
+  "Проверить корзину у орокского костра за малой сферой златокузнеца.": [
+    "Проверить корзину у Орокского костра за малой сферой златокузнеца.",
+    "Check the basket at the Orok Campfire for a Lesser Jeweller’s Orb."
+  ],
+  "Матлан открывается большим ядром в джунглях; Азак теперь ответвляется от Матлана.": [
+    "Водотоки Матлан открываются большим ядром в Развалинах в джунглях; Болото Азак теперь ответвляется от Водотоков Матлан.",
+    "The Matlan Waterways open with the Large Soul Core in Jungle Ruins; The Azak Bog now branches off the Matlan Waterways."
+  ],
+  "Поговорить с Альвой, Освальдом и Скрытым; выйти в джунгли.": [
+    "Поговорить с Альвой, Освальдом и Скрытым; выйти в Развалины в джунглях.",
+    "Talk to Alva, Oswald and the Hooded One; head into Jungle Ruins."
+  ],
+  "Пройти джунгли, крипты и Заражённые земли к Топям химеридов.": [
+    "Пройти Развалины в джунглях, Ядовитые крипты и Заражённые земли к Топям химеридов.",
+    "Travel through Jungle Ruins, the Venom Crypts and Infested Barrens to Chimeral Wetlands."
+  ],
+  "Получить большое ядро в Джиквани, открыть Матлан; посетить Азак за духом.": [
+    "Получить большое ядро в Святилище Джиквани, открыть Водотоки Матлан; посетить Болото Азак за духом.",
+    "Obtain the Large Soul Core in Jiquani’s Sanctum, unlock the Matlan Waterways and visit the Azak Bog for Spirit."
+  ],
+  "+2 очка пассивных умений для набора оружия за Седого кулака.": [
+    "+2 очка пассивных умений для набора оружия за Могучего Седого кулака.",
+    "+2 Weapon Set passive skill points from Mighty Silverfist."
+  ],
+  "Не пытайся открыть затопленный вход в Матлан без большого ядра: вернёшься сюда после Джиквани.": [
+    "Не пытайся открыть затопленный вход в Водотоки Матлан без большого ядра: вернёшься сюда после Святилища Джиквани.",
+    "Do not try to open the submerged entrance to the Matlan Waterways without the Large Soul Core; return after Jiquani’s Sanctum."
+  ],
+  "После крипт вернись в джунгли и найди выход в Заражённые земли.": [
+    "После Ядовитых крипт вернись в Развалины в джунглях и найди выход в Заражённые земли.",
+    "After the Venom Crypts, return to Jungle Ruins and find the Infested Barrens exit."
+  ],
+  "Активируй путевую точку до крипт: она понадобится для возвращения с большим ядром.": [
+    "Активируй путевую точку до Ядовитых крипт: она понадобится для возвращения с большим ядром.",
+    "Activate the waypoint before the Venom Crypts; you need it when returning with the Large Soul Core."
+  ],
+  "Вытяжка камня: 25% увеличение порога оглушения.": [
+    "Вытяжка из яда камня: 25% увеличение порога оглушения.",
+    "Venom Draught of Stone: 25% increased Stun Threshold."
+  ],
+  "Вытяжка завесы: 30% увеличение порога стихийных состояний.": [
+    "Вытяжка из яда завесы: 30% увеличение порога стихийных состояний.",
+    "Venom Draught of the Veil: 30% increased Elemental Ailment Threshold."
+  ],
+  "Вытяжка ясности: 25% повышение скорости регенерации маны.": [
+    "Вытяжка из яда ясности: 25% повышение скорости регенерации маны.",
+    "Venom Draught of Clarity: 25% increased Mana Regeneration Rate."
+  ],
+  "Вернуться в джунгли и продолжить в Заражённые земли.": [
+    "Вернуться в Развалины в джунглях и продолжить в Заражённые земли.",
+    "Return to Jungle Ruins and continue to Infested Barrens."
+  ],
+  "Не зачищай крипты полностью после получения яда и нужного маяка.": [
+    "Не зачищай Ядовитые крипты полностью после получения яда и нужного маяка.",
+    "Do not fully clear the Venom Crypts after obtaining the venom and any needed beacon."
+  ],
+  "Вход в Азак ищи в Топях химеридов.": [
+    "Вход в Болото Азак ищи позже в Водотоках Матлан.",
+    "Look for the entrance to the Azak Bog later in the Matlan Waterways."
+  ],
+  "Сверь направление к Топям и не возвращайся сюда ради старого входа в Азак.": [
+    "Сверь направление к Топям химеридов и не возвращайся сюда ради старого входа в Болото Азак.",
+    "Head toward Chimeral Wetlands and do not return here for the old entrance to the Azak Bog."
+  ],
+  "Сюжетный проход в Машинариум за химерой.": [
+    "Сюжетный проход в Машинариум Джиквани за химерой.",
+    "Story passage to Jiquani’s Machinarium beyond the chimera."
+  ],
+  "Для Храма Хаоса найти журнал затерянного храма в разорённом лагере.": [
+    "Для Храма Хаоса найти журнал затерянного храма в Разорённом лагере.",
+    "For the Temple of Chaos, find the Lost Temple Logbook at the Ravaged Camp."
+  ],
+  "Квестовое испытание может дать 2 очка восхождения, в том числе после первого Сехем.": [
+    "Квестовое испытание может дать 2 очка восхождения, в том числе после первого Испытания Сехем.",
+    "The quest trial can grant 2 Ascendancy points, including after the first Trial of the Sekhemas."
+  ],
+  "При провале квестового испытания возьми новый ультиматум у Распорядителя испытаний возле входа.": [
+    "При провале квестового испытания возьми новый ультиматум у Мастера испытаний возле входа.",
+    "If the quest trial fails, obtain a replacement Ultimatum from the Trialmaster near the entrance."
+  ],
+  "Вернись к путевой точке Топей химеридов или Машинариума и продолжи сюжет.": [
+    "Вернись к путевой точке Топей химеридов или Машинариума Джиквани и продолжи сюжет.",
+    "Return to the waypoint in Chimeral Wetlands or Jiquani’s Machinarium and continue the story."
+  ],
+  "Вход находится в ответвлении Топей химеридов; после испытания продолжай через Машинариум.": [
+    "Вход находится в ответвлении Топей химеридов; после испытания продолжай через Машинариум Джиквани.",
+    "The entrance branches off Chimeral Wetlands; continue via Jiquani’s Machinarium afterward."
+  ],
+  "Ядро пламени Чёрнозева: постоянные +10% сопротивления огню.": [
+    "Ядро пламени: постоянные +10% сопротивления огню.",
+    "The Flame Core: permanent +10% Fire Resistance."
+  ],
+  "Оставь ядро для сюжетной двери в Святилище; Чёрнозев — отдельный постоянный бонус.": [
+    "Оставь ядро для сюжетной двери в Святилище Джиквани; Чёрнозев — отдельный постоянный бонус.",
+    "Reserve a core for the story door to Jiquani’s Sanctum; Blackjaw grants a separate permanent bonus."
+  ],
+  "При серии ударов Чёрнозева дождись окончания последнего замаха, прежде чем подходить обратно; уходи от огненного дыхания.": [
+    "При серии ударов Чёрнозева дождись окончания последнего замаха, прежде чем подходить обратно; уходи от огненного дыхания.",
+    "Wait for the last slam from Blackjaw in a sequence before approaching again; avoid his fire breath."
+  ],
+  "Открыть комнату Чёрнозева и использовать его ядро пламени за +10% сопротивления огню.": [
+    "Открыть комнату Чёрнозева и использовать его ядро пламени за +10% сопротивления огню.",
+    "Open the room with Blackjaw and use the Flame Core for +10% Fire Resistance."
+  ],
+  "После первого алтаря обследуй основные коридоры и дальние боковые комнаты; положение арены Чёрнозева может меняться.": [
+    "После первого алтаря обследуй основные коридоры и дальние боковые комнаты; положение арены Чёрнозева может меняться.",
+    "After the first altar, explore main corridors and distant side rooms; the position of the arena with Blackjaw can vary."
+  ],
+  "Не трать ядра на необязательные двери до нахождения Чёрнозева и выхода в Святилище.": [
+    "Не трать ядра на необязательные двери до нахождения Чёрнозева и выхода в Святилище Джиквани.",
+    "Avoid spending cores on optional doors before finding Blackjaw and the exit to Jiquani’s Sanctum."
+  ],
+  "Забрать большое ядро души; вернуться к каменному алтарю в джунглях.": [
+    "Забрать большое ядро души; вернуться к каменному алтарю в Развалинах в джунглях.",
+    "Collect the Large Soul Core and return to the stone altar in Jungle Ruins."
+  ],
+  "Две ветки святилища почти зеркальны: ищи в каждой генератор и ядро; затем вернись к началу.": [
+    "Две ветки Святилища Джиквани почти зеркальны: ищи в каждой генератор и ядро; затем вернись к началу.",
+    "The two branches of Jiquani’s Sanctum are nearly mirrored: find a generator and core in each, then return to the start."
+  ],
+  "Используй контрольные точки для возврата между ветками; после босса переместись в джунгли, не в Заражённые земли.": [
+    "Используй контрольные точки для возврата между ветками; после босса переместись в Развалины в джунглях, не в Заражённые земли.",
+    "Use checkpoints to shorten returns between branches; after the boss travel to Jungle Ruins, not Infested Barrens."
+  ],
+  "Продвижение к Затопленному городу; доступ к Азаку за духом.": [
+    "Продвижение к Затопленному городу; доступ к Болоту Азак за духом.",
+    "Progress toward the Drowned City; access to the Azak Bog for Spirit."
+  ],
+  "Побочные встречи и Руины ваал можно отложить; Азак желательно пройти ради духа.": [
+    "Побочные встречи и Руины ваал можно отложить; Болото Азак желательно пройти ради духа.",
+    "Optional encounters and Vaal Ruins can be postponed; The Azak Bog is worth visiting for Spirit."
+  ],
+  "Перед входом в Матлан используй большое ядро на алтаре в джунглях, если ещё не сделал этого.": [
+    "Перед входом в Водотоки Матлан используй большое ядро на алтаре в Развалинах в джунглях, если ещё не сделал этого.",
+    "Before entering the Matlan Waterways, use the Large Soul Core on the altar in Jungle Ruins if not already done."
+  ],
+  "После осушения и посещения Азака вернись в Лагерь на зиккурате, поговори с Альвой и выйди в Затопленный город.": [
+    "После осушения Водотоков Матлан и посещения Болота Азак вернись в Лагерь на зиккурате, поговори с Альвой и выйди в Затопленный город.",
+    "After draining the Matlan Waterways and visiting the Azak Bog, return to Ziggurat Encampment, speak to Alva and enter the Drowned City."
+  ],
+  "У входа в Азак проверить жуткую находку и призвать Серви за поясом.": [
+    "У входа в Болото Азак проверить Жуткую находку и призвать Серви за поясом.",
+    "At the entrance to the Azak Bog check Grave Findings and summon Servi for a belt."
+  ],
+  "Ищи плиты на пути вдоль каналов; Азак расположен на боковом переходе Матлана.": [
+    "Ищи плиты на пути вдоль каналов; Болото Азак расположено на боковом переходе Водотоков Матлан.",
+    "Look for pads along the canals; the Azak Bog branches off the Matlan Waterways."
+  ],
+  "Постоянные +30 духа за использование черепа Игнагдук.": [
+    "Постоянные +30 духа за использование Изъеденного кристаллом черепа.",
+    "Permanent +30 Spirit from consuming the Gemrot Skull."
+  ],
+  "Болото — побочная зона, но дух полезен для постоянных усилений и прислужников.": [
+    "Болото Азак — побочная зона, но дух полезен для постоянных усилений и прислужников.",
+    "The Azak Bog is optional, but Spirit helps reserve persistent buffs and minions."
+  ],
+  "Отнести призрачное копьё Игнагдук Серви и выбрать оберег.": [
+    "Отнести Жуткое копьё Игнагдук Серви и выбрать оберег.",
+    "Return Ignagduk’s Ghastly Spear to Servi and choose a charm."
+  ],
+  "Если опыт уже достаточный, после Игнагдук возвращайся в лагерь, не зачищая болото целиком.": [
+    "Если опыт уже достаточный, после Игнагдук возвращайся в лагерь, не зачищая Болото Азак целиком.",
+    "If experience is sufficient, return to town after Ignagduk without clearing the entire Azak Bog."
+  ],
+  "Идол храмовой двери — открывает сюжетный вход в Храм Копека.": [
+    "Храмовый идол — открывает сюжетный вход в Храм Копека.",
+    "Temple Door Idol — opens the story entrance to the Temple of Kopec."
+  ],
+  "Грибы и Хранитель котла необязательны, если флаконы устраивают.": [
+    "Грибы и Хранительница котла необязательны, если флаконы устраивают.",
+    "Mushrooms and the Cauldron Keeper are optional if your flasks are adequate."
+  ],
+  "При замахе Царицы уходи от ударов по земле; если она катится к тебе, выйди с траектории переката.": [
+    "При замахе Царицы мерзости уходи от ударов по земле; если она катится к тебе, выйди с траектории переката.",
+    "When the Queen of Filth winds up, avoid ground slams; if she rolls toward you, move out of her path."
+  ],
+  "Забрать идол храмовой двери; вернуться к Альве в лагерь.": [
+    "Забрать Храмовый идол; вернуться к Альве в лагерь.",
+    "Collect the Temple Door Idol and return to Alva in town."
+  ],
+  "Найти место кровавого жертвоприношения в Аггорате.": [
+    "Найти место Кровавого жертвоприношения в Аггорате.",
+    "Find the Blood Sacrifice landmark in Aggorat."
+  ],
+  "В Утцаале используй мощёную дорогу как ориентир к арене; в Аггорате ищи место кровавого жертвоприношения и выход отдельно.": [
+    "В Утцаале используй мощёную дорогу как ориентир к арене; в Аггорате ищи место Кровавого жертвоприношения и выход отдельно.",
+    "Use the paved road in Utzaal as a guide to the arena; in Aggorat look for the Blood Sacrifice landmark and exit separately."
+  ],
+  "Победить Дориани и его боевую машину.": [
+    "Победить Дориани, царского волшебника, и его боевую машину.",
+    "Defeat Doryani, Royal Thaumaturge, and his war machine."
+  ],
+  "Игнагдук / ведьма на метле": [
+    "Игнагдук, Ведьма из трясин",
+    "Ignagduk, the Bog Witch"
+  ],
+  "Чернозев": [
+    "Чёрнозев, реликт",
+    "Blackjaw, the Remnant"
+  ],
+  "Открой боковую дверь малым ядром души, победи Чёрнозева и используй ядро пламени за +10% сопротивления огню.": [
+    "Открой боковую дверь малым ядром души, победи Чёрнозева, реликта, и используй ядро пламени за +10% сопротивления огню.",
+    "Open the side door with a Small Soul Core, defeat Blackjaw, the Remnant, and consume the Flame Core for +10% Fire Resistance."
+  ],
+  "Найди яд Ороков в криптах, отнеси Серви в лагерь и используй выбранную вытяжку.": [
+    "Найди Яд трупной змеи в Ядовитых криптах, отнеси Серви в лагерь и используй выбранную вытяжку.",
+    "Find Corpse-snake Venom in the Venom Crypts, bring it to Servi in town and consume the chosen draught."
+  ],
+  "Сердце ваал → жертвенный алтарь Аггората": [
+    "Жертвенное сердце → Кровавое жертвоприношение в Аггорате",
+    "Sacrificial Heart → Blood Sacrifice in Aggorat"
+  ],
+  "Найти труп с ядом Ороков; выйти к безопасной площадке.": [
+    "Найти труп с Ядом трупной змеи; выйти к безопасной площадке.",
+    "Find the corpse with Corpse-snake Venom and reach the safe area."
+  ],
+  "Разорённый лагерь раскрывает Храм Хаоса, а проход за химерой ведёт по сюжету.": [
+    "Разорённый лагерь раскрывает Храм Хаоса, а проход за химерой ведёт по сюжету.",
+    "The Ravaged Camp reveals the Temple of Chaos; the passage beyond the chimera advances the story."
+  ],
+  "Можно отложить Мектула, если урона недостаточно или верстак уже доступен.": [
+    "Можно отложить Мектула, главного кузнеца, если урона недостаточно или верстак уже доступен.",
+    "Postpone Mektul, the Forgemaster, if damage is inadequate or the bench is already available."
+  ],
+  "После Кетцули дождись обновления задания Альвы перед возвращением.": [
+    "После Кетцули, старшего жреца Солнца, дождись обновления задания Альвы перед возвращением.",
+    "After Ketzuli, High Priest of the Sun, wait for Alva’s quest update before returning."
+  ],
+  "Водотоки Матлан": [
+    "Водотоки Матлан",
+    "The Matlan Waterways"
+  ],
+  "The Matlan Waterways": [
+    "Водотоки Матлан",
+    "The Matlan Waterways"
+  ],
+  "Matlan Waterways": [
+    "Водотоки Матлан",
+    "The Matlan Waterways"
+  ],
+  "Вершина мерзости": [
+    "Вершина мерзости",
+    "Apex of Filth"
+  ],
+  "Apex of Filth": [
+    "Вершина мерзости",
+    "Apex of Filth"
+  ],
+  "Чёрные залы": [
+    "Чёрные залы",
+    "The Black Chambers"
+  ],
+  "The Black Chambers": [
+    "Чёрные залы",
+    "The Black Chambers"
+  ],
+  "Black Chambers": [
+    "Чёрные залы",
+    "The Black Chambers"
+  ]
+}

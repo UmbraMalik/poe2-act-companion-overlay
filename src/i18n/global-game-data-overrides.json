@@ -1,0 +1,24 @@
+{
+  "Последнее письмо → Шамбрин": [
+    "Прощальное письмо → Шамбрин",
+    "Final Letter → Shambrin",
+    "Прощальное письмо → Shambrin",
+    "Final Letter → Шамбрин"
+  ],
+  "Склянка с ядом → Серви": [
+    "Яд трупной змеи → Серви",
+    "Corpse-snake Venom → Servi",
+    "Яд трупной змеи → Servi",
+    "Corpse-snake Venom → Серви"
+  ],
+  "Скрытые модификаторы поясов дают +1–2 ячейки оберегов; проверь подходящий пояс.": [
+    "Собственные свойства поясов дают +1–2 ячейки оберегов; проверь подходящий пояс.",
+    "Implicit belt modifiers grant +1–2 Charm Slots; check for a suitable belt."
+  ],
+  "В Заброшенном посту интерактивное знание рунного ремесла отмечается квестовым маркером.": [
+    "На Дальней стоянке знание рунного ремесла отмечается квестовым маркером.",
+    "Runesmithing Knowledge at the Remote Station is marked with a quest marker.",
+    "На Remote Station знание рунного ремесла отмечается квестовым маркером.",
+    "Runesmithing Knowledge at Дальняя стоянка is marked with a quest marker."
+  ]
+}

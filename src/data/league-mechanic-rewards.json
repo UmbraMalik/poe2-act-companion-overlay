@@ -27,13 +27,13 @@
           "zoneId": "a1_red_vale",
           "category": "skillGem",
           "en": "Level 2 Uncut Skill Gem",
-          "ru": "Неогранённый камень умений 2 уровня"
+          "ru": "Неогранённый камень умения 2 уровня"
         },
         {
           "zoneId": "a1_grim_tangle",
           "category": "skillGem",
           "en": "Level 3 Uncut Skill Gem",
-          "ru": "Неогранённый камень умений 3 уровня"
+          "ru": "Неогранённый камень умения 3 уровня"
         },
         {
           "zoneId": "a1_cemetery",
@@ -69,7 +69,7 @@
           "zoneId": "a1_ogham_farmlands",
           "category": "skillGem",
           "en": "Level 4 Uncut Skill Gem",
-          "ru": "Неогранённый камень умений 4 уровня"
+          "ru": "Неогранённый камень умения 4 уровня"
         },
         {
           "zoneId": "a1_ogham_village",
@@ -81,7 +81,7 @@
           "zoneId": "a1_manor_ramparts",
           "category": "skillGem",
           "en": "Level 5 Uncut Skill Gem",
-          "ru": "Неогранённый камень умений 5 уровня"
+          "ru": "Неогранённый камень умения 5 уровня"
         },
         {
           "zoneId": "a1_ogham_manor",
@@ -201,7 +201,7 @@
           "zoneId": "a3_chimera_wetlands",
           "category": "skillGem",
           "en": "Level 9 Uncut Skill Gem",
-          "ru": "Неогранённый камень умений 9 уровня"
+          "ru": "Неогранённый камень умения 9 уровня"
         },
         {
           "zoneId": "a3_jiquani_machinarium",
@@ -297,7 +297,7 @@
           "zoneId": "a4_singing_caverns",
           "category": "equipment",
           "en": "Random charm",
-          "ru": "Случайный талисман"
+          "ru": "Случайный оберег"
         },
         {
           "zoneId": "a4_isle_of_screams",
@@ -333,7 +333,7 @@
           "zoneId": "a4_arastas",
           "category": "skillGem",
           "en": "Level 12 Uncut Skill Gem",
-          "ru": "Неогранённый камень умений 12 уровня"
+          "ru": "Неогранённый камень умения 12 уровня"
         },
         {
           "zoneId": "a4_excavation",

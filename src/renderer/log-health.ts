@@ -1,10 +1,12 @@
 import type {
   AppLanguage,
+  GameNamesLanguage,
   CurrentZoneState,
   GuideEntry,
   RuntimeState
 } from '../shared/types';
 
+import { getDisplayZoneName } from '../i18n/data';
 import { isLogActivityRecent } from '../shared/log-activity';
 export { LOG_HEALTH_STALE_AFTER_MS } from '../shared/log-activity';
 
@@ -42,6 +44,7 @@ export type LogHealthSnapshot = {
   runtime: LogHealthRuntime;
   currentZone: LogHealthZone;
   currentGuideEntry?: GuideEntry | null;
+  config?: { gameNamesLanguage?: GameNamesLanguage };
 };
 
 type Copy = {
@@ -200,8 +203,9 @@ function getLastMatchDetail(runtime: LogHealthRuntime, nowMs: number, copy: Copy
   return age ? copy.lastMatched(age) : copy.noPreviousMatch;
 }
 
-function getZoneName(snapshot: LogHealthSnapshot, fallback: string): string {
-  return snapshot.currentZone.rawZoneName?.trim() || fallback;
+function getZoneName(snapshot: LogHealthSnapshot, fallback: string, language: AppLanguage): string {
+  const raw = snapshot.currentZone.rawZoneName?.trim();
+  return raw ? getDisplayZoneName(raw, language, snapshot.config?.gameNamesLanguage, true) : fallback;
 }
 
 function makeView(
@@ -236,7 +240,7 @@ export function getZoneRecognitionView(
   const copy = getCopy(language);
   const { runtime, currentZone } = snapshot;
   const guide = snapshot.currentGuideEntry ?? currentZone.guide;
-  const zoneName = getZoneName(snapshot, copy.unknownZone);
+  const zoneName = getZoneName(snapshot, copy.unknownZone, language);
 
   if (runtime.logWatcherStatus === 'missing' || runtime.logWatcherStatus === 'error') {
     return makeView(

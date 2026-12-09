@@ -89,13 +89,14 @@ test('CG-10 verified English display names preserve locked matcher labels and le
     "a2_lost_city": "The Lost City",
     "a2_titan_grotto": "The Titan Grotto",
     "a2_spires_deshar": "The Spires of Deshar",
-    "a2_dreadnought": "The Dreadnought",
+    "a2_dreadnought": "Dreadnought",
     "a3_venom_crypts": "The Venom Crypts",
     "a3_chimera_wetlands": "Chimeral Wetlands",
     "a3_matlan_waterways": "The Matlan Waterways",
     "a3_azak_bog": "The Azak Bog",
     "a3_drowned_city": "The Drowned City",
     "a3_molten_vault": "The Molten Vault",
+    "a3_apex_of_filth": "Apex of Filth",
     "a3_black_chambers": "The Black Chambers",
     "a4_journeys_end": "Journey's End",
     "a4_solitary_chambers": "Solitary Confinement",
@@ -105,8 +106,15 @@ test('CG-10 verified English display names preserve locked matcher labels and le
   for (const [id, name] of Object.entries(expected)) {
     const zone = byId.get(id)!;
     assert.equal(getGuideZoneName(zone, 'en'), name, id);
-    assert.equal(getGuideZoneName(zone, 'ru'), zone.zone_ru, id);
-    assert.equal(translateDataText(zone.zone_en, 'ru'), zone.zone_ru, id);
+    const correctedRussian: Record<string, string> = {
+      a3_matlan_waterways: 'Водотоки Матлан',
+      a3_apex_of_filth: 'Вершина мерзости',
+      a3_black_chambers: 'Чёрные залы',
+      a4_isle_of_screams: 'Остров сорокопутов'
+    };
+    const russianName = correctedRussian[id] ?? zone.zone_ru;
+    assert.equal(getGuideZoneName(zone, 'ru'), russianName, id);
+    assert.equal(translateDataText(zone.zone_en, 'ru'), russianName, id);
   }
   assert.equal(translateDataText('Journey’s End', 'ru'), 'Конец странствия');
   const future = { act: 6, zone_en: 'Future zone', zone_ru: 'Будущая зона' } as GuideEntry;

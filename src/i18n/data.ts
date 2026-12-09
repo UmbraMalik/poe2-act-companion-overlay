@@ -1,6 +1,11 @@
 import { localizeGameNames, localizeKnownGameName, localizeRawSceneName } from './game-names';
 import { resolveGameNamesLanguage } from '../shared/game-names-language';
 import cleanDataTranslations from './clean-data-translations.en.json';
+import act1NameTextOverrides from './act1-name-text-overrides.json';
+import act2NameTextOverrides from './act2-name-text-overrides.json';
+import act3NameTextOverrides from './act3-name-text-overrides.json';
+import act4NameTextOverrides from './act4-name-text-overrides.json';
+import globalGameDataOverrides from './global-game-data-overrides.json';
 import type {
   AppLanguage,
   GameNamesLanguage,
@@ -13,6 +18,13 @@ import type {
 import type { CommunityLinkDefinition } from '../shared/community-links';
 
 const CLEAN_DATA_TRANSLATIONS = cleanDataTranslations as Record<string, string>;
+
+// Audited act-by-act display copy. Keep the original data keys for the parser and
+// checklist identities; exact text overrides avoid rewriting ordinary nouns
+// and quest item names throughout the rest of the campaign.
+const AUDITED_NAME_TEXT_OVERRIDES = new Map(
+  Object.entries({ ...act1NameTextOverrides, ...act2NameTextOverrides, ...act3NameTextOverrides, ...act4NameTextOverrides, ...globalGameDataOverrides }).map(([source, pair]) => [normalizeTranslationKey(source), pair])
+);
 
 const DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   'Акт 5 — маршрут уточняется': 'Act 5 — route pending verification',
@@ -200,7 +212,7 @@ const REVERSE_DATA_TRANSLATION_OVERRIDES: Record<string, string> = {
   "Journey’s End": "Конец странствия",
   "Journey's End": "Конец странствия",
   "Solitary Chambers": "Одиночные камеры",
-  "Isle of Screams": "Остров криков",
+  "Isle of Screams": "Остров сорокопутов",
   "Excavation": "Раскопки",
   'Support gem': 'Камень поддержки',
   'Support Gem': 'Камень поддержки',
@@ -306,6 +318,9 @@ function translateDataTextBase(
     return rawValue;
   }
 
+  const corrected = AUDITED_NAME_TEXT_OVERRIDES.get(normalizeTranslationKey(rawValue));
+  if (corrected) return corrected[language === 'en' ? 1 : 0];
+
   if (language === 'ru') {
     return translateExactText(rawValue, language);
   }
@@ -323,6 +338,11 @@ function translateDataTextBase(
 }
 
 export function translateDataText(value: string | null | undefined, language: AppLanguage, names?: GameNamesLanguage): string {
+  const audited = AUDITED_NAME_TEXT_OVERRIDES.get(normalizeTranslationKey(String(value ?? '')));
+  if (audited && resolveGameNamesLanguage(language, names) !== language) {
+    const mixed = audited[language === 'ru' ? 2 : 3];
+    if (mixed !== undefined) return mixed;
+  }
   return localizeGameNames(translateDataTextBase(value, language), language, names);
 }
 
@@ -330,8 +350,7 @@ export function translateDataText(value: string | null | undefined, language: Ap
 export function getDisplayZoneName(value: string, language: AppLanguage, names?: GameNamesLanguage, raw = false): string {
   const target = resolveGameNamesLanguage(language, names);
   if (raw) return localizeRawSceneName(value, target);
-  if (target === language) return translateDataText(value, language);
-  return localizeKnownGameName(value, target) ?? translateDataText(value, target);
+  return localizeKnownGameName(value, target) ?? translateDataText(value, language, names);
 }
 
 function translateStringArray(values: string[] | undefined, language: AppLanguage, names?: GameNamesLanguage): string[] {
@@ -378,6 +397,10 @@ export interface LocalizedGuideEntryView {
 
 /** Localized display names must not change the locked zone matcher identities. */
 export function getGuideZoneName(guide: Pick<GuideEntry, 'act' | 'zone_en' | 'zone_ru'>, language: AppLanguage): string {
+  if (guide.act === 3 || guide.act === 4) {
+    const canonical = localizeKnownGameName(guide.zone_ru, language);
+    if (canonical) return canonical;
+  }
   if (language === 'ru') return guide.zone_ru;
   if (typeof guide.act === 'number' && guide.act >= 1 && guide.act <= 4) {
     const localized = translateDataText(guide.zone_ru, 'en');
@@ -398,7 +421,7 @@ export function getGuideView(
   return {
     zoneName: getGuideZoneName(guide, resolveGameNamesLanguage(language, names)),
     nextZoneName: getDisplayZoneName(guide.next_zone_ru, language, names),
-    recommendedLevelLabel: translateDataText(guide.recommended_level_label, language),
+    recommendedLevelLabel: translateDataText(guide.recommended_level_label, language, names),
     checklist: (guide.checklist ?? []).map((item) => ({
       ...item,
       text: translateDataText(item.text, language, names)
@@ -421,7 +444,8 @@ export interface LocalizedLevelReminderView extends LevelReminder {
 
 export function getLevelReminderView(
   reminder: LevelReminder | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedLevelReminderView | null {
   if (!reminder) {
     return null;
@@ -429,8 +453,8 @@ export function getLevelReminderView(
 
   return {
     ...reminder,
-    displayTitle: translateDataText(reminder.title, language),
-    displayItems: translateStringArray(reminder.items, language)
+    displayTitle: translateDataText(reminder.title, language, names),
+    displayItems: translateStringArray(reminder.items, language, names)
   };
 }
 
@@ -441,7 +465,8 @@ export interface LocalizedPowerSpikeView extends PowerSpike {
 
 export function getPowerSpikeView(
   powerSpike: PowerSpike | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedPowerSpikeView | null {
   if (!powerSpike) {
     return null;
@@ -449,8 +474,8 @@ export function getPowerSpikeView(
 
   return {
     ...powerSpike,
-    displayTitle: translateDataText(powerSpike.title, language),
-    displayItems: translateStringArray(powerSpike.items, language)
+    displayTitle: translateDataText(powerSpike.title, language, names),
+    displayItems: translateStringArray(powerSpike.items, language, names)
   };
 }
 

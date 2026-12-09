@@ -1,0 +1,3362 @@
+{
+  "a4_kingsmarch.zone_ru": [
+    "Кингсмарш",
+    "Кингсмарш",
+    "Kingsmarch",
+    "Kingsmarch",
+    "Кингсмарш"
+  ],
+  "a4_kingsmarch.next_zone_ru": [
+    "Остров Вакапану",
+    "Остров Вакапану",
+    "Whakapanu Island",
+    "Whakapanu Island",
+    "Остров Вакапану"
+  ],
+  "a4_kingsmarch.recommended_level_label": [
+    "42 / хаб",
+    "42 / хаб",
+    "42 / хаб",
+    "42 / hub",
+    "42 / hub"
+  ],
+  "a4_kingsmarch.rewards.0": [
+    "Доступ к путешествиям между островами и городским торговцам.",
+    "Доступ к путешествиям между островами и городским торговцам.",
+    "Доступ к путешествиям между островами и городским торговцам.",
+    "Access to island travel and town vendors.",
+    "Access to island travel and town vendors."
+  ],
+  "a4_kingsmarch.skip.0": [
+    "Мыс грабителя можно отложить, но без Искателя рун не откроется веризиевая наковальня.",
+    "Мыс грабителя можно отложить, но без Искателя рун не откроется веризиевая наковальня.",
+    "Plunder's Point можно отложить, но без The Runeseeker не откроется веризиевая наковальня.",
+    "Plunder’s Point can wait, but The Runeseeker is needed for the Verisium Anvil.",
+    "Мыс грабителя can wait, but Искатель рун is needed for the Verisium Anvil."
+  ],
+  "a4_kingsmarch.important.0": [
+    "Для сюжета нужны три фрагмента оружия; проверяй цели на карте Макору.",
+    "Для сюжета нужны три фрагмента оружия; проверяй цели на карте Макору.",
+    "Для сюжета нужны три фрагмента оружия; проверяй цели на карте Makoru.",
+    "The story needs three weapon fragments; check Makoru’s travel map for objectives.",
+    "The story needs three weapon fragments; check Макору’s travel map for objectives."
+  ],
+  "a4_kingsmarch.important.1": [
+    "Спаси Матики на острове с клеткой, чтобы открыть Глаз Хинекоры.",
+    "Спаси Матики на острове с клеткой, чтобы открыть Глаз Хинекоры.",
+    "Спаси Matiki на острове с клеткой, чтобы открыть Eye of Hinekora.",
+    "Rescue Matiki from the island cage to unlock Eye of Hinekora.",
+    "Rescue Матики from the island cage to unlock Глаз Хинекоры."
+  ],
+  "a4_kingsmarch.crafting_tips.0": [
+    "Перед островами проверь основной камень умения и совместимые поддержки; сохраняй валюту для нужных улучшений.",
+    "Перед островами проверь основной камень умения и совместимые поддержки; сохраняй валюту для нужных улучшений.",
+    "Перед островами проверь основной камень умения и совместимые поддержки; сохраняй валюту для нужных улучшений.",
+    "Before the islands check your main skill gem and compatible supports; save currency for useful upgrades.",
+    "Before the islands check your main skill gem and compatible supports; save currency for useful upgrades."
+  ],
+  "a4_kingsmarch.details.route.0": [
+    "Поговорить с Дориани, Альвой, Рогом, Тудженом и Макору по активным заданиям.",
+    "Поговорить с Дориани, Альвой, Рогом, Туджином и Макору по активным заданиям.",
+    "Поговорить с Doryani, Alva, Rog, Tujen и Makoru по активным заданиям.",
+    "Speak to Doryani, Alva, Rog, Tujen and Makoru as directed by your quests.",
+    "Speak to Дориани, Альва, Рог, Туджин and Макору as directed by your quests."
+  ],
+  "a4_kingsmarch.details.route.1": [
+    "Сдать Макору Чартер корабля и открыть карту островов.",
+    "Сдать Макору Подорожную грамоту и открыть карту островов.",
+    "Сдать Makoru Подорожную грамоту и открыть карту островов.",
+    "Hand the Boat Charter to Makoru to unlock island travel.",
+    "Hand the Boat Charter to Макору to unlock island travel."
+  ],
+  "a4_kingsmarch.details.route.2": [
+    "Отправиться на Остров Вакапану по рекомендуемому маршруту.",
+    "Отправиться на Остров Вакапану по рекомендуемому маршруту.",
+    "Отправиться на Whakapanu Island по рекомендуемому маршруту.",
+    "Sail to Whakapanu Island along the suggested route.",
+    "Sail to Остров Вакапану along the suggested route."
+  ],
+  "a4_kingsmarch.details.route.3": [
+    "Собрать четыре части карты сокровищ для Макору на разных островах.",
+    "Собрать четыре части карты сокровищ для Макору на разных островах.",
+    "Собрать четыре части карты сокровищ для Makoru на разных островах.",
+    "Collect four Torn Map Pieces from different islands for Makoru.",
+    "Collect four Torn Map Pieces from different islands for Макору."
+  ],
+  "a4_kingsmarch.details.route.4": [
+    "Для Искателя рун посетить Мыс грабителя и Заброшенный пост после сбора карты.",
+    "Для Искателя рун посетить Мыс грабителя и Дальнюю стоянку после сбора карты.",
+    "Для The Runeseeker посетить Plunder's Point и Remote Station после сбора карты.",
+    "For The Runeseeker, visit Plunder’s Point and the Remote Station after completing the map.",
+    "For Искатель рун, visit Мыс грабителя and Дальняя стоянка after completing the map."
+  ],
+  "a4_kingsmarch.details.route.5": [
+    "Выбирать следующий остров по сюжетной цели; порядок не жёсткий.",
+    "Выбирать следующий остров по сюжетной цели; порядок не жёсткий.",
+    "Выбирать следующий остров по сюжетной цели; порядок не жёсткий.",
+    "Choose the next island by quest objective; the order is flexible.",
+    "Choose the next island by quest objective; the order is flexible."
+  ],
+  "a4_kingsmarch.details.rewards.0": [
+    "Доступ к путешествиям между островами и городским торговцам.",
+    "Доступ к путешествиям между островами и городским торговцам.",
+    "Доступ к путешествиям между островами и городским торговцам.",
+    "Access to island travel and town vendors.",
+    "Access to island travel and town vendors."
+  ],
+  "a4_kingsmarch.details.skip.0": [
+    "Мыс грабителя можно отложить, но без Искателя рун не откроется веризиевая наковальня.",
+    "Мыс грабителя можно отложить, но без Искателя рун не откроется веризиевая наковальня.",
+    "Plunder's Point можно отложить, но без The Runeseeker не откроется веризиевая наковальня.",
+    "Plunder’s Point can wait, but The Runeseeker is needed for the Verisium Anvil.",
+    "Мыс грабителя can wait, but Искатель рун is needed for the Verisium Anvil."
+  ],
+  "a4_kingsmarch.details.important.0": [
+    "Для сюжета нужны три фрагмента оружия; проверяй цели на карте Макору.",
+    "Для сюжета нужны три фрагмента оружия; проверяй цели на карте Макору.",
+    "Для сюжета нужны три фрагмента оружия; проверяй цели на карте Makoru.",
+    "The story needs three weapon fragments; check Makoru’s travel map for objectives.",
+    "The story needs three weapon fragments; check Макору’s travel map for objectives."
+  ],
+  "a4_kingsmarch.details.important.1": [
+    "Спаси Матики на острове с клеткой, чтобы открыть Глаз Хинекоры.",
+    "Спаси Матики на острове с клеткой, чтобы открыть Глаз Хинекоры.",
+    "Спаси Matiki на острове с клеткой, чтобы открыть Eye of Hinekora.",
+    "Rescue Matiki from the island cage to unlock Eye of Hinekora.",
+    "Rescue Матики from the island cage to unlock Глаз Хинекоры."
+  ],
+  "a4_kingsmarch.details.crafting_tips.0": [
+    "Перед островами проверь основной камень умения и совместимые поддержки; сохраняй валюту для нужных улучшений.",
+    "Перед островами проверь основной камень умения и совместимые поддержки; сохраняй валюту для нужных улучшений.",
+    "Перед островами проверь основной камень умения и совместимые поддержки; сохраняй валюту для нужных улучшений.",
+    "Before the islands check your main skill gem and compatible supports; save currency for useful upgrades.",
+    "Before the islands check your main skill gem and compatible supports; save currency for useful upgrades."
+  ],
+  "a4_kingsmarch.details.navigation.0": [
+    "Рекомендуемый порядок: Вакапану и пещеры, Остров криков, тюрьма, Остров Рода, Глаз и Залы, Кеджский залив; затем Арастас и Нгакану. Меняй порядок по заданию.",
+    "Рекомендуемый порядок: Остров Вакапану и Поющие пещеры, Остров сорокопутов, Заброшенная тюрьма, Остров Рода, Глаз Хинекоры и Залы мёртвых, Кеджский залив; затем Арастас и Нгакану. Меняй порядок по заданию.",
+    "Рекомендуемый порядок: Whakapanu Island и Singing Caverns, Shrike Island, Abandoned Prison, Isle of Kin, Eye of Hinekora и Halls of the Dead, Kedge Bay; затем Arastas и Ngakanu. Меняй порядок по заданию.",
+    "Suggested order: Whakapanu Island and Singing Caverns, Shrike Island, Abandoned Prison, Isle of Kin, Eye of Hinekora and Halls of the Dead, Kedge Bay; then Arastas and Ngakanu. Adapt to the quest.",
+    "Suggested order: Остров Вакапану and Поющие пещеры, Остров сорокопутов, Заброшенная тюрьма, Остров Рода, Глаз Хинекоры and Залы мёртвых, Кеджский залив; then Арастас and Нгакану. Adapt to the quest."
+  ],
+  "a4_kingsmarch.details.navigation.1": [
+    "Четыре части карты сокровищ нужны для отдельной ветки экспедиций, а не для сборки оружия.",
+    "Четыре части карты сокровищ нужны для отдельной ветки экспедиций, а не для сборки оружия.",
+    "Четыре части карты сокровищ нужны для отдельной ветки экспедиций, а не для сборки оружия.",
+    "Four Torn Map Pieces unlock the separate Expedition branch, not the weapon.",
+    "Four Torn Map Pieces unlock the separate Expedition branch, not the weapon."
+  ],
+  "a4_kingsmarch.details.town_plan.0": [
+    "Проверяй награды у персонажей и покупки при каждом обязательном возвращении на корабль.",
+    "Проверяй награды у персонажей и покупки при каждом обязательном возвращении на корабль.",
+    "Проверяй награды у персонажей и покупки при каждом обязательном возвращении на корабль.",
+    "Check NPC rewards and shop on required returns to the ship.",
+    "Check NPC rewards and shop on required returns to the ship."
+  ],
+  "a4_kingsmarch.details.overlay_speedrun.0": [
+    "Сдавай найденные предметы в один визит; выбирай следующее плавание у Макору.",
+    "Сдавай найденные предметы в один визит; выбирай следующее плавание у Макору.",
+    "Сдавай найденные предметы в один визит; выбирай следующее плавание у Makoru.",
+    "Turn in collected items in one visit and choose the next destination with Makoru.",
+    "Turn in collected items in one visit and choose the next destination with Макору."
+  ],
+  "a4_kingsmarch.checklist.0": [
+    "Поговорить с Дориани, Альвой, Рогом, Тудженом и Макору по активным заданиям.",
+    "Поговорить с Дориани, Альвой, Рогом, Туджином и Макору по активным заданиям.",
+    "Поговорить с Doryani, Alva, Rog, Tujen и Makoru по активным заданиям.",
+    "Speak to Doryani, Alva, Rog, Tujen and Makoru as directed by your quests.",
+    "Speak to Дориани, Альва, Рог, Туджин and Макору as directed by your quests."
+  ],
+  "a4_kingsmarch.checklist.1": [
+    "Сдать Макору Чартер корабля и открыть карту островов.",
+    "Сдать Макору Подорожную грамоту и открыть карту островов.",
+    "Сдать Makoru Подорожную грамоту и открыть карту островов.",
+    "Hand the Boat Charter to Makoru to unlock island travel.",
+    "Hand the Boat Charter to Макору to unlock island travel."
+  ],
+  "a4_kingsmarch.checklist.2": [
+    "Отправиться на Остров Вакапану по рекомендуемому маршруту.",
+    "Отправиться на Остров Вакапану по рекомендуемому маршруту.",
+    "Отправиться на Whakapanu Island по рекомендуемому маршруту.",
+    "Sail to Whakapanu Island along the suggested route.",
+    "Sail to Остров Вакапану along the suggested route."
+  ],
+  "a4_kingsmarch.checklist.3": [
+    "Собрать четыре части карты сокровищ для Макору на разных островах.",
+    "Собрать четыре части карты сокровищ для Макору на разных островах.",
+    "Собрать четыре части карты сокровищ для Makoru на разных островах.",
+    "Collect four Torn Map Pieces from different islands for Makoru.",
+    "Collect four Torn Map Pieces from different islands for Макору."
+  ],
+  "a4_kingsmarch.checklist.4": [
+    "Для Искателя рун посетить Мыс грабителя и Заброшенный пост после сбора карты.",
+    "Для Искателя рун посетить Мыс грабителя и Дальнюю стоянку после сбора карты.",
+    "Для The Runeseeker посетить Plunder's Point и Remote Station после сбора карты.",
+    "For The Runeseeker, visit Plunder’s Point and the Remote Station after completing the map.",
+    "For Искатель рун, visit Мыс грабителя and Дальняя стоянка after completing the map."
+  ],
+  "a4_kingsmarch.checklist.5": [
+    "Выбирать следующий остров по сюжетной цели; порядок не жёсткий.",
+    "Выбирать следующий остров по сюжетной цели; порядок не жёсткий.",
+    "Выбирать следующий остров по сюжетной цели; порядок не жёсткий.",
+    "Choose the next island by quest objective; the order is flexible.",
+    "Choose the next island by quest objective; the order is flexible."
+  ],
+  "a4_kids_bay.zone_ru": [
+    "Кеджский залив",
+    "Кеджский залив",
+    "Kedge Bay",
+    "Kedge Bay",
+    "Кеджский залив"
+  ],
+  "a4_kids_bay.next_zone_ru": [
+    "Конец странствия",
+    "Конец странствия",
+    "Journey's End",
+    "Journey's End",
+    "Конец странствия"
+  ],
+  "a4_kids_bay.recommended_level_label": [
+    "47-48",
+    "47-48",
+    "47-48",
+    "47-48",
+    "47-48"
+  ],
+  "a4_kids_bay.rewards.0": [
+    "Одна из четырёх частей карты для Мыса грабителя.",
+    "Одна из четырёх частей карты для Мыса грабителя.",
+    "Одна из четырёх частей карты для Plunder's Point.",
+    "One of four map pieces for Plunder’s Point.",
+    "One of four map pieces for Мыс грабителя."
+  ],
+  "a4_kids_bay.skip.0": [
+    "Не ищи Дорана и боковые сокровища по всей зоне, если экипировка достаточна.",
+    "Не ищи Дорана и боковые сокровища по всей зоне, если экипировка достаточна.",
+    "Не ищи Doran и боковые сокровища по всей зоне, если экипировка достаточна.",
+    "Do not hunt Doran and side treasures across the entire zone if gear is adequate.",
+    "Do not hunt Доран and side treasures across the entire zone if gear is adequate."
+  ],
+  "a4_kids_bay.important.0": [
+    "Кеджский залив ведёт к заданию Тёмные туманы и постоянным очкам в Конце странствия.",
+    "Кеджский залив ведёт к заданию Тёмные туманы и постоянным очкам в Конце странствия.",
+    "Kedge Bay ведёт к заданию Dark Mists и постоянным очкам в Journey's End.",
+    "Kedge Bay leads to Dark Mists and permanent points in Journey’s End.",
+    "Кеджский залив leads to Тёмные туманы and permanent points in Конец странствия."
+  ],
+  "a4_kids_bay.details.route.0": [
+    "Найти сундук мертвеца или тайник контрабандистов за частью карты сокровищ.",
+    "Найти сундук мертвеца или тайник контрабандистов за частью карты сокровищ.",
+    "Найти сундук мертвеца или тайник контрабандистов за частью карты сокровищ.",
+    "Find the Dead Man’s Chest or Smuggler’s Stash for a Torn Map Piece.",
+    "Find the Dead Man’s Chest or Smuggler’s Stash for a Torn Map Piece."
+  ],
+  "a4_kids_bay.details.route.1": [
+    "Активировать путевую точку и найти переход в Конец странствия.",
+    "Активировать путевую точку и найти переход в Конец странствия.",
+    "Активировать путевую точку и найти переход в Journey's End.",
+    "Activate the waypoint and find Journey’s End.",
+    "Activate the waypoint and find Конец странствия."
+  ],
+  "a4_kids_bay.details.route.2": [
+    "Проверить корабль, отмель или Дорана только при необходимости добычи.",
+    "Проверить корабль, отмель или Дорана только при необходимости добычи.",
+    "Проверить корабль, отмель или Doran только при необходимости добычи.",
+    "Check the ship, cay or Doran only if you need loot.",
+    "Check the ship, cay or Доран only if you need loot."
+  ],
+  "a4_kids_bay.details.rewards.0": [
+    "Одна из четырёх частей карты для Мыса грабителя.",
+    "Одна из четырёх частей карты для Мыса грабителя.",
+    "Одна из четырёх частей карты для Plunder's Point.",
+    "One of four map pieces for Plunder’s Point.",
+    "One of four map pieces for Мыс грабителя."
+  ],
+  "a4_kids_bay.details.skip.0": [
+    "Не ищи Дорана и боковые сокровища по всей зоне, если экипировка достаточна.",
+    "Не ищи Дорана и боковые сокровища по всей зоне, если экипировка достаточна.",
+    "Не ищи Doran и боковые сокровища по всей зоне, если экипировка достаточна.",
+    "Do not hunt Doran and side treasures across the entire zone if gear is adequate.",
+    "Do not hunt Доран and side treasures across the entire zone if gear is adequate."
+  ],
+  "a4_kids_bay.details.important.0": [
+    "Кеджский залив ведёт к заданию Тёмные туманы и постоянным очкам в Конце странствия.",
+    "Кеджский залив ведёт к заданию Тёмные туманы и постоянным очкам в Конце странствия.",
+    "Kedge Bay ведёт к заданию Dark Mists и постоянным очкам в Journey's End.",
+    "Kedge Bay leads to Dark Mists and permanent points in Journey’s End.",
+    "Кеджский залив leads to Тёмные туманы and permanent points in Конец странствия."
+  ],
+  "a4_kids_bay.details.navigation.0": [
+    "Ищи тайник с картой отдельно от перехода; Хартлин находится уже в Конце странствия.",
+    "Ищи тайник с картой отдельно от перехода; Хартлин находится уже в Конце странствия.",
+    "Ищи тайник с картой отдельно от перехода; Hartlin находится уже в Journey's End.",
+    "Search for the map cache separately from the exit; Hartlin is in Journey’s End.",
+    "Search for the map cache separately from the exit; Хартлин is in Конец странствия."
+  ],
+  "a4_kids_bay.details.overlay_speedrun.0": [
+    "Забери часть карты до ухода, если планируешь Искателя рун; затем иди к переходу.",
+    "Забери часть карты до ухода, если планируешь Искателя рун; затем иди к переходу.",
+    "Забери часть карты до ухода, если планируешь The Runeseeker; затем иди к переходу.",
+    "Collect the map piece before leaving if pursuing The Runeseeker, then head to the exit.",
+    "Collect the map piece before leaving if pursuing Искатель рун, then head to the exit."
+  ],
+  "a4_kids_bay.checklist.0": [
+    "Найти сундук мертвеца или тайник контрабандистов за частью карты сокровищ.",
+    "Найти сундук мертвеца или тайник контрабандистов за частью карты сокровищ.",
+    "Найти сундук мертвеца или тайник контрабандистов за частью карты сокровищ.",
+    "Find the Dead Man’s Chest or Smuggler’s Stash for a Torn Map Piece.",
+    "Find the Dead Man’s Chest or Smuggler’s Stash for a Torn Map Piece."
+  ],
+  "a4_kids_bay.checklist.1": [
+    "Активировать путевую точку и найти переход в Конец странствия.",
+    "Активировать путевую точку и найти переход в Конец странствия.",
+    "Активировать путевую точку и найти переход в Journey's End.",
+    "Activate the waypoint and find Journey’s End.",
+    "Activate the waypoint and find Конец странствия."
+  ],
+  "a4_kids_bay.checklist.2": [
+    "Проверить корабль, отмель или Дорана только при необходимости добычи.",
+    "Проверить корабль, отмель или Дорана только при необходимости добычи.",
+    "Проверить корабль, отмель или Doran только при необходимости добычи.",
+    "Check the ship, cay or Doran only if you need loot.",
+    "Check the ship, cay or Доран only if you need loot."
+  ],
+  "a4_journeys_end.zone_ru": [
+    "Конец странствия",
+    "Конец странствия",
+    "Journey's End",
+    "Journey's End",
+    "Конец странствия"
+  ],
+  "a4_journeys_end.next_zone_ru": [
+    "Мыс грабителя",
+    "Мыс грабителя",
+    "Plunder's Point",
+    "Plunder's Point",
+    "Мыс грабителя"
+  ],
+  "a4_journeys_end.recommended_level_label": [
+    "48-49",
+    "48-49",
+    "48-49",
+    "48-49",
+    "48-49"
+  ],
+  "a4_journeys_end.rewards.0": [
+    "Постоянные +2 очка пассивных умений для набора оружия за завершение Тёмных туманов.",
+    "Постоянные +2 очка пассивных умений для набора оружия за завершение Тёмных туманов.",
+    "Постоянные +2 очка пассивных умений для набора оружия за завершение Тёмных туманов.",
+    "Permanent +2 Weapon Set passive skill points for finishing Dark Mists.",
+    "Permanent +2 Weapon Set passive skill points for finishing Тёмные туманы."
+  ],
+  "a4_journeys_end.rewards.1": [
+    "Валюта Делириума.",
+    "Валюта Делириума.",
+    "Валюта Делириума.",
+    "Delirium currency.",
+    "Delirium currency."
+  ],
+  "a4_journeys_end.rewards.2": [
+    "Камень умения 13-го уровня за завершение задания Тёмные туманы.",
+    "Неогранённый камень умения 13-го уровня за завершение задания Тёмные туманы.",
+    "Неогранённый камень умения 13-го уровня за завершение задания Dark Mists.",
+    "Level 13 Uncut Skill Gem for completing Dark Mists.",
+    "Level 13 Uncut Skill Gem for completing Тёмные туманы."
+  ],
+  "a4_journeys_end.important.0": [
+    "Убийство Хартлина само по себе не завершает цепочку: нужны шипы, Омнифобия и сдача Туджену.",
+    "Убийство Хартлина само по себе не завершает цепочку: нужны шипы, Омнифобия и сдача Туджину.",
+    "Убийство Hartlin само по себе не завершает цепочку: нужны шипы, Omniphobia и сдача Tujen.",
+    "Killing Hartlin alone does not finish the quest: obtain the spikes, defeat Omniphobia and return to Tujen.",
+    "Killing Хартлин alone does not finish the quest: obtain the spikes, defeat Омнифобия and return to Туджин."
+  ],
+  "a4_journeys_end.important.1": [
+    "Мыс грабителя — только после сбора четырёх частей карты; иначе вернись к Макору за следующей целью.",
+    "Мыс грабителя — только после сбора четырёх частей карты; иначе вернись к Макору за следующей целью.",
+    "Plunder's Point — только после сбора четырёх частей карты; иначе вернись к Makoru за следующей целью.",
+    "Visit Plunder's Point only after collecting all four map fragments; otherwise return to Makoru for the next objective.",
+    "Visit Мыс грабителя only after collecting all four map fragments; otherwise return to Макору for the next objective."
+  ],
+  "a4_journeys_end.after.0": [
+    "Вернись на корабль; если карта не собрана, выбирай оставшуюся цель, а не Мыс грабителя.",
+    "Вернись на корабль; если карта не собрана, выбирай оставшуюся цель, а не Мыс грабителя.",
+    "Вернись на корабль; если карта не собрана, выбирай оставшуюся цель, а не Plunder's Point.",
+    "Return to the ship; if the map is incomplete, choose a remaining objective instead of Plunder’s Point.",
+    "Return to the ship; if the map is incomplete, choose a remaining objective instead of Мыс грабителя."
+  ],
+  "a4_journeys_end.boss_tips.0": [
+    "У Хартлина выходи из отмеченных областей падения якорей и залпов; атакуй между ними.",
+    "У Хартлина выходи из отмеченных областей падения якорей и залпов; атакуй между ними.",
+    "У Hartlin выходи из отмеченных областей падения якорей и залпов; атакуй между ними.",
+    "Against Hartlin leave marked anchor and barrage impact areas; attack between them.",
+    "Against Хартлин leave marked anchor and barrage impact areas; attack between them."
+  ],
+  "a4_journeys_end.boss_tips.1": [
+    "У Омнифобии отходи от сильных ударов по земле и используй безопасные окна.",
+    "У Омнифобии отходи от сильных ударов по земле и используй безопасные окна.",
+    "У Omniphobia отходи от сильных ударов по земле и используй безопасные окна.",
+    "Against Omniphobia move away from heavy ground slams and attack in safe openings.",
+    "Against Омнифобия move away from heavy ground slams and attack in safe openings."
+  ],
+  "a4_journeys_end.crafting_tips.0": [
+    "Сохрани валюту Делириума для подходящего амулета, если текущий скоро заменишь.",
+    "Сохрани валюту Делириума для подходящего амулета, если текущий скоро заменишь.",
+    "Сохрани валюту Делириума для подходящего амулета, если текущий скоро заменишь.",
+    "Save Delirium currency for a suitable amulet if your current one will soon be replaced.",
+    "Save Delirium currency for a suitable amulet if your current one will soon be replaced."
+  ],
+  "a4_journeys_end.details.route.0": [
+    "Поговорить с Тудженом по заданию Тёмные туманы.",
+    "Поговорить с Туджином по заданию Тёмные туманы.",
+    "Поговорить с Tujen по заданию Dark Mists.",
+    "Speak to Tujen for Dark Mists.",
+    "Speak to Туджин for Тёмные туманы."
+  ],
+  "a4_journeys_end.details.route.1": [
+    "Победить капитана Хартлина, забрать слитки веризия.",
+    "Победить капитана Хартлина, забрать Веризиевые слитки.",
+    "Победить Captain Hartlin, забрать Веризиевые слитки.",
+    "Defeat Captain Hartlin and collect Verisium Ingots.",
+    "Defeat Капитан Хартлин and collect Verisium Ingots."
+  ],
+  "a4_journeys_end.details.route.2": [
+    "Поговорить с Фрейей после боя.",
+    "Поговорить с Фреей после боя.",
+    "Поговорить с Freya после боя.",
+    "Speak to Freya after the fight.",
+    "Speak to Фрея after the fight."
+  ],
+  "a4_journeys_end.details.route.3": [
+    "В Кингсмарше обменять слитки у Дэннига на шипы из веризия.",
+    "В Кингсмарше обменять слитки у Дэннига на Шипы из веризия.",
+    "В Kingsmarch обменять слитки у Dannig на Шипы из веризия.",
+    "Exchange the ingots with Dannig in Kingsmarch for Verisium Spikes.",
+    "Exchange the ingots with Дэнниг in Кингсмарш for Verisium Spikes."
+  ],
+  "a4_journeys_end.details.route.4": [
+    "Вернуться к Фрейе, использовать квестовый тотем и победить Омнифобию.",
+    "Вернуться к Фрее, использовать квестовый тотем и победить Омнифобию.",
+    "Вернуться к Freya, использовать квестовый тотем и победить Omniphobia.",
+    "Return to Freya, activate the quest totem and defeat Omniphobia.",
+    "Return to Фрея, activate the quest totem and defeat Омнифобия."
+  ],
+  "a4_journeys_end.details.route.5": [
+    "Сдать задание Туджену и использовать книгу за +2 очка набора оружия.",
+    "Сдать задание Туджину и использовать Окутанный туманом том за +2 очка набора оружия.",
+    "Сдать задание Tujen и использовать Окутанный туманом том за +2 очка набора оружия.",
+    "Turn in the quest to Tujen and use the Mist-shrouded Tome for +2 Weapon Set Passive Skill Points.",
+    "Turn in the quest to Туджин and use the Mist-shrouded Tome for +2 Weapon Set Passive Skill Points."
+  ],
+  "a4_journeys_end.details.route.6": [
+    "Если собрано четыре части карты, открыть Мыс грабителя у Макору.",
+    "Если собрано четыре части карты, открыть Мыс грабителя у Макору.",
+    "Если собрано четыре части карты, открыть Plunder's Point у Makoru.",
+    "If all four map pieces are collected, unlock Plunder’s Point with Makoru.",
+    "If all four map pieces are collected, unlock Мыс грабителя with Макору."
+  ],
+  "a4_journeys_end.details.rewards.0": [
+    "Постоянные +2 очка пассивных умений для набора оружия за завершение Тёмных туманов.",
+    "Постоянные +2 очка пассивных умений для набора оружия за завершение Тёмных туманов.",
+    "Постоянные +2 очка пассивных умений для набора оружия за завершение Тёмных туманов.",
+    "Permanent +2 Weapon Set passive skill points for finishing Dark Mists.",
+    "Permanent +2 Weapon Set passive skill points for finishing Тёмные туманы."
+  ],
+  "a4_journeys_end.details.rewards.1": [
+    "Валюта Делириума.",
+    "Валюта Делириума.",
+    "Валюта Делириума.",
+    "Delirium currency.",
+    "Delirium currency."
+  ],
+  "a4_journeys_end.details.rewards.2": [
+    "Камень умения 13-го уровня за завершение задания Тёмные туманы.",
+    "Неогранённый камень умения 13-го уровня за завершение задания Тёмные туманы.",
+    "Неогранённый камень умения 13-го уровня за завершение задания Dark Mists.",
+    "Level 13 Uncut Skill Gem for completing Dark Mists.",
+    "Level 13 Uncut Skill Gem for completing Тёмные туманы."
+  ],
+  "a4_journeys_end.details.important.0": [
+    "Убийство Хартлина само по себе не завершает цепочку: нужны шипы, Омнифобия и сдача Туджену.",
+    "Убийство Хартлина само по себе не завершает цепочку: нужны шипы, Омнифобия и сдача Туджину.",
+    "Убийство Hartlin само по себе не завершает цепочку: нужны шипы, Omniphobia и сдача Tujen.",
+    "Killing Hartlin alone does not finish the quest: obtain the spikes, defeat Omniphobia and return to Tujen.",
+    "Killing Хартлин alone does not finish the quest: obtain the spikes, defeat Омнифобия and return to Туджин."
+  ],
+  "a4_journeys_end.details.important.1": [
+    "Мыс грабителя — только после сбора четырёх частей карты; иначе вернись к Макору за следующей целью.",
+    "Мыс грабителя — только после сбора четырёх частей карты; иначе вернись к Макору за следующей целью.",
+    "Plunder's Point — только после сбора четырёх частей карты; иначе вернись к Makoru за следующей целью.",
+    "Visit Plunder's Point only after collecting all four map fragments; otherwise return to Makoru for the next objective.",
+    "Visit Мыс грабителя only after collecting all four map fragments; otherwise return to Макору for the next objective."
+  ],
+  "a4_journeys_end.details.after.0": [
+    "Вернись на корабль; если карта не собрана, выбирай оставшуюся цель, а не Мыс грабителя.",
+    "Вернись на корабль; если карта не собрана, выбирай оставшуюся цель, а не Мыс грабителя.",
+    "Вернись на корабль; если карта не собрана, выбирай оставшуюся цель, а не Plunder's Point.",
+    "Return to the ship; if the map is incomplete, choose a remaining objective instead of Plunder’s Point.",
+    "Return to the ship; if the map is incomplete, choose a remaining objective instead of Мыс грабителя."
+  ],
+  "a4_journeys_end.details.boss_tips.0": [
+    "У Хартлина выходи из отмеченных областей падения якорей и залпов; атакуй между ними.",
+    "У Хартлина выходи из отмеченных областей падения якорей и залпов; атакуй между ними.",
+    "У Hartlin выходи из отмеченных областей падения якорей и залпов; атакуй между ними.",
+    "Against Hartlin leave marked anchor and barrage impact areas; attack between them.",
+    "Against Хартлин leave marked anchor and barrage impact areas; attack between them."
+  ],
+  "a4_journeys_end.details.boss_tips.1": [
+    "У Омнифобии отходи от сильных ударов по земле и используй безопасные окна.",
+    "У Омнифобии отходи от сильных ударов по земле и используй безопасные окна.",
+    "У Omniphobia отходи от сильных ударов по земле и используй безопасные окна.",
+    "Against Omniphobia move away from heavy ground slams and attack in safe openings.",
+    "Against Омнифобия move away from heavy ground slams and attack in safe openings."
+  ],
+  "a4_journeys_end.details.crafting_tips.0": [
+    "Сохрани валюту Делириума для подходящего амулета, если текущий скоро заменишь.",
+    "Сохрани валюту Делириума для подходящего амулета, если текущий скоро заменишь.",
+    "Сохрани валюту Делириума для подходящего амулета, если текущий скоро заменишь.",
+    "Save Delirium currency for a suitable amulet if your current one will soon be replaced.",
+    "Save Delirium currency for a suitable amulet if your current one will soon be replaced."
+  ],
+  "a4_journeys_end.details.overlay_speedrun.0": [
+    "Активируй путевую точку до боя; после обмена слитков возвращайся через неё или доступный квестовый портал.",
+    "Активируй путевую точку до боя; после обмена слитков возвращайся через неё или доступный квестовый портал.",
+    "Активируй путевую точку до боя; после обмена слитков возвращайся через неё или доступный квестовый портал.",
+    "Activate the waypoint before the fight; after exchanging ingots return via the waypoint or an available quest portal.",
+    "Activate the waypoint before the fight; after exchanging ingots return via the waypoint or an available quest portal."
+  ],
+  "a4_journeys_end.checklist.0": [
+    "Поговорить с Тудженом по заданию Тёмные туманы.",
+    "Поговорить с Туджином по заданию Тёмные туманы.",
+    "Поговорить с Tujen по заданию Dark Mists.",
+    "Speak to Tujen for Dark Mists.",
+    "Speak to Туджин for Тёмные туманы."
+  ],
+  "a4_journeys_end.checklist.1": [
+    "Победить капитана Хартлина, забрать слитки веризия.",
+    "Победить капитана Хартлина, забрать Веризиевые слитки.",
+    "Победить Captain Hartlin, забрать Веризиевые слитки.",
+    "Defeat Captain Hartlin and collect Verisium Ingots.",
+    "Defeat Капитан Хартлин and collect Verisium Ingots."
+  ],
+  "a4_journeys_end.checklist.2": [
+    "Поговорить с Фрейей после боя.",
+    "Поговорить с Фреей после боя.",
+    "Поговорить с Freya после боя.",
+    "Speak to Freya after the fight.",
+    "Speak to Фрея after the fight."
+  ],
+  "a4_journeys_end.checklist.3": [
+    "В Кингсмарше обменять слитки у Дэннига на шипы из веризия.",
+    "В Кингсмарше обменять слитки у Дэннига на Шипы из веризия.",
+    "В Kingsmarch обменять слитки у Dannig на Шипы из веризия.",
+    "Exchange the ingots with Dannig in Kingsmarch for Verisium Spikes.",
+    "Exchange the ingots with Дэнниг in Кингсмарш for Verisium Spikes."
+  ],
+  "a4_journeys_end.checklist.4": [
+    "Вернуться к Фрейе, использовать квестовый тотем и победить Омнифобию.",
+    "Вернуться к Фрее, использовать квестовый тотем и победить Омнифобию.",
+    "Вернуться к Freya, использовать квестовый тотем и победить Omniphobia.",
+    "Return to Freya, activate the quest totem and defeat Omniphobia.",
+    "Return to Фрея, activate the quest totem and defeat Омнифобия."
+  ],
+  "a4_journeys_end.checklist.5": [
+    "Сдать задание Туджену и использовать книгу за +2 очка набора оружия.",
+    "Сдать задание Туджину и использовать Окутанный туманом том за +2 очка набора оружия.",
+    "Сдать задание Tujen и использовать Окутанный туманом том за +2 очка набора оружия.",
+    "Turn in the quest to Tujen and use the Mist-shrouded Tome for +2 Weapon Set Passive Skill Points.",
+    "Turn in the quest to Туджин and use the Mist-shrouded Tome for +2 Weapon Set Passive Skill Points."
+  ],
+  "a4_journeys_end.checklist.6": [
+    "Если собрано четыре части карты, открыть Мыс грабителя у Макору.",
+    "Если собрано четыре части карты, открыть Мыс грабителя у Макору.",
+    "Если собрано четыре части карты, открыть Plunder's Point у Makoru.",
+    "If all four map pieces are collected, unlock Plunder’s Point with Makoru.",
+    "If all four map pieces are collected, unlock Мыс грабителя with Макору."
+  ],
+  "a4_isle_of_kin.zone_ru": [
+    "Остров Рода",
+    "Остров Рода",
+    "Isle of Kin",
+    "Isle of Kin",
+    "Остров Рода"
+  ],
+  "a4_isle_of_kin.next_zone_ru": [
+    "Вулканические лабиринты",
+    "Вулканические лабиринты",
+    "Volcanic Warrens",
+    "Volcanic Warrens",
+    "Вулканические лабиринты"
+  ],
+  "a4_isle_of_kin.recommended_level_label": [
+    "45",
+    "45",
+    "45",
+    "45",
+    "45"
+  ],
+  "a4_isle_of_kin.rewards.0": [
+    "Малая сфера златокузнеца; камень поддержки 4-го уровня; большая пустая руна за Слепого зверя.",
+    "Малая сфера златокузнеца; камень поддержки 4-го уровня; большая пустая руна за Слепого зверя.",
+    "Малая сфера златокузнеца; камень поддержки 4-го уровня; большая пустая руна за The Blind Beast.",
+    "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from the Blind Beast.",
+    "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from Слепой зверь."
+  ],
+  "a4_isle_of_kin.skip.0": [
+    "Слепого зверя и загон можно пропустить, если не нужны руна и камни.",
+    "Слепого зверя и Загон можно пропустить, если не нужны руна и камни.",
+    "The Blind Beast и Beast Pen можно пропустить, если не нужны руна и камни.",
+    "Skip the Blind Beast and the Beast Pen if you do not need the rune or gems.",
+    "Skip Слепой зверь and Загон if you do not need the rune or gems."
+  ],
+  "a4_isle_of_kin.important.0": [
+    "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
+    "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
+    "The Blind Beast больше не даёт два очка набора оружия: за ними иди к Omniphobia.",
+    "The Blind Beast no longer grants two Weapon Set points: obtain those from Omniphobia instead.",
+    "Слепой зверь no longer grants two Weapon Set points: obtain those from Омнифобия instead."
+  ],
+  "a4_isle_of_kin.xp_notes.0": [
+    "Остров подходит для добора опыта на группах по пути; не задерживайся ради одиночных целей без полезной награды.",
+    "Остров подходит для добора опыта на группах по пути; не задерживайся ради одиночных целей без полезной награды.",
+    "Остров подходит для добора опыта на группах по пути; не задерживайся ради одиночных целей без полезной награды.",
+    "The island is useful for catch-up XP from packs en route; do not linger on isolated targets without useful rewards.",
+    "The island is useful for catch-up XP from packs en route; do not linger on isolated targets without useful rewards."
+  ],
+  "a4_isle_of_kin.crafting_tips.0": [
+    "Большую пустую руну можно обменять на подходящую руну у Дэннига.",
+    "Большую пустую руну можно обменять на подходящую руну у Дэннига.",
+    "Большую пустую руну можно обменять на подходящую руну у Dannig.",
+    "Exchange a Blank Greater Rune with Dannig for a suitable rune.",
+    "Exchange a Blank Greater Rune with Дэнниг for a suitable rune."
+  ],
+  "a4_isle_of_kin.crafting_tips.1": [
+    "Не расходуй малую сферу златокузнеца на умение, у которого уже есть три или больше гнёзд поддержки.",
+    "Не расходуй малую сферу златокузнеца на умение, у которого уже есть три или больше гнёзд поддержки.",
+    "Не расходуй малую сферу златокузнеца на умение, у которого уже есть три или больше гнёзд поддержки.",
+    "Do not spend a Lesser Jeweller’s Orb on a skill that already has three or more support sockets.",
+    "Do not spend a Lesser Jeweller’s Orb on a skill that already has three or more support sockets."
+  ],
+  "a4_isle_of_kin.details.route.0": [
+    "Осмотреть ободранного моряка у берега за частью карты сокровищ.",
+    "Осмотреть ободранного моряка у берега за частью карты сокровищ.",
+    "Осмотреть ободранного моряка у берега за частью карты сокровищ.",
+    "Search the Flayed Sailor on the coast for a Torn Map Piece.",
+    "Search the Flayed Sailor on the coast for a Torn Map Piece."
+  ],
+  "a4_isle_of_kin.details.route.1": [
+    "В загоне зверей убить Мимока Порабощённого за камень поддержки 4-го уровня.",
+    "В Загоне убить Мимбока, порабощённого, за камень поддержки 4-го уровня.",
+    "В Beast Pen убить Mimbok, the Enslaved за камень поддержки 4-го уровня.",
+    "Defeat Mimbok, the Enslaved at the Beast Pen for a tier 4 support gem.",
+    "Defeat Мимбок, порабощённый at the Загон for a tier 4 support gem."
+  ],
+  "a4_isle_of_kin.details.route.2": [
+    "В Обречённой шахте проверить окаменелую формацию за малой сферой златокузнеца.",
+    "В Заброшенной шахте проверить окаменелую формацию за малой сферой златокузнеца.",
+    "В Doomed Mine проверить окаменелую формацию за малой сферой златокузнеца.",
+    "Check the Fossilised Formation in the Doomed Mine for a Lesser Jeweller’s Orb.",
+    "Check the Fossilised Formation in Заброшенная шахта for a Lesser Jeweller’s Orb."
+  ],
+  "a4_isle_of_kin.details.route.3": [
+    "При необходимости большой руны победить Слепого зверя на Первобытной арене.",
+    "При необходимости Большой пустой руны победить Слепого зверя на Первобытной арене.",
+    "При необходимости Большой пустой руны победить The Blind Beast на Primal Arena.",
+    "Defeat the Blind Beast in the Primal Arena if you need a Blank Greater Rune.",
+    "Defeat Слепой зверь in Первобытная арена if you need a Blank Greater Rune."
+  ],
+  "a4_isle_of_kin.details.route.4": [
+    "Найти вход в Вулканические лабиринты.",
+    "Найти вход в Вулканические лабиринты.",
+    "Найти вход в Volcanic Warrens.",
+    "Find the entrance to Volcanic Warrens.",
+    "Find the entrance to Вулканические лабиринты."
+  ],
+  "a4_isle_of_kin.details.rewards.0": [
+    "Малая сфера златокузнеца; камень поддержки 4-го уровня; большая пустая руна за Слепого зверя.",
+    "Малая сфера златокузнеца; камень поддержки 4-го уровня; большая пустая руна за Слепого зверя.",
+    "Малая сфера златокузнеца; камень поддержки 4-го уровня; большая пустая руна за The Blind Beast.",
+    "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from the Blind Beast.",
+    "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from Слепой зверь."
+  ],
+  "a4_isle_of_kin.details.skip.0": [
+    "Слепого зверя и загон можно пропустить, если не нужны руна и камни.",
+    "Слепого зверя и Загон можно пропустить, если не нужны руна и камни.",
+    "The Blind Beast и Beast Pen можно пропустить, если не нужны руна и камни.",
+    "Skip the Blind Beast and the Beast Pen if you do not need the rune or gems.",
+    "Skip Слепой зверь and Загон if you do not need the rune or gems."
+  ],
+  "a4_isle_of_kin.details.important.0": [
+    "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
+    "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
+    "The Blind Beast больше не даёт два очка набора оружия: за ними иди к Omniphobia.",
+    "The Blind Beast no longer grants two Weapon Set points: obtain those from Omniphobia instead.",
+    "Слепой зверь no longer grants two Weapon Set points: obtain those from Омнифобия instead."
+  ],
+  "a4_isle_of_kin.details.xp_notes.0": [
+    "Остров подходит для добора опыта на группах по пути; не задерживайся ради одиночных целей без полезной награды.",
+    "Остров подходит для добора опыта на группах по пути; не задерживайся ради одиночных целей без полезной награды.",
+    "Остров подходит для добора опыта на группах по пути; не задерживайся ради одиночных целей без полезной награды.",
+    "The island is useful for catch-up XP from packs en route; do not linger on isolated targets without useful rewards.",
+    "The island is useful for catch-up XP from packs en route; do not linger on isolated targets without useful rewards."
+  ],
+  "a4_isle_of_kin.details.crafting_tips.0": [
+    "Большую пустую руну можно обменять на подходящую руну у Дэннига.",
+    "Большую пустую руну можно обменять на подходящую руну у Дэннига.",
+    "Большую пустую руну можно обменять на подходящую руну у Dannig.",
+    "Exchange a Blank Greater Rune with Dannig for a suitable rune.",
+    "Exchange a Blank Greater Rune with Дэнниг for a suitable rune."
+  ],
+  "a4_isle_of_kin.details.crafting_tips.1": [
+    "Не расходуй малую сферу златокузнеца на умение, у которого уже есть три или больше гнёзд поддержки.",
+    "Не расходуй малую сферу златокузнеца на умение, у которого уже есть три или больше гнёзд поддержки.",
+    "Не расходуй малую сферу златокузнеца на умение, у которого уже есть три или больше гнёзд поддержки.",
+    "Do not spend a Lesser Jeweller’s Orb on a skill that already has three or more support sockets.",
+    "Do not spend a Lesser Jeweller’s Orb on a skill that already has three or more support sockets."
+  ],
+  "a4_isle_of_kin.details.navigation.0": [
+    "Ищи моряка вдоль берега, окаменелую формацию — у внешних стен; переход в лабиринты ищи отдельно.",
+    "Ищи моряка вдоль берега, окаменелую формацию — у внешних стен; переход в Вулканические лабиринты ищи отдельно.",
+    "Ищи моряка вдоль берега, окаменелую формацию — у внешних стен; переход в Volcanic Warrens ищи отдельно.",
+    "Look for the sailor along the coast and the Fossilised Formation near the outer boundary; search separately for the Volcanic Warrens exit.",
+    "Look for the sailor along the coast and the Fossilised Formation near the outer boundary; search separately for Вулканические лабиринты exit."
+  ],
+  "a4_isle_of_kin.details.overlay_speedrun.0": [
+    "Собери награды вдоль найденного пути, не обегай весь остров ради необязательного загона.",
+    "Собери награды вдоль найденного пути, не обегай весь остров ради необязательного Загона.",
+    "Собери награды вдоль найденного пути, не обегай весь остров ради необязательного Beast Pen.",
+    "Collect rewards along the discovered path; avoid circling the whole island for the optional Beast Pen.",
+    "Collect rewards along the discovered path; avoid circling the whole island for the optional Загон."
+  ],
+  "a4_isle_of_kin.checklist.0": [
+    "Осмотреть ободранного моряка у берега за частью карты сокровищ.",
+    "Осмотреть ободранного моряка у берега за частью карты сокровищ.",
+    "Осмотреть ободранного моряка у берега за частью карты сокровищ.",
+    "Search the Flayed Sailor on the coast for a Torn Map Piece.",
+    "Search the Flayed Sailor on the coast for a Torn Map Piece."
+  ],
+  "a4_isle_of_kin.checklist.1": [
+    "В загоне зверей убить Мимока Порабощённого за камень поддержки 4-го уровня.",
+    "В Загоне убить Мимбока, порабощённого, за камень поддержки 4-го уровня.",
+    "В Beast Pen убить Mimbok, the Enslaved за камень поддержки 4-го уровня.",
+    "Defeat Mimbok, the Enslaved at the Beast Pen for a tier 4 support gem.",
+    "Defeat Мимбок, порабощённый at the Загон for a tier 4 support gem."
+  ],
+  "a4_isle_of_kin.checklist.2": [
+    "В Обречённой шахте проверить окаменелую формацию за малой сферой златокузнеца.",
+    "В Заброшенной шахте проверить окаменелую формацию за малой сферой златокузнеца.",
+    "В Doomed Mine проверить окаменелую формацию за малой сферой златокузнеца.",
+    "Check the Fossilised Formation in the Doomed Mine for a Lesser Jeweller’s Orb.",
+    "Check the Fossilised Formation in Заброшенная шахта for a Lesser Jeweller’s Orb."
+  ],
+  "a4_isle_of_kin.checklist.3": [
+    "При необходимости большой руны победить Слепого зверя на Первобытной арене.",
+    "При необходимости Большой пустой руны победить Слепого зверя на Первобытной арене.",
+    "При необходимости Большой пустой руны победить The Blind Beast на Primal Arena.",
+    "Defeat the Blind Beast in the Primal Arena if you need a Blank Greater Rune.",
+    "Defeat Слепой зверь in Первобытная арена if you need a Blank Greater Rune."
+  ],
+  "a4_isle_of_kin.checklist.4": [
+    "Найти вход в Вулканические лабиринты.",
+    "Найти вход в Вулканические лабиринты.",
+    "Найти вход в Volcanic Warrens.",
+    "Find the entrance to Volcanic Warrens.",
+    "Find the entrance to Вулканические лабиринты."
+  ],
+  "a4_volcanic_warrens.zone_ru": [
+    "Вулканические лабиринты",
+    "Вулканические лабиринты",
+    "Volcanic Warrens",
+    "Volcanic Warrens",
+    "Вулканические лабиринты"
+  ],
+  "a4_volcanic_warrens.next_zone_ru": [
+    "Глаз Хинекоры",
+    "Глаз Хинекоры",
+    "Eye of Hinekora",
+    "Eye of Hinekora",
+    "Глаз Хинекоры"
+  ],
+  "a4_volcanic_warrens.recommended_level_label": [
+    "45-46",
+    "45-46",
+    "45-46",
+    "45-46",
+    "45-46"
+  ],
+  "a4_volcanic_warrens.rewards.0": [
+    "Кольцо с качеством за магматических близнецов, тип зависит от порядка убийства.",
+    "Кольцо с качеством за магмовых близнецов, тип зависит от порядка убийства.",
+    "Кольцо с качеством за Magma Twins, тип зависит от порядка убийства.",
+    "Quality ring from the Magma Twins; type depends on kill order.",
+    "Quality ring from Магмовые близнецы; type depends on kill order."
+  ],
+  "a4_volcanic_warrens.skip.0": [
+    "Близнецов можно пропустить, если кольцо не улучшит экипировку.",
+    "Близнецов можно пропустить, если кольцо не улучшит экипировку.",
+    "Близнецов можно пропустить, если кольцо не улучшит экипировку.",
+    "Skip the twins if the ring will not improve your gear.",
+    "Skip the twins if the ring will not improve your gear."
+  ],
+  "a4_volcanic_warrens.important.0": [
+    "Проверь, выпал ли фрагмент оружия или открылась клетка Матики; не уходи до завершения цели.",
+    "Проверь, выпал ли фрагмент оружия или открылась клетка Матики; не уходи до завершения цели.",
+    "Проверь, выпал ли фрагмент оружия или открылась клетка Matiki; не уходи до завершения цели.",
+    "Check for a weapon fragment or the cage holding Matiki; do not leave before completing the objective.",
+    "Check for a weapon fragment or the cage holding Матики; do not leave before completing the objective."
+  ],
+  "a4_volcanic_warrens.boss_tips.0": [
+    "У Крутога не стой в отмеченных областях тяжёлых атак; после удара возвращайся к нанесению урона.",
+    "У Крутога не стой в отмеченных областях тяжёлых атак; после удара возвращайся к нанесению урона.",
+    "У Krutog не стой в отмеченных областях тяжёлых атак; после удара возвращайся к нанесению урона.",
+    "Against Krutog avoid marked heavy attacks; resume damage after the impact.",
+    "Against Крутог avoid marked heavy attacks; resume damage after the impact."
+  ],
+  "a4_volcanic_warrens.details.route.0": [
+    "Найти трон и победить Крутога, владыку рода.",
+    "Найти трон и победить Крутога, хозяина Рода.",
+    "Найти трон и победить Krutog, Lord of Kin.",
+    "Find the throne and defeat Krutog, Lord of Kin.",
+    "Find the throne and defeat Крутог, хозяин Рода."
+  ],
+  "a4_volcanic_warrens.details.route.1": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_volcanic_warrens.details.route.2": [
+    "Опционально: убить молниевого близнеца первым ради рубинового кольца или огненного ради топазового.",
+    "Опционально: убить молниевого близнеца первым ради рубинового кольца или огненного ради топазового.",
+    "Опционально: убить молниевого близнеца первым ради рубинового кольца или огненного ради топазового.",
+    "Optional: kill the lightning twin first for a Ruby Ring or fire twin first for a Topaz Ring.",
+    "Optional: kill the lightning twin first for a Ruby Ring or fire twin first for a Topaz Ring."
+  ],
+  "a4_volcanic_warrens.details.route.3": [
+    "Поговорить со Скрытым и вернуться в Кингсмарш; Глаз Хинекоры доступен после спасения Матики.",
+    "Поговорить со Скрытным и вернуться в Кингсмарш; Глаз Хинекоры доступен после спасения Матики.",
+    "Поговорить с The Hooded One и вернуться в Kingsmarch; Eye of Hinekora доступен после спасения Matiki.",
+    "Speak to the Hooded One and return to Kingsmarch; Eye of Hinekora requires the rescue of Matiki.",
+    "Speak to Скрытный and return to Кингсмарш; Глаз Хинекоры requires the rescue of Матики."
+  ],
+  "a4_volcanic_warrens.details.rewards.0": [
+    "Кольцо с качеством за магматических близнецов, тип зависит от порядка убийства.",
+    "Кольцо с качеством за магмовых близнецов, тип зависит от порядка убийства.",
+    "Кольцо с качеством за Magma Twins, тип зависит от порядка убийства.",
+    "Quality ring from the Magma Twins; type depends on kill order.",
+    "Quality ring from Магмовые близнецы; type depends on kill order."
+  ],
+  "a4_volcanic_warrens.details.skip.0": [
+    "Близнецов можно пропустить, если кольцо не улучшит экипировку.",
+    "Близнецов можно пропустить, если кольцо не улучшит экипировку.",
+    "Близнецов можно пропустить, если кольцо не улучшит экипировку.",
+    "Skip the twins if the ring will not improve your gear.",
+    "Skip the twins if the ring will not improve your gear."
+  ],
+  "a4_volcanic_warrens.details.important.0": [
+    "Проверь, выпал ли фрагмент оружия или открылась клетка Матики; не уходи до завершения цели.",
+    "Проверь, выпал ли фрагмент оружия или открылась клетка Матики; не уходи до завершения цели.",
+    "Проверь, выпал ли фрагмент оружия или открылась клетка Matiki; не уходи до завершения цели.",
+    "Check for a weapon fragment or the cage holding Matiki; do not leave before completing the objective.",
+    "Check for a weapon fragment or the cage holding Матики; do not leave before completing the objective."
+  ],
+  "a4_volcanic_warrens.details.boss_tips.0": [
+    "У Крутога не стой в отмеченных областях тяжёлых атак; после удара возвращайся к нанесению урона.",
+    "У Крутога не стой в отмеченных областях тяжёлых атак; после удара возвращайся к нанесению урона.",
+    "У Krutog не стой в отмеченных областях тяжёлых атак; после удара возвращайся к нанесению урона.",
+    "Against Krutog avoid marked heavy attacks; resume damage after the impact.",
+    "Against Крутог avoid marked heavy attacks; resume damage after the impact."
+  ],
+  "a4_volcanic_warrens.details.overlay_speedrun.0": [
+    "Если цель острова закрыта, возвращайся в город через путевую точку вместо обратного забега.",
+    "Если цель острова закрыта, возвращайся в город через путевую точку вместо обратного забега.",
+    "Если цель острова закрыта, возвращайся в город через путевую точку вместо обратного забега.",
+    "Once the island objective is complete, return to town via waypoint rather than running back.",
+    "Once the island objective is complete, return to town via waypoint rather than running back."
+  ],
+  "a4_volcanic_warrens.checklist.0": [
+    "Найти трон и победить Крутога, владыку рода.",
+    "Найти трон и победить Крутога, хозяина Рода.",
+    "Найти трон и победить Krutog, Lord of Kin.",
+    "Find the throne and defeat Krutog, Lord of Kin.",
+    "Find the throne and defeat Крутог, хозяин Рода."
+  ],
+  "a4_volcanic_warrens.checklist.1": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_volcanic_warrens.checklist.2": [
+    "Опционально: убить молниевого близнеца первым ради рубинового кольца или огненного ради топазового.",
+    "Опционально: убить молниевого близнеца первым ради рубинового кольца или огненного ради топазового.",
+    "Опционально: убить молниевого близнеца первым ради рубинового кольца или огненного ради топазового.",
+    "Optional: kill the lightning twin first for a Ruby Ring or fire twin first for a Topaz Ring.",
+    "Optional: kill the lightning twin first for a Ruby Ring or fire twin first for a Topaz Ring."
+  ],
+  "a4_volcanic_warrens.checklist.3": [
+    "Поговорить со Скрытым и вернуться в Кингсмарш; Глаз Хинекоры доступен после спасения Матики.",
+    "Поговорить со Скрытным и вернуться в Кингсмарш; Глаз Хинекоры доступен после спасения Матики.",
+    "Поговорить с The Hooded One и вернуться в Kingsmarch; Eye of Hinekora доступен после спасения Matiki.",
+    "Speak to the Hooded One and return to Kingsmarch; Eye of Hinekora requires the rescue of Matiki.",
+    "Speak to Скрытный and return to Кингсмарш; Глаз Хинекоры requires the rescue of Матики."
+  ],
+  "a4_whakapanu_island.zone_ru": [
+    "Остров Вакапану",
+    "Остров Вакапану",
+    "Whakapanu Island",
+    "Whakapanu Island",
+    "Остров Вакапану"
+  ],
+  "a4_whakapanu_island.next_zone_ru": [
+    "Поющие пещеры",
+    "Поющие пещеры",
+    "Singing Caverns",
+    "Singing Caverns",
+    "Поющие пещеры"
+  ],
+  "a4_whakapanu_island.recommended_level_label": [
+    "42-43",
+    "42-43",
+    "42-43",
+    "42-43",
+    "42-43"
+  ],
+  "a4_whakapanu_island.rewards.0": [
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Kaom’s Lesson: 30% increased Armour, Evasion and Energy Shield.",
+    "Kaom’s Lesson: 30% increased Armour, Evasion and Energy Shield."
+  ],
+  "a4_whakapanu_island.rewards.1": [
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Rakiata’s Lesson: 15% of Armour also applies to elemental damage, gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge.",
+    "Rakiata’s Lesson: 15% of Armour also applies to elemental damage, gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge."
+  ],
+  "a4_whakapanu_island.rewards.2": [
+    "Часть карты сокровищ и дополнительный камень поддержки 4-го уровня.",
+    "Часть карты сокровищ и дополнительный камень поддержки 4-го уровня.",
+    "Часть карты сокровищ и дополнительный камень поддержки 4-го уровня.",
+    "Torn Map Piece and optional tier 4 support gem.",
+    "Torn Map Piece and optional tier 4 support gem."
+  ],
+  "a4_whakapanu_island.rewards.3": [
+    "Награда квеста Вакапану: неогранённый камень умения 12-го уровня.",
+    "Награда квеста Вакапану: неогранённый камень умения 12-го уровня.",
+    "Награда квеста Whakapanu Island: неогранённый камень умения 12-го уровня.",
+    "Whakapanu Island quest reward: level 12 uncut skill gem.",
+    "Остров Вакапану quest reward: level 12 uncut skill gem."
+  ],
+  "a4_whakapanu_island.skip.0": [
+    "Крабью пещеру можно оставить, если поддержка не нужна; плавник лучше забрать.",
+    "Крабью пещеру можно оставить, если поддержка не нужна; плавник лучше забрать.",
+    "Крабью пещеру можно оставить, если поддержка не нужна; плавник лучше забрать.",
+    "Skip the crab cave if no support gem is needed; prioritize the fin.",
+    "Skip the crab cave if no support gem is needed; prioritize the fin."
+  ],
+  "a4_whakapanu_island.important.0": [
+    "Урок выбирается один раз; сравни защитные свойства до сдачи плавника.",
+    "Урок выбирается один раз; сравни защитные свойства до сдачи плавника.",
+    "Урок выбирается один раз; сравни защитные свойства до сдачи плавника.",
+    "The Lesson is a one-time choice; compare defensive effects before turning in the fin.",
+    "The Lesson is a one-time choice; compare defensive effects before turning in the fin."
+  ],
+  "a4_whakapanu_island.important.1": [
+    "Плавник сам не усиливает персонажа: используй полученный урок в инвентаре.",
+    "Плавник сам не усиливает персонажа: используй полученный урок в инвентаре.",
+    "Плавник сам не усиливает персонажа: используй полученный урок в инвентаре.",
+    "The fin itself grants no bonus: use the Lesson from your inventory.",
+    "The fin itself grants no bonus: use the Lesson from your inventory."
+  ],
+  "a4_whakapanu_island.boss_tips.0": [
+    "Когда акула уходит под песок, продолжай движение и уходи с траектории рывка, а не рассчитывай только на перекат.",
+    "Когда акула уходит под песок, продолжай движение и уходи с траектории рывка, а не рассчитывай только на перекат.",
+    "Когда акула уходит под песок, продолжай движение и уходи с траектории рывка, а не рассчитывай только на перекат.",
+    "When the shark burrows, keep moving out of its charge path rather than relying solely on a dodge roll.",
+    "When the shark burrows, keep moving out of its charge path rather than relying solely on a dodge roll."
+  ],
+  "a4_whakapanu_island.details.route.0": [
+    "Найти Акулью яму и победить Великую белую тушу ради постоянного бонуса.",
+    "Найти Акулью яму и победить Великую белую тушу ради постоянного бонуса.",
+    "Найти Акулью яму и победить Great White One ради постоянного бонуса.",
+    "Find the Shark Pit and defeat Great White One for the permanent reward.",
+    "Find the Shark Pit and defeat Великая белая туша for the permanent reward."
+  ],
+  "a4_whakapanu_island.details.route.1": [
+    "Подобрать Акулий плавник, не оставлять его на земле.",
+    "Подобрать Акулий плавник, не оставлять его на земле.",
+    "Подобрать Акулий плавник, не оставлять его на земле.",
+    "Pick up the Shark Fin; do not leave it on the ground.",
+    "Pick up the Shark Fin; do not leave it on the ground."
+  ],
+  "a4_whakapanu_island.details.route.2": [
+    "Сдать плавник Каймане в Нгакану или на корабле после Тавакаи; использовать выбранный урок.",
+    "Сдать плавник Каймане в Нгакану или на корабле после Тавакаи; использовать выбранный урок.",
+    "Сдать плавник Kaimana в Ngakanu или на корабле после Tavakai; использовать выбранный урок.",
+    "Turn in the fin to Kaimana in Ngakanu or on the ship after Tavakai; consume the chosen Lesson.",
+    "Turn in the fin to Каймана in Нгакану or on the ship after Тавакаи; consume the chosen Lesson."
+  ],
+  "a4_whakapanu_island.details.route.3": [
+    "Найти вход в Поющие пещеры.",
+    "Найти вход в Поющие пещеры.",
+    "Найти вход в Singing Caverns.",
+    "Find the entrance to Singing Caverns.",
+    "Find the entrance to Поющие пещеры."
+  ],
+  "a4_whakapanu_island.details.route.4": [
+    "Осмотреть окаменевшего пирата на берегу за частью карты.",
+    "Осмотреть окаменевшего пирата на берегу за частью карты.",
+    "Осмотреть окаменевшего пирата на берегу за частью карты.",
+    "Search the Petrified Pirate on the coast for a map piece.",
+    "Search the Petrified Pirate on the coast for a map piece."
+  ],
+  "a4_whakapanu_island.details.route.5": [
+    "Опционально: Клешнехруст в пещере крабьих панцирей за камнем поддержки.",
+    "Опционально: Клешнехруст в пещере крабьих панцирей за камнем поддержки.",
+    "Опционально: Clawcrunch в Crabshell Cavern за камнем поддержки.",
+    "Optional: Clawcrunch in Crabshell Cavern for a support gem.",
+    "Optional: Клешнехруст in Пещера крабьих панцирей for a support gem."
+  ],
+  "a4_whakapanu_island.details.route.6": [
+    "После завершения задания острова забрать обычную награду: камень умения.",
+    "После завершения задания острова забрать обычную награду: камень умения.",
+    "После завершения задания острова забрать обычную награду: камень умения.",
+    "After completing the island quest claim the ordinary skill gem reward.",
+    "After completing the island quest claim the ordinary skill gem reward."
+  ],
+  "a4_whakapanu_island.details.rewards.0": [
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Kaom’s Lesson: 30% increased Armour, Evasion and Energy Shield.",
+    "Kaom’s Lesson: 30% increased Armour, Evasion and Energy Shield."
+  ],
+  "a4_whakapanu_island.details.rewards.1": [
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Rakiata’s Lesson: 15% of Armour also applies to elemental damage, gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge.",
+    "Rakiata’s Lesson: 15% of Armour also applies to elemental damage, gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge."
+  ],
+  "a4_whakapanu_island.details.rewards.2": [
+    "Часть карты сокровищ и дополнительный камень поддержки 4-го уровня.",
+    "Часть карты сокровищ и дополнительный камень поддержки 4-го уровня.",
+    "Часть карты сокровищ и дополнительный камень поддержки 4-го уровня.",
+    "Torn Map Piece and optional tier 4 support gem.",
+    "Torn Map Piece and optional tier 4 support gem."
+  ],
+  "a4_whakapanu_island.details.rewards.3": [
+    "Награда квеста Вакапану: неогранённый камень умения 12-го уровня.",
+    "Награда квеста Вакапану: неогранённый камень умения 12-го уровня.",
+    "Награда квеста Whakapanu Island: неогранённый камень умения 12-го уровня.",
+    "Whakapanu Island quest reward: level 12 uncut skill gem.",
+    "Остров Вакапану quest reward: level 12 uncut skill gem."
+  ],
+  "a4_whakapanu_island.details.skip.0": [
+    "Крабью пещеру можно оставить, если поддержка не нужна; плавник лучше забрать.",
+    "Крабью пещеру можно оставить, если поддержка не нужна; плавник лучше забрать.",
+    "Крабью пещеру можно оставить, если поддержка не нужна; плавник лучше забрать.",
+    "Skip the crab cave if no support gem is needed; prioritize the fin.",
+    "Skip the crab cave if no support gem is needed; prioritize the fin."
+  ],
+  "a4_whakapanu_island.details.important.0": [
+    "Урок выбирается один раз; сравни защитные свойства до сдачи плавника.",
+    "Урок выбирается один раз; сравни защитные свойства до сдачи плавника.",
+    "Урок выбирается один раз; сравни защитные свойства до сдачи плавника.",
+    "The Lesson is a one-time choice; compare defensive effects before turning in the fin.",
+    "The Lesson is a one-time choice; compare defensive effects before turning in the fin."
+  ],
+  "a4_whakapanu_island.details.important.1": [
+    "Плавник сам не усиливает персонажа: используй полученный урок в инвентаре.",
+    "Плавник сам не усиливает персонажа: используй полученный урок в инвентаре.",
+    "Плавник сам не усиливает персонажа: используй полученный урок в инвентаре.",
+    "The fin itself grants no bonus: use the Lesson from your inventory.",
+    "The fin itself grants no bonus: use the Lesson from your inventory."
+  ],
+  "a4_whakapanu_island.details.boss_tips.0": [
+    "Когда акула уходит под песок, продолжай движение и уходи с траектории рывка, а не рассчитывай только на перекат.",
+    "Когда акула уходит под песок, продолжай движение и уходи с траектории рывка, а не рассчитывай только на перекат.",
+    "Когда акула уходит под песок, продолжай движение и уходи с траектории рывка, а не рассчитывай только на перекат.",
+    "When the shark burrows, keep moving out of its charge path rather than relying solely on a dodge roll.",
+    "When the shark burrows, keep moving out of its charge path rather than relying solely on a dodge roll."
+  ],
+  "a4_whakapanu_island.details.navigation.0": [
+    "Окаменевшего пирата ищи на побережье; Акулью яму — по песчаной арене, переход в пещеры — отдельно.",
+    "Окаменевшего пирата ищи на побережье; Акулью яму — по песчаной арене, переход в пещеры — отдельно.",
+    "Окаменевшего пирата ищи на побережье; Акулью яму — по песчаной арене, переход в пещеры — отдельно.",
+    "Look for the Petrified Pirate on the coast and Shark Pit by the sandy arena; locate the cavern entrance separately.",
+    "Look for the Petrified Pirate on the coast and Shark Pit by the sandy arena; locate the cavern entrance separately."
+  ],
+  "a4_whakapanu_island.details.overlay_speedrun.0": [
+    "Возьми плавник и часть карты при первом посещении; сдачу плавника совмести с визитом в Нгакану.",
+    "Возьми плавник и часть карты при первом посещении; сдачу плавника совмести с визитом в Нгакану.",
+    "Возьми плавник и часть карты при первом посещении; сдачу плавника совмести с визитом в Ngakanu.",
+    "Collect the fin and map piece on the first visit; combine the fin turn-in with a trip to Ngakanu.",
+    "Collect the fin and map piece on the first visit; combine the fin turn-in with a trip to Нгакану."
+  ],
+  "a4_whakapanu_island.checklist.0": [
+    "Найти Акулью яму и победить Великую белую тушу ради постоянного бонуса.",
+    "Найти Акулью яму и победить Великую белую тушу ради постоянного бонуса.",
+    "Найти Акулью яму и победить Great White One ради постоянного бонуса.",
+    "Find the Shark Pit and defeat Great White One for the permanent reward.",
+    "Find the Shark Pit and defeat Великая белая туша for the permanent reward."
+  ],
+  "a4_whakapanu_island.checklist.1": [
+    "Подобрать Акулий плавник, не оставлять его на земле.",
+    "Подобрать Акулий плавник, не оставлять его на земле.",
+    "Подобрать Акулий плавник, не оставлять его на земле.",
+    "Pick up the Shark Fin; do not leave it on the ground.",
+    "Pick up the Shark Fin; do not leave it on the ground."
+  ],
+  "a4_whakapanu_island.checklist.2": [
+    "Сдать плавник Каймане в Нгакану или на корабле после Тавакаи; использовать выбранный урок.",
+    "Сдать плавник Каймане в Нгакану или на корабле после Тавакаи; использовать выбранный урок.",
+    "Сдать плавник Kaimana в Ngakanu или на корабле после Tavakai; использовать выбранный урок.",
+    "Turn in the fin to Kaimana in Ngakanu or on the ship after Tavakai; consume the chosen Lesson.",
+    "Turn in the fin to Каймана in Нгакану or on the ship after Тавакаи; consume the chosen Lesson."
+  ],
+  "a4_whakapanu_island.checklist.3": [
+    "Найти вход в Поющие пещеры.",
+    "Найти вход в Поющие пещеры.",
+    "Найти вход в Singing Caverns.",
+    "Find the entrance to Singing Caverns.",
+    "Find the entrance to Поющие пещеры."
+  ],
+  "a4_whakapanu_island.checklist.4": [
+    "Осмотреть окаменевшего пирата на берегу за частью карты.",
+    "Осмотреть окаменевшего пирата на берегу за частью карты.",
+    "Осмотреть окаменевшего пирата на берегу за частью карты.",
+    "Search the Petrified Pirate on the coast for a map piece.",
+    "Search the Petrified Pirate on the coast for a map piece."
+  ],
+  "a4_whakapanu_island.checklist.5": [
+    "Опционально: Клешнехруст в пещере крабьих панцирей за камнем поддержки.",
+    "Опционально: Клешнехруст в пещере крабьих панцирей за камнем поддержки.",
+    "Опционально: Clawcrunch в Crabshell Cavern за камнем поддержки.",
+    "Optional: Clawcrunch in Crabshell Cavern for a support gem.",
+    "Optional: Клешнехруст in Пещера крабьих панцирей for a support gem."
+  ],
+  "a4_whakapanu_island.checklist.6": [
+    "После завершения задания острова забрать обычную награду: камень умения.",
+    "После завершения задания острова забрать обычную награду: камень умения.",
+    "После завершения задания острова забрать обычную награду: камень умения.",
+    "After completing the island quest claim the ordinary skill gem reward.",
+    "After completing the island quest claim the ordinary skill gem reward."
+  ],
+  "a4_singing_caverns.zone_ru": [
+    "Поющие пещеры",
+    "Поющие пещеры",
+    "Singing Caverns",
+    "Singing Caverns",
+    "Поющие пещеры"
+  ],
+  "a4_singing_caverns.next_zone_ru": [
+    "Кингсмарш",
+    "Кингсмарш",
+    "Kingsmarch",
+    "Kingsmarch",
+    "Кингсмарш"
+  ],
+  "a4_singing_caverns.recommended_level_label": [
+    "42-43",
+    "42-43",
+    "42-43",
+    "42-43",
+    "42-43"
+  ],
+  "a4_singing_caverns.rewards.0": [
+    "Редкий перламутровый амулет за жемчужину; доступ к заданию убежища при необходимости.",
+    "Редкий амулет с перламутром за Поющую жемчужину; доступ к заданию убежища при необходимости.",
+    "Редкий амулет с перламутром за Поющую жемчужину; доступ к заданию убежища при необходимости.",
+    "Rare Pearlescent Amulet for the Humming Pearl; access to the hideout quest if needed.",
+    "Rare Pearlescent Amulet for the Humming Pearl; access to the hideout quest if needed."
+  ],
+  "a4_singing_caverns.skip.0": [
+    "Жемчужину и убежище можно отложить, если амулет и торговля пока не нужны.",
+    "Жемчужину и убежище можно отложить, если амулет и торговля пока не нужны.",
+    "Жемчужину и убежище можно отложить, если амулет и торговля пока не нужны.",
+    "The pearl and hideout can wait if the amulet and trading are not needed.",
+    "The pearl and hideout can wait if the amulet and trading are not needed."
+  ],
+  "a4_singing_caverns.important.0": [
+    "Проверяй наличие клетки Матики после Диаморы; его остров зависит от версии лиги.",
+    "Проверяй наличие клетки Матики после Диаморы; его остров зависит от версии лиги.",
+    "Проверяй наличие клетки Matiki после Diamora; его остров зависит от версии лиги.",
+    "Check for the cage holding Matiki after Diamora; his island depends on the league version.",
+    "Check for the cage holding Матики after Диамора; his island depends on the league version."
+  ],
+  "a4_singing_caverns.boss_tips.0": [
+    "При волновых атаках выйди из полосы поражения; у Диаморы также есть окаменение, не игнорируй предупреждение.",
+    "При волновых атаках выйди из полосы поражения; у Диаморы также есть окаменение, не игнорируй предупреждение.",
+    "При волновых атаках выйди из полосы поражения; у Diamora также есть окаменение, не игнорируй предупреждение.",
+    "Move outside wave attack lanes; Diamora can also petrify, so heed the warning.",
+    "Move outside wave attack lanes; Диамора can also petrify, so heed the warning."
+  ],
+  "a4_singing_caverns.boss_tips.1": [
+    "При необходимости надень оберег от заморозки перед боем.",
+    "При необходимости надень оберег от заморозки перед боем.",
+    "При необходимости надень оберег от заморозки перед боем.",
+    "Equip a freeze-protection charm before the fight if needed.",
+    "Equip a freeze-protection charm before the fight if needed."
+  ],
+  "a4_singing_caverns.details.route.0": [
+    "Найти Диамору, Песнь смерти, и победить её ради сюжетной цели острова.",
+    "Найти Диамору, Песнь смерти, и победить её ради сюжетной цели острова.",
+    "Найти Diamora, Song of Death, и победить её ради сюжетной цели острова.",
+    "Find Diamora, Song of Death, and defeat her for the island objective.",
+    "Find Диамора, Песнь смерти, and defeat her for the island objective."
+  ],
+  "a4_singing_caverns.details.route.1": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_singing_caverns.details.route.2": [
+    "При встрече открыть манящего моллюска, отбить засаду и забрать гудящую жемчужину.",
+    "При встрече открыть Манящую раковину, отбить засаду и забрать Поющую жемчужину.",
+    "При встрече открыть Beckoning Clam, отбить засаду и забрать Поющую жемчужину.",
+    "If found, open the Beckoning Clam, defeat the ambush and collect the Humming Pearl.",
+    "If found, open Манящая раковина, defeat the ambush and collect the Humming Pearl."
+  ],
+  "a4_singing_caverns.details.route.3": [
+    "Отнести жемчужину Рогу за редкий амулет с сопротивлениями.",
+    "Отнести Поющую жемчужину Рогу за редкий амулет с сопротивлениями.",
+    "Отнести Поющую жемчужину Rog за редкий амулет с сопротивлениями.",
+    "Bring the Humming Pearl to Rog for a rare resistance amulet.",
+    "Bring the Humming Pearl to Рог for a rare resistance amulet."
+  ],
+  "a4_singing_caverns.details.route.4": [
+    "Вернуться в Кингсмарш; при необходимости открыть Прибрежное убежище через Эндж.",
+    "Вернуться в Кингсмарш; при необходимости открыть Убежище на берегу через Анге.",
+    "Вернуться в Kingsmarch; при необходимости открыть Shoreline Hideout через Ange.",
+    "Return to Kingsmarch; unlock Shoreline Hideout through Ange if needed.",
+    "Return to Кингсмарш; unlock Убежище на берегу through Анге if needed."
+  ],
+  "a4_singing_caverns.details.route.5": [
+    "Выбрать следующий остров у Макору; рекомендуемый — Остров криков.",
+    "Выбрать следующий остров у Макору; рекомендуемый — Остров сорокопутов.",
+    "Выбрать следующий остров у Makoru; рекомендуемый — Shrike Island.",
+    "Choose the next island with Makoru; Shrike Island is suggested.",
+    "Choose the next island with Макору; Остров сорокопутов is suggested."
+  ],
+  "a4_singing_caverns.details.rewards.0": [
+    "Редкий перламутровый амулет за жемчужину; доступ к заданию убежища при необходимости.",
+    "Редкий амулет с перламутром за Поющую жемчужину; доступ к заданию убежища при необходимости.",
+    "Редкий амулет с перламутром за Поющую жемчужину; доступ к заданию убежища при необходимости.",
+    "Rare Pearlescent Amulet for the Humming Pearl; access to the hideout quest if needed.",
+    "Rare Pearlescent Amulet for the Humming Pearl; access to the hideout quest if needed."
+  ],
+  "a4_singing_caverns.details.skip.0": [
+    "Жемчужину и убежище можно отложить, если амулет и торговля пока не нужны.",
+    "Жемчужину и убежище можно отложить, если амулет и торговля пока не нужны.",
+    "Жемчужину и убежище можно отложить, если амулет и торговля пока не нужны.",
+    "The pearl and hideout can wait if the amulet and trading are not needed.",
+    "The pearl and hideout can wait if the amulet and trading are not needed."
+  ],
+  "a4_singing_caverns.details.important.0": [
+    "Проверяй наличие клетки Матики после Диаморы; его остров зависит от версии лиги.",
+    "Проверяй наличие клетки Матики после Диаморы; его остров зависит от версии лиги.",
+    "Проверяй наличие клетки Matiki после Diamora; его остров зависит от версии лиги.",
+    "Check for the cage holding Matiki after Diamora; his island depends on the league version.",
+    "Check for the cage holding Матики after Диамора; his island depends on the league version."
+  ],
+  "a4_singing_caverns.details.boss_tips.0": [
+    "При волновых атаках выйди из полосы поражения; у Диаморы также есть окаменение, не игнорируй предупреждение.",
+    "При волновых атаках выйди из полосы поражения; у Диаморы также есть окаменение, не игнорируй предупреждение.",
+    "При волновых атаках выйди из полосы поражения; у Diamora также есть окаменение, не игнорируй предупреждение.",
+    "Move outside wave attack lanes; Diamora can also petrify, so heed the warning.",
+    "Move outside wave attack lanes; Диамора can also petrify, so heed the warning."
+  ],
+  "a4_singing_caverns.details.boss_tips.1": [
+    "При необходимости надень оберег от заморозки перед боем.",
+    "При необходимости надень оберег от заморозки перед боем.",
+    "При необходимости надень оберег от заморозки перед боем.",
+    "Equip a freeze-protection charm before the fight if needed.",
+    "Equip a freeze-protection charm before the fight if needed."
+  ],
+  "a4_singing_caverns.details.overlay_speedrun.0": [
+    "Сдай жемчужину при возврате на корабль, не делай отдельный круг через город.",
+    "Сдай жемчужину при возврате на корабль, не делай отдельный круг через город.",
+    "Сдай жемчужину при возврате на корабль, не делай отдельный круг через город.",
+    "Turn in the pearl on your return to the ship rather than making an extra town trip.",
+    "Turn in the pearl on your return to the ship rather than making an extra town trip."
+  ],
+  "a4_singing_caverns.checklist.0": [
+    "Найти Диамору, Песнь смерти, и победить её ради сюжетной цели острова.",
+    "Найти Диамору, Песнь смерти, и победить её ради сюжетной цели острова.",
+    "Найти Diamora, Song of Death, и победить её ради сюжетной цели острова.",
+    "Find Diamora, Song of Death, and defeat her for the island objective.",
+    "Find Диамора, Песнь смерти, and defeat her for the island objective."
+  ],
+  "a4_singing_caverns.checklist.1": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_singing_caverns.checklist.2": [
+    "При встрече открыть манящего моллюска, отбить засаду и забрать гудящую жемчужину.",
+    "При встрече открыть Манящую раковину, отбить засаду и забрать Поющую жемчужину.",
+    "При встрече открыть Beckoning Clam, отбить засаду и забрать Поющую жемчужину.",
+    "If found, open the Beckoning Clam, defeat the ambush and collect the Humming Pearl.",
+    "If found, open Манящая раковина, defeat the ambush and collect the Humming Pearl."
+  ],
+  "a4_singing_caverns.checklist.3": [
+    "Отнести жемчужину Рогу за редкий амулет с сопротивлениями.",
+    "Отнести Поющую жемчужину Рогу за редкий амулет с сопротивлениями.",
+    "Отнести Поющую жемчужину Rog за редкий амулет с сопротивлениями.",
+    "Bring the Humming Pearl to Rog for a rare resistance amulet.",
+    "Bring the Humming Pearl to Рог for a rare resistance amulet."
+  ],
+  "a4_singing_caverns.checklist.4": [
+    "Вернуться в Кингсмарш; при необходимости открыть Прибрежное убежище через Эндж.",
+    "Вернуться в Кингсмарш; при необходимости открыть Убежище на берегу через Анге.",
+    "Вернуться в Kingsmarch; при необходимости открыть Shoreline Hideout через Ange.",
+    "Return to Kingsmarch; unlock Shoreline Hideout through Ange if needed.",
+    "Return to Кингсмарш; unlock Убежище на берегу through Анге if needed."
+  ],
+  "a4_singing_caverns.checklist.5": [
+    "Выбрать следующий остров у Макору; рекомендуемый — Остров криков.",
+    "Выбрать следующий остров у Макору; рекомендуемый — Остров сорокопутов.",
+    "Выбрать следующий остров у Makoru; рекомендуемый — Shrike Island.",
+    "Choose the next island with Makoru; Shrike Island is suggested.",
+    "Choose the next island with Макору; Остров сорокопутов is suggested."
+  ],
+  "a4_abandoned_prison.zone_ru": [
+    "Заброшенная тюрьма",
+    "Заброшенная тюрьма",
+    "Abandoned Prison",
+    "Abandoned Prison",
+    "Заброшенная тюрьма"
+  ],
+  "a4_abandoned_prison.next_zone_ru": [
+    "Одиночные камеры",
+    "Одиночные камеры",
+    "Solitary Confinement",
+    "Solitary Confinement",
+    "Одиночные камеры"
+  ],
+  "a4_abandoned_prison.recommended_level_label": [
+    "44",
+    "44",
+    "44",
+    "44",
+    "44"
+  ],
+  "a4_abandoned_prison.rewards.0": [
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Choose 30% increased Life or Mana Recovery from Flasks.",
+    "Choose 30% increased Life or Mana Recovery from Flasks."
+  ],
+  "a4_abandoned_prison.rewards.1": [
+    "Награда задания: выбор амулета характеристик и неогранённый камень умения 12-го уровня.",
+    "Награда задания: выбор амулета характеристик и неогранённый камень умения 12-го уровня.",
+    "Награда задания: выбор амулета характеристик и неогранённый камень умения 12-го уровня.",
+    "Quest reward: choice of attribute amulet and a level 12 uncut skill gem.",
+    "Quest reward: choice of attribute amulet and a level 12 uncut skill gem."
+  ],
+  "a4_abandoned_prison.skip.0": [
+    "Оружейная и Забытые камеры не нужны для сюжетного выхода.",
+    "Оружейная и Забытые камеры не нужны для сюжетного выхода.",
+    "The Armoury и Forgotten Cells не нужны для сюжетного выхода.",
+    "The Armoury and Forgotten Cells are not needed for the story exit.",
+    "Оружейная and Забытые камеры are not needed for the story exit."
+  ],
+  "a4_abandoned_prison.important.0": [
+    "Бонус флаконов можно поменять позже у Богини правосудия.",
+    "Бонус флаконов можно поменять позже у Богини правосудия.",
+    "Бонус флаконов можно поменять позже у Goddess of Justice.",
+    "The flask bonus can be changed later at the Goddess of Justice.",
+    "The flask bonus can be changed later at Богиня правосудия."
+  ],
+  "a4_abandoned_prison.details.route.0": [
+    "Убивать монстров, пока не выпадет ключ от часовни.",
+    "Убивать монстров, пока не выпадет ключ от часовни.",
+    "Убивать монстров, пока не выпадет ключ от часовни.",
+    "Kill monsters until the Chapel Key drops.",
+    "Kill monsters until the Chapel Key drops."
+  ],
+  "a4_abandoned_prison.details.route.1": [
+    "Открыть часовню, победить Фораэля и выбрать бонус у Богини правосудия.",
+    "Открыть часовню, победить Фораэля Хранителя душ и выбрать бонус у Богини правосудия.",
+    "Открыть часовню, победить Forael, the Soulkeeper и выбрать бонус у Goddess of Justice.",
+    "Open the chapel, defeat Forael, the Soulkeeper, and select the Goddess of Justice buff.",
+    "Open the chapel, defeat Фораэль Хранитель душ, and select Богиня правосудия buff."
+  ],
+  "a4_abandoned_prison.details.route.2": [
+    "Использовать рычаги и войти в Одиночные камеры.",
+    "Использовать рычаги и войти в Одиночные камеры.",
+    "Использовать рычаги и войти в Solitary Confinement.",
+    "Use the levers and enter Solitary Confinement.",
+    "Use the levers and enter Одиночные камеры."
+  ],
+  "a4_abandoned_prison.details.route.3": [
+    "Оружейную и Забытые камеры посетить только за нужной добычей.",
+    "Оружейную и Забытые камеры посетить только за нужной добычей.",
+    "The Armoury и Forgotten Cells посетить только за нужной добычей.",
+    "Visit the Armoury and Forgotten Cells only for useful loot.",
+    "Visit Оружейная and Забытые камеры only for useful loot."
+  ],
+  "a4_abandoned_prison.details.route.4": [
+    "После завершения задания забрать выбор амулета характеристик и камень умения.",
+    "После завершения задания забрать выбор амулета характеристик и камень умения.",
+    "После завершения задания забрать выбор амулета характеристик и камень умения.",
+    "After completing the quest claim the attribute amulet choice and skill gem.",
+    "After completing the quest claim the attribute amulet choice and skill gem."
+  ],
+  "a4_abandoned_prison.details.rewards.0": [
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Choose 30% increased Life or Mana Recovery from Flasks.",
+    "Choose 30% increased Life or Mana Recovery from Flasks."
+  ],
+  "a4_abandoned_prison.details.rewards.1": [
+    "Награда задания: выбор амулета характеристик и неогранённый камень умения 12-го уровня.",
+    "Награда задания: выбор амулета характеристик и неогранённый камень умения 12-го уровня.",
+    "Награда задания: выбор амулета характеристик и неогранённый камень умения 12-го уровня.",
+    "Quest reward: choice of attribute amulet and a level 12 uncut skill gem.",
+    "Quest reward: choice of attribute amulet and a level 12 uncut skill gem."
+  ],
+  "a4_abandoned_prison.details.skip.0": [
+    "Оружейная и Забытые камеры не нужны для сюжетного выхода.",
+    "Оружейная и Забытые камеры не нужны для сюжетного выхода.",
+    "The Armoury и Forgotten Cells не нужны для сюжетного выхода.",
+    "The Armoury and Forgotten Cells are not needed for the story exit.",
+    "Оружейная and Забытые камеры are not needed for the story exit."
+  ],
+  "a4_abandoned_prison.details.important.0": [
+    "Бонус флаконов можно поменять позже у Богини правосудия.",
+    "Бонус флаконов можно поменять позже у Богини правосудия.",
+    "Бонус флаконов можно поменять позже у Goddess of Justice.",
+    "The flask bonus can be changed later at the Goddess of Justice.",
+    "The flask bonus can be changed later at Богиня правосудия."
+  ],
+  "a4_abandoned_prison.details.navigation.0": [
+    "Ключ открывает часовню, но не заменяет рычаги для продвижения в камеры.",
+    "Ключ открывает часовню, но не заменяет рычаги для продвижения в Одиночные камеры.",
+    "Ключ открывает часовню, но не заменяет рычаги для продвижения в Solitary Confinement.",
+    "The key opens the chapel but does not replace the levers needed to progress into Solitary Confinement.",
+    "The key opens the chapel but does not replace the levers needed to progress into Одиночные камеры."
+  ],
+  "a4_abandoned_prison.details.overlay_speedrun.0": [
+    "После получения ключа ищи часовню и активируй путевую точку; не зачищай боковые клетки без причины.",
+    "После получения ключа ищи часовню и активируй путевую точку; не зачищай боковые клетки без причины.",
+    "После получения ключа ищи часовню и активируй путевую точку; не зачищай боковые клетки без причины.",
+    "Once you have the key, find the chapel and activate the waypoint; avoid unnecessary side cells.",
+    "Once you have the key, find the chapel and activate the waypoint; avoid unnecessary side cells."
+  ],
+  "a4_abandoned_prison.checklist.0": [
+    "Убивать монстров, пока не выпадет ключ от часовни.",
+    "Убивать монстров, пока не выпадет ключ от часовни.",
+    "Убивать монстров, пока не выпадет ключ от часовни.",
+    "Kill monsters until the Chapel Key drops.",
+    "Kill monsters until the Chapel Key drops."
+  ],
+  "a4_abandoned_prison.checklist.1": [
+    "Открыть часовню, победить Фораэля и выбрать бонус у Богини правосудия.",
+    "Открыть часовню, победить Фораэля Хранителя душ и выбрать бонус у Богини правосудия.",
+    "Открыть часовню, победить Forael, the Soulkeeper и выбрать бонус у Goddess of Justice.",
+    "Open the chapel, defeat Forael, the Soulkeeper, and select the Goddess of Justice buff.",
+    "Open the chapel, defeat Фораэль Хранитель душ, and select Богиня правосудия buff."
+  ],
+  "a4_abandoned_prison.checklist.2": [
+    "Использовать рычаги и войти в Одиночные камеры.",
+    "Использовать рычаги и войти в Одиночные камеры.",
+    "Использовать рычаги и войти в Solitary Confinement.",
+    "Use the levers and enter Solitary Confinement.",
+    "Use the levers and enter Одиночные камеры."
+  ],
+  "a4_abandoned_prison.checklist.3": [
+    "Оружейную и Забытые камеры посетить только за нужной добычей.",
+    "Оружейную и Забытые камеры посетить только за нужной добычей.",
+    "The Armoury и Forgotten Cells посетить только за нужной добычей.",
+    "Visit the Armoury and Forgotten Cells only for useful loot.",
+    "Visit Оружейная and Забытые камеры only for useful loot."
+  ],
+  "a4_abandoned_prison.checklist.4": [
+    "После завершения задания забрать выбор амулета характеристик и камень умения.",
+    "После завершения задания забрать выбор амулета характеристик и камень умения.",
+    "После завершения задания забрать выбор амулета характеристик и камень умения.",
+    "After completing the quest claim the attribute amulet choice and skill gem.",
+    "After completing the quest claim the attribute amulet choice and skill gem."
+  ],
+  "a4_solitary_chambers.zone_ru": [
+    "Одиночные камеры",
+    "Одиночные камеры",
+    "Solitary Confinement",
+    "Solitary Confinement",
+    "Одиночные камеры"
+  ],
+  "a4_solitary_chambers.next_zone_ru": [
+    "Остров Рода",
+    "Остров Рода",
+    "Isle of Kin",
+    "Isle of Kin",
+    "Остров Рода"
+  ],
+  "a4_solitary_chambers.recommended_level_label": [
+    "44",
+    "44",
+    "44",
+    "44",
+    "44"
+  ],
+  "a4_solitary_chambers.rewards.0": [
+    "Сюжетный прогресс: фрагмент оружия или освобождение Матики, если цель находится здесь.",
+    "Сюжетный прогресс: фрагмент оружия или освобождение Матики, если цель находится здесь.",
+    "Сюжетный прогресс: фрагмент оружия или освобождение Matiki, если цель находится здесь.",
+    "Story progress: weapon fragment or the rescue of Matiki if assigned here.",
+    "Story progress: weapon fragment or the rescue of Матики if assigned here."
+  ],
+  "a4_solitary_chambers.important.0": [
+    "Когда Узник становится неуязвимым и лечится, выстрели в него из баллисты на краю арены.",
+    "Когда Узник становится неуязвимым и лечится, выстрели в него из баллисты на краю арены.",
+    "Когда The Prisoner становится неуязвимым и лечится, выстрели в него из баллисты на краю арены.",
+    "When the Prisoner becomes immune and heals, shoot him with a ballista at the edge of the arena.",
+    "When Узник becomes immune and heals, shoot him with a ballista at the edge of the arena."
+  ],
+  "a4_solitary_chambers.boss_tips.0": [
+    "На порогах здоровья Узник начинает восстановление; используй доступную баллисту, затем продолжай бой, учитывая новые атаки.",
+    "На порогах здоровья Узник начинает восстановление; используй доступную баллисту, затем продолжай бой, учитывая новые атаки.",
+    "На порогах здоровья The Prisoner начинает восстановление; используй доступную баллисту, затем продолжай бой, учитывая новые атаки.",
+    "At health thresholds the Prisoner starts recovering; fire an available ballista, then resume fighting while watching for new attacks.",
+    "At health thresholds Узник starts recovering; fire an available ballista, then resume fighting while watching for new attacks."
+  ],
+  "a4_solitary_chambers.details.route.0": [
+    "Искать проход по внешней стене со стороны океана, проверяя рычаги.",
+    "Искать проход по внешней стене со стороны океана, проверяя рычаги.",
+    "Искать проход по внешней стене со стороны океана, проверяя рычаги.",
+    "Look for the route along the ocean-side boundary and check levers.",
+    "Look for the route along the ocean-side boundary and check levers."
+  ],
+  "a4_solitary_chambers.details.route.1": [
+    "Победить Узника, используя баллисты во время его восстановления.",
+    "Победить Узника, используя баллисты во время его восстановления.",
+    "Победить The Prisoner, используя баллисты во время его восстановления.",
+    "Defeat the Prisoner using ballistas during his recovery phases.",
+    "Defeat Узник using ballistas during his recovery phases."
+  ],
+  "a4_solitary_chambers.details.route.2": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_solitary_chambers.details.route.3": [
+    "Поговорить со Скрытым и вернуться на корабль; рекомендуемый следующий остров — Остров Рода.",
+    "Поговорить со Скрытным и вернуться на корабль; рекомендуемый следующий остров — Остров Рода.",
+    "Поговорить с The Hooded One и вернуться на корабль; рекомендуемый следующий остров — Isle of Kin.",
+    "Speak to the Hooded One and return to the ship; Isle of Kin is the suggested next island.",
+    "Speak to Скрытный and return to the ship; Остров Рода is the suggested next island."
+  ],
+  "a4_solitary_chambers.details.rewards.0": [
+    "Сюжетный прогресс: фрагмент оружия или освобождение Матики, если цель находится здесь.",
+    "Сюжетный прогресс: фрагмент оружия или освобождение Матики, если цель находится здесь.",
+    "Сюжетный прогресс: фрагмент оружия или освобождение Matiki, если цель находится здесь.",
+    "Story progress: weapon fragment or the rescue of Matiki if assigned here.",
+    "Story progress: weapon fragment or the rescue of Матики if assigned here."
+  ],
+  "a4_solitary_chambers.details.important.0": [
+    "Когда Узник становится неуязвимым и лечится, выстрели в него из баллисты на краю арены.",
+    "Когда Узник становится неуязвимым и лечится, выстрели в него из баллисты на краю арены.",
+    "Когда The Prisoner становится неуязвимым и лечится, выстрели в него из баллисты на краю арены.",
+    "When the Prisoner becomes immune and heals, shoot him with a ballista at the edge of the arena.",
+    "When Узник becomes immune and heals, shoot him with a ballista at the edge of the arena."
+  ],
+  "a4_solitary_chambers.details.boss_tips.0": [
+    "На порогах здоровья Узник начинает восстановление; используй доступную баллисту, затем продолжай бой, учитывая новые атаки.",
+    "На порогах здоровья Узник начинает восстановление; используй доступную баллисту, затем продолжай бой, учитывая новые атаки.",
+    "На порогах здоровья The Prisoner начинает восстановление; используй доступную баллисту, затем продолжай бой, учитывая новые атаки.",
+    "At health thresholds the Prisoner starts recovering; fire an available ballista, then resume fighting while watching for new attacks.",
+    "At health thresholds Узник starts recovering; fire an available ballista, then resume fighting while watching for new attacks."
+  ],
+  "a4_solitary_chambers.details.navigation.0": [
+    "Океанская сторона может помочь найти короткий путь; при тупике проверяй альтернативный проход.",
+    "Океанская сторона может помочь найти короткий путь; при тупике проверяй альтернативный проход.",
+    "Океанская сторона может помочь найти короткий путь; при тупике проверяй альтернативный проход.",
+    "The ocean-side boundary may help find a short route; at a dead end check the alternate passage.",
+    "The ocean-side boundary may help find a short route; at a dead end check the alternate passage."
+  ],
+  "a4_solitary_chambers.details.overlay_speedrun.0": [
+    "Не трать сильные умения на неуязвимого Узника; сначала останови восстановление баллистой.",
+    "Не трать сильные умения на неуязвимого Узника; сначала останови восстановление баллистой.",
+    "Не трать сильные умения на неуязвимого The Prisoner; сначала останови восстановление баллистой.",
+    "Do not spend strong abilities on the immune Prisoner; stop the recovery with a ballista first.",
+    "Do not spend strong abilities on the immune Узник; stop the recovery with a ballista first."
+  ],
+  "a4_solitary_chambers.checklist.0": [
+    "Искать проход по внешней стене со стороны океана, проверяя рычаги.",
+    "Искать проход по внешней стене со стороны океана, проверяя рычаги.",
+    "Искать проход по внешней стене со стороны океана, проверяя рычаги.",
+    "Look for the route along the ocean-side boundary and check levers.",
+    "Look for the route along the ocean-side boundary and check levers."
+  ],
+  "a4_solitary_chambers.checklist.1": [
+    "Победить Узника, используя баллисты во время его восстановления.",
+    "Победить Узника, используя баллисты во время его восстановления.",
+    "Победить The Prisoner, используя баллисты во время его восстановления.",
+    "Defeat the Prisoner using ballistas during his recovery phases.",
+    "Defeat Узник using ballistas during his recovery phases."
+  ],
+  "a4_solitary_chambers.checklist.2": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_solitary_chambers.checklist.3": [
+    "Поговорить со Скрытым и вернуться на корабль; рекомендуемый следующий остров — Остров Рода.",
+    "Поговорить со Скрытным и вернуться на корабль; рекомендуемый следующий остров — Остров Рода.",
+    "Поговорить с The Hooded One и вернуться на корабль; рекомендуемый следующий остров — Isle of Kin.",
+    "Speak to the Hooded One and return to the ship; Isle of Kin is the suggested next island.",
+    "Speak to Скрытный and return to the ship; Остров Рода is the suggested next island."
+  ],
+  "a4_isle_of_screams.zone_ru": [
+    "Остров криков",
+    "Остров сорокопутов",
+    "Shrike Island",
+    "Shrike Island",
+    "Остров сорокопутов"
+  ],
+  "a4_isle_of_screams.next_zone_ru": [
+    "Заброшенная тюрьма",
+    "Заброшенная тюрьма",
+    "Abandoned Prison",
+    "Abandoned Prison",
+    "Заброшенная тюрьма"
+  ],
+  "a4_isle_of_screams.recommended_level_label": [
+    "43-44",
+    "43-44",
+    "43-44",
+    "43-44",
+    "43-44"
+  ],
+  "a4_isle_of_screams.rewards.0": [
+    "Часть карты сокровищ; выбор кольца сопротивления и неогранённый камень умения 12-го уровня за задание.",
+    "Часть карты сокровищ; выбор кольца сопротивления и неогранённый камень умения 12-го уровня за задание.",
+    "Часть карты сокровищ; выбор кольца сопротивления и неогранённый камень умения 12-го уровня за задание.",
+    "Torn Map Piece; choice of resistance ring and a level 12 uncut skill gem for the quest.",
+    "Torn Map Piece; choice of resistance ring and a level 12 uncut skill gem for the quest."
+  ],
+  "a4_isle_of_screams.important.0": [
+    "Глаз Хинекоры открывается спасением Матики, а не автоматически убийством Бича небес.",
+    "Глаз Хинекоры открывается спасением Матики, а не автоматически убийством Бича небес.",
+    "Eye of Hinekora открывается спасением Matiki, а не автоматически убийством Scourge of the Skies.",
+    "Eye of Hinekora unlocks by rescuing Matiki, not automatically by killing Scourge of the Skies.",
+    "Глаз Хинекоры unlocks by rescuing Матики, not automatically by killing Бич небес."
+  ],
+  "a4_isle_of_screams.boss_tips.0": [
+    "При заходе босса на атаку перемещайся из опасной области и наноси урон после приземления, если безопасно.",
+    "При заходе босса на атаку перемещайся из опасной области и наноси урон после приземления, если безопасно.",
+    "При заходе босса на атаку перемещайся из опасной области и наноси урон после приземления, если безопасно.",
+    "When the boss winds up an attack, move out of danger and deal damage after it lands if safe.",
+    "When the boss winds up an attack, move out of danger and deal damage after it lands if safe."
+  ],
+  "a4_isle_of_screams.details.route.0": [
+    "Найти арену и победить Бич небес ради цели острова.",
+    "Найти арену и победить Бич небес ради цели острова.",
+    "Найти арену и победить Scourge of the Skies ради цели острова.",
+    "Find the arena and defeat Scourge of the Skies for the island objective.",
+    "Find the arena and defeat Бич небес for the island objective."
+  ],
+  "a4_isle_of_screams.details.route.1": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_isle_of_screams.details.route.2": [
+    "Осмотреть гнездо с телом каруи за частью карты сокровищ.",
+    "Осмотреть гнездо с телом каруи за частью карты сокровищ.",
+    "Осмотреть гнездо с телом каруи за частью карты сокровищ.",
+    "Search the Corpse Nest with the Karui body for a Torn Map Piece.",
+    "Search the Corpse Nest with the Karui body for a Torn Map Piece."
+  ],
+  "a4_isle_of_screams.details.route.3": [
+    "Поговорить со Скрытым и вернуться на корабль; далее рекомендуется Заброшенная тюрьма.",
+    "Поговорить со Скрытным и вернуться на корабль; далее рекомендуется Заброшенная тюрьма.",
+    "Поговорить с The Hooded One и вернуться на корабль; далее рекомендуется Abandoned Prison.",
+    "Speak to the Hooded One and return to the ship; Abandoned Prison is suggested next.",
+    "Speak to Скрытный and return to the ship; Заброшенная тюрьма is suggested next."
+  ],
+  "a4_isle_of_screams.details.route.4": [
+    "Забрать награду островного задания: кольцо сопротивления на выбор и камень умения.",
+    "Забрать награду островного задания: кольцо сопротивления на выбор и камень умения.",
+    "Забрать награду островного задания: кольцо сопротивления на выбор и камень умения.",
+    "Claim the island quest reward: resistance ring choice and skill gem.",
+    "Claim the island quest reward: resistance ring choice and skill gem."
+  ],
+  "a4_isle_of_screams.details.rewards.0": [
+    "Часть карты сокровищ; выбор кольца сопротивления и неогранённый камень умения 12-го уровня за задание.",
+    "Часть карты сокровищ; выбор кольца сопротивления и неогранённый камень умения 12-го уровня за задание.",
+    "Часть карты сокровищ; выбор кольца сопротивления и неогранённый камень умения 12-го уровня за задание.",
+    "Torn Map Piece; choice of resistance ring and a level 12 uncut skill gem for the quest.",
+    "Torn Map Piece; choice of resistance ring and a level 12 uncut skill gem for the quest."
+  ],
+  "a4_isle_of_screams.details.important.0": [
+    "Глаз Хинекоры открывается спасением Матики, а не автоматически убийством Бича небес.",
+    "Глаз Хинекоры открывается спасением Матики, а не автоматически убийством Бича небес.",
+    "Eye of Hinekora открывается спасением Matiki, а не автоматически убийством Scourge of the Skies.",
+    "Eye of Hinekora unlocks by rescuing Matiki, not automatically by killing Scourge of the Skies.",
+    "Глаз Хинекоры unlocks by rescuing Матики, not automatically by killing Бич небес."
+  ],
+  "a4_isle_of_screams.details.boss_tips.0": [
+    "При заходе босса на атаку перемещайся из опасной области и наноси урон после приземления, если безопасно.",
+    "При заходе босса на атаку перемещайся из опасной области и наноси урон после приземления, если безопасно.",
+    "При заходе босса на атаку перемещайся из опасной области и наноси урон после приземления, если безопасно.",
+    "When the boss winds up an attack, move out of danger and deal damage after it lands if safe.",
+    "When the boss winds up an attack, move out of danger and deal damage after it lands if safe."
+  ],
+  "a4_isle_of_screams.details.navigation.0": [
+    "Ищи гнездо с телом отдельно от арены; не покидай остров до проверки квестовой цели.",
+    "Ищи гнездо с телом отдельно от арены; не покидай остров до проверки квестовой цели.",
+    "Ищи гнездо с телом отдельно от арены; не покидай остров до проверки квестовой цели.",
+    "Search for the nest separately from the arena; check the quest objective before leaving.",
+    "Search for the nest separately from the arena; check the quest objective before leaving."
+  ],
+  "a4_isle_of_screams.details.overlay_speedrun.0": [
+    "Если встретишь полезное святилище рядом с ареной, активируй его перед боем.",
+    "Если встретишь полезное святилище рядом с ареной, активируй его перед боем.",
+    "Если встретишь полезное святилище рядом с ареной, активируй его перед боем.",
+    "If you find a useful shrine near the arena, activate it before the fight.",
+    "If you find a useful shrine near the arena, activate it before the fight."
+  ],
+  "a4_isle_of_screams.checklist.0": [
+    "Найти арену и победить Бич небес ради цели острова.",
+    "Найти арену и победить Бич небес ради цели острова.",
+    "Найти арену и победить Scourge of the Skies ради цели острова.",
+    "Find the arena and defeat Scourge of the Skies for the island objective.",
+    "Find the arena and defeat Бич небес for the island objective."
+  ],
+  "a4_isle_of_screams.checklist.1": [
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Матики, открой её и поговори с ним.",
+    "Если после босса есть клетка Matiki, открой её и поговори с ним.",
+    "If Matiki is caged after the boss, open the cage and speak to him.",
+    "If Матики is caged after the boss, open the cage and speak to him."
+  ],
+  "a4_isle_of_screams.checklist.2": [
+    "Осмотреть гнездо с телом каруи за частью карты сокровищ.",
+    "Осмотреть гнездо с телом каруи за частью карты сокровищ.",
+    "Осмотреть гнездо с телом каруи за частью карты сокровищ.",
+    "Search the Corpse Nest with the Karui body for a Torn Map Piece.",
+    "Search the Corpse Nest with the Karui body for a Torn Map Piece."
+  ],
+  "a4_isle_of_screams.checklist.3": [
+    "Поговорить со Скрытым и вернуться на корабль; далее рекомендуется Заброшенная тюрьма.",
+    "Поговорить со Скрытным и вернуться на корабль; далее рекомендуется Заброшенная тюрьма.",
+    "Поговорить с The Hooded One и вернуться на корабль; далее рекомендуется Abandoned Prison.",
+    "Speak to the Hooded One and return to the ship; Abandoned Prison is suggested next.",
+    "Speak to Скрытный and return to the ship; Заброшенная тюрьма is suggested next."
+  ],
+  "a4_isle_of_screams.checklist.4": [
+    "Забрать награду островного задания: кольцо сопротивления на выбор и камень умения.",
+    "Забрать награду островного задания: кольцо сопротивления на выбор и камень умения.",
+    "Забрать награду островного задания: кольцо сопротивления на выбор и камень умения.",
+    "Claim the island quest reward: resistance ring choice and skill gem.",
+    "Claim the island quest reward: resistance ring choice and skill gem."
+  ],
+  "a4_eye_hinekora.zone_ru": [
+    "Глаз Хинекоры",
+    "Глаз Хинекоры",
+    "Eye of Hinekora",
+    "Eye of Hinekora",
+    "Глаз Хинекоры"
+  ],
+  "a4_eye_hinekora.next_zone_ru": [
+    "Залы мёртвых",
+    "Залы мёртвых",
+    "Halls of the Dead",
+    "Halls of the Dead",
+    "Залы мёртвых"
+  ],
+  "a4_eye_hinekora.recommended_level_label": [
+    "46-47",
+    "46-47",
+    "46-47",
+    "46-47",
+    "46-47"
+  ],
+  "a4_eye_hinekora.rewards.0": [
+    "+5% к максимуму маны за почести Навали.",
+    "5% увеличение максимума маны за почести Навали.",
+    "5% увеличение максимума маны за почести Navali.",
+    "5% increased maximum Mana for paying respects to Navali.",
+    "5% increased maximum Mana for paying respects to Навали."
+  ],
+  "a4_eye_hinekora.rewards.1": [
+    "Большая руна разума; дополнительный камень духа 12-го уровня.",
+    "Большая руна разума; дополнительный камень духа 12-го уровня.",
+    "Большая руна разума; дополнительный камень духа 12-го уровня.",
+    "Greater Mind Rune; optional level 12 Spirit Gem.",
+    "Greater Mind Rune; optional level 12 Spirit Gem."
+  ],
+  "a4_eye_hinekora.skip.0": [
+    "Сундук за водопадом можно пропустить, если камень духа не нужен.",
+    "Сундук за водопадом можно пропустить, если камень духа не нужен.",
+    "Сундук за водопадом можно пропустить, если камень духа не нужен.",
+    "Skip the waterfall chest if you do not need a Spirit Gem.",
+    "Skip the waterfall chest if you do not need a Spirit Gem."
+  ],
+  "a4_eye_hinekora.important.0": [
+    "Если остров недоступен, вернись к цели спасения Матики; одного фрагмента оружия недостаточно.",
+    "Если остров недоступен, вернись к цели спасения Матики; одного фрагмента оружия недостаточно.",
+    "Если остров недоступен, вернись к цели спасения Matiki; одного фрагмента оружия недостаточно.",
+    "If the island is unavailable, return to the objective to rescue Matiki; a weapon fragment alone is insufficient.",
+    "If the island is unavailable, return to the objective to rescue Матики; a weapon fragment alone is insufficient."
+  ],
+  "a4_eye_hinekora.important.1": [
+    "Не уходи без взаимодействия в Безмолвном зале: прохождение трёх испытаний само не даёт ману.",
+    "Не уходи без взаимодействия в Безмолвном зале: прохождение трёх испытаний само не даёт ману.",
+    "Не уходи без взаимодействия в Silent Hall: прохождение трёх испытаний само не даёт ману.",
+    "Do not leave without interacting in the Silent Hall; completing the three tests alone does not grant mana.",
+    "Do not leave without interacting in Безмолвный зал; completing the three tests alone does not grant mana."
+  ],
+  "a4_eye_hinekora.details.route.0": [
+    "Поговорить с освобождённым Матики и Навали у колодца, затем взаимодействовать с колодцем.",
+    "Поговорить с освобождённым Матики и Навали у колодца, затем взаимодействовать с колодцем.",
+    "Поговорить с освобождённым Matiki и Navali у колодца, затем взаимодействовать с колодцем.",
+    "Speak to rescued Matiki and Navali at the well, then interact with it.",
+    "Speak to rescued Матики and Навали at the well, then interact with it."
+  ],
+  "a4_eye_hinekora.details.route.1": [
+    "Пройти три испытания: огонь, природа и холод.",
+    "Пройти три испытания: огонь, природа и холод.",
+    "Пройти три испытания: огонь, природа и холод.",
+    "Complete the three tests: fire, nature and cold.",
+    "Complete the three tests: fire, nature and cold."
+  ],
+  "a4_eye_hinekora.details.route.2": [
+    "Найти Безмолвный зал, отдать почести Навали за +5% максимума маны и забрать Большую руну разума.",
+    "Найти Безмолвный зал, отдать почести у Могилы Навали за 5% увеличение максимума маны и забрать Большую руну разума.",
+    "Найти Silent Hall, отдать почести у Navali's Rest за 5% увеличение максимума маны и забрать Большую руну разума.",
+    "Find the Silent Hall, pay respects at Navali’s Rest for 5% increased maximum Mana and collect the Greater Mind Rune.",
+    "Find Безмолвный зал, pay respects at Могила Навали for 5% increased maximum Mana and collect the Greater Mind Rune."
+  ],
+  "a4_eye_hinekora.details.route.3": [
+    "Войти в Залы мёртвых.",
+    "Войти в Залы мёртвых.",
+    "Войти в Halls of the Dead.",
+    "Enter the Halls of the Dead.",
+    "Enter Залы мёртвых."
+  ],
+  "a4_eye_hinekora.details.route.4": [
+    "При встрече проверить сундук за водопадом за камнем духа 12-го уровня.",
+    "При встрече проверить сундук за водопадом за камнем духа 12-го уровня.",
+    "При встрече проверить сундук за водопадом за камнем духа 12-го уровня.",
+    "If encountered check the chest behind the waterfall for a level 12 Spirit Gem.",
+    "If encountered check the chest behind the waterfall for a level 12 Spirit Gem."
+  ],
+  "a4_eye_hinekora.details.rewards.0": [
+    "+5% к максимуму маны за почести Навали.",
+    "5% увеличение максимума маны за почести Навали.",
+    "5% увеличение максимума маны за почести Navali.",
+    "5% increased maximum Mana for paying respects to Navali.",
+    "5% increased maximum Mana for paying respects to Навали."
+  ],
+  "a4_eye_hinekora.details.rewards.1": [
+    "Большая руна разума; дополнительный камень духа 12-го уровня.",
+    "Большая руна разума; дополнительный камень духа 12-го уровня.",
+    "Большая руна разума; дополнительный камень духа 12-го уровня.",
+    "Greater Mind Rune; optional level 12 Spirit Gem.",
+    "Greater Mind Rune; optional level 12 Spirit Gem."
+  ],
+  "a4_eye_hinekora.details.skip.0": [
+    "Сундук за водопадом можно пропустить, если камень духа не нужен.",
+    "Сундук за водопадом можно пропустить, если камень духа не нужен.",
+    "Сундук за водопадом можно пропустить, если камень духа не нужен.",
+    "Skip the waterfall chest if you do not need a Spirit Gem.",
+    "Skip the waterfall chest if you do not need a Spirit Gem."
+  ],
+  "a4_eye_hinekora.details.important.0": [
+    "Если остров недоступен, вернись к цели спасения Матики; одного фрагмента оружия недостаточно.",
+    "Если остров недоступен, вернись к цели спасения Матики; одного фрагмента оружия недостаточно.",
+    "Если остров недоступен, вернись к цели спасения Matiki; одного фрагмента оружия недостаточно.",
+    "If the island is unavailable, return to the objective to rescue Matiki; a weapon fragment alone is insufficient.",
+    "If the island is unavailable, return to the objective to rescue Матики; a weapon fragment alone is insufficient."
+  ],
+  "a4_eye_hinekora.details.important.1": [
+    "Не уходи без взаимодействия в Безмолвном зале: прохождение трёх испытаний само не даёт ману.",
+    "Не уходи без взаимодействия в Безмолвном зале: прохождение трёх испытаний само не даёт ману.",
+    "Не уходи без взаимодействия в Silent Hall: прохождение трёх испытаний само не даёт ману.",
+    "Do not leave without interacting in the Silent Hall; completing the three tests alone does not grant mana.",
+    "Do not leave without interacting in Безмолвный зал; completing the three tests alone does not grant mana."
+  ],
+  "a4_eye_hinekora.details.navigation.0": [
+    "После трёх испытаний ищи отдельный Безмолвный зал возле контрольной точки, затем выход.",
+    "После трёх испытаний ищи отдельный Безмолвный зал возле контрольной точки, затем выход.",
+    "После трёх испытаний ищи отдельный Silent Hall возле контрольной точки, затем выход.",
+    "After the three tests look for the separate Silent Hall near a checkpoint, then the exit.",
+    "After the three tests look for the separate Безмолвный зал near a checkpoint, then the exit."
+  ],
+  "a4_eye_hinekora.details.overlay_speedrun.0": [
+    "Проверяй контрольные точки по пути к испытаниям; не уходи из зоны, пока не получил бонус маны.",
+    "Проверяй контрольные точки по пути к испытаниям; не уходи из зоны, пока не получил бонус маны.",
+    "Проверяй контрольные точки по пути к испытаниям; не уходи из зоны, пока не получил бонус маны.",
+    "Check checkpoints on the way to the tests; do not leave before obtaining the mana bonus.",
+    "Check checkpoints on the way to the tests; do not leave before obtaining the mana bonus."
+  ],
+  "a4_eye_hinekora.checklist.0": [
+    "Поговорить с освобождённым Матики и Навали у колодца, затем взаимодействовать с колодцем.",
+    "Поговорить с освобождённым Матики и Навали у колодца, затем взаимодействовать с колодцем.",
+    "Поговорить с освобождённым Matiki и Navali у колодца, затем взаимодействовать с колодцем.",
+    "Speak to rescued Matiki and Navali at the well, then interact with it.",
+    "Speak to rescued Матики and Навали at the well, then interact with it."
+  ],
+  "a4_eye_hinekora.checklist.1": [
+    "Пройти три испытания: огонь, природа и холод.",
+    "Пройти три испытания: огонь, природа и холод.",
+    "Пройти три испытания: огонь, природа и холод.",
+    "Complete the three tests: fire, nature and cold.",
+    "Complete the three tests: fire, nature and cold."
+  ],
+  "a4_eye_hinekora.checklist.2": [
+    "Найти Безмолвный зал, отдать почести Навали за +5% максимума маны и забрать Большую руну разума.",
+    "Найти Безмолвный зал, отдать почести у Могилы Навали за 5% увеличение максимума маны и забрать Большую руну разума.",
+    "Найти Silent Hall, отдать почести у Navali's Rest за 5% увеличение максимума маны и забрать Большую руну разума.",
+    "Find the Silent Hall, pay respects at Navali’s Rest for 5% increased maximum Mana and collect the Greater Mind Rune.",
+    "Find Безмолвный зал, pay respects at Могила Навали for 5% increased maximum Mana and collect the Greater Mind Rune."
+  ],
+  "a4_eye_hinekora.checklist.3": [
+    "Войти в Залы мёртвых.",
+    "Войти в Залы мёртвых.",
+    "Войти в Halls of the Dead.",
+    "Enter the Halls of the Dead.",
+    "Enter Залы мёртвых."
+  ],
+  "a4_eye_hinekora.checklist.4": [
+    "При встрече проверить сундук за водопадом за камнем духа 12-го уровня.",
+    "При встрече проверить сундук за водопадом за камнем духа 12-го уровня.",
+    "При встрече проверить сундук за водопадом за камнем духа 12-го уровня.",
+    "If encountered check the chest behind the waterfall for a level 12 Spirit Gem.",
+    "If encountered check the chest behind the waterfall for a level 12 Spirit Gem."
+  ],
+  "a4_halls_of_the_dead.zone_ru": [
+    "Залы мёртвых",
+    "Залы мёртвых",
+    "Halls of the Dead",
+    "Halls of the Dead",
+    "Залы мёртвых"
+  ],
+  "a4_halls_of_the_dead.next_zone_ru": [
+    "Испытание предков",
+    "Испытание предков",
+    "Trial of the Ancestors",
+    "Trial of the Ancestors",
+    "Испытание предков"
+  ],
+  "a4_halls_of_the_dead.recommended_level_label": [
+    "47",
+    "47",
+    "47",
+    "47",
+    "47"
+  ],
+  "a4_halls_of_the_dead.rewards.0": [
+    "Намаху: +5 силы или +5% сопротивления огню.",
+    "Нгамаху: +5 силы или +5% сопротивления огню.",
+    "Ngamahu: +5 силы или +5% сопротивления огню.",
+    "Ngamahu: +5 Strength or +5% Fire Resistance.",
+    "Нгамаху: +5 Strength or +5% Fire Resistance."
+  ],
+  "a4_halls_of_the_dead.rewards.1": [
+    "Тасалио: +5 интеллекта или +5% сопротивления холоду.",
+    "Тасалио: +5 интеллекта или +5% сопротивления холоду.",
+    "Tasalio: +5 интеллекта или +5% сопротивления холоду.",
+    "Tasalio: +5 Intelligence or +5% Cold Resistance.",
+    "Тасалио: +5 Intelligence or +5% Cold Resistance."
+  ],
+  "a4_halls_of_the_dead.rewards.2": [
+    "Тавхоа: +5 ловкости или +5% сопротивления молнии.",
+    "Тахоа: +5 ловкости или +5% сопротивления молнии.",
+    "Tawhoa: +5 ловкости или +5% сопротивления молнии.",
+    "Tawhoa: +5 Dexterity or +5% Lightning Resistance.",
+    "Тахоа: +5 Dexterity or +5% Lightning Resistance."
+  ],
+  "a4_halls_of_the_dead.rewards.3": [
+    "Серебряная монета для получения татуировки Хинекоры в следующей зоне.",
+    "Серебряная монета для получения татуировки Хинекоры в следующей зоне.",
+    "Серебряная монета для получения татуировки Хинекоры в следующей зоне.",
+    "Silver Coin for the Tattoo of Hinekora in the next area.",
+    "Silver Coin for the Tattoo of Hinekora in the next area."
+  ],
+  "a4_halls_of_the_dead.important.0": [
+    "Три выбора независимы и необратимы: сопротивления или соответствующие характеристики.",
+    "Три выбора независимы и необратимы: сопротивления или соответствующие характеристики.",
+    "Три выбора независимы и необратимы: сопротивления или соответствующие характеристики.",
+    "The three choices are independent and irreversible: resistances or corresponding attributes.",
+    "The three choices are independent and irreversible: resistances or corresponding attributes."
+  ],
+  "a4_halls_of_the_dead.important.1": [
+    "Яма даёт монету, а не отдельные два очка поверх награды Навали.",
+    "Яма даёт монету, а не отдельные два очка поверх награды Навали.",
+    "Yama the White даёт монету, а не отдельные два очка поверх награды Navali.",
+    "Yama drops the coin, not a separate two points in addition to Navali’s reward.",
+    "Белый Яма drops the coin, not a separate two points in addition to Навали’s reward."
+  ],
+  "a4_halls_of_the_dead.boss_tips.0": [
+    "Выходи из облаков хаоса и опасных областей вокруг тотемов; атакуй в свободных промежутках.",
+    "Выходи из облаков хаоса и опасных областей вокруг тотемов; атакуй в свободных промежутках.",
+    "Выходи из облаков хаоса и опасных областей вокруг тотемов; атакуй в свободных промежутках.",
+    "Leave chaos clouds and hazardous areas around totems; attack during safe openings.",
+    "Leave chaos clouds and hazardous areas around totems; attack during safe openings."
+  ],
+  "a4_halls_of_the_dead.details.route.0": [
+    "Пройти три боковых испытания и получить три пустые татуировки.",
+    "Пройти три боковых испытания и получить три пустые татуировки.",
+    "Пройти три боковых испытания и получить три пустые татуировки.",
+    "Complete the three side tests and collect three Blank Tattoos.",
+    "Complete the three side tests and collect three Blank Tattoos."
+  ],
+  "a4_halls_of_the_dead.details.route.1": [
+    "У соответствующих тотемов выбрать и применить каждую татуировку.",
+    "У соответствующих тотемов выбрать и применить каждую татуировку.",
+    "У соответствующих тотемов выбрать и применить каждую татуировку.",
+    "Choose and consume each tattoo at its corresponding totem.",
+    "Choose and consume each tattoo at its corresponding totem."
+  ],
+  "a4_halls_of_the_dead.details.route.2": [
+    "Победить Белого Яму и забрать серебряную монету.",
+    "Победить Белого Яму и забрать серебряную монету.",
+    "Победить Yama the White и забрать серебряную монету.",
+    "Defeat Yama the White and collect the Silver Coin.",
+    "Defeat Белый Яма and collect the Silver Coin."
+  ],
+  "a4_halls_of_the_dead.details.route.3": [
+    "Войти в Испытание предков и отнести монету Навали.",
+    "Войти в Испытание предков и отнести монету Навали.",
+    "Войти в Trial of the Ancestors и отнести монету Navali.",
+    "Enter Trial of the Ancestors and bring the coin to Navali.",
+    "Enter Испытание предков and bring the coin to Навали."
+  ],
+  "a4_halls_of_the_dead.details.rewards.0": [
+    "Намаху: +5 силы или +5% сопротивления огню.",
+    "Нгамаху: +5 силы или +5% сопротивления огню.",
+    "Ngamahu: +5 силы или +5% сопротивления огню.",
+    "Ngamahu: +5 Strength or +5% Fire Resistance.",
+    "Нгамаху: +5 Strength or +5% Fire Resistance."
+  ],
+  "a4_halls_of_the_dead.details.rewards.1": [
+    "Тасалио: +5 интеллекта или +5% сопротивления холоду.",
+    "Тасалио: +5 интеллекта или +5% сопротивления холоду.",
+    "Tasalio: +5 интеллекта или +5% сопротивления холоду.",
+    "Tasalio: +5 Intelligence or +5% Cold Resistance.",
+    "Тасалио: +5 Intelligence or +5% Cold Resistance."
+  ],
+  "a4_halls_of_the_dead.details.rewards.2": [
+    "Тавхоа: +5 ловкости или +5% сопротивления молнии.",
+    "Тахоа: +5 ловкости или +5% сопротивления молнии.",
+    "Tawhoa: +5 ловкости или +5% сопротивления молнии.",
+    "Tawhoa: +5 Dexterity or +5% Lightning Resistance.",
+    "Тахоа: +5 Dexterity or +5% Lightning Resistance."
+  ],
+  "a4_halls_of_the_dead.details.rewards.3": [
+    "Серебряная монета для получения татуировки Хинекоры в следующей зоне.",
+    "Серебряная монета для получения татуировки Хинекоры в следующей зоне.",
+    "Серебряная монета для получения татуировки Хинекоры в следующей зоне.",
+    "Silver Coin for the Tattoo of Hinekora in the next area.",
+    "Silver Coin for the Tattoo of Hinekora in the next area."
+  ],
+  "a4_halls_of_the_dead.details.important.0": [
+    "Три выбора независимы и необратимы: сопротивления или соответствующие характеристики.",
+    "Три выбора независимы и необратимы: сопротивления или соответствующие характеристики.",
+    "Три выбора независимы и необратимы: сопротивления или соответствующие характеристики.",
+    "The three choices are independent and irreversible: resistances or corresponding attributes.",
+    "The three choices are independent and irreversible: resistances or corresponding attributes."
+  ],
+  "a4_halls_of_the_dead.details.important.1": [
+    "Яма даёт монету, а не отдельные два очка поверх награды Навали.",
+    "Яма даёт монету, а не отдельные два очка поверх награды Навали.",
+    "Yama the White даёт монету, а не отдельные два очка поверх награды Navali.",
+    "Yama drops the coin, not a separate two points in addition to Navali’s reward.",
+    "Белый Яма drops the coin, not a separate two points in addition to Навали’s reward."
+  ],
+  "a4_halls_of_the_dead.details.boss_tips.0": [
+    "Выходи из облаков хаоса и опасных областей вокруг тотемов; атакуй в свободных промежутках.",
+    "Выходи из облаков хаоса и опасных областей вокруг тотемов; атакуй в свободных промежутках.",
+    "Выходи из облаков хаоса и опасных областей вокруг тотемов; атакуй в свободных промежутках.",
+    "Leave chaos clouds and hazardous areas around totems; attack during safe openings.",
+    "Leave chaos clouds and hazardous areas around totems; attack during safe openings."
+  ],
+  "a4_halls_of_the_dead.details.navigation.0": [
+    "Проверь три боковых испытания по мере исследования; арена Ямы находится на пути к следующей зоне.",
+    "Проверь три боковых испытания по мере исследования; арена Ямы находится на пути к следующей зоне.",
+    "Проверь три боковых испытания по мере исследования; арена Yama the White находится на пути к следующей зоне.",
+    "Check the three side tests while exploring; the arena of Yama the White lies on the way to the next area.",
+    "Check the three side tests while exploring; the arena of Белый Яма lies on the way to the next area."
+  ],
+  "a4_halls_of_the_dead.details.overlay_speedrun.0": [
+    "Заранее реши, какие характеристики или сопротивления нужны, чтобы не задерживаться у каждого тотема.",
+    "Заранее реши, какие характеристики или сопротивления нужны, чтобы не задерживаться у каждого тотема.",
+    "Заранее реши, какие характеристики или сопротивления нужны, чтобы не задерживаться у каждого тотема.",
+    "Decide which attributes or resistances you need before reaching each totem.",
+    "Decide which attributes or resistances you need before reaching each totem."
+  ],
+  "a4_halls_of_the_dead.checklist.0": [
+    "Пройти три боковых испытания и получить три пустые татуировки.",
+    "Пройти три боковых испытания и получить три пустые татуировки.",
+    "Пройти три боковых испытания и получить три пустые татуировки.",
+    "Complete the three side tests and collect three Blank Tattoos.",
+    "Complete the three side tests and collect three Blank Tattoos."
+  ],
+  "a4_halls_of_the_dead.checklist.1": [
+    "У соответствующих тотемов выбрать и применить каждую татуировку.",
+    "У соответствующих тотемов выбрать и применить каждую татуировку.",
+    "У соответствующих тотемов выбрать и применить каждую татуировку.",
+    "Choose and consume each tattoo at its corresponding totem.",
+    "Choose and consume each tattoo at its corresponding totem."
+  ],
+  "a4_halls_of_the_dead.checklist.2": [
+    "Победить Белого Яму и забрать серебряную монету.",
+    "Победить Белого Яму и забрать серебряную монету.",
+    "Победить Yama the White и забрать серебряную монету.",
+    "Defeat Yama the White and collect the Silver Coin.",
+    "Defeat Белый Яма and collect the Silver Coin."
+  ],
+  "a4_halls_of_the_dead.checklist.3": [
+    "Войти в Испытание предков и отнести монету Навали.",
+    "Войти в Испытание предков и отнести монету Навали.",
+    "Войти в Trial of the Ancestors и отнести монету Navali.",
+    "Enter Trial of the Ancestors and bring the coin to Navali.",
+    "Enter Испытание предков and bring the coin to Навали."
+  ],
+  "a4_trial_of_ancestors.zone_ru": [
+    "Испытание предков",
+    "Испытание предков",
+    "Trial of the Ancestors",
+    "Trial of the Ancestors",
+    "Испытание предков"
+  ],
+  "a4_trial_of_ancestors.next_zone_ru": [
+    "Кеджский залив",
+    "Кеджский залив",
+    "Kedge Bay",
+    "Kedge Bay",
+    "Кеджский залив"
+  ],
+  "a4_trial_of_ancestors.recommended_level_label": [
+    "47-48",
+    "47-48",
+    "47-48",
+    "47-48",
+    "47-48"
+  ],
+  "a4_trial_of_ancestors.rewards.0": [
+    "Постоянные +2 очка пассивных умений для набора оружия за серебряную монету Ямы.",
+    "Постоянные +2 очка пассивных умений для набора оружия за серебряную монету Ямы.",
+    "Постоянные +2 очка пассивных умений для набора оружия за серебряную монету Ямы.",
+    "Permanent +2 Weapon Set passive skill points from Yama’s Silver Coin.",
+    "Permanent +2 Weapon Set passive skill points from Yama’s Silver Coin."
+  ],
+  "a4_trial_of_ancestors.important.0": [
+    "Это завершение одной цепочки награды Ямы; использовать татуировку необходимо в инвентаре.",
+    "Это завершение одной цепочки награды Ямы; использовать татуировку необходимо в инвентаре.",
+    "Это завершение одной цепочки награды Yama the White; использовать татуировку необходимо в инвентаре.",
+    "This completes the single reward chain of Yama the White; consume the tattoo from your inventory.",
+    "This completes the single reward chain of Белый Яма; consume the tattoo from your inventory."
+  ],
+  "a4_trial_of_ancestors.details.route.0": [
+    "Активировать путевую точку, отдать серебряную монету Навали и поговорить с Хинекорой.",
+    "Активировать путевую точку, отдать серебряную монету Навали и поговорить с Хинекорой.",
+    "Активировать путевую точку, отдать серебряную монету Navali и поговорить с Hinekora.",
+    "Activate the waypoint, give Navali the Silver Coin and speak to Hinekora.",
+    "Activate the waypoint, give Навали the Silver Coin and speak to Хинекора."
+  ],
+  "a4_trial_of_ancestors.details.route.1": [
+    "Получить татуировку Хинекоры и использовать её за +2 очка набора оружия.",
+    "Получить татуировку Хинекоры и использовать её за +2 очка набора оружия.",
+    "Получить татуировку Хинекоры и использовать её за +2 очка набора оружия.",
+    "Obtain the Tattoo of Hinekora and use it for +2 Weapon Set passive points.",
+    "Obtain the Tattoo of Hinekora and use it for +2 Weapon Set passive points."
+  ],
+  "a4_trial_of_ancestors.details.route.2": [
+    "Вернуться на корабль; если ещё не пройден Кеджский залив, отправиться туда.",
+    "Вернуться на корабль; если ещё не пройден Кеджский залив, отправиться туда.",
+    "Вернуться на корабль; если ещё не пройден Kedge Bay, отправиться туда.",
+    "Return to the ship; sail to Kedge Bay if not completed yet.",
+    "Return to the ship; sail to Кеджский залив if not completed yet."
+  ],
+  "a4_trial_of_ancestors.details.rewards.0": [
+    "Постоянные +2 очка пассивных умений для набора оружия за серебряную монету Ямы.",
+    "Постоянные +2 очка пассивных умений для набора оружия за серебряную монету Ямы.",
+    "Постоянные +2 очка пассивных умений для набора оружия за серебряную монету Ямы.",
+    "Permanent +2 Weapon Set passive skill points from Yama’s Silver Coin.",
+    "Permanent +2 Weapon Set passive skill points from Yama’s Silver Coin."
+  ],
+  "a4_trial_of_ancestors.details.important.0": [
+    "Это завершение одной цепочки награды Ямы; использовать татуировку необходимо в инвентаре.",
+    "Это завершение одной цепочки награды Ямы; использовать татуировку необходимо в инвентаре.",
+    "Это завершение одной цепочки награды Yama the White; использовать татуировку необходимо в инвентаре.",
+    "This completes the single reward chain of Yama the White; consume the tattoo from your inventory.",
+    "This completes the single reward chain of Белый Яма; consume the tattoo from your inventory."
+  ],
+  "a4_trial_of_ancestors.details.overlay_speedrun.0": [
+    "После диалога и применения татуировки возвращайся на корабль; здесь не нужен дополнительный фарм.",
+    "После диалога и применения татуировки возвращайся на корабль; здесь не нужен дополнительный фарм.",
+    "После диалога и применения татуировки возвращайся на корабль; здесь не нужен дополнительный фарм.",
+    "After the dialogue and tattoo use, return to the ship; no extra farming is needed.",
+    "After the dialogue and tattoo use, return to the ship; no extra farming is needed."
+  ],
+  "a4_trial_of_ancestors.checklist.0": [
+    "Активировать путевую точку, отдать серебряную монету Навали и поговорить с Хинекорой.",
+    "Активировать путевую точку, отдать серебряную монету Навали и поговорить с Хинекорой.",
+    "Активировать путевую точку, отдать серебряную монету Navali и поговорить с Hinekora.",
+    "Activate the waypoint, give Navali the Silver Coin and speak to Hinekora.",
+    "Activate the waypoint, give Навали the Silver Coin and speak to Хинекора."
+  ],
+  "a4_trial_of_ancestors.checklist.1": [
+    "Получить татуировку Хинекоры и использовать её за +2 очка набора оружия.",
+    "Получить татуировку Хинекоры и использовать её за +2 очка набора оружия.",
+    "Получить татуировку Хинекоры и использовать её за +2 очка набора оружия.",
+    "Obtain the Tattoo of Hinekora and use it for +2 Weapon Set passive points.",
+    "Obtain the Tattoo of Hinekora and use it for +2 Weapon Set passive points."
+  ],
+  "a4_trial_of_ancestors.checklist.2": [
+    "Вернуться на корабль; если ещё не пройден Кеджский залив, отправиться туда.",
+    "Вернуться на корабль; если ещё не пройден Кеджский залив, отправиться туда.",
+    "Вернуться на корабль; если ещё не пройден Kedge Bay, отправиться туда.",
+    "Return to the ship; sail to Kedge Bay if not completed yet.",
+    "Return to the ship; sail to Кеджский залив if not completed yet."
+  ],
+  "a4_arastas.zone_ru": [
+    "Арастас",
+    "Арастас",
+    "Arastas",
+    "Arastas",
+    "Арастас"
+  ],
+  "a4_arastas.next_zone_ru": [
+    "Раскопки",
+    "Раскопки",
+    "The Excavation",
+    "The Excavation",
+    "Раскопки"
+  ],
+  "a4_arastas.recommended_level_label": [
+    "49-50",
+    "49-50",
+    "49-50",
+    "49-50",
+    "49-50"
+  ],
+  "a4_arastas.rewards.0": [
+    "Утренний колокол на площади: 3 царственные сферы.",
+    "Утренний колокол на площади: 3 царственные сферы.",
+    "Утренний колокол на площади: 3 царственные сферы.",
+    "Morning Bell in the town square: 3 Regal Orbs.",
+    "Morning Bell in the town square: 3 Regal Orbs."
+  ],
+  "a4_arastas.rewards.1": [
+    "Вечерний колокол у обрыва: 3 сферы возвышения.",
+    "Вечерний колокол у обрыва: 3 сферы возвышения.",
+    "Вечерний колокол у обрыва: 3 сферы возвышения.",
+    "Evening Bell by the cliff: 3 Exalted Orbs.",
+    "Evening Bell by the cliff: 3 Exalted Orbs."
+  ],
+  "a4_arastas.skip.0": [
+    "Не трать много времени на поиски колокола, если уже нашёл выход и валюты хватает.",
+    "Не трать много времени на поиски колокола, если уже нашёл выход и валюты хватает.",
+    "Не трать много времени на поиски колокола, если уже нашёл выход и валюты хватает.",
+    "Do not spend excessive time searching for a bell if the exit is found and currency is sufficient.",
+    "Do not spend excessive time searching for a bell if the exit is found and currency is sufficient."
+  ],
+  "a4_arastas.important.0": [
+    "Торвиана усиливают жрецы; используй его бросок камня, чтобы снять их поддержку.",
+    "Торвиана усиливают жрецы; используй его бросок камня, чтобы снять их поддержку.",
+    "Torvian усиливают жрецы; используй его бросок камня, чтобы снять их поддержку.",
+    "Priests empower Torvian; use his rock throw to remove their support.",
+    "Priests empower Торвиан; use his rock throw to remove their support."
+  ],
+  "a4_arastas.boss_tips.0": [
+    "Когда Торвиан поднимает камень, направь бросок к жрецу и отойди из зоны попадания.",
+    "Когда Торвиан поднимает камень, направь бросок к жрецу и отойди из зоны попадания.",
+    "Когда Torvian поднимает камень, направь бросок к жрецу и отойди из зоны попадания.",
+    "When Torvian lifts a rock, bait the throw toward a priest and move out of the impact area.",
+    "When Торвиан lifts a rock, bait the throw toward a priest and move out of the impact area."
+  ],
+  "a4_arastas.crafting_tips.0": [
+    "Используй царственные и сферы возвышения на перспективных вещах, а не на заведомо слабой основе.",
+    "Используй царственные и сферы возвышения на перспективных вещах, а не на заведомо слабой основе.",
+    "Используй царственные и сферы возвышения на перспективных вещах, а не на заведомо слабой основе.",
+    "Use Regal and Exalted Orbs on promising gear rather than an obviously weak base.",
+    "Use Regal and Exalted Orbs on promising gear rather than an obviously weak base."
+  ],
+  "a4_arastas.details.route.0": [
+    "Поговорить с миссионером Лорандисом, следовать за ним и разрушить барьер при засаде.",
+    "Поговорить с миссионером Лорандисом, следовать за ним и разрушить барьер при засаде.",
+    "Поговорить с Missionary Lorandis, следовать за ним и разрушить барьер при засаде.",
+    "Speak to Missionary Lorandis, follow him and break the barrier during the ambush.",
+    "Speak to Миссионер Лорандис, follow him and break the barrier during the ambush."
+  ],
+  "a4_arastas.details.route.1": [
+    "По пути позвонить в утренний и вечерний колокола за валютой.",
+    "По пути позвонить в утренний и вечерний колокола за валютой.",
+    "По пути позвонить в утренний и вечерний колокола за валютой.",
+    "Ring the Morning and Evening Bells for currency on the way.",
+    "Ring the Morning and Evening Bells for currency on the way."
+  ],
+  "a4_arastas.details.route.2": [
+    "Победить Торвиана и войти в Раскопки.",
+    "Победить Торвиана, Длань Спасителя, и войти в Раскопки.",
+    "Победить Torvian, Hand of the Saviour, и войти в The Excavation.",
+    "Defeat Torvian, Hand of the Saviour, and enter The Excavation.",
+    "Defeat Торвиан, Длань Спасителя, and enter Раскопки."
+  ],
+  "a4_arastas.details.rewards.0": [
+    "Утренний колокол на площади: 3 царственные сферы.",
+    "Утренний колокол на площади: 3 царственные сферы.",
+    "Утренний колокол на площади: 3 царственные сферы.",
+    "Morning Bell in the town square: 3 Regal Orbs.",
+    "Morning Bell in the town square: 3 Regal Orbs."
+  ],
+  "a4_arastas.details.rewards.1": [
+    "Вечерний колокол у обрыва: 3 сферы возвышения.",
+    "Вечерний колокол у обрыва: 3 сферы возвышения.",
+    "Вечерний колокол у обрыва: 3 сферы возвышения.",
+    "Evening Bell by the cliff: 3 Exalted Orbs.",
+    "Evening Bell by the cliff: 3 Exalted Orbs."
+  ],
+  "a4_arastas.details.skip.0": [
+    "Не трать много времени на поиски колокола, если уже нашёл выход и валюты хватает.",
+    "Не трать много времени на поиски колокола, если уже нашёл выход и валюты хватает.",
+    "Не трать много времени на поиски колокола, если уже нашёл выход и валюты хватает.",
+    "Do not spend excessive time searching for a bell if the exit is found and currency is sufficient.",
+    "Do not spend excessive time searching for a bell if the exit is found and currency is sufficient."
+  ],
+  "a4_arastas.details.important.0": [
+    "Торвиана усиливают жрецы; используй его бросок камня, чтобы снять их поддержку.",
+    "Торвиана усиливают жрецы; используй его бросок камня, чтобы снять их поддержку.",
+    "Torvian усиливают жрецы; используй его бросок камня, чтобы снять их поддержку.",
+    "Priests empower Torvian; use his rock throw to remove their support.",
+    "Priests empower Торвиан; use his rock throw to remove their support."
+  ],
+  "a4_arastas.details.boss_tips.0": [
+    "Когда Торвиан поднимает камень, направь бросок к жрецу и отойди из зоны попадания.",
+    "Когда Торвиан поднимает камень, направь бросок к жрецу и отойди из зоны попадания.",
+    "Когда Torvian поднимает камень, направь бросок к жрецу и отойди из зоны попадания.",
+    "When Torvian lifts a rock, bait the throw toward a priest and move out of the impact area.",
+    "When Торвиан lifts a rock, bait the throw toward a priest and move out of the impact area."
+  ],
+  "a4_arastas.details.crafting_tips.0": [
+    "Используй царственные и сферы возвышения на перспективных вещах, а не на заведомо слабой основе.",
+    "Используй царственные и сферы возвышения на перспективных вещах, а не на заведомо слабой основе.",
+    "Используй царственные и сферы возвышения на перспективных вещах, а не на заведомо слабой основе.",
+    "Use Regal and Exalted Orbs on promising gear rather than an obviously weak base.",
+    "Use Regal and Exalted Orbs on promising gear rather than an obviously weak base."
+  ],
+  "a4_arastas.details.navigation.0": [
+    "Утренний колокол ищи на площади, вечерний — у обрыва; затем продвигайся к арене и Раскопкам.",
+    "Утренний колокол ищи на площади, вечерний — у обрыва; затем продвигайся к арене и Раскопкам.",
+    "Утренний колокол ищи на площади, вечерний — у обрыва; затем продвигайся к арене и The Excavation.",
+    "Look for the Morning Bell in the square and the Evening Bell by the cliff; then head toward the arena and Excavation.",
+    "Look for the Morning Bell in the square and the Evening Bell by the cliff; then head toward the arena and Раскопки."
+  ],
+  "a4_arastas.details.overlay_speedrun.0": [
+    "Проверяй колокола при проходе к Торвиану; не возвращайся через весь город без необходимости.",
+    "Проверяй колокола при проходе к Торвиану; не возвращайся через весь город без необходимости.",
+    "Проверяй колокола при проходе к Torvian; не возвращайся через весь город без необходимости.",
+    "Check bells on the way to Torvian; avoid unnecessary backtracking.",
+    "Check bells on the way to Торвиан; avoid unnecessary backtracking."
+  ],
+  "a4_arastas.checklist.0": [
+    "Поговорить с миссионером Лорандисом, следовать за ним и разрушить барьер при засаде.",
+    "Поговорить с миссионером Лорандисом, следовать за ним и разрушить барьер при засаде.",
+    "Поговорить с Missionary Lorandis, следовать за ним и разрушить барьер при засаде.",
+    "Speak to Missionary Lorandis, follow him and break the barrier during the ambush.",
+    "Speak to Миссионер Лорандис, follow him and break the barrier during the ambush."
+  ],
+  "a4_arastas.checklist.1": [
+    "По пути позвонить в утренний и вечерний колокола за валютой.",
+    "По пути позвонить в утренний и вечерний колокола за валютой.",
+    "По пути позвонить в утренний и вечерний колокола за валютой.",
+    "Ring the Morning and Evening Bells for currency on the way.",
+    "Ring the Morning and Evening Bells for currency on the way."
+  ],
+  "a4_arastas.checklist.2": [
+    "Победить Торвиана и войти в Раскопки.",
+    "Победить Торвиана, Длань Спасителя, и войти в Раскопки.",
+    "Победить Torvian, Hand of the Saviour, и войти в The Excavation.",
+    "Defeat Torvian, Hand of the Saviour, and enter The Excavation.",
+    "Defeat Торвиан, Длань Спасителя, and enter Раскопки."
+  ],
+  "a4_excavation.zone_ru": [
+    "Раскопки",
+    "Раскопки",
+    "The Excavation",
+    "The Excavation",
+    "Раскопки"
+  ],
+  "a4_excavation.next_zone_ru": [
+    "Нгакану",
+    "Нгакану",
+    "Ngakanu",
+    "Ngakanu",
+    "Нгакану"
+  ],
+  "a4_excavation.recommended_level_label": [
+    "50-51",
+    "50-51",
+    "50-51",
+    "50-51",
+    "50-51"
+  ],
+  "a4_excavation.rewards.0": [
+    "Сюжетный доступ к заключительной ветке Нгакану.",
+    "Сюжетный доступ к заключительной ветке Нгакану.",
+    "Сюжетный доступ к заключительной ветке Ngakanu.",
+    "Story access to the final Ngakanu branch.",
+    "Story access to the final Нгакану branch."
+  ],
+  "a4_excavation.skip.0": [
+    "Раскопанный тайник необязателен, если добыча не нужна.",
+    "Раскопанный тайник необязателен, если добыча не нужна.",
+    "Раскопанный тайник необязателен, если добыча не нужна.",
+    "The Excavated Cache is optional if you do not need loot.",
+    "The Excavated Cache is optional if you do not need loot."
+  ],
+  "a4_excavation.important.0": [
+    "Не уходи сразу после смерти босса: сначала заверши сцену у оружия и разговор со Скрытым.",
+    "Не уходи сразу после смерти босса: сначала заверши сцену у оружия и разговор со Скрытным.",
+    "Не уходи сразу после смерти босса: сначала заверши сцену у оружия и разговор с The Hooded One.",
+    "Do not leave immediately after the boss dies: finish the weapon scene and Hooded One dialogue first.",
+    "Do not leave immediately after the boss dies: finish the weapon scene and Скрытный dialogue first."
+  ],
+  "a4_excavation.boss_tips.0": [
+    "Когда Бенедикт становится неуязвимым, перестань тратить урон и ищи безопасный путь между земляными препятствиями и местами падения камней.",
+    "Когда Бенедиктус становится неуязвимым, перестань тратить урон и ищи безопасный путь между земляными препятствиями и местами падения камней.",
+    "Когда Benedictus становится неуязвимым, перестань тратить урон и ищи безопасный путь между земляными препятствиями и местами падения камней.",
+    "When Benedictus becomes immune, stop spending damage and find a safe path between earth obstacles and rock impacts.",
+    "When Бенедиктус becomes immune, stop spending damage and find a safe path between earth obstacles and rock impacts."
+  ],
+  "a4_excavation.xp_notes.0": [
+    "Если финальные враги слишком опасны, добери опыт на группах по пути и обнови защиту в городе.",
+    "Если финальные враги слишком опасны, добери опыт на группах по пути и обнови защиту в городе.",
+    "Если финальные враги слишком опасны, добери опыт на группах по пути и обнови защиту в городе.",
+    "If late enemies are too dangerous, gain experience on packs along the route and upgrade defenses in town.",
+    "If late enemies are too dangerous, gain experience on packs along the route and upgrade defenses in town."
+  ],
+  "a4_excavation.xp_notes.1": [
+    "Если не хватает опыта перед финалом, можно добрать его в Раскопках, пока группы убиваются быстро и безопасно.",
+    "Если не хватает опыта перед финалом, можно добрать его в Раскопках, пока группы убиваются быстро и безопасно.",
+    "Если не хватает опыта перед финалом, можно добрать его в The Excavation, пока группы убиваются быстро и безопасно.",
+    "If short on XP before the finale, catch up in the Excavation while packs die quickly and safely.",
+    "If short on XP before the finale, catch up in Раскопки while packs die quickly and safely."
+  ],
+  "a4_excavation.details.route.0": [
+    "Найти кузню предтеч и победить Бенедикта.",
+    "Найти кузню предтеч и победить Бенедиктуса, Первого вестника утопии.",
+    "Найти кузню предтеч и победить Benedictus, First Herald of Utopia.",
+    "Find the Precursor Forge and defeat Benedictus, First Herald of Utopia.",
+    "Find the Precursor Forge and defeat Бенедиктус, Первый вестник утопии."
+  ],
+  "a4_excavation.details.route.1": [
+    "После боя следовать за персонажами к оружию, поговорить со Скрытым.",
+    "После боя следовать за персонажами к оружию, поговорить со Скрытным.",
+    "После боя следовать за персонажами к оружию, поговорить с The Hooded One.",
+    "After the fight follow the characters to the weapon and speak to the Hooded One.",
+    "After the fight follow the characters to the weapon and speak to Скрытный."
+  ],
+  "a4_excavation.details.route.2": [
+    "Вернуться в Кингсмарш, завершить диалог со Скрытым и отплыть с Родри в Нгакану.",
+    "Вернуться в Кингсмарш, завершить диалог со Скрытным и отплыть с Родри в Нгакану.",
+    "Вернуться в Kingsmarch, завершить диалог с The Hooded One и отплыть с Rhodri в Ngakanu.",
+    "Return to Kingsmarch, finish the Hooded One dialogue and sail with Rhodri to Ngakanu.",
+    "Return to Кингсмарш, finish Скрытный dialogue and sail with Родри to Нгакану."
+  ],
+  "a4_excavation.details.route.3": [
+    "При встрече открыть раскопанный тайник у контрольной точки.",
+    "При встрече открыть раскопанный тайник у контрольной точки.",
+    "При встрече открыть раскопанный тайник у контрольной точки.",
+    "Open the Excavated Cache near the checkpoint if encountered.",
+    "Open the Excavated Cache near the checkpoint if encountered."
+  ],
+  "a4_excavation.details.rewards.0": [
+    "Сюжетный доступ к заключительной ветке Нгакану.",
+    "Сюжетный доступ к заключительной ветке Нгакану.",
+    "Сюжетный доступ к заключительной ветке Ngakanu.",
+    "Story access to the final Ngakanu branch.",
+    "Story access to the final Нгакану branch."
+  ],
+  "a4_excavation.details.skip.0": [
+    "Раскопанный тайник необязателен, если добыча не нужна.",
+    "Раскопанный тайник необязателен, если добыча не нужна.",
+    "Раскопанный тайник необязателен, если добыча не нужна.",
+    "The Excavated Cache is optional if you do not need loot.",
+    "The Excavated Cache is optional if you do not need loot."
+  ],
+  "a4_excavation.details.important.0": [
+    "Не уходи сразу после смерти босса: сначала заверши сцену у оружия и разговор со Скрытым.",
+    "Не уходи сразу после смерти босса: сначала заверши сцену у оружия и разговор со Скрытным.",
+    "Не уходи сразу после смерти босса: сначала заверши сцену у оружия и разговор с The Hooded One.",
+    "Do not leave immediately after the boss dies: finish the weapon scene and Hooded One dialogue first.",
+    "Do not leave immediately after the boss dies: finish the weapon scene and Скрытный dialogue first."
+  ],
+  "a4_excavation.details.boss_tips.0": [
+    "Когда Бенедикт становится неуязвимым, перестань тратить урон и ищи безопасный путь между земляными препятствиями и местами падения камней.",
+    "Когда Бенедиктус становится неуязвимым, перестань тратить урон и ищи безопасный путь между земляными препятствиями и местами падения камней.",
+    "Когда Benedictus становится неуязвимым, перестань тратить урон и ищи безопасный путь между земляными препятствиями и местами падения камней.",
+    "When Benedictus becomes immune, stop spending damage and find a safe path between earth obstacles and rock impacts.",
+    "When Бенедиктус becomes immune, stop spending damage and find a safe path between earth obstacles and rock impacts."
+  ],
+  "a4_excavation.details.xp_notes.0": [
+    "Если финальные враги слишком опасны, добери опыт на группах по пути и обнови защиту в городе.",
+    "Если финальные враги слишком опасны, добери опыт на группах по пути и обнови защиту в городе.",
+    "Если финальные враги слишком опасны, добери опыт на группах по пути и обнови защиту в городе.",
+    "If late enemies are too dangerous, gain experience on packs along the route and upgrade defenses in town.",
+    "If late enemies are too dangerous, gain experience on packs along the route and upgrade defenses in town."
+  ],
+  "a4_excavation.details.xp_notes.1": [
+    "Если не хватает опыта перед финалом, можно добрать его в Раскопках, пока группы убиваются быстро и безопасно.",
+    "Если не хватает опыта перед финалом, можно добрать его в Раскопках, пока группы убиваются быстро и безопасно.",
+    "Если не хватает опыта перед финалом, можно добрать его в The Excavation, пока группы убиваются быстро и безопасно.",
+    "If short on XP before the finale, catch up in the Excavation while packs die quickly and safely.",
+    "If short on XP before the finale, catch up in Раскопки while packs die quickly and safely."
+  ],
+  "a4_excavation.details.overlay_speedrun.0": [
+    "Возвращайся в город после обновления задания, не рискуй прогрессом ради пропуска диалогов.",
+    "Возвращайся в город после обновления задания, не рискуй прогрессом ради пропуска диалогов.",
+    "Возвращайся в город после обновления задания, не рискуй прогрессом ради пропуска диалогов.",
+    "Return to town after the quest updates; do not risk progression to skip dialogue.",
+    "Return to town after the quest updates; do not risk progression to skip dialogue."
+  ],
+  "a4_excavation.checklist.0": [
+    "Найти кузню предтеч и победить Бенедикта.",
+    "Найти кузню предтеч и победить Бенедиктуса, Первого вестника утопии.",
+    "Найти кузню предтеч и победить Benedictus, First Herald of Utopia.",
+    "Find the Precursor Forge and defeat Benedictus, First Herald of Utopia.",
+    "Find the Precursor Forge and defeat Бенедиктус, Первый вестник утопии."
+  ],
+  "a4_excavation.checklist.1": [
+    "После боя следовать за персонажами к оружию, поговорить со Скрытым.",
+    "После боя следовать за персонажами к оружию, поговорить со Скрытным.",
+    "После боя следовать за персонажами к оружию, поговорить с The Hooded One.",
+    "After the fight follow the characters to the weapon and speak to the Hooded One.",
+    "After the fight follow the characters to the weapon and speak to Скрытный."
+  ],
+  "a4_excavation.checklist.2": [
+    "Вернуться в Кингсмарш, завершить диалог со Скрытым и отплыть с Родри в Нгакану.",
+    "Вернуться в Кингсмарш, завершить диалог со Скрытным и отплыть с Родри в Нгакану.",
+    "Вернуться в Kingsmarch, завершить диалог с The Hooded One и отплыть с Rhodri в Ngakanu.",
+    "Return to Kingsmarch, finish the Hooded One dialogue and sail with Rhodri to Ngakanu.",
+    "Return to Кингсмарш, finish Скрытный dialogue and sail with Родри to Нгакану."
+  ],
+  "a4_excavation.checklist.3": [
+    "При встрече открыть раскопанный тайник у контрольной точки.",
+    "При встрече открыть раскопанный тайник у контрольной точки.",
+    "При встрече открыть раскопанный тайник у контрольной точки.",
+    "Open the Excavated Cache near the checkpoint if encountered.",
+    "Open the Excavated Cache near the checkpoint if encountered."
+  ],
+  "a4_plunders_point.zone_ru": [
+    "Мыс грабителя",
+    "Мыс грабителя",
+    "Plunder's Point",
+    "Plunder's Point",
+    "Мыс грабителя"
+  ],
+  "a4_plunders_point.next_zone_ru": [
+    "Арастас",
+    "Арастас",
+    "Arastas",
+    "Arastas",
+    "Арастас"
+  ],
+  "a4_plunders_point.recommended_level_label": [
+    "49-50",
+    "49-50",
+    "49-50",
+    "49-50",
+    "49-50"
+  ],
+  "a4_plunders_point.rewards.0": [
+    "Открытие веризиевой наковальни за Искателя рун и добыча экспедиции.",
+    "Открытие веризиевой наковальни за Искателя рун и добыча экспедиции.",
+    "Открытие веризиевой наковальни за The Runeseeker и добыча экспедиции.",
+    "Verisium Anvil unlock for The Runeseeker and Expedition loot.",
+    "Verisium Anvil unlock for Искатель рун and Expedition loot."
+  ],
+  "a4_plunders_point.skip.0": [
+    "Не начинай ветку до сбора четырёх частей; после завершения задания лишняя экспедиция не нужна.",
+    "Не начинай ветку до сбора четырёх частей; после завершения задания лишняя экспедиция не нужна.",
+    "Не начинай ветку до сбора четырёх частей; после завершения задания лишняя экспедиция не нужна.",
+    "Do not start before collecting all four pieces; no extra Expedition is required after finishing the quest.",
+    "Do not start before collecting all four pieces; no extra Expedition is required after finishing the quest."
+  ],
+  "a4_plunders_point.important.0": [
+    "Четыре карты: Вакапану, Остров криков, Остров Рода и Кеджский залив.",
+    "Четыре части карты: Остров Вакапану, Остров сорокопутов, Остров Рода и Кеджский залив.",
+    "Четыре части карты: Whakapanu Island, Shrike Island, Isle of Kin и Kedge Bay.",
+    "Four map pieces: Whakapanu Island, Shrike Island, Isle of Kin and Kedge Bay.",
+    "Four map pieces: Остров Вакапану, Остров сорокопутов, Остров Рода and Кеджский залив."
+  ],
+  "a4_plunders_point.important.1": [
+    "Это побочная цепочка для ремесла, не обязательный этап поиска оружия.",
+    "Это побочная цепочка для ремесла, не обязательный этап поиска оружия.",
+    "Это побочная цепочка для ремесла, не обязательный этап поиска оружия.",
+    "This is a crafting side quest, not a mandatory weapon-search stage.",
+    "This is a crafting side quest, not a mandatory weapon-search stage."
+  ],
+  "a4_plunders_point.crafting_tips.0": [
+    "При установке взрывчатки читай модификаторы остатков: не выбирай иммунитет к основному типу своего урона.",
+    "При установке взрывчатки читай модификаторы остатков: не выбирай иммунитет к основному типу своего урона.",
+    "При установке взрывчатки читай модификаторы остатков: не выбирай иммунитет к основному типу своего урона.",
+    "When placing explosives, read Remnant modifiers: avoid immunity to your main damage type.",
+    "When placing explosives, read Remnant modifiers: avoid immunity to your main damage type."
+  ],
+  "a4_plunders_point.details.route.0": [
+    "Сдать Макору четыре части карты и отплыть на Мыс грабителя.",
+    "Сдать Макору четыре части карты и отплыть на Мыс грабителя.",
+    "Сдать Makoru четыре части карты и отплыть на Plunder's Point.",
+    "Turn in four map pieces to Makoru and sail to Plunder’s Point.",
+    "Turn in four map pieces to Макору and sail to Мыс грабителя."
+  ],
+  "a4_plunders_point.details.route.1": [
+    "Поговорить с Дэннигом, расставить взрывчатку и пройти экспедицию для доступа к Заброшенному посту.",
+    "Поговорить с Дэннигом, расставить взрывчатку и пройти экспедицию для доступа к Дальней стоянке.",
+    "Поговорить с Dannig, расставить взрывчатку и пройти экспедицию для доступа к Remote Station.",
+    "Speak to Dannig, place explosives and complete the Expedition to access the Remote Station.",
+    "Speak to Дэнниг, place explosives and complete the Expedition to access Дальняя стоянка."
+  ],
+  "a4_plunders_point.details.route.2": [
+    "В Заброшенном посту вызвать Фарроу.",
+    "На Дальней стоянке вызвать Фарроу.",
+    "На Remote Station вызвать Farrow.",
+    "Summon Farrow at the Remote Station.",
+    "Summon Фарроу at Дальняя стоянка."
+  ],
+  "a4_plunders_point.details.route.3": [
+    "Взаимодействовать со знанием рунного ремесла и завершить Искателя рун.",
+    "Взаимодействовать со знанием рунного ремесла и завершить Искателя рун.",
+    "Взаимодействовать со знанием рунного ремесла и завершить The Runeseeker.",
+    "Interact with the runesmithing knowledge and finish The Runeseeker.",
+    "Interact with the runesmithing knowledge and finish Искатель рун."
+  ],
+  "a4_plunders_point.details.route.4": [
+    "Вернуться на корабль и продолжить сюжет; следующий рекомендуемый этап — Арастас.",
+    "Вернуться на корабль и продолжить сюжет; следующий рекомендуемый этап — Арастас.",
+    "Вернуться на корабль и продолжить сюжет; следующий рекомендуемый этап — Arastas.",
+    "Return to the ship and resume the story; Arastas is the suggested next stage.",
+    "Return to the ship and resume the story; Арастас is the suggested next stage."
+  ],
+  "a4_plunders_point.details.rewards.0": [
+    "Открытие веризиевой наковальни за Искателя рун и добыча экспедиции.",
+    "Открытие веризиевой наковальни за Искателя рун и добыча экспедиции.",
+    "Открытие веризиевой наковальни за The Runeseeker и добыча экспедиции.",
+    "Verisium Anvil unlock for The Runeseeker and Expedition loot.",
+    "Verisium Anvil unlock for Искатель рун and Expedition loot."
+  ],
+  "a4_plunders_point.details.skip.0": [
+    "Не начинай ветку до сбора четырёх частей; после завершения задания лишняя экспедиция не нужна.",
+    "Не начинай ветку до сбора четырёх частей; после завершения задания лишняя экспедиция не нужна.",
+    "Не начинай ветку до сбора четырёх частей; после завершения задания лишняя экспедиция не нужна.",
+    "Do not start before collecting all four pieces; no extra Expedition is required after finishing the quest.",
+    "Do not start before collecting all four pieces; no extra Expedition is required after finishing the quest."
+  ],
+  "a4_plunders_point.details.important.0": [
+    "Четыре карты: Вакапану, Остров криков, Остров Рода и Кеджский залив.",
+    "Четыре части карты: Остров Вакапану, Остров сорокопутов, Остров Рода и Кеджский залив.",
+    "Четыре части карты: Whakapanu Island, Shrike Island, Isle of Kin и Kedge Bay.",
+    "Four map pieces: Whakapanu Island, Shrike Island, Isle of Kin and Kedge Bay.",
+    "Four map pieces: Остров Вакапану, Остров сорокопутов, Остров Рода and Кеджский залив."
+  ],
+  "a4_plunders_point.details.important.1": [
+    "Это побочная цепочка для ремесла, не обязательный этап поиска оружия.",
+    "Это побочная цепочка для ремесла, не обязательный этап поиска оружия.",
+    "Это побочная цепочка для ремесла, не обязательный этап поиска оружия.",
+    "This is a crafting side quest, not a mandatory weapon-search stage.",
+    "This is a crafting side quest, not a mandatory weapon-search stage."
+  ],
+  "a4_plunders_point.details.crafting_tips.0": [
+    "При установке взрывчатки читай модификаторы остатков: не выбирай иммунитет к основному типу своего урона.",
+    "При установке взрывчатки читай модификаторы остатков: не выбирай иммунитет к основному типу своего урона.",
+    "При установке взрывчатки читай модификаторы остатков: не выбирай иммунитет к основному типу своего урона.",
+    "When placing explosives, read Remnant modifiers: avoid immunity to your main damage type.",
+    "When placing explosives, read Remnant modifiers: avoid immunity to your main damage type."
+  ],
+  "a4_plunders_point.details.navigation.0": [
+    "В Заброшенном посту ориентируйся на квестовый маркер интерактивного знания рунного ремесла.",
+    "На Дальней стоянке ориентируйся на квестовый маркер интерактивного знания рунного ремесла.",
+    "На Remote Station ориентируйся на квестовый маркер интерактивного знания рунного ремесла.",
+    "In the Remote Station use the quest marker for the interactable runesmithing knowledge.",
+    "In Дальняя стоянка use the quest marker for the interactable runesmithing knowledge."
+  ],
+  "a4_plunders_point.details.overlay_speedrun.0": [
+    "Сдавай все части одновременно; после получения знания проверь завершение задания и возвращайся на корабль.",
+    "Сдавай все части одновременно; после получения знания проверь завершение задания и возвращайся на корабль.",
+    "Сдавай все части одновременно; после получения знания проверь завершение задания и возвращайся на корабль.",
+    "Turn in all pieces together; after learning the knowledge confirm quest completion and return to the ship.",
+    "Turn in all pieces together; after learning the knowledge confirm quest completion and return to the ship."
+  ],
+  "a4_plunders_point.checklist.0": [
+    "Сдать Макору четыре части карты и отплыть на Мыс грабителя.",
+    "Сдать Макору четыре части карты и отплыть на Мыс грабителя.",
+    "Сдать Makoru четыре части карты и отплыть на Plunder's Point.",
+    "Turn in four map pieces to Makoru and sail to Plunder’s Point.",
+    "Turn in four map pieces to Макору and sail to Мыс грабителя."
+  ],
+  "a4_plunders_point.checklist.1": [
+    "Поговорить с Дэннигом, расставить взрывчатку и пройти экспедицию для доступа к Заброшенному посту.",
+    "Поговорить с Дэннигом, расставить взрывчатку и пройти экспедицию для доступа к Дальней стоянке.",
+    "Поговорить с Dannig, расставить взрывчатку и пройти экспедицию для доступа к Remote Station.",
+    "Speak to Dannig, place explosives and complete the Expedition to access the Remote Station.",
+    "Speak to Дэнниг, place explosives and complete the Expedition to access Дальняя стоянка."
+  ],
+  "a4_plunders_point.checklist.2": [
+    "В Заброшенном посту вызвать Фарроу.",
+    "На Дальней стоянке вызвать Фарроу.",
+    "На Remote Station вызвать Farrow.",
+    "Summon Farrow at the Remote Station.",
+    "Summon Фарроу at Дальняя стоянка."
+  ],
+  "a4_plunders_point.checklist.3": [
+    "Взаимодействовать со знанием рунного ремесла и завершить Искателя рун.",
+    "Взаимодействовать со знанием рунного ремесла и завершить Искателя рун.",
+    "Взаимодействовать со знанием рунного ремесла и завершить The Runeseeker.",
+    "Interact with the runesmithing knowledge and finish The Runeseeker.",
+    "Interact with the runesmithing knowledge and finish Искатель рун."
+  ],
+  "a4_plunders_point.checklist.4": [
+    "Вернуться на корабль и продолжить сюжет; следующий рекомендуемый этап — Арастас.",
+    "Вернуться на корабль и продолжить сюжет; следующий рекомендуемый этап — Арастас.",
+    "Вернуться на корабль и продолжить сюжет; следующий рекомендуемый этап — Arastas.",
+    "Return to the ship and resume the story; Arastas is the suggested next stage.",
+    "Return to the ship and resume the story; Арастас is the suggested next stage."
+  ],
+  "a4_ngakanu.zone_ru": [
+    "Нгакану",
+    "Нгакану",
+    "Ngakanu",
+    "Ngakanu",
+    "Нгакану"
+  ],
+  "a4_ngakanu.next_zone_ru": [
+    "Сердце племени",
+    "Сердце племени",
+    "Heart of the Tribe",
+    "Heart of the Tribe",
+    "Сердце племени"
+  ],
+  "a4_ngakanu.recommended_level_label": [
+    "51",
+    "51",
+    "51",
+    "51",
+    "51"
+  ],
+  "a4_ngakanu.rewards.0": [
+    "Переход к финалу акта; возможность сдать Акулий плавник зависит от этапа сюжета.",
+    "Переход к финалу акта; возможность сдать Акулий плавник зависит от этапа сюжета.",
+    "Переход к финалу акта; возможность сдать Акулий плавник зависит от этапа сюжета.",
+    "Access to the act finale; Shark Fin turn-in availability depends on story progress.",
+    "Access to the act finale; Shark Fin turn-in availability depends on story progress."
+  ],
+  "a4_ngakanu.skip.0": [
+    "Бездна и большой дом с Мясником не нужны для финального босса.",
+    "Бездна и большой дом с Мясником не нужны для финального босса.",
+    "Бездна и большой дом с Мясником не нужны для финального босса.",
+    "Abyss and the large hut with the Butcher are not needed for the final boss.",
+    "Abyss and the large hut with the Butcher are not needed for the final boss."
+  ],
+  "a4_ngakanu.important.0": [
+    "Если Каймана не принимает плавник во время вторжения, найди её на корабле после Тавакаи.",
+    "Если Каймана не принимает плавник во время вторжения, найди её на корабле после Тавакаи.",
+    "Если Kaimana не принимает плавник во время вторжения, найди её на корабле после Tavakai.",
+    "If Kaimana cannot accept the fin during the invasion, find her on the ship after Tavakai.",
+    "If Каймана cannot accept the fin during the invasion, find her on the ship after Тавакаи."
+  ],
+  "a4_ngakanu.details.route.0": [
+    "Если плавник ещё не сдан, проверить Кайману; при недоступной сдаче оставить его до конца акта.",
+    "Если плавник ещё не сдан, проверить Кайману; при недоступной сдаче оставить его до конца акта.",
+    "Если плавник ещё не сдан, проверить Kaimana; при недоступной сдаче оставить его до конца акта.",
+    "If the fin is still held, check Kaimana; if turn-in is unavailable, keep it until the end of the act.",
+    "If the fin is still held, check Каймана; if turn-in is unavailable, keep it until the end of the act."
+  ],
+  "a4_ngakanu.details.route.1": [
+    "Найти проход в Сердце племени.",
+    "Найти проход в Сердце племени.",
+    "Найти проход в Heart of the Tribe.",
+    "Find the entrance to Heart of the Tribe.",
+    "Find the entrance to Сердце племени."
+  ],
+  "a4_ngakanu.details.route.2": [
+    "Посетить Бездну или Безумного Мясника только за нужным опытом и добычей.",
+    "Посетить Бездну или Безумного мясника только за нужным опытом и добычей.",
+    "Посетить Бездну или Mad Butcher только за нужным опытом и добычей.",
+    "Visit Abyss or the Mad Butcher only for needed experience and loot.",
+    "Visit Abyss or Безумный мясник only for needed experience and loot."
+  ],
+  "a4_ngakanu.details.rewards.0": [
+    "Переход к финалу акта; возможность сдать Акулий плавник зависит от этапа сюжета.",
+    "Переход к финалу акта; возможность сдать Акулий плавник зависит от этапа сюжета.",
+    "Переход к финалу акта; возможность сдать Акулий плавник зависит от этапа сюжета.",
+    "Access to the act finale; Shark Fin turn-in availability depends on story progress.",
+    "Access to the act finale; Shark Fin turn-in availability depends on story progress."
+  ],
+  "a4_ngakanu.details.skip.0": [
+    "Бездна и большой дом с Мясником не нужны для финального босса.",
+    "Бездна и большой дом с Мясником не нужны для финального босса.",
+    "Бездна и большой дом с Мясником не нужны для финального босса.",
+    "Abyss and the large hut with the Butcher are not needed for the final boss.",
+    "Abyss and the large hut with the Butcher are not needed for the final boss."
+  ],
+  "a4_ngakanu.details.important.0": [
+    "Если Каймана не принимает плавник во время вторжения, найди её на корабле после Тавакаи.",
+    "Если Каймана не принимает плавник во время вторжения, найди её на корабле после Тавакаи.",
+    "Если Kaimana не принимает плавник во время вторжения, найди её на корабле после Tavakai.",
+    "If Kaimana cannot accept the fin during the invasion, find her on the ship after Tavakai.",
+    "If Каймана cannot accept the fin during the invasion, find her on the ship after Тавакаи."
+  ],
+  "a4_ngakanu.details.navigation.0": [
+    "Ищи проход к Сердцу племени вдоль границы поселения; если путь перекрыт, проверяй открытые ответвления.",
+    "Ищи проход к Сердцу племени вдоль границы поселения; если путь перекрыт, проверяй открытые ответвления.",
+    "Ищи проход к Heart of the Tribe вдоль границы поселения; если путь перекрыт, проверяй открытые ответвления.",
+    "Search for Heart of the Tribe along the village boundary; if blocked, check open branches.",
+    "Search for Сердце племени along the village boundary; if blocked, check open branches."
+  ],
+  "a4_ngakanu.details.overlay_speedrun.0": [
+    "Не очищай все хижины; после обнаружения прохода двигайся к Сердцу племени.",
+    "Не очищай все хижины; после обнаружения прохода двигайся к Сердцу племени.",
+    "Не очищай все хижины; после обнаружения прохода двигайся к Heart of the Tribe.",
+    "Do not clear every hut; once the passage is found, head to Heart of the Tribe.",
+    "Do not clear every hut; once the passage is found, head to Сердце племени."
+  ],
+  "a4_ngakanu.checklist.0": [
+    "Если плавник ещё не сдан, проверить Кайману; при недоступной сдаче оставить его до конца акта.",
+    "Если плавник ещё не сдан, проверить Кайману; при недоступной сдаче оставить его до конца акта.",
+    "Если плавник ещё не сдан, проверить Kaimana; при недоступной сдаче оставить его до конца акта.",
+    "If the fin is still held, check Kaimana; if turn-in is unavailable, keep it until the end of the act.",
+    "If the fin is still held, check Каймана; if turn-in is unavailable, keep it until the end of the act."
+  ],
+  "a4_ngakanu.checklist.1": [
+    "Найти проход в Сердце племени.",
+    "Найти проход в Сердце племени.",
+    "Найти проход в Heart of the Tribe.",
+    "Find the entrance to Heart of the Tribe.",
+    "Find the entrance to Сердце племени."
+  ],
+  "a4_ngakanu.checklist.2": [
+    "Посетить Бездну или Безумного Мясника только за нужным опытом и добычей.",
+    "Посетить Бездну или Безумного мясника только за нужным опытом и добычей.",
+    "Посетить Бездну или Mad Butcher только за нужным опытом и добычей.",
+    "Visit Abyss or the Mad Butcher only for needed experience and loot.",
+    "Visit Abyss or Безумный мясник only for needed experience and loot."
+  ],
+  "a4_heart_of_the_tribe.zone_ru": [
+    "Сердце племени",
+    "Сердце племени",
+    "Heart of the Tribe",
+    "Heart of the Tribe",
+    "Сердце племени"
+  ],
+  "a4_heart_of_the_tribe.next_zone_ru": [
+    "Акт 5 — маршрут уточняется",
+    "Акт 5 — маршрут уточняется",
+    "Акт 5 — маршрут уточняется",
+    "Act 5 — route pending verification",
+    "Act 5 — route pending verification"
+  ],
+  "a4_heart_of_the_tribe.recommended_level_label": [
+    "52 / конец Акта 4",
+    "52 / конец Акта 4",
+    "52 / конец Акта 4",
+    "52 / end of Act 4",
+    "52 / end of Act 4"
+  ],
+  "a4_heart_of_the_tribe.important.0": [
+    "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи.",
+    "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи.",
+    "Если Акулий плавник ещё в инвентаре, сдай его Kaimana на корабле каруи.",
+    "If the Shark Fin is still in your inventory, turn it in to Kaimana on the Karui ship.",
+    "If the Shark Fin is still in your inventory, turn it in to Каймана on the Karui ship."
+  ],
+  "a4_heart_of_the_tribe.after.0": [
+    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
+    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
+    "После сдачи наград в Kingsmarch продолжи сюжет 5-го акта; точный маршрут уточняется.",
+    "After turning in rewards in Kingsmarch, continue the Act 5 story; the exact route is pending verification.",
+    "After turning in rewards in Кингсмарш, continue the Act 5 story; the exact route is pending verification."
+  ],
+  "a4_heart_of_the_tribe.boss_tips.0": [
+    "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+    "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+    "У Tavakai отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+    "Against Tavakai move away from sweeping attacks and marked jade impacts; do not rely on a dodge roll alone.",
+    "Against Тавакаи move away from sweeping attacks and marked jade impacts; do not rely on a dodge roll alone."
+  ],
+  "a4_heart_of_the_tribe.boss_tips.1": [
+    "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов.",
+    "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов.",
+    "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов.",
+    "During phase transitions watch for new attacks and save flask charges for dangerous moments.",
+    "During phase transitions watch for new attacks and save flask charges for dangerous moments."
+  ],
+  "a4_heart_of_the_tribe.details.route.0": [
+    "Найти арену и победить Тавакаи, вождя племени.",
+    "Найти арену и победить Тавакаи, вождя.",
+    "Найти арену и победить Tavakai, the Chieftain.",
+    "Find the arena and defeat Tavakai, the Chieftain.",
+    "Find the arena and defeat Тавакаи, вождь."
+  ],
+  "a4_heart_of_the_tribe.details.route.1": [
+    "Поговорить с Тавакаи после боя.",
+    "Поговорить с Тавакаи после боя.",
+    "Поговорить с Tavakai после боя.",
+    "Speak to Tavakai after the fight.",
+    "Speak to Тавакаи after the fight."
+  ],
+  "a4_heart_of_the_tribe.details.route.2": [
+    "Вернуться в Кингсмарш, поговорить со Скрытым и сдать оставшиеся награды.",
+    "Вернуться в Кингсмарш, поговорить со Скрытным и сдать оставшиеся награды.",
+    "Вернуться в Kingsmarch, поговорить с The Hooded One и сдать оставшиеся награды.",
+    "Return to Kingsmarch, speak to the Hooded One and claim remaining rewards.",
+    "Return to Кингсмарш, speak to Скрытный and claim remaining rewards."
+  ],
+  "a4_heart_of_the_tribe.details.important.0": [
+    "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи.",
+    "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи.",
+    "Если Акулий плавник ещё в инвентаре, сдай его Kaimana на корабле каруи.",
+    "If the Shark Fin is still in your inventory, turn it in to Kaimana on the Karui ship.",
+    "If the Shark Fin is still in your inventory, turn it in to Каймана on the Karui ship."
+  ],
+  "a4_heart_of_the_tribe.details.after.0": [
+    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
+    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
+    "После сдачи наград в Kingsmarch продолжи сюжет 5-го акта; точный маршрут уточняется.",
+    "After turning in rewards in Kingsmarch, continue the Act 5 story; the exact route is pending verification.",
+    "After turning in rewards in Кингсмарш, continue the Act 5 story; the exact route is pending verification."
+  ],
+  "a4_heart_of_the_tribe.details.boss_tips.0": [
+    "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+    "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+    "У Tavakai отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
+    "Against Tavakai move away from sweeping attacks and marked jade impacts; do not rely on a dodge roll alone.",
+    "Against Тавакаи move away from sweeping attacks and marked jade impacts; do not rely on a dodge roll alone."
+  ],
+  "a4_heart_of_the_tribe.details.boss_tips.1": [
+    "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов.",
+    "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов.",
+    "Во время смены фаз следи за новой атакой, сохраняй заряды флаконов для опасных моментов.",
+    "During phase transitions watch for new attacks and save flask charges for dangerous moments.",
+    "During phase transitions watch for new attacks and save flask charges for dangerous moments."
+  ],
+  "a4_heart_of_the_tribe.details.navigation.0": [
+    "При встрече можно открыть сундуки в доме собраний; основная цель — арена вождя.",
+    "При встрече можно открыть сундуки в Доме для собраний; основная цель — арена вождя.",
+    "При встрече можно открыть сундуки в Meeting House; основная цель — арена вождя.",
+    "Open the Meeting House chests if encountered; the main objective is the chieftain’s arena.",
+    "Open Дом для собраний chests if encountered; the main objective is the chieftain’s arena."
+  ],
+  "a4_heart_of_the_tribe.details.overlay_speedrun.0": [
+    "После боя заверши диалог и сдачу наград в одном возвращении.",
+    "После боя заверши диалог и сдачу наград в одном возвращении.",
+    "После боя заверши диалог и сдачу наград в одном возвращении.",
+    "After the fight, finish the dialogue and turn in the rewards in a single return.",
+    "After the fight, finish the dialogue and turn in the rewards in a single return."
+  ],
+  "a4_heart_of_the_tribe.checklist.0": [
+    "Найти арену и победить Тавакаи, вождя племени.",
+    "Найти арену и победить Тавакаи, вождя.",
+    "Найти арену и победить Tavakai, the Chieftain.",
+    "Find the arena and defeat Tavakai, the Chieftain.",
+    "Find the arena and defeat Тавакаи, вождь."
+  ],
+  "a4_heart_of_the_tribe.checklist.1": [
+    "Поговорить с Тавакаи после боя.",
+    "Поговорить с Тавакаи после боя.",
+    "Поговорить с Tavakai после боя.",
+    "Speak to Tavakai after the fight.",
+    "Speak to Тавакаи after the fight."
+  ],
+  "a4_heart_of_the_tribe.checklist.2": [
+    "Вернуться в Кингсмарш, поговорить со Скрытым и сдать оставшиеся награды.",
+    "Вернуться в Кингсмарш, поговорить со Скрытным и сдать оставшиеся награды.",
+    "Вернуться в Kingsmarch, поговорить с The Hooded One и сдать оставшиеся награды.",
+    "Return to Kingsmarch, speak to the Hooded One and claim remaining rewards.",
+    "Return to Кингсмарш, speak to Скрытный and claim remaining rewards."
+  ],
+  "act4_journeys_end_freya_tujen_weapon_points.zone_ru": [
+    "Конец странствия",
+    "Конец странствия",
+    "Journey's End",
+    "Journey's End",
+    "Конец странствия"
+  ],
+  "act4_journeys_end_freya_tujen_weapon_points.title": [
+    "+2 пассивных очка набора оружия",
+    "+2 пассивных очка набора оружия",
+    "+2 пассивных очка набора оружия",
+    "+2 Weapon Set Passive Skill Points",
+    "+2 Weapon Set Passive Skill Points"
+  ],
+  "act4_journeys_end_freya_tujen_weapon_points.source": [
+    "Фрейя → Туджин",
+    "Фрея → Туджин",
+    "Freya → Tujen",
+    "Freya → Tujen",
+    "Фрея → Туджин"
+  ],
+  "act4_journeys_end_freya_tujen_weapon_points.details.0": [
+    "Победи Хартлина, получи слитки веризия и обменяй их у Дэннига на шипы.",
+    "Победи Хартлина, получи Веризиевые слитки и обменяй их у Дэннига на шипы.",
+    "Победи Hartlin, получи Веризиевые слитки и обменяй их у Dannig на шипы.",
+    "Defeat Hartlin, collect Verisium Ingots and exchange them with Dannig for spikes.",
+    "Defeat Хартлин, collect Verisium Ingots and exchange them with Дэнниг for spikes."
+  ],
+  "act4_journeys_end_freya_tujen_weapon_points.details.1": [
+    "Вернись к Фрейе, победи Омнифобию, сдай Тёмные туманы Туджену и используй книгу за +2 очка набора оружия.",
+    "Вернись к Фрее, победи Омнифобию, сдай Тёмные туманы Туджину и используй книгу за +2 очка набора оружия.",
+    "Вернись к Freya, победи Omniphobia, сдай Dark Mists Tujen и используй книгу за +2 очка набора оружия.",
+    "Return to Freya, defeat Omniphobia, turn in Dark Mists to Tujen and use the book for +2 Weapon Set passive points.",
+    "Return to Фрея, defeat Омнифобия, turn in Тёмные туманы to Туджин and use the book for +2 Weapon Set passive points."
+  ],
+  "act4_abandoned_prison_flask_choice.zone_ru": [
+    "Заброшенная тюрьма",
+    "Заброшенная тюрьма",
+    "Abandoned Prison",
+    "Abandoned Prison",
+    "Заброшенная тюрьма"
+  ],
+  "act4_abandoned_prison_flask_choice.title": [
+    "Выбор восстановления от флаконов",
+    "Выбор восстановления от флаконов",
+    "Выбор восстановления от флаконов",
+    "Flask recovery choice",
+    "Flask recovery choice"
+  ],
+  "act4_abandoned_prison_flask_choice.source": [
+    "Ключ от часовни → алтарь Богини правосудия",
+    "Ключ от часовни → алтарь Богини правосудия",
+    "Ключ от часовни → алтарь Goddess of Justice",
+    "Chapel key → Altar of the Goddess of Justice",
+    "Chapel key → Altar of Богиня правосудия"
+  ],
+  "act4_abandoned_prison_flask_choice.details.0": [
+    "Найди ключ от часовни, открой дверь и победи Фораэля.",
+    "Найди ключ от часовни, открой дверь и победи Фораэля Хранителя душ.",
+    "Найди ключ от часовни, открой дверь и победи Forael, the Soulkeeper.",
+    "Find the Chapel Key, open the door and defeat Forael, the Soulkeeper.",
+    "Find the Chapel Key, open the door and defeat Фораэль Хранитель душ."
+  ],
+  "act4_abandoned_prison_flask_choice.details.1": [
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Выбор: 30% увеличение восстановления жизни или маны от флаконов.",
+    "Choose 30% increased Life or Mana Recovery from Flasks.",
+    "Choose 30% increased Life or Mana Recovery from Flasks."
+  ],
+  "act4_abandoned_prison_flask_choice.details.2": [
+    "Выбор можно изменить при повторном посещении Богини правосудия.",
+    "Выбор можно изменить при повторном посещении Богини правосудия.",
+    "Выбор можно изменить при повторном посещении Goddess of Justice.",
+    "You can change the choice by revisiting the Goddess of Justice.",
+    "You can change the choice by revisiting Богиня правосудия."
+  ],
+  "act4_eye_hinekora_mana.zone_ru": [
+    "Глаз Хинекоры",
+    "Глаз Хинекоры",
+    "Eye of Hinekora",
+    "Eye of Hinekora",
+    "Глаз Хинекоры"
+  ],
+  "act4_eye_hinekora_mana.title": [
+    "+5% максимум маны и Большая руна разума",
+    "5% увеличение максимума маны и Большая руна разума",
+    "5% увеличение максимума маны и Большая руна разума",
+    "5% increased maximum Mana and Greater Mind Rune",
+    "5% increased maximum Mana and Greater Mind Rune"
+  ],
+  "act4_eye_hinekora_mana.source": [
+    "Безмолвный зал / Навали",
+    "Безмолвный зал / Могила Навали",
+    "Silent Hall / Navali's Rest",
+    "Silent Hall / Navali’s Rest",
+    "Безмолвный зал / Могила Навали"
+  ],
+  "act4_eye_hinekora_mana.details.0": [
+    "Пройди три испытания в Глазе Хинекоры и найди Безмолвный зал возле контрольной точки.",
+    "Пройди три испытания в Глазе Хинекоры и найди Безмолвный зал возле контрольной точки.",
+    "Пройди три испытания в Eye of Hinekora и найди Silent Hall возле контрольной точки.",
+    "Complete three tests in Eye of Hinekora and find the Silent Hall near a checkpoint.",
+    "Complete three tests in Глаз Хинекоры and find Безмолвный зал near a checkpoint."
+  ],
+  "act4_eye_hinekora_mana.details.1": [
+    "Отдай почести Навали за +5% к максимуму маны; забери Большую руну разума.",
+    "Отдай почести у Могилы Навали за 5% увеличение максимума маны; забери Большую руну разума.",
+    "Отдай почести у Navali's Rest за 5% увеличение максимума маны; забери Большую руну разума.",
+    "Pay respects at Navali’s Rest for 5% increased maximum Mana and collect the Greater Mind Rune.",
+    "Pay respects at Могила Навали for 5% increased maximum Mana and collect the Greater Mind Rune."
+  ],
+  "act4_whakapanu_shark_fin_choice.zone_ru": [
+    "Остров Вакапану",
+    "Остров Вакапану",
+    "Whakapanu Island",
+    "Whakapanu Island",
+    "Остров Вакапану"
+  ],
+  "act4_whakapanu_shark_fin_choice.title": [
+    "Выбор Урока Каома/Урока Ракиаты за Акулий плавник",
+    "Выбор Урока Каома или Урока Ракиаты за Акулий плавник",
+    "Выбор Урока Каома или Урока Ракиаты за Акулий плавник",
+    "Choice of Kaom’s Lesson or Rakiata’s Lesson for Shark Fin",
+    "Choice of Kaom’s Lesson or Rakiata’s Lesson for Shark Fin"
+  ],
+  "act4_whakapanu_shark_fin_choice.source": [
+    "Великая белая туша → Акулий плавник → Каймана",
+    "Великая белая туша → Акулий плавник → Каймана",
+    "Great White One → Акулий плавник → Kaimana",
+    "Great White One → Shark Fin → Kaimana",
+    "Великая белая туша → Shark Fin → Каймана"
+  ],
+  "act4_whakapanu_shark_fin_choice.details.0": [
+    "Победи Великую белую тушу и сдай плавник Каймане в Нгакану или после финального боя на корабле.",
+    "Победи Великую белую тушу и сдай плавник Каймане в Нгакану или после финального боя на корабле.",
+    "Победи Great White One и сдай плавник Kaimana в Ngakanu или после финального боя на корабле.",
+    "Defeat Great White One and turn in the fin to Kaimana in Ngakanu or on the ship after the final fight.",
+    "Defeat Великая белая туша and turn in the fin to Каймана in Нгакану or on the ship after the final fight."
+  ],
+  "act4_whakapanu_shark_fin_choice.details.1": [
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Урок Каома: 30% увеличение брони, уклонения и энергетического щита.",
+    "Kaom’s Lesson: 30% increased Armour, Evasion and Energy Shield.",
+    "Kaom’s Lesson: 30% increased Armour, Evasion and Energy Shield."
+  ],
+  "act4_whakapanu_shark_fin_choice.details.2": [
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Урок Ракиаты: 15% брони также применяется к стихийному урону, рейтинг отклонения равен 12% рейтинга уклонения, начало перезарядки энергетического щита на 12% быстрее.",
+    "Rakiata’s Lesson: 15% of Armour also applies to elemental damage, gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge.",
+    "Rakiata’s Lesson: 15% of Armour also applies to elemental damage, gain Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge."
+  ],
+  "act4_whakapanu_shark_fin_choice.details.3": [
+    "Выбор необратим; используй полученный урок в инвентаре.",
+    "Выбор необратим; используй полученный урок в инвентаре.",
+    "Выбор необратим; используй полученный урок в инвентаре.",
+    "The choice is irreversible; consume the chosen Lesson from your inventory.",
+    "The choice is irreversible; consume the chosen Lesson from your inventory."
+  ],
+  "act4_halls_dead_fire_choice.zone_ru": [
+    "Залы мёртвых",
+    "Залы мёртвых",
+    "Halls of the Dead",
+    "Halls of the Dead",
+    "Залы мёртвых"
+  ],
+  "act4_halls_dead_fire_choice.title": [
+    "Выбор: +5 силы или +5% огня",
+    "Выбор: +5 силы или +5% огня",
+    "Выбор: +5 силы или +5% огня",
+    "Choice: +5 strength or +5% fire resistance.",
+    "Choice: +5 strength or +5% fire resistance."
+  ],
+  "act4_halls_dead_fire_choice.source": [
+    "Испытание Залов мёртвых",
+    "Испытание Залов мёртвых",
+    "Испытание Halls of the Dead",
+    "Trial of the Halls of the Dead",
+    "Trial of Залы мёртвых"
+  ],
+  "act4_halls_dead_fire_choice.details.0": [
+    "Намаху: +5 силы или +5% сопротивления огню.",
+    "Нгамаху: +5 силы или +5% сопротивления огню.",
+    "Ngamahu: +5 силы или +5% сопротивления огню.",
+    "Ngamahu: +5 Strength or +5% Fire Resistance.",
+    "Нгамаху: +5 Strength or +5% Fire Resistance."
+  ],
+  "act4_halls_dead_fire_choice.details.1": [
+    "Применить выбранную татуировку; выбор необратим.",
+    "Применить выбранную татуировку; выбор необратим.",
+    "Применить выбранную татуировку; выбор необратим.",
+    "Consume the selected tattoo; the choice is irreversible.",
+    "Consume the selected tattoo; the choice is irreversible."
+  ],
+  "act4_halls_dead_cold_choice.zone_ru": [
+    "Залы мёртвых",
+    "Залы мёртвых",
+    "Halls of the Dead",
+    "Halls of the Dead",
+    "Залы мёртвых"
+  ],
+  "act4_halls_dead_cold_choice.title": [
+    "Выбор: +5 интеллекта или +5% холода",
+    "Выбор: +5 интеллекта или +5% холода",
+    "Выбор: +5 интеллекта или +5% холода",
+    "Choice: +5 Intelligence or +5% cold resistance",
+    "Choice: +5 Intelligence or +5% cold resistance"
+  ],
+  "act4_halls_dead_cold_choice.source": [
+    "Испытание Залов мёртвых",
+    "Испытание Залов мёртвых",
+    "Испытание Halls of the Dead",
+    "Trial of the Halls of the Dead",
+    "Trial of Залы мёртвых"
+  ],
+  "act4_halls_dead_cold_choice.details.0": [
+    "Тасалио: +5 интеллекта или +5% сопротивления холоду.",
+    "Тасалио: +5 интеллекта или +5% сопротивления холоду.",
+    "Tasalio: +5 интеллекта или +5% сопротивления холоду.",
+    "Tasalio: +5 Intelligence or +5% Cold Resistance.",
+    "Тасалио: +5 Intelligence or +5% Cold Resistance."
+  ],
+  "act4_halls_dead_cold_choice.details.1": [
+    "Применить выбранную татуировку; выбор необратим.",
+    "Применить выбранную татуировку; выбор необратим.",
+    "Применить выбранную татуировку; выбор необратим.",
+    "Consume the selected tattoo; the choice is irreversible.",
+    "Consume the selected tattoo; the choice is irreversible."
+  ],
+  "act4_halls_dead_lightning_choice.zone_ru": [
+    "Залы мёртвых",
+    "Залы мёртвых",
+    "Halls of the Dead",
+    "Halls of the Dead",
+    "Залы мёртвых"
+  ],
+  "act4_halls_dead_lightning_choice.title": [
+    "Выбор: +5 ловкости или +5% молнии",
+    "Выбор: +5 ловкости или +5% молнии",
+    "Выбор: +5 ловкости или +5% молнии",
+    "Choice: +5 dexterity or +5% lightning resistance.",
+    "Choice: +5 dexterity or +5% lightning resistance."
+  ],
+  "act4_halls_dead_lightning_choice.source": [
+    "Испытание Залов мёртвых",
+    "Испытание Залов мёртвых",
+    "Испытание Halls of the Dead",
+    "Trial of the Halls of the Dead",
+    "Trial of Залы мёртвых"
+  ],
+  "act4_halls_dead_lightning_choice.details.0": [
+    "Тавхоа: +5 ловкости или +5% сопротивления молнии.",
+    "Тахоа: +5 ловкости или +5% сопротивления молнии.",
+    "Tawhoa: +5 ловкости или +5% сопротивления молнии.",
+    "Tawhoa: +5 Dexterity or +5% Lightning Resistance.",
+    "Тахоа: +5 Dexterity or +5% Lightning Resistance."
+  ],
+  "act4_halls_dead_lightning_choice.details.1": [
+    "Применить выбранную татуировку; выбор необратим.",
+    "Применить выбранную татуировку; выбор необратим.",
+    "Применить выбранную татуировку; выбор необратим.",
+    "Consume the selected tattoo; the choice is irreversible.",
+    "Consume the selected tattoo; the choice is irreversible."
+  ],
+  "act4_halls_dead_navali_weapon_points.zone_ru": [
+    "Залы мёртвых",
+    "Залы мёртвых",
+    "Halls of the Dead",
+    "Halls of the Dead",
+    "Залы мёртвых"
+  ],
+  "act4_halls_dead_navali_weapon_points.title": [
+    "+2 пассивных очка у Навали",
+    "+2 пассивных очка у Навали",
+    "+2 пассивных очка у Navali",
+    "+2 passive points from Navali",
+    "+2 passive points from Навали"
+  ],
+  "act4_halls_dead_navali_weapon_points.source": [
+    "Белый Яма → серебряная монета → Навали",
+    "Белый Яма → серебряная монета → Навали",
+    "Yama the White → серебряная монета → Navali",
+    "Yama the White → silver coin → Navali",
+    "Белый Яма → silver coin → Навали"
+  ],
+  "act4_halls_dead_navali_weapon_points.details.0": [
+    "Победи Белого Яму в Залах мёртвых, забери серебряную монету и отнеси её Навали в Испытании предков.",
+    "Победи Белого Яму в Залах мёртвых, забери серебряную монету и отнеси её Навали в Испытании предков.",
+    "Победи Yama the White в Halls of the Dead, забери серебряную монету и отнеси её Navali в Trial of the Ancestors.",
+    "Defeat Yama the White in Halls of the Dead, collect the Silver Coin and bring it to Navali in Trial of the Ancestors.",
+    "Defeat Белый Яма in Залы мёртвых, collect the Silver Coin and bring it to Навали in Испытание предков."
+  ],
+  "act4_halls_dead_navali_weapon_points.details.1": [
+    "Используй татуировку Хинекоры за +2 очка набора оружия; это одна награда, не две.",
+    "Используй татуировку Хинекоры за +2 очка набора оружия; это одна награда, не две.",
+    "Используй татуировку Хинекоры за +2 очка набора оружия; это одна награда, не две.",
+    "Consume the Tattoo of Hinekora for +2 Weapon Set passive points; this is one reward, not two.",
+    "Consume the Tattoo of Hinekora for +2 Weapon Set passive points; this is one reward, not two."
+  ],
+  "flasks_50.title": [
+    "Проверка флаконов",
+    "Проверка флаконов",
+    "Проверка флаконов",
+    "Flask check",
+    "Flask check"
+  ],
+  "flasks_50.items.0": [
+    "Без свойств: 840 здоровья / 4 с, 285 маны / 3,5 с",
+    "Без свойств: 840 здоровья / 4 с, 285 маны / 3,5 с",
+    "Без свойств: 840 здоровья / 4 с, 285 маны / 3,5 с",
+    "Base: 840 life / 4 s, 285 mana / 3.5 s",
+    "Base: 840 life / 4 s, 285 mana / 3.5 s"
+  ],
+  "flasks_50.items.1": [
+    "Сравни объём, скорость и заряды.",
+    "Сравни объём, скорость и заряды.",
+    "Сравни объём, скорость и заряды.",
+    "Compare recovery amount, speed and charges.",
+    "Compare recovery amount, speed and charges."
+  ],
+  "flasks_50.items.2": [
+    "Учитывай бонус Богини правосудия.",
+    "Учитывай бонус Богини правосудия.",
+    "Учитывай бонус Goddess of Justice.",
+    "Account for the Goddess of Justice bonus.",
+    "Account for Богиня правосудия bonus."
+  ],
+  "vendor_51.title": [
+    "Проверка экипировки у торговцев",
+    "Проверка экипировки у торговцев",
+    "Проверка экипировки у торговцев",
+    "Vendor gear check",
+    "Vendor gear check"
+  ],
+  "vendor_51.items.0": [
+    "Перед финальными боссами сравни урон, защиту и сопротивления; сохрани валюту для следующего улучшения.",
+    "Перед финальными боссами сравни урон, защиту и сопротивления; сохрани валюту для следующего улучшения.",
+    "Перед финальными боссами сравни урон, защиту и сопротивления; сохрани валюту для следующего улучшения.",
+    "Before the final bosses compare damage, defences and resistances; save currency for the next upgrade.",
+    "Before the final bosses compare damage, defences and resistances; save currency for the next upgrade."
+  ],
+  "core_setup_52.title": [
+    "Камень умения 13-го уровня",
+    "Камень умения 13-го уровня",
+    "Камень умения 13-го уровня",
+    "Level 13 skill gem",
+    "Level 13 skill gem"
+  ],
+  "core_setup_52.items.0": [
+    "На 52-м уровне проверь возможность улучшить основное умение камнем 13-го уровня, если он есть и хватает характеристик.",
+    "На 52-м уровне проверь возможность улучшить основное умение камнем 13-го уровня, если он есть и хватает характеристик.",
+    "На 52-м уровне проверь возможность улучшить основное умение камнем 13-го уровня, если он есть и хватает характеристик.",
+    "At character level 52 check whether you can upgrade your main skill with a level 13 gem if available and attribute requirements are met.",
+    "At character level 52 check whether you can upgrade your main skill with a level 13 gem if available and attribute requirements are met."
+  ],
+  "core_setup_52.items.1": [
+    "Большая сфера златокузнеца даёт четыре гнезда поддержки, если у умения их меньше; используй на основном умении при необходимости.",
+    "Большая сфера златокузнеца даёт четыре гнезда поддержки, если у умения их меньше; используй на основном умении при необходимости.",
+    "Большая сфера златокузнеца даёт четыре гнезда поддержки, если у умения их меньше; используй на основном умении при необходимости.",
+    "A Greater Jeweller’s Orb sets four support sockets if the skill has fewer; use it on your main skill if needed.",
+    "A Greater Jeweller’s Orb sets four support sockets if the skill has fewer; use it on your main skill if needed."
+  ],
+  "core_setup_52.items.2": [
+    "Подбери совместимые камни поддержки и проверь стоимость маны после усиления.",
+    "Подбери совместимые камни поддержки и проверь стоимость маны после усиления.",
+    "Подбери совместимые камни поддержки и проверь стоимость маны после усиления.",
+    "Choose compatible support gems and check mana costs after upgrading.",
+    "Choose compatible support gems and check mana costs after upgrading."
+  ]
+}

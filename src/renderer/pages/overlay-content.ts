@@ -92,8 +92,8 @@ export function getOverlayUpcomingReminders(
     (entry: LevelReminder) => ({
       id: `vendor-${entry.id}`,
       level: entry.level,
-      title: getLevelReminderView(entry, language)?.displayTitle ?? entry.title,
-      items: getLevelReminderView(entry, language)?.displayItems ?? entry.items,
+      title: getLevelReminderView(entry, language, snapshot.config.gameNamesLanguage)?.displayTitle ?? entry.title,
+      items: getLevelReminderView(entry, language, snapshot.config.gameNamesLanguage)?.displayItems ?? entry.items,
       source: 'vendor'
     })
   );
@@ -102,8 +102,8 @@ export function getOverlayUpcomingReminders(
     .map((entry) => ({
       id: `power-${entry.id}`,
       level: entry.level,
-      title: getPowerSpikeView(entry, language)?.displayTitle ?? entry.title,
-      items: getPowerSpikeView(entry, language)?.displayItems ?? entry.items,
+      title: getPowerSpikeView(entry, language, snapshot.config.gameNamesLanguage)?.displayTitle ?? entry.title,
+      items: getPowerSpikeView(entry, language, snapshot.config.gameNamesLanguage)?.displayItems ?? entry.items,
       source: 'power' as const
     }));
 
@@ -148,7 +148,7 @@ export function getImportantOverlayLines(
     snapshot.powerSpikes,
     snapshot.config.currentLevel
   );
-  const powerSpikeView = getPowerSpikeView(nearestPowerSpike, language);
+  const powerSpikeView = getPowerSpikeView(nearestPowerSpike, language, snapshot.config.gameNamesLanguage);
   const xpStatus = getXpStatus(snapshot, language);
   const lines: string[] = [];
 

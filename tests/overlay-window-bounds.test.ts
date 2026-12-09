@@ -277,3 +277,74 @@ test('explicit auto-fit still cannot resize an actively moving overlay', async (
   assert.equal(await invokeIpcHandler('app:resize-overlay-height', 820, { force: true }), false);
   assert.equal(app.overlayWindow.getBounds().height, 620);
 });
+
+
+test('collapsed overlay lowers the native minimum and restores it on expand at every supported scale and density', async () => {
+  for (const scale of [70, 80, 90, 100, 110, 120]) {
+    for (const density of ['normal', 'compact']) {
+      resetElectronMockState();
+      const app = createTestAppInstance() as any;
+      const { BrowserWindow } = require('electron') as typeof import('electron');
+      app.overlayMode = 'full';
+      app.runtime.overlayMode = 'full';
+      app.config = app.configStore.updateSettings({ overlayScale: scale, overlayDensity: density });
+      const minimum = app.getOverlayMinimumSize('full', density, scale);
+      app.overlayWindow = new BrowserWindow({ width: 520, height: 620, minWidth: minimum.width, minHeight: minimum.height });
+      app.overlayWindow.setPosition(140, 95);
+      app.registerIpc();
+      assert.equal(await invokeIpcHandler('app:resize-overlay-height', 52, { force: true, allowBelowMinimum: true }), true);
+      assert.deepEqual(app.overlayWindow.getBounds(), { x: 140, y: 95, width: 520, height: 52 });
+      assert.deepEqual(app.overlayWindow.getMinimumSize(), [minimum.width, 44]);
+      assert.equal(await invokeIpcHandler('app:resize-overlay-height', 48, { force: true, allowBelowMinimum: true }), true);
+      assert.equal(app.overlayWindow.getBounds().height, 48);
+      assert.equal(await invokeIpcHandler('app:resize-overlay-height', 620, { force: true }), true);
+      assert.equal(app.overlayWindow.getBounds().height, 620);
+      assert.deepEqual(app.overlayWindow.getMinimumSize(), [minimum.width, minimum.height]);
+    }
+  }
+});
+
+test('timer-only window never adopts the collapsed native height limit', async () => {
+  resetElectronMockState();
+  const app = createTestAppInstance() as any;
+  const { BrowserWindow } = require('electron') as typeof import('electron');
+  app.overlayMode = 'timer_only';
+  app.runtime.overlayMode = 'timer_only';
+  const minimum = app.getOverlayMinimumSize('timer_only');
+  app.overlayWindow = new BrowserWindow({ width: 520, height: minimum.height, minWidth: minimum.width, minHeight: minimum.height });
+  app.registerIpc();
+  await invokeIpcHandler('app:resize-overlay-height', 48, { force: true, allowBelowMinimum: true });
+  assert.equal(app.overlayWindow.getBounds().height, minimum.height);
+  assert.deepEqual(app.overlayWindow.getMinimumSize(), [minimum.width, minimum.height]);
+});
+
+test('overlay stays out of the taskbar after create, show and mode transitions without disabling focusability', () => {
+  resetElectronMockState();
+  const app = createTestAppInstance() as any;
+  app.loadWindowPage = async () => undefined;
+  app.createOverlayWindow();
+  assert.equal(app.overlayWindow.constructorOptions.skipTaskbar, true);
+  assert.equal(app.overlayWindow.constructorOptions.focusable, true);
+  assert.equal(app.overlayWindow.skipTaskbar, true);
+  app.showOverlayInactive();
+  assert.equal(app.overlayWindow.skipTaskbar, true);
+  app.setOverlayMode('timer_only');
+  assert.equal(app.overlayWindow.skipTaskbar, true);
+  app.setOverlayMode('full');
+  assert.equal(app.overlayWindow.skipTaskbar, true);
+});
+
+
+test('collapsed overlay already near the bottom retains its position while fitting to its visible height', async () => {
+  resetElectronMockState();
+  const app = createTestAppInstance() as any;
+  const { BrowserWindow } = require('electron') as typeof import('electron');
+  app.overlayMode = 'full';
+  app.runtime.overlayMode = 'full';
+  const minimum = app.getOverlayMinimumSize('full');
+  app.overlayWindow = new BrowserWindow({ width: 520, height: 56, minWidth: minimum.width, minHeight: 44 });
+  app.overlayWindow.setPosition(140, 1380);
+  app.registerIpc();
+  assert.equal(await invokeIpcHandler('app:resize-overlay-height', 48, { force: true, allowBelowMinimum: true }), true);
+  assert.deepEqual(app.overlayWindow.getBounds(), { x: 140, y: 1380, width: 520, height: 48 });
+});

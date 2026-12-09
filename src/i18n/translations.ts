@@ -37,6 +37,15 @@ function mergeTranslationTrees(
 
 const baseTranslations = {
   ru: {
+    runShareMessage: {
+      copy: 'PNG в буфере обмена',
+      save: 'PNG сохранён',
+      discord: 'PNG скопирован. Открой Discord, выбери чат и нажми Ctrl+V.',
+      telegram: 'PNG скопирован. Открой Telegram, выбери чат и нажми Ctrl+V.',
+      reddit: 'PNG сохранён. Прикрепи файл к публикации на Reddit.',
+      cancelled: 'Отменено или недоступно',
+      failed: 'Не удалось экспортировать PNG'
+    },
     titles: {
       overlay: 'POE2 Act Companion Overlay',
       settings: 'Настройки POE2 Act Companion Overlay',
@@ -143,7 +152,7 @@ const baseTranslations = {
       inThisZone: 'Что в локации',
       zoneBonuses: 'Бонусы зоны',
       leagueRewards: 'Награда лиги',
-      leagueRewardsArchive: 'Данные 0.5 · временно до обновления',
+      leagueRewardsArchive: 'Архив 0.5 · награда в 1.0 не подтверждена',
       next: 'Дальше',
       speedrun: 'Спидран',
       nearby: 'Ближайшее',
@@ -861,6 +870,15 @@ const baseTranslations = {
     }
   },
   en: {
+    runShareMessage: {
+      copy: 'PNG copied',
+      save: 'PNG saved',
+      discord: 'PNG copied. Open Discord, choose a chat and press Ctrl+V.',
+      telegram: 'PNG copied. Open Telegram, choose a chat and press Ctrl+V.',
+      reddit: 'PNG saved. Attach the file to your Reddit post.',
+      cancelled: 'Cancelled or unavailable',
+      failed: 'PNG export failed'
+    },
     titles: {
       overlay: 'POE2 Act Companion Overlay',
       settings: 'POE2 Act Companion Overlay Settings',
@@ -967,7 +985,7 @@ const baseTranslations = {
       inThisZone: 'In This Zone',
       zoneBonuses: 'Zone Bonuses',
       leagueRewards: 'League reward',
-      leagueRewardsArchive: '0.5 data · pending update',
+      leagueRewardsArchive: '0.5 archive · reward not verified for 1.0',
       next: 'Next',
       speedrun: 'Speedrun',
       nearby: 'Upcoming',

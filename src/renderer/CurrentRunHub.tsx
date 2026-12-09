@@ -620,7 +620,7 @@ export function CurrentRunHub({
             {nearestReminder && feedback.reminders[nearestReminder.id] > 0 && <span key={feedback.reminders[nearestReminder.id]} className="now-event-glow is-reminder" aria-hidden="true" />}
             <strong>
               {nearestReminder
-                ? translateDataText(nearestReminder.title, language)
+                ? translateDataText(nearestReminder.title, language, names)
                 : translate(language, 'companion.zoneHubNoReminderTitle')}
             </strong>
             <small>
