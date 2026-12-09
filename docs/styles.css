@@ -864,6 +864,11 @@ h3 {
   background: rgba(var(--accent-rgb), 0.045);
 }
 
+.screen-gallery-primary-tabs:not([hidden]) + .screen-gallery-secondary-tabs[hidden] + .screen-stage-media,
+.screen-gallery-secondary-tabs:not([hidden]) + .screen-stage-media {
+  margin-top: 16px;
+}
+
 .screen-gallery-primary-tabs[hidden],
 .screen-gallery-secondary-tabs[hidden] {
   display: none;

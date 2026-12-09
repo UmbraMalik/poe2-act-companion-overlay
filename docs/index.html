@@ -18,7 +18,7 @@
       document.documentElement.dataset.theme = 'classic';
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.9.0-3" />
+  <link rel="stylesheet" href="./styles.css?v=0.9.1-gallery-ru-1" />
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
       (function(m,e,t,r,i,k,a){
@@ -394,25 +394,25 @@
             type="button"
             role="tab"
             aria-selected="true"
-            data-screen-image="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
-            data-screen-image-ru="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
-            data-screen-image-en="./assets/screens/en-overlay-main.png?v=0.9.0-3"
-            data-screen-alt="Основной overlay: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки"
-            data-screen-title="Основной overlay"
+            data-screen-image="./assets/screens/overlay-full-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-ru="./assets/screens/overlay-full-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-en="./assets/screens/en-overlay-main.png?v=0.9.1-gallery-ru-1"
+            data-screen-alt="Основной оверлей: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки"
+            data-screen-title="Основной оверлей"
             data-screen-key="main-overlay"
             data-screen-text="Текущая зона, памятка “Что в локации”, следующий переход, скипы, важные подсказки, статус уровня и блоки, которые можно включать или скрывать."
             data-screen-variant="portrait"
           >
-            Основной overlay
+            Основной оверлей
           </button>
           <button
             class="screen-tab"
             type="button"
             role="tab"
             aria-selected="false"
-            data-screen-image="./assets/screens/panel-current-zone-ru.png?v=0.9.0-3"
-            data-screen-image-ru="./assets/screens/panel-current-zone-ru.png?v=0.9.0-3"
-            data-screen-image-en="./assets/screens/panel-current-zone-en.png?v=0.9.0-3"
+            data-screen-image="./assets/screens/panel-current-zone-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-ru="./assets/screens/panel-current-zone-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-en="./assets/screens/panel-current-zone-en.png?v=0.9.1-gallery-ru-1"
             data-screen-alt="Подробная панель с вкладками Сейчас, Маршрут, Прогресс и Забег"
             data-screen-title="Подробная панель · Сейчас / Маршрут / Прогресс / Забег"
             data-screen-key="companion-panel"
@@ -426,13 +426,13 @@
             type="button"
             role="tab"
             aria-selected="false"
-            data-screen-image="./assets/screens/timer-mode-reference.png?v=0.9.0-3"
-            data-screen-image-ru="./assets/screens/timer-mode-reference.png?v=0.9.0-3"
-            data-screen-image-en="./assets/screens/en-timer-mode.png?v=0.9.0-3"
-            data-screen-alt="Режим только таймер: вид с таймером, уровнем и следующим переходом"
+            data-screen-image="./assets/screens/overlay-timer-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-ru="./assets/screens/overlay-timer-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-en="./assets/screens/en-timer-mode.png?v=0.9.1-gallery-ru-1"
+            data-screen-alt="Режим только таймер: общее время, текущий акт и уровень"
             data-screen-title="Режим “только таймер”"
             data-screen-key="timer-mode"
-            data-screen-text="Режим для тех, кто хочет держать на экране таймер, уровень и ближайший переход без подробной панели."
+            data-screen-text="Минимум деталей: общее время, текущий акт, уровень и управление таймером."
             data-screen-variant="timer"
           >
             Только таймер
@@ -442,13 +442,13 @@
             type="button"
             role="tab"
             aria-selected="false"
-            data-screen-image="./assets/screens/compact-mode-reference.png?v=0.9.0-3"
-            data-screen-image-ru="./assets/screens/compact-mode-reference.png?v=0.9.0-3"
-            data-screen-image-en="./assets/screens/en-compact-mode.png?v=0.9.0-3"
-            data-screen-alt="Компактный режим: узкая панель с общим временем, актом, уровнем и рекомендацией"
+            data-screen-image="./assets/screens/overlay-compact-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-ru="./assets/screens/overlay-compact-ru-091.webp?v=0.9.1-gallery-ru-1"
+            data-screen-image-en="./assets/screens/en-compact-mode.png?v=0.9.1-gallery-ru-1"
+            data-screen-alt="Компактный режим: текущая зона, задачи, время и следующий переход"
             data-screen-title="Компактный режим"
             data-screen-key="compact-mode"
-            data-screen-text="Самый компактный вариант: узкая панель с ключевой информацией для тех, кому нужен минимум визуального шума."
+            data-screen-text="Упрощённая панель с текущей зоной, основными задачами, временем и следующим переходом."
             data-screen-variant="compact"
           >
             Компактный режим
@@ -456,6 +456,8 @@
         </div>
 
         <figure class="screen-stage">
+          <div class="screen-gallery-primary-tabs" role="tablist" data-screen-gallery-primary-tabs aria-label="Основные вкладки подробной панели" hidden></div>
+          <div class="screen-gallery-secondary-tabs" role="tablist" data-screen-gallery-secondary-tabs aria-label="Подвкладки подробной панели" hidden></div>
           <div class="screen-stage-media">
             <div class="screen-window" id="screen-window" data-variant="portrait">
               <div class="screen-window-bar">
@@ -468,10 +470,10 @@
                 <img
                   id="screen-preview-image"
                   class="screen-preview-image"
-                  src="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
-                  data-image-ru="./assets/screens/overlay-real-reference.png?v=0.9.0-3"
-                  data-image-en="./assets/screens/en-overlay-main.png?v=0.9.0-3"
-                  alt="Основной overlay: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки"
+                  src="./assets/screens/overlay-full-ru-091.webp?v=0.9.1-gallery-ru-1"
+                  data-image-ru="./assets/screens/overlay-full-ru-091.webp?v=0.9.1-gallery-ru-1"
+                  data-image-en="./assets/screens/en-overlay-main.png?v=0.9.1-gallery-ru-1"
+                  alt="Основной оверлей: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки"
                   loading="lazy"
                 />
               </div>
@@ -479,11 +481,9 @@
             <button class="screen-gallery-arrow screen-gallery-arrow-prev" type="button" data-screen-gallery-prev aria-label="Предыдущий экран">‹</button>
             <button class="screen-gallery-arrow screen-gallery-arrow-next" type="button" data-screen-gallery-next aria-label="Следующий экран">›</button>
           </div>
-          <div class="screen-gallery-primary-tabs" data-screen-gallery-primary-tabs aria-label="Основные вкладки подробной панели" hidden></div>
-          <div class="screen-gallery-secondary-tabs" data-screen-gallery-secondary-tabs aria-label="Подвкладки подробной панели" hidden></div>
           <figcaption class="screen-stage-caption">
             <div class="screen-stage-caption-main">
-              <h3 id="screen-preview-title">Основной overlay</h3>
+              <h3 id="screen-preview-title">Основной оверлей</h3>
               <p id="screen-preview-text">Текущая зона, памятка “Что в локации”, следующий переход, скипы, важные подсказки, статус уровня и блоки, которые можно включать или скрывать.</p>
             </div>
             <div class="screen-gallery-meta" data-screen-gallery-meta hidden>
@@ -877,6 +877,6 @@
   </p>
 </footer>
 
-  <script src="./script.js?v=0.9.0-3"></script>
+  <script src="./script.js?v=0.9.1-gallery-ru-1"></script>
 </body>
 </html>

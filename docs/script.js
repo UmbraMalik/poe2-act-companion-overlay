@@ -2,7 +2,7 @@ const LANGUAGE_STORAGE_KEY = 'poe2-act-companion-overlay-site-language';
 const SUPPORTED_LANGUAGES = ['ru', 'en'];
 const THEME_STORAGE_KEY = 'poe2-act-companion-overlay-site-theme';
 const SUPPORTED_THEMES = ['classic', 'dark-fantasy'];
-const SITE_ASSET_VERSION = '0.9.0-3';
+const SITE_ASSET_VERSION = '0.9.1-gallery-ru-1';
 
 function withAssetVersion(path) {
   if (!path || /^(?:data:|blob:|https?:)/i.test(path) || /[?&]v=/.test(path)) return path;
@@ -11,6 +11,13 @@ function withAssetVersion(path) {
 }
 
 const TEXT_TRANSLATIONS_EN = {
+  "Основной оверлей": "Main overlay",
+  "Основной оверлей: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки": "Main overlay: current zone, checklist, next transition, skips, level status and configurable blocks",
+  "Режим только таймер: общее время, текущий акт и уровень": "Timer Only mode: total time, current act, and level",
+  "Минимум деталей: общее время, текущий акт, уровень и управление таймером.": "Minimal details: total time, current act, level, and timer controls.",
+  "Компактный режим: текущая зона, задачи, время и следующий переход": "Compact mode: current area, objectives, time, and next transition",
+  "Упрощённая панель с текущей зоной, основными задачами, временем и следующим переходом.": "A simplified panel with the current area, essential objectives, time, and next transition.",
+
   "Ваш компаньон в Path of Exile 2": "Your Path of Exile 2 companion",
   "Ваш прогресс в Discord": "Your progress in Discord",
   "Акт, локация, уровень, бонусы и время забега в статусе активности. Выберите, какие данные показывать, или отключите интеграцию.": "Show your act, area, level, bonuses and run time in your Discord activity. Choose which details to share or disable the integration.",
@@ -320,6 +327,12 @@ const TEXT_TRANSLATIONS_EN = {
 };
 
 const ATTRIBUTE_TRANSLATIONS_EN = {
+  "Основной оверлей": "Main overlay",
+  "Основной оверлей: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки": "Main overlay: current zone, checklist, next transition, skips, level status and configurable blocks",
+  "Режим только таймер: общее время, текущий акт и уровень": "Timer Only mode: total time, current act, and level",
+  "Минимум деталей: общее время, текущий акт, уровень и управление таймером.": "Minimal details: total time, current act, level, and timer controls.",
+  "Компактный режим: текущая зона, задачи, время и следующий переход": "Compact mode: current area, objectives, time, and next transition",
+  "Упрощённая панель с текущей зоной, основными задачами, временем и следующим переходом.": "A simplified panel with the current area, essential objectives, time, and next transition.",
   "Спасибо за вашу поддержку проекта": "Thank you for supporting the project",
   "POE2 Act Companion Overlay 0.9.0: подготовка к кампании 1.0, гайды и карты актов 1–4, постоянные бонусы, таймер, Discord Rich Presence и Share Your Run.": "POE2 Act Companion Overlay 0.9.0: preparation for the 1.0 campaign, Acts 1–4 guides and maps, permanent bonuses, run timer, Discord Rich Presence and Share Your Run.",
   "POE2 Act Companion Overlay: подготовка к PoE 2 1.0, интерактивные карты, таймер, Discord Rich Presence и карточки результатов.": "POE2 Act Companion Overlay: PoE 2 1.0 preparation, interactive maps, run timer, Discord Rich Presence and shareable run cards.",
@@ -763,9 +776,9 @@ const SCREEN_GALLERIES = {
       groupLabelEn: 'Now',
       label: 'Сейчас',
       labelEn: 'Now',
-      imageRu: './assets/screens/panel-current-zone-ru.png',
+      imageRu: './assets/screens/panel-current-zone-ru-091.webp',
       imageEn: './assets/screens/panel-current-zone-en.png',
-      fallbackRu: './assets/screens/panel-current-zone-ru.png',
+      fallbackRu: './assets/screens/panel-current-zone-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Сейчас — текущая зона',
       altEn: 'Detailed panel: Now — current zone',
@@ -778,18 +791,34 @@ const SCREEN_GALLERIES = {
       groupKey: 'route',
       groupLabel: 'Маршрут',
       groupLabelEn: 'Route',
-      label: 'Маршрут',
+      label: 'Список',
       labelEn: 'Route',
-      imageRu: './assets/screens/panel-route-ru.png',
+      imageRu: './assets/screens/panel-route-list-ru-091.webp',
       imageEn: './assets/screens/panel-route-en.png',
-      fallbackRu: './assets/screens/panel-current-zone-ru.png',
+      fallbackRu: './assets/screens/panel-current-zone-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Маршрут — маршрут кампании',
       altEn: 'Detailed panel: Route — campaign route',
-      title: 'Подробная панель · Маршрут',
+      title: 'Подробная панель · Маршрут · Список',
       titleEn: 'Detailed panel · Route',
-      text: 'Вкладка “Маршрут”: порядок зон, необязательные точки, хабы и переходы.',
+      text: 'Список локаций: прогресс акта, поиск по кампании, фильтры, задачи и постоянные бонусы.',
       textEn: 'The Route tab shows area order, optional stops, hubs and transitions.'
+    },
+    {
+      groupKey: 'route',
+      groupLabel: 'Маршрут',
+      groupLabelEn: 'Route',
+      label: 'Карта',
+      labelEn: 'Map',
+      imageRu: './assets/screens/panel-route-map-ru-091.webp',
+      fallbackRu: './assets/screens/panel-route-list-ru-091.webp',
+      ruOnly: true,
+      alt: 'Подробная панель: интерактивная карта первого акта',
+      altEn: 'Detailed panel: interactive Act 1 map',
+      title: 'Подробная панель · Маршрут · Карта',
+      titleEn: 'Detailed panel · Route · Map',
+      text: 'Интерактивная схема маршрута: текущая и следующая зоны, прогресс прохождения, постоянные бонусы и подробности выбранной локации.',
+      textEn: 'Interactive route diagram showing current and next areas, progress, permanent bonuses and selected area details.'
     },
     {
       groupKey: 'progress',
@@ -797,9 +826,9 @@ const SCREEN_GALLERIES = {
       groupLabelEn: 'Progress',
       label: 'Бонусы',
       labelEn: 'Bonuses',
-      imageRu: './assets/screens/panel-bonuses-ru.png',
+      imageRu: './assets/screens/panel-bonuses-ru-091.webp',
       imageEn: './assets/screens/panel-bonuses-en.png',
-      fallbackRu: './assets/screens/act-bonuses-reference.png',
+      fallbackRu: './assets/screens/panel-bonuses-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Прогресс — Бонусы',
       altEn: 'Detailed panel: Progress — Bonuses',
@@ -814,9 +843,9 @@ const SCREEN_GALLERIES = {
       groupLabelEn: 'Progress',
       label: 'Напоминания',
       labelEn: 'Reminders',
-      imageRu: './assets/screens/panel-reminders-ru.png',
+      imageRu: './assets/screens/panel-reminders-ru-091.webp',
       imageEn: './assets/screens/panel-reminders-en.png',
-      fallbackRu: './assets/screens/panel-current-zone-ru.png',
+      fallbackRu: './assets/screens/panel-current-zone-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Прогресс — Напоминания',
       altEn: 'Detailed panel: Progress — Reminders',
@@ -831,9 +860,9 @@ const SCREEN_GALLERIES = {
       groupLabelEn: 'Run',
       label: 'Таймер',
       labelEn: 'Timer',
-      imageRu: './assets/screens/panel-timer-ru.png',
+      imageRu: './assets/screens/panel-timer-ru-091.webp',
       imageEn: './assets/screens/panel-timer-en.png',
-      fallbackRu: './assets/screens/panel-current-zone-ru.png',
+      fallbackRu: './assets/screens/panel-current-zone-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Забег — Таймер',
       altEn: 'Detailed panel: Run — Timer',
@@ -848,9 +877,9 @@ const SCREEN_GALLERIES = {
       groupLabelEn: 'Run',
       label: 'Время актов',
       labelEn: 'Act Times',
-      imageRu: './assets/screens/panel-act-times-ru.png',
+      imageRu: './assets/screens/panel-act-times-ru-091.webp',
       imageEn: './assets/screens/panel-act-times-en.png',
-      fallbackRu: './assets/screens/panel-current-zone-ru.png',
+      fallbackRu: './assets/screens/panel-current-zone-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Забег — Время актов',
       altEn: 'Detailed panel: Run — Act Times',
@@ -865,9 +894,9 @@ const SCREEN_GALLERIES = {
       groupLabelEn: 'Run',
       label: 'Итоги',
       labelEn: 'Summary',
-      imageRu: './assets/screens/panel-summary-ru.png',
+      imageRu: './assets/screens/panel-summary-ru-091.webp',
       imageEn: './assets/screens/panel-summary-en.png',
-      fallbackRu: './assets/screens/act-bonuses-reference.png',
+      fallbackRu: './assets/screens/panel-bonuses-ru-091.webp',
       fallbackEn: './assets/screens/en-companion-panel.png',
       alt: 'Подробная панель: Забег — Итоги',
       altEn: 'Detailed panel: Run — Summary',
@@ -881,14 +910,15 @@ const SCREEN_GALLERIES = {
 
 let activeScreenGalleryKey = null;
 let activeScreenGalleryIndex = 0;
+let activeScreenGalleryLanguage = null;
 
 function getActiveScreenTab() {
   return document.querySelector('.screen-tab.is-active');
 }
 
-function getScreenGalleryForTab(tab) {
+function getScreenGalleryForTab(tab, language = currentLanguage) {
   const key = tab?.getAttribute('data-screen-key');
-  const gallery = key ? SCREEN_GALLERIES[key] : null;
+  const gallery = key ? SCREEN_GALLERIES[key]?.filter((item) => !item.ruOnly || language === 'ru') : null;
   return Array.isArray(gallery) && gallery.length > 0 ? { key, gallery } : null;
 }
 
@@ -1024,7 +1054,15 @@ function renderActiveScreenPreview() {
 
   const galleryContext = getScreenGalleryForTab(activeTab);
   if (galleryContext) {
+    if (activeScreenGalleryKey === galleryContext.key && activeScreenGalleryLanguage && activeScreenGalleryLanguage !== currentLanguage) {
+      const previousGallery = getScreenGalleryForTab(activeTab, activeScreenGalleryLanguage)?.gallery;
+      const previousItem = previousGallery?.[activeScreenGalleryIndex];
+      const sameIndex = galleryContext.gallery.indexOf(previousItem);
+      const groupIndex = galleryContext.gallery.findIndex((item) => item.groupKey === previousItem?.groupKey);
+      activeScreenGalleryIndex = sameIndex >= 0 ? sameIndex : Math.max(0, groupIndex);
+    }
     activeScreenGalleryKey = galleryContext.key;
+    activeScreenGalleryLanguage = currentLanguage;
     activeScreenGalleryIndex = Math.min(activeScreenGalleryIndex, galleryContext.gallery.length - 1);
     const activeSlide = galleryContext.gallery[activeScreenGalleryIndex];
     renderScreenPreviewFromData(activeSlide, {
@@ -1036,6 +1074,7 @@ function renderActiveScreenPreview() {
   }
 
   activeScreenGalleryKey = null;
+  activeScreenGalleryLanguage = null;
   activeScreenGalleryIndex = 0;
   renderScreenPreviewFromData({
     image: getLocalizedScreenImage(activeTab),
