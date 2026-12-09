@@ -4,6 +4,7 @@ import { getCampaignActCount, isCampaignBonusInProfile } from '../shared/campaig
 import { getCampaignBonusChoiceOptions, getSelectedCampaignBonusChoice } from '../shared/campaign-bonus-choice';
 import { formatCampaignActLabel } from '../i18n/campaign-labels';
 import { getCampaignBonusView } from '../i18n/data';
+import { translate } from '../i18n/translations';
 import { getCampaignCompletion, getCompanionNotices, type NoticeEvent } from './companion-polish-model';
 import { formatDuration } from './utils';
 import { AchievementSeal } from './RunAchievement';
@@ -70,7 +71,7 @@ export const CompanionFeedback = memo(function CompanionFeedback({ snapshot, lan
     </section>}
     {((enabled && events.length > 0) || (saveNotice && saveNotice !== dismissedSave)) && <div className="final-notice-list" role="status" aria-live="polite">
       {(enabled ? events : []).map((event, index) => { const [title, detail] = label(event); const kind = achievementKindForNotice(event.kind); return <div className={`final-notice${kind && intensity !== 'off' ? ' has-achievement' : ''}`} data-kind={event.kind} key={`${event.kind}-${event.id ?? event.act ?? event.level ?? index}`}>{kind && intensity !== 'off' ? <AchievementSeal kind={kind} intensity={intensity} compact/> : <UiIcon name={ICONS[event.kind]} />}<div><strong>{title}</strong><small>{detail}</small></div><button type="button" className="button-secondary" aria-label={tr('Закрыть уведомление', 'Dismiss notification')} onClick={() => setEvents(old => old.filter(item => item !== event))}><UiIcon name="close" /></button></div>; })}
-      {saveNotice && saveNotice !== dismissedSave && <div className="final-notice" data-kind="save"><UiIcon name="check" /><strong>{saveNotice}</strong><button type="button" className="button-secondary" aria-label={tr('Закрыть уведомление', 'Dismiss notification')} onClick={() => setDismissedSave(saveNotice)}><UiIcon name="close" /></button></div>}
+      {saveNotice && saveNotice !== dismissedSave && <div className="final-notice" data-kind="save"><UiIcon name="check" /><strong>{translate(language, saveNotice)}</strong><button type="button" className="button-secondary" aria-label={tr('Закрыть уведомление', 'Dismiss notification')} onClick={() => setDismissedSave(saveNotice)}><UiIcon name="close" /></button></div>}
     </div>}
   </div>;
 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RunShareData } from '../shared/run-share';
 import type { AppLanguage } from '../shared/types';
+import { translate } from '../i18n/translations';
 import { drawRunShareCard, SHARE_FIELDS, sharePresetFields, type ShareField, type SharePreset, type ShareCardTheme } from './run-share-art';
 
 type ShareAction = 'copy' | 'save' | 'discord' | 'telegram' | 'reddit';
@@ -13,7 +14,7 @@ export function RunShareCard({ data, language }: { data: RunShareData; language:
   const [fields, setFields] = useState(() => sharePresetFields('minimal'));
   const [league, setLeague] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<ShareAction | 'cancelled' | 'failed' | ''>('');
   const labels: Record<ShareField, string> = {
     time: ru ? 'Время забега' : 'Run time', acts: ru ? 'Прогресс актов' : 'Act progress',
     bonuses: ru ? 'Постоянные бонусы' : 'Permanent bonuses', level: ru ? 'Уровень персонажа' : 'Character level',
@@ -50,15 +51,8 @@ export function RunShareCard({ data, language }: { data: RunShareData; language:
       drawRunShareCard(canvas.current, data, language, theme, fields, league);
       const save = action === 'save' || action === 'reddit';
       const ok = await window.poe2Overlay.exportRunShareCard(canvas.current.toDataURL('image/png'), save ? 'save' : 'copy');
-      if (!ok) { setMessage(ru ? 'Отменено или недоступно' : 'Cancelled or unavailable'); return; }
-      const messages: Record<ShareAction, string> = {
-        copy: ru ? 'PNG в буфере обмена' : 'PNG copied', save: ru ? 'PNG сохранён' : 'PNG saved',
-        discord: ru ? 'PNG скопирован. Открой Discord, выбери чат и нажми Ctrl+V.' : 'PNG copied. Open Discord, choose a chat and press Ctrl+V.',
-        telegram: ru ? 'PNG скопирован. Открой Telegram, выбери чат и нажми Ctrl+V.' : 'PNG copied. Open Telegram, choose a chat and press Ctrl+V.',
-        reddit: ru ? 'PNG сохранён. Прикрепи файл к публикации на Reddit.' : 'PNG saved. Attach the file to your Reddit post.'
-      };
-      setMessage(messages[action]);
-    } catch { setMessage(ru ? 'Не удалось экспортировать PNG' : 'PNG export failed'); }
+      setMessage(ok ? action : 'cancelled');
+    } catch { setMessage('failed'); }
     finally { setBusy(false); }
   }
   return <div className="run-share-card">
@@ -80,7 +74,7 @@ export function RunShareCard({ data, language }: { data: RunShareData; language:
       <button type="button" className="button-secondary" disabled={busy} onClick={() => void exportCard('copy')}>{ru ? 'Копировать PNG' : 'Copy PNG'}</button>
       <button type="button" className="button-secondary" disabled={busy} onClick={() => void exportCard('save')}>{ru ? 'Сохранить PNG' : 'Save PNG'}</button>
     </div>
-    <p className="helper-text" role="status">{message}</p>
+    <p className="helper-text" role="status">{message ? translate(language, `runShareMessage.${message}`) : ''}</p>
   </div>;
 }
 

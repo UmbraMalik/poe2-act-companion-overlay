@@ -20,17 +20,5 @@
     "Runesmithing Knowledge at the Remote Station is marked with a quest marker.",
     "На Remote Station знание рунного ремесла отмечается квестовым маркером.",
     "Runesmithing Knowledge at Дальняя стоянка is marked with a quest marker."
-  ],
-  "Награда задания Слепого зверя: зелье сульфита и неогранённый камень умения 12-го уровня.": [
-    "В базе наград Слепого зверя указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
-    "The Blind Beast quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0.",
-    "В базе наград The Blind Beast указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
-    "Слепой зверь quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0."
-  ],
-  "Слепого зверя и загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.": [
-    "Перед пропуском Слепого зверя проверь награду задания в клиенте; Загон необязателен.",
-    "Check the quest reward in the client before skipping the Blind Beast; the Beast Pen is optional.",
-    "Перед пропуском The Blind Beast проверь награду задания в клиенте; Beast Pen необязателен.",
-    "Check the quest reward in the client before skipping Слепой зверь; Загон is optional."
   ]
 }

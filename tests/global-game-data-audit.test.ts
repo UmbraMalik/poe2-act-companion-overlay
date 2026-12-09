@@ -99,13 +99,20 @@ test('Global archive is labelled unverified and is never a confirmed release rew
   assert.match(translate('en','overlay.leagueRewardsArchive'),/not verified for 1\.0/);
 });
 
-test('Global uncertain Blind Beast reward stays conditional and out of registry totals', () => {
+test('Blind Beast is optional and unsupported potion is absent from route and bonus registry', () => {
   const zone = zones.find(z => z.id === 'a4_isle_of_kin')!;
-  for (const ui of ['ru','en'] as const) {
-    const view = getGuideView(zone,ui,'auto')!;
-    const text = JSON.stringify(view);
-    assert.match(text,ui === 'ru' ? /Сульфитовая настойка \(\+10% сопротивления молнии\).*проверь в 1\.0/ : /Sulphite Potion \(\+10% Lightning Resistance\).*verify in 1\.0/);
+  const runeTask = (zone.checklist ?? []).find(item => item.id === 'a4_isle_of_kin_task_4');
+  assert.ok(runeTask);
+  assert.equal(runeTask.required, false);
+  assert.notEqual(runeTask.displayInOverlay, false);
+  assert.ok(!(zone.checklist ?? []).some(item => item.id === 'a4_isle_of_kin_blind_beast_quest_reward'));
+  for (const ui of ['ru','en'] as const) for (const names of ['auto','ru','en'] as const) {
+    const view = getGuideView(zone,ui,names)!;
+    assert.doesNotMatch(JSON.stringify(view), /сульфит|sulphite/i);
+    assert.match(view.skip.join(' '), ui === 'ru' ? /можно пропустить/ : /Skip/);
+    assert.match(view.rewards.join(' '), ui === 'ru' ? /пустая руна/i : /Blank Greater Rune/);
   }
+  assert.doesNotMatch(JSON.stringify(bonuses), /сульфит|sulphite/i);
   assert.ok(!bonuses.some(b => /sulphite|blind_beast/i.test(b.id)));
   const progress: Record<string,CampaignBonusProgress> = Object.fromEntries(bonuses.map(b => [b.id,{state:'done',timestamp:'2026-12-09',detectedBy:'manual'}]));
   const totals = getCampaignBonusTotals(bonuses,progress);

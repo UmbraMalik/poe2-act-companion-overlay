@@ -87,7 +87,7 @@ for (const language of ['ru', 'en'] as const) {
         check(spike.title, v.displayTitle, `${spike.id}.title`);
         check(spike.items, v.displayItems, `${spike.id}.items`);
       }
-      assert.equal(seen.size, 484);
+      assert.equal(seen.size, 480);
       assert.deepEqual([...seen].sort(), Object.keys(matrix).sort());
     });
   }

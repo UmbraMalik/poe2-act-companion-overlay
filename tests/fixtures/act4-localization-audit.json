@@ -601,19 +601,12 @@
     "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from the Blind Beast.",
     "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from Слепой зверь."
   ],
-  "a4_isle_of_kin.rewards.1": [
-    "Награда задания Слепого зверя: зелье сульфита и неогранённый камень умения 12-го уровня.",
-    "В базе наград Слепого зверя указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
-    "В базе наград The Blind Beast указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
-    "The Blind Beast quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0.",
-    "Слепой зверь quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0."
-  ],
   "a4_isle_of_kin.skip.0": [
-    "Слепого зверя и загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "Перед пропуском Слепого зверя проверь награду задания в клиенте; Загон необязателен.",
-    "Перед пропуском The Blind Beast проверь награду задания в клиенте; Beast Pen необязателен.",
-    "Check the quest reward in the client before skipping the Blind Beast; the Beast Pen is optional.",
-    "Check the quest reward in the client before skipping Слепой зверь; Загон is optional."
+    "Слепого зверя и загон можно пропустить, если не нужны руна и камни.",
+    "Слепого зверя и Загон можно пропустить, если не нужны руна и камни.",
+    "The Blind Beast и Beast Pen можно пропустить, если не нужны руна и камни.",
+    "Skip the Blind Beast and the Beast Pen if you do not need the rune or gems.",
+    "Skip Слепой зверь and Загон if you do not need the rune or gems."
   ],
   "a4_isle_of_kin.important.0": [
     "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
@@ -672,13 +665,6 @@
     "Defeat Слепой зверь in Первобытная арена if you need a Blank Greater Rune."
   ],
   "a4_isle_of_kin.details.route.4": [
-    "Сдать квест Слепого зверя и проверить награды: зелье сульфита и камень умения.",
-    "Сдать квест Слепого зверя и проверить награды: Сульфитовую настойку и камень умения.",
-    "Сдать квест The Blind Beast и проверить награды: Сульфитовую настойку и камень умения.",
-    "Turn in the Blind Beast quest and check its rewards: Sulphite Potion and skill gem.",
-    "Turn in Слепой зверь quest and check its rewards: Sulphite Potion and skill gem."
-  ],
-  "a4_isle_of_kin.details.route.5": [
     "Найти вход в Вулканические лабиринты.",
     "Найти вход в Вулканические лабиринты.",
     "Найти вход в Volcanic Warrens.",
@@ -692,19 +678,12 @@
     "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from the Blind Beast.",
     "Lesser Jeweller’s Orb; tier 4 support gem; Blank Greater Rune from Слепой зверь."
   ],
-  "a4_isle_of_kin.details.rewards.1": [
-    "Награда задания Слепого зверя: зелье сульфита и неогранённый камень умения 12-го уровня.",
-    "В базе наград Слепого зверя указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
-    "В базе наград The Blind Beast указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
-    "The Blind Beast quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0.",
-    "Слепой зверь quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0."
-  ],
   "a4_isle_of_kin.details.skip.0": [
-    "Слепого зверя и загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "Перед пропуском Слепого зверя проверь награду задания в клиенте; Загон необязателен.",
-    "Перед пропуском The Blind Beast проверь награду задания в клиенте; Beast Pen необязателен.",
-    "Check the quest reward in the client before skipping the Blind Beast; the Beast Pen is optional.",
-    "Check the quest reward in the client before skipping Слепой зверь; Загон is optional."
+    "Слепого зверя и загон можно пропустить, если не нужны руна и камни.",
+    "Слепого зверя и Загон можно пропустить, если не нужны руна и камни.",
+    "The Blind Beast и Beast Pen можно пропустить, если не нужны руна и камни.",
+    "Skip the Blind Beast and the Beast Pen if you do not need the rune or gems.",
+    "Skip Слепой зверь and Загон if you do not need the rune or gems."
   ],
   "a4_isle_of_kin.details.important.0": [
     "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
@@ -777,13 +756,6 @@
     "Defeat Слепой зверь in Первобытная арена if you need a Blank Greater Rune."
   ],
   "a4_isle_of_kin.checklist.4": [
-    "Сдать квест Слепого зверя и проверить награды: зелье сульфита и камень умения.",
-    "Сдать квест Слепого зверя и проверить награды: Сульфитовую настойку и камень умения.",
-    "Сдать квест The Blind Beast и проверить награды: Сульфитовую настойку и камень умения.",
-    "Turn in the Blind Beast quest and check its rewards: Sulphite Potion and skill gem.",
-    "Turn in Слепой зверь quest and check its rewards: Sulphite Potion and skill gem."
-  ],
-  "a4_isle_of_kin.checklist.5": [
     "Найти вход в Вулканические лабиринты.",
     "Найти вход в Вулканические лабиринты.",
     "Найти вход в Volcanic Warrens.",
