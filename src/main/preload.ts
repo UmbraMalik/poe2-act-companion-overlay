@@ -80,6 +80,7 @@ const api: ElectronApi = {
   getOverlayBounds: () => ipcRenderer.invoke('app:get-overlay-bounds'),
   resizeOverlay: (width: number, height?: number) =>
     ipcRenderer.invoke('app:resize-overlay', width, height),
+  moveSettingsWindow: (x, y) => ipcRenderer.invoke('app:move-settings-window', x, y),
   resizeSettingsWindow: (bounds) =>
     ipcRenderer.invoke('app:resize-settings-window', bounds),
   resizeOverlayHeight: (height: number, options?: { force?: boolean; allowBelowMinimum?: boolean }) =>

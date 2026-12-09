@@ -17,6 +17,7 @@ import type { IpcMainInvokeEvent, OpenDialogOptions, SaveDialogOptions } from 'e
 
 import {
   areOverlayBoundsEqual,
+  recoverReachableWindowBounds,
   shouldIgnoreOverlayAutoHeight
 } from './overlay-window-bounds';
 import { isTimerDiagnosticsEnabled } from './timer-diagnostics-log';
@@ -624,6 +625,22 @@ export function runRegisterIpc(this: any) {
             if (changed) {
                 this.broadcastState();
             }
+            return true;
+        });
+        // Only the settings renderer may move its own window. Never resize or move the HUD here.
+        ipcMain.handle('app:move-settings-window', async (event: IpcMainInvokeEvent, x: unknown, y: unknown) => {
+            const target = this.settingsWindow;
+            if (!target || target.isDestroyed() || target.webContents !== event.sender ||
+                typeof x !== 'number' || typeof y !== 'number' ||
+                !Number.isFinite(x) || !Number.isFinite(y) ||
+                Math.abs(x) > 0x7fffffff || Math.abs(y) > 0x7fffffff) return false;
+            const current = target.getBounds();
+            const next = recoverReachableWindowBounds(
+                { ...current, x: Math.round(x), y: Math.round(y) },
+                screen.getAllDisplays().map(display => display.workArea), 160, 32
+            );
+            if (next.x === current.x && next.y === current.y) return false;
+            target.setPosition(next.x, next.y, false);
             return true;
         });
         ipcMain.handle('app:resize-settings-window', async (event: any, requestedBounds: SettingsWindowBoundsPatch) => {

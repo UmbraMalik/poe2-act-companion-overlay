@@ -108,3 +108,17 @@
 @media (prefers-reduced-motion: reduce) {
   .settings-polish :is(.sp-theme-choice,.sp-segments button) { transition: none; }
 }
+
+/* Settings alone uses an explicit pointer drag instead of native app-region. */
+.settings-page.settings-polish > .settings-header.window-drag-strip {
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+  cursor: grab;
+  user-select: none;
+}
+.settings-page.settings-polish > .settings-header.window-drag-strip button {
+  cursor: pointer;
+}
+body.settings-window-dragging .settings-page.settings-polish > .settings-header.window-drag-strip {
+  cursor: grabbing;
+}

@@ -8,6 +8,7 @@ import {
   type ReactNode
 } from 'react';
 import { subscribeWithInitialState } from '../initial-state-subscription';
+import { useSettingsWindowDrag } from '../settings/useSettingsWindowDrag';
 import { DiscordPresencePanel } from '../settings/DiscordPresencePanel';
 import { PerformanceMonitorPanel } from '../settings/PerformanceMonitorPanel';
 import { SettingsSectionTitle, SettingsOverview, SettingsSegments, SettingsThemeChoices, SettingsActColors, SettingsXpSandbox } from '../settings/SettingsPolish';
@@ -141,6 +142,7 @@ function InfoGrid({
 
 export function SettingsPage() {
   const snapshot = useAppSnapshot();
+  const settingsWindowDrag = useSettingsWindowDrag();
   const { t, language } = useI18n(snapshot?.config.appLanguage);
   const liveRunTimer = useLiveRunTimer(
     snapshot?.config.runTimer,
@@ -270,7 +272,7 @@ export function SettingsPage() {
     : null;
   const displayRunTimer = liveRunTimer.runTimer ?? config.runTimer;
   const currentGuide = currentGuideEntry;
-  const activeLevelReminderView = getLevelReminderView(activeLevelReminder, appLanguage);
+  const activeLevelReminderView = getLevelReminderView(activeLevelReminder, appLanguage, config.gameNamesLanguage);
   const displayElapsedMs = liveRunTimer.runElapsedMs;
   const currentActElapsedMs = getCurrentActElapsedMs(
     displayRunTimer,
@@ -605,7 +607,7 @@ export function SettingsPage() {
   return (
     <main className={`settings-page settings-polish fx-${config.overlayEffectsEnabled ? config.visualFxIntensity : 'off'} ${getAppThemeClassName(config.theme)}`}>
       {taskError && <p className="helper-text" role="alert">{language === 'ru' ? 'Не удалось выполнить действие. Повтори попытку.' : 'Action failed. Please try again.'}</p>}
-      <header className="settings-header window-drag-strip">
+      <header className="settings-header window-drag-strip" {...settingsWindowDrag}>
         <div className="settings-header-copy">
           <p className="eyebrow">{t('common.appName')}</p>
           <h1>{t('settings.title')}</h1>

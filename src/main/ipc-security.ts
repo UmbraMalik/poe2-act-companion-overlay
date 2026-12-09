@@ -15,6 +15,7 @@ allow(['overlay', 'settings'], ['app:get-overlay-bounds', 'app:resize-overlay', 
 allow(primary, ['app:update-settings', 'timer:get-state', 'app:timer-diagnostics', 'app:start-run-timer', 'app:pause-run-timer', 'app:resume-run-timer', 'app:open-settings', 'app:open-companion-panel', 'app:request-run-reset-confirmation']);
 allow(['settings', 'companion'], ['app:reset-run-timer', 'app:finish-run-timer', 'app:reset-campaign-bonuses', 'app:set-campaign-bonus-done', 'app:set-campaign-bonus-choice']);
 allow(['settings'], ['app:measure-performance']);
+allow(['settings'], ['app:move-settings-window']);
 allow(['settings'], ['app:simulate-zone', 'app:reload-guide', 'app:reset-progress', 'app:reset-level-reminders', 'app:dismiss-active-level-reminder', 'app:append-dev-log-line', 'app:arm-run-timer', 'app:get-cached-update-check-result', 'app:check-for-updates', 'app:auto-update-check']);
 allow(['companion'], ['app:save-current-run', 'app:restore-saved-run', 'app:delete-saved-run', 'app:open-info', 'app:open-community', 'app:open-support', 'app:open-report-issue']);
 allow(['companion'], ['app:get-run-share-data']);

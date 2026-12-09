@@ -330,8 +330,7 @@ export function translateDataText(value: string | null | undefined, language: Ap
 export function getDisplayZoneName(value: string, language: AppLanguage, names?: GameNamesLanguage, raw = false): string {
   const target = resolveGameNamesLanguage(language, names);
   if (raw) return localizeRawSceneName(value, target);
-  if (target === language) return translateDataText(value, language);
-  return localizeKnownGameName(value, target) ?? translateDataText(value, target);
+  return localizeKnownGameName(value, target) ?? translateDataText(value, language, names);
 }
 
 function translateStringArray(values: string[] | undefined, language: AppLanguage, names?: GameNamesLanguage): string[] {
@@ -421,7 +420,8 @@ export interface LocalizedLevelReminderView extends LevelReminder {
 
 export function getLevelReminderView(
   reminder: LevelReminder | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedLevelReminderView | null {
   if (!reminder) {
     return null;
@@ -429,8 +429,8 @@ export function getLevelReminderView(
 
   return {
     ...reminder,
-    displayTitle: translateDataText(reminder.title, language),
-    displayItems: translateStringArray(reminder.items, language)
+    displayTitle: translateDataText(reminder.title, language, names),
+    displayItems: translateStringArray(reminder.items, language, names)
   };
 }
 
@@ -441,7 +441,8 @@ export interface LocalizedPowerSpikeView extends PowerSpike {
 
 export function getPowerSpikeView(
   powerSpike: PowerSpike | null | undefined,
-  language: AppLanguage
+  language: AppLanguage,
+  names?: GameNamesLanguage
 ): LocalizedPowerSpikeView | null {
   if (!powerSpike) {
     return null;
@@ -449,8 +450,8 @@ export function getPowerSpikeView(
 
   return {
     ...powerSpike,
-    displayTitle: translateDataText(powerSpike.title, language),
-    displayItems: translateStringArray(powerSpike.items, language)
+    displayTitle: translateDataText(powerSpike.title, language, names),
+    displayItems: translateStringArray(powerSpike.items, language, names)
   };
 }
 

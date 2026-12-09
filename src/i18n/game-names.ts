@@ -8,21 +8,79 @@ const rows = catalog as unknown as NameRow[];
 // Match explicit aliases at whole-word boundaries. Longest aliases win, and
 // replacements are performed in a single pass so translated names cannot be
 // translated again. Case is significant: ordinary nouns are not game names.
+// Keep short, ambiguous route names contextual rather than replacing ordinary
+// nouns (e.g. "Sanctum" or "Святилище") throughout unrelated instructions.
+const contextualAliases: Record<AppLanguage, ReadonlyArray<readonly [string, string]>> = {
+  ru: [
+    ['открытия Грота.', 'открытия The Titan Grotto.'],
+    ['двери в Святилище;', "двери в Jiquani's Sanctum;"],
+    ['выхода в Святилище.', "выхода в Jiquani's Sanctum."],
+    ['Найти Сердце Кета, победить', 'Найти Heart of Keth, победить'],
+    ['спуск в Сердце Кета', 'спуск в Heart of Keth'],
+    ['Глаз и Залы', 'Eye of Hinekora и Halls of the Dead'],
+    ['После Кладбища пройти', 'После Cemetery of the Eternals пройти'],
+    ['путевую точку Колодца', 'путевую точку Well of Souls'],
+    ['к Фрейторну и фермерским землям', 'к Freythorn и Ogham Farmlands'],
+    ['Чёрные палаты (Чёрные залы)', 'The Black Chambers'],
+    ['направление к Топям и', 'направление к Chimeral Wetlands и'],
+  ],
+  en: [
+    ['open the Grotto.', 'open Грот Титанов.'],
+    ['door to the Sanctum;', 'door to Святилище Джиквани;'],
+    ['the Sanctum exit', 'Святилище Джиквани exit'],
+    ['Find the Heart of Keth, defeat', 'Find Сердце Кета, defeat'],
+    ['descent to the Heart of Keth', 'descent to Сердце Кета'],
+    ['Eye and Halls', 'Глаз Хинекоры and Залы мёртвых'],
+    ['After the cemetery, follow', 'After Кладбище Вечных, follow'],
+    ['the Well waypoint', 'Колодец душ waypoint'],
+    ['to Freythorn and the farmlands', 'to Фрейторн and Фермерские земли Огама'],
+    ['Shrike, prison, Kin,', 'Остров криков, prison, Остров Рода,'],
+  ],
+};
+
+// Only the explicit aliases are matched, with equivalent ё/е and apostrophe
+// spelling. Do not lower-case prose: ordinary nouns must remain untouched.
+function spellingKey(value: string): string {
+  return value.replace(/[ёЁ]/g, (letter) => letter === 'Ё' ? 'Е' : 'е').replace(/’/g, "'");
+}
+
+function englishVariants(value: string): string[] {
+  const bare = value.replace(/^[Tt]he /, '');
+  return [value, bare, `The ${bare}`, `the ${bare}`];
+}
+
 function createNameMatcher(source: AppLanguage) {
   const lookup = new Map<string, string>();
+  const register = (alias: string, value: string) => {
+    const key = spellingKey(alias);
+    if (!lookup.has(key)) lookup.set(key, value);
+  };
   for (const [ru, en, ruAliases, enAliases] of rows) {
     for (const alias of source === 'ru' ? [ru, ...ruAliases] : [en, ...enAliases]) {
-      if (!lookup.has(alias)) lookup.set(alias, source === 'ru' ? en : ru);
-      if (source === 'en' && alias.includes("'")) lookup.set(alias.replace(/'/g, '’'), ru);
+      for (const variant of source === 'en' ? englishVariants(alias) : [alias]) {
+        register(variant, source === 'ru' ? en : ru);
+      }
     }
   }
-  // These are quest-item / reward names, not names of the locations or bosses.
+  // Longer exact contexts take precedence over individual names. For the
+  // Heart of Keth, these two contexts identify the area, not the quest item.
+  for (const [alias, replacement] of contextualAliases[source]) {
+    register(alias, replacement);
+  }
+  // Protect item names and their inflections even if they contain a boss or area name.
   const protectedNames = source === 'ru'
-    ? ['Жертвенное сердце', 'Жертвенного сердца', 'Сердце Кета', 'Сердца Кета', 'Реликвия клана Кабалы', 'Реликвии клана Кабалы', 'Реликвию клана Кабалы']
+    ? ['Жертвенное сердце', 'Жертвенного сердца', 'Жертвенному сердцу', 'Жертвенным сердцем', 'Жертвенном сердце',
+       'Сердце Кета', 'Сердца Кета', 'Сердцу Кета', 'Сердцем Кета',
+       'Реликвия клана Кабалы', 'Реликвии клана Кабалы', 'Реликвию клана Кабалы', 'Реликвией клана Кабалы']
     : ['Sacrificial Heart', 'Heart of Keth', 'Kabala Clan Relic'];
-  for (const value of protectedNames) lookup.set(value, value);
+  for (const value of protectedNames) {
+    for (const variant of source === 'en' ? englishVariants(value) : [value]) {
+      lookup.set(spellingKey(variant), variant);
+    }
+  }
   const alternatives = [...lookup.keys()].sort((a, b) => b.length - a.length)
-    .map((value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    .map((value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/е/g, '[её]').replace(/Е/g, '[ЕЁ]').replace(/'/g, "['’]"));
   const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${alternatives.join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
   return { lookup, pattern };
 }
@@ -79,30 +137,39 @@ const sceneNames: ReadonlyArray<readonly [string, string]> = [
 ];
 
 function normalizeSceneName(value: string): string {
-  return value.trim().replace(/ё/gi, (letter) => letter === 'Ё' ? 'Е' : 'е').replace(/’/g, "'").toLowerCase();
+  return spellingKey(value.trim()).toLowerCase();
+}
+
+type NamePair = readonly [string, string];
+const knownNameLookup = new Map<string, NamePair>();
+for (const [ru, en, ruAliases, enAliases] of rows) {
+  const pair: NamePair = [ru, en];
+  for (const alias of [ru, ...ruAliases, ...[en, ...enAliases].flatMap(englishVariants)]) {
+    const key = normalizeSceneName(alias);
+    if (!knownNameLookup.has(key)) knownNameLookup.set(key, pair);
+  }
+}
+const rawSceneLookup = new Map<string, NamePair>(knownNameLookup);
+for (const pair of sceneNames) {
+  for (const alias of pair) rawSceneLookup.set(normalizeSceneName(alias), pair);
 }
 
 /** Resolve known names from either client language, even in match-interface mode. */
 export function localizeRawSceneName(value: string, target: AppLanguage): string {
-  const key = normalizeSceneName(value);
-  for (const [ru, en] of sceneNames) {
-    if ([ru, en].some((name) => normalizeSceneName(name) === key)) return target === 'en' ? en : ru;
-  }
-  for (const [ru, en, ruAliases, enAliases] of rows) {
-    if ([ru, en, ...ruAliases, ...enAliases].some((name) => normalizeSceneName(name) === key)) return target === 'en' ? en : ru;
-  }
-  return value;
+  const pair = rawSceneLookup.get(normalizeSceneName(value));
+  return pair ? pair[target === 'en' ? 1 : 0] : value;
 }
 
 export function localizeKnownGameName(value: string, target: AppLanguage): string | undefined {
-  for (const [ru, en, ruAliases, enAliases] of rows) {
-    if ([ru, en, ...ruAliases, ...enAliases].some((alias) => alias === value)) return target === 'en' ? en : ru;
-  }
-  return undefined;
+  const pair = knownNameLookup.get(normalizeSceneName(value));
+  return pair?.[target === 'en' ? 1 : 0];
 }
 
 export function localizeGameNames(text: string, language: AppLanguage, preference?: GameNamesLanguage): string {
   if (resolveGameNamesLanguage(language, preference) === language) return text;
   const { lookup, pattern } = matchers[language];
-  return text.replace(pattern, (match) => lookup.get(match) ?? match);
+  return text.replace(pattern, (match) => {
+    const replacement = lookup.get(spellingKey(match));
+    return replacement === undefined || spellingKey(replacement) === spellingKey(match) ? match : replacement;
+  });
 }

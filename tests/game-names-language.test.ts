@@ -4,8 +4,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ConfigStore, normalizeAppConfig } from '../src/main/services/config-store';
-import { getGuideView, getGuideZoneName, getCampaignBonusView, getDisplayZoneName, translateDataText } from '../src/i18n/data';
-import { localizeGameNames } from '../src/i18n/game-names';
+import { getGuideView, getGuideZoneName, getCampaignBonusView, getDisplayZoneName, translateDataText, getLevelReminderView, getPowerSpikeView } from '../src/i18n/data';
+import { localizeGameNames, localizeKnownGameName } from '../src/i18n/game-names';
+import { getZoneRecognitionView } from '../src/renderer/log-health';
 import { getSceneDisplayName } from '../src/renderer/companion-helpers';
 import { getOverlaySpeedrunLines } from '../src/renderer/pages/overlay-content';
 import { formatZoneOption } from '../src/renderer/utils';
@@ -141,4 +142,94 @@ test('overlay and companion scene resolver translates raw titles without a guide
   const guide = zone('a1_clearfell');
   const snapshot = { currentGuideEntry: guide, currentZone: { rawZoneName: 'Клирфелл', guide, sceneKind: 'gameplay' as const, actHint: 1 } };
   assert.equal(getSceneDisplayName(snapshot, 'en', 'auto'), 'Clearfell');
+});
+
+test('Grelwood screenshot: both language directions cover declined names, landmarks and optional bosses', () => {
+  const entry = zone('a1_grelwood');
+  const ru = getGuideView(entry, 'ru', 'en')!;
+  assert.ok(getOverlaySpeedrunLines(entry, 'ru', 'en').includes('Река — к The Red Vale; корни — к Tree of Souls; грибы — к The Grim Tangle.'));
+  assert.ok(ru.skip.includes('The Brambleghast можно пропустить, если не нужен камень умения 2-го уровня.'));
+  assert.ok(ru.checklist.some(item => item.text === 'Найти хижину Areagne и взаимодействовать с котлом.'));
+  assert.ok(ru.important.some(line => line.includes('Tree of Souls')));
+  assert.ok(getOverlaySpeedrunLines(entry, 'en', 'ru').includes('River: Красная Долина; roots: Древо душ; mushrooms: Мрачные заросли.'));
+  assert.ok(getGuideView(entry, 'en', 'ru')!.skip.includes('Skip Брамблгаст if you do not need a level 2 skill gem.'));
+  assert.equal(getGuideView(entry, 'ru', 'auto')!.zoneName, 'Грельвуд');
+});
+
+test('declined and shortened names are covered across acts 1–4', () => {
+  const pairs = [
+    ['к Замку Огам', 'к Ogham Manor'], ['к Колокольщику', 'к Crowbell'],
+    ['к Фрейторну', 'к Freythorn'], ['к Стенам замка', 'к The Manor Ramparts'],
+    ['к Разрушителю гнева', 'к Rathbreaker'], ['к Балбале', 'к Balbala'],
+    ['к Костяным ямам', 'к The Bone Pits'], ['над Рэттлкейджем', 'над Rattlecage'],
+    ['к Шпилям Дешара', 'к The Spires of Deshar'], ['к Топям химеридов', 'к Chimeral Wetlands'],
+    ['в Машинариуме', "в Jiquani's Machinarium"], ['в Матлане', 'в The Matlan Waterways'],
+    ['к Затопленному городу', 'к The Drowned City'], ['к Азаку', 'к The Azak Bog'],
+    ['в Руинах ваал', 'в Vaal Ruins'], ['в Глазе Хинекоры', 'в Eye of Hinekora'],
+    ['к Торвиану', 'к Torvian'], ['к Раскопкам', 'к The Excavation'],
+    ['к Сердцу племени', 'к Heart of the Tribe'], ['в Заброшенном посту', 'в Deserted Post'],
+    ['Клешнехруст', 'Clawcrunch'], ['Безумного Мясника', 'the Mad Butcher'],
+    ['в Обреченной шахте', 'в Doomed Mine'], ['в Черных палатах', 'в The Black Chambers'],
+  ];
+  for (const [source, expected] of pairs) assert.equal(localizeGameNames(source, 'ru', 'en'), expected, source);
+});
+
+test('English articles, aliases and apostrophes resolve without partially translated names', () => {
+  for (const [source, expected] of [
+    ['The Bloated Miller', 'Миллер'], ['the Miller', 'Миллер'], ['Red Vale', 'Красная Долина'],
+    ['the Red Vale', 'Красная Долина'], ['the Grim Tangle', 'Мрачные заросли'],
+    ['the Temple of Chaos', 'Храм Хаоса'], ['Rattlecage, the Earthbreaker', 'Рэттлкейдж'],
+    ['Areagne, Forgotten Witch', 'Ариадна'], ['the Brambleghast', 'Брамблгаст'],
+    ['Jiquani’s Sanctum', 'Святилище Джиквани'], ['Well of Souls', 'Колодец душ'],
+    ['Whakapanu', 'Остров Вакапану'], ['the Mad Butcher', 'Безумный Мясник'],
+  ]) assert.equal(localizeGameNames(source, 'en', 'ru'), expected, source);
+});
+
+test('exact zone display values are independent of client spelling; non-name labels follow UI language', () => {
+  assert.equal(getDisplayZoneName('  the red vale  ', 'ru', 'ru'), 'Красная Долина');
+  assert.equal(getDisplayZoneName('Мрачным зарослям', 'en', 'en'), 'The Grim Tangle');
+  assert.equal(getDisplayZoneName('Акт 5 — маршрут уточняется', 'ru', 'en'), 'Акт 5 — маршрут уточняется');
+  assert.equal(getDisplayZoneName('Акт 5 — маршрут уточняется', 'en', 'ru'), 'Act 5 — route pending verification');
+  const catalog = readJson<Array<[string, string, string[], string[]]>>('src/i18n/game-name-catalog.json');
+  for (const [ru, en, ruAliases, enAliases] of catalog) {
+    for (const alias of [ru, en, ...ruAliases, ...enAliases]) {
+      assert.equal(localizeKnownGameName(alias, 'ru'), ru, alias);
+      assert.equal(localizeKnownGameName(alias, 'en'), en, alias);
+    }
+  }
+});
+
+test('contextual names do not duplicate full names or translate ordinary nouns and quest items', () => {
+  assert.equal(localizeGameNames('Открыть дверь в Святилище Джиквани малым ядром души.', 'ru', 'en'), "Открыть дверь в Jiquani's Sanctum малым ядром души.");
+  assert.equal(localizeGameNames('Найти переход в Чёрные палаты (Чёрные залы).', 'ru', 'en'), 'Найти переход в The Black Chambers.');
+  assert.equal(localizeGameNames('Ищи спуск в Сердце Кета; эта часть маршрута включена в карточку святилищ.', 'ru', 'en'), 'Ищи спуск в Heart of Keth; эта часть маршрута включена в карточку святилищ.');
+  assert.equal(localizeGameNames('Сохрани её вместе с Реликвией клана Кабалы.', 'ru', 'en'), 'Сохрани её вместе с Реликвией клана Кабалы.');
+  assert.equal(localizeGameNames('Use the Kabala Clan Relic and the Sacrificial Heart.', 'en', 'ru'), 'Use the Kabala Clan Relic and the Sacrificial Heart.');
+  assert.equal(localizeGameNames('Святилище — отдельная цель. Топи и река.', 'ru', 'en'), 'Святилище — отдельная цель. Топи и река.');
+  assert.equal(localizeGameNames('Follow the riverbank and find a shrine.', 'en', 'ru'), 'Follow the riverbank and find a shrine.');
+  assert.equal(localizeGameNames('Колодец и реликвия.', 'ru', 'en'), 'Колодец и реликвия.');
+});
+
+test('reminders and settings previews honor independent names without changing the instructions', () => {
+  const reminder = { id: 'named-reminder', level: 4, type: 'gear', title: 'Грельвуд', items: ['Убить Бейру у ритуала.'] };
+  const power = { id: 'named-power', level: 4, title: 'Грельвуд', items: ['Убить Бейру у ритуала.'] };
+  for (const view of [getLevelReminderView(reminder, 'ru', 'en'), getPowerSpikeView(power, 'ru', 'en')]) {
+    assert.equal(view?.displayTitle, 'The Grelwood');
+    assert.deepEqual(view?.displayItems, ['Убить Beira у ритуала.']);
+  }
+  assert.match(readText('src/renderer/CompanionReminders.tsx'), /translateDataText\(value, language, config\.gameNamesLanguage\)/);
+  assert.match(readText('src/renderer/pages/overlay-content.ts'), /getLevelReminderView\(entry, language, snapshot\.config\.gameNamesLanguage\)/);
+  assert.match(readText('src/renderer/pages/SettingsPage.tsx'), /getLevelReminderView\(activeLevelReminder, appLanguage, config\.gameNamesLanguage\)/);
+});
+
+test('known area names in no-guide notices and setup wizard follow the independent preference', () => {
+  const now = Date.parse('2026-12-08T10:00:00Z');
+  const snapshot = {
+    runtime: { logWatcherStatus: 'ready' as const, watchedLogPath: 'Client.txt', lastActivityAt: new Date(now).toISOString(), lastMatchedAt: null },
+    currentZone: { rawZoneName: 'Колодец душ', sceneKind: 'gameplay' as const, guide: null },
+    config: { gameNamesLanguage: 'en' as const }
+  };
+  assert.match(getZoneRecognitionView(snapshot, 'ru', now).noGuideText, /Well of Souls/);
+  assert.match(getZoneRecognitionView({ ...snapshot, config: { gameNamesLanguage: 'ru' } }, 'en', now).noGuideText, /Колодец душ/);
+  assert.match(readText('src/renderer/FirstRunWizard.tsx'), /getSceneDisplayName\(\{ currentGuideEntry, currentZone \}, language, config\.gameNamesLanguage\)/);
 });

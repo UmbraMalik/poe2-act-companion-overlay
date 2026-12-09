@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { translate } from '../i18n/translations';
+import { getSceneDisplayName } from './companion-helpers';
 import type { AppLanguage, AppTheme, OverlaySnapshot } from '../shared/types';
 import { UiIcon } from './UiIcon';
 import { isLogActivityRecent } from '../shared/log-activity';
@@ -46,7 +47,7 @@ export function FirstRunWizard({ snapshot, language }: FirstRunWizardProps) {
       label: translate(language, 'setupWizard.readyClient'),
       ready: zoneDetected,
       detail: zoneDetected
-        ? currentGuideEntry?.zone_ru ?? currentZone.rawZoneName ?? ''
+        ? getSceneDisplayName({ currentGuideEntry, currentZone }, language, config.gameNamesLanguage)
         : translate(language, 'setupWizard.readyClientPending')
     },
     {
@@ -59,8 +60,9 @@ export function FirstRunWizard({ snapshot, language }: FirstRunWizardProps) {
     config.hotkeys.openCompanion,
     config.hotkeys.toggleTimerPause,
     config.logFilePath,
+    config.gameNamesLanguage,
     currentGuideEntry,
-    currentZone.rawZoneName,
+    currentZone,
     hotkeysReady,
     language,
     logReady,
