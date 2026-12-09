@@ -5,6 +5,7 @@ import act1NameTextOverrides from './act1-name-text-overrides.json';
 import act2NameTextOverrides from './act2-name-text-overrides.json';
 import act3NameTextOverrides from './act3-name-text-overrides.json';
 import act4NameTextOverrides from './act4-name-text-overrides.json';
+import globalGameDataOverrides from './global-game-data-overrides.json';
 import type {
   AppLanguage,
   GameNamesLanguage,
@@ -22,7 +23,7 @@ const CLEAN_DATA_TRANSLATIONS = cleanDataTranslations as Record<string, string>;
 // checklist identities; exact text overrides avoid rewriting ordinary nouns
 // and quest item names throughout the rest of the campaign.
 const AUDITED_NAME_TEXT_OVERRIDES = new Map(
-  Object.entries({ ...act1NameTextOverrides, ...act2NameTextOverrides, ...act3NameTextOverrides, ...act4NameTextOverrides }).map(([source, pair]) => [normalizeTranslationKey(source), pair])
+  Object.entries({ ...act1NameTextOverrides, ...act2NameTextOverrides, ...act3NameTextOverrides, ...act4NameTextOverrides, ...globalGameDataOverrides }).map(([source, pair]) => [normalizeTranslationKey(source), pair])
 );
 
 const DATA_TRANSLATION_OVERRIDES: Record<string, string> = {

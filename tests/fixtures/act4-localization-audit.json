@@ -603,17 +603,17 @@
   ],
   "a4_isle_of_kin.rewards.1": [
     "Награда задания Слепого зверя: зелье сульфита и неогранённый камень умения 12-го уровня.",
-    "Награда задания Слепого зверя: Сульфитовая настойка и неогранённый камень умения 12-го уровня.",
-    "Награда задания The Blind Beast: Сульфитовая настойка и неогранённый камень умения 12-го уровня.",
-    "The Blind Beast quest reward: Sulphite Potion and a level 12 Uncut Skill Gem.",
-    "Слепой зверь quest reward: Sulphite Potion and a level 12 Uncut Skill Gem."
+    "В базе наград Слепого зверя указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
+    "В базе наград The Blind Beast указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
+    "The Blind Beast quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0.",
+    "Слепой зверь quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0."
   ],
   "a4_isle_of_kin.skip.0": [
     "Слепого зверя и загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "Слепого зверя и Загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "The Blind Beast и Beast Pen можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "Skip the Blind Beast and the Beast Pen if you do not need the rune or gems; check remaining quest rewards.",
-    "Skip Слепой зверь and Загон if you do not need the rune or gems; check remaining quest rewards."
+    "Перед пропуском Слепого зверя проверь награду задания в клиенте; Загон необязателен.",
+    "Перед пропуском The Blind Beast проверь награду задания в клиенте; Beast Pen необязателен.",
+    "Check the quest reward in the client before skipping the Blind Beast; the Beast Pen is optional.",
+    "Check the quest reward in the client before skipping Слепой зверь; Загон is optional."
   ],
   "a4_isle_of_kin.important.0": [
     "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
@@ -694,17 +694,17 @@
   ],
   "a4_isle_of_kin.details.rewards.1": [
     "Награда задания Слепого зверя: зелье сульфита и неогранённый камень умения 12-го уровня.",
-    "Награда задания Слепого зверя: Сульфитовая настойка и неогранённый камень умения 12-го уровня.",
-    "Награда задания The Blind Beast: Сульфитовая настойка и неогранённый камень умения 12-го уровня.",
-    "The Blind Beast quest reward: Sulphite Potion and a level 12 Uncut Skill Gem.",
-    "Слепой зверь quest reward: Sulphite Potion and a level 12 Uncut Skill Gem."
+    "В базе наград Слепого зверя указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
+    "В базе наград The Blind Beast указаны Сульфитовая настойка (+10% сопротивления молнии) и неогранённый камень умения 12-го уровня; проверь в 1.0.",
+    "The Blind Beast quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0.",
+    "Слепой зверь quest data lists Sulphite Potion (+10% Lightning Resistance) and a level 12 Uncut Skill Gem; verify in 1.0."
   ],
   "a4_isle_of_kin.details.skip.0": [
     "Слепого зверя и загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "Слепого зверя и Загон можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "The Blind Beast и Beast Pen можно пропустить, если не нужны руна и камни; проверь оставшиеся награды задания.",
-    "Skip the Blind Beast and the Beast Pen if you do not need the rune or gems; check remaining quest rewards.",
-    "Skip Слепой зверь and Загон if you do not need the rune or gems; check remaining quest rewards."
+    "Перед пропуском Слепого зверя проверь награду задания в клиенте; Загон необязателен.",
+    "Перед пропуском The Blind Beast проверь награду задания в клиенте; Beast Pen необязателен.",
+    "Check the quest reward in the client before skipping the Blind Beast; the Beast Pen is optional.",
+    "Check the quest reward in the client before skipping Слепой зверь; Загон is optional."
   ],
   "a4_isle_of_kin.details.important.0": [
     "Слепой зверь больше не даёт два очка набора оружия: за ними иди к Омнифобии.",
