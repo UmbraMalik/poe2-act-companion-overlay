@@ -2,7 +2,7 @@ const LANGUAGE_STORAGE_KEY = 'poe2-act-companion-overlay-site-language';
 const SUPPORTED_LANGUAGES = ['ru', 'en'];
 const THEME_STORAGE_KEY = 'poe2-act-companion-overlay-site-theme';
 const SUPPORTED_THEMES = ['classic', 'dark-fantasy'];
-const SITE_ASSET_VERSION = '0.9.1-gallery-ru-1';
+const SITE_ASSET_VERSION = '0.9.1-gallery-ru-2';
 
 function withAssetVersion(path) {
   if (!path || /^(?:data:|blob:|https?:)/i.test(path) || /[?&]v=/.test(path)) return path;
@@ -11,6 +11,12 @@ function withAssetVersion(path) {
 }
 
 const TEXT_TRANSLATIONS_EN = {
+  "Локализация актов 1–4": "Acts 1–4 localization",
+  "Проверены 70 карточек локаций, названия боссов, NPC и предметов. Исправлено переключение языка игровых названий.": "Reviewed 70 location cards and boss, NPC and item names. Fixed independent game-name language switching.",
+  "Исправления окон": "Window fixes",
+  "Оверлей больше не должен мешать кликам под свёрнутой панелью. Исправлены Alt+Tab, рамка, перетаскивание настроек и иконка трея.": "Fixed input blocking beneath the collapsed overlay, Alt+Tab behavior, panel borders, Settings window dragging and the tray icon.",
+  "Уведомления и экспорт": "Notifications and export",
+  "Сообщения истории забегов и экспорта Share Your Run обновляются при переключении RU/EN.": "Run history and Share Your Run export messages update when switching between RU and EN.",
   "Основной оверлей": "Main overlay",
   "Основной оверлей: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки": "Main overlay: current zone, checklist, next transition, skips, level status and configurable blocks",
   "Режим только таймер: общее время, текущий акт и уровень": "Timer Only mode: total time, current act, and level",
@@ -56,14 +62,14 @@ const TEXT_TRANSLATIONS_EN = {
   "Отсканируйте QR-код в приложении банка — реквизиты подтянутся автоматически. Любая сумма добровольная.": "Scan the QR code in your banking app to fill in the payment details automatically. Any amount is voluntary.",
   "Если вы хотите попасть в рамку поддержавших проект — укажите свой ник в комментарии к переводу или в сообщении к донату.": "If you want to appear on the supporters board, include your nickname in the transfer comment or donation message.",
   "Я разрабатываю проект самостоятельно, иногда с помощью AI-инструментов и вашей обратной связи.": "I develop the project independently, sometimes with help from AI tools and your feedback.",
-  "Что нового в 0.9.0": "What’s new in 0.9.0",
-  "Главное в 0.9.0": "Highlights of 0.9.0",
-  "Discord Rich Presence, карточки забегов, анимации достижений и оптимизация. Плюс обновлённая кампания 1.0: без Интерлюдий, с новыми бонусами и подготовкой актов 5–6.": "Discord Rich Presence, shareable run cards, achievement animations and optimization. Plus an updated 1.0 campaign: no Interludes, refreshed permanent rewards, and preparation for Acts 5–6.",
-  "что особенно полезно в 0.9.0": "what is especially useful in 0.9.0",
+  "Что нового в 0.9.1": "What’s new in 0.9.1",
+  "Главное в 0.9.1": "Highlights of 0.9.1",
+  "Проверены 70 карточек локаций актов 1–4, исправлены переводы RU/EN, награды, настройки окон и уведомления.": "Reviewed 70 location cards across Acts 1–4; corrected RU/EN translations, rewards, window controls and notifications.",
+  "полезные возможности": "useful features",
   "Новые возможности поверх кампании": "New features around the campaign",
-  "В версии 0.9.0 основной упор сделан не только на подготовку кампании 1.0, но и на новые удобные интеграции вокруг самого забега.": "Version 0.9.0 focuses not only on the 1.0 campaign update, but also on convenient new integrations around the run itself.",
-  "v0.9.0 · подготовка к PoE 2 1.0 · RU/EN": "v0.9.0 · PoE 2 1.0 preparation · RU/EN",
-  "Карты, маршрут, постоянные бонусы и статистика — в одном оверлее. В 0.9.0: Discord Rich Presence, карточки забегов, анимации достижений и оптимизация. Работает по логам игры, без инжекта.": "Maps, routes, permanent rewards and run statistics in one overlay. New in 0.9.0: Discord Rich Presence, shareable run cards, animated achievements and performance improvements. Reads game logs without injection.",
+  "Компаньон помогает не только проходить кампанию, но и анализировать забеги и делиться результатами.": "The companion helps you progress through the campaign, analyze runs and share results.",
+  "v0.9.1 · подготовка к PoE 2 1.0 · RU/EN": "v0.9.1 · PoE 2 1.0 preparation · RU/EN",
+  "Карты, маршрут, постоянные бонусы и статистика — в одном оверлее. Гайды на русском и английском, Discord Rich Presence и карточки забегов. Работает по логам игры, без инжекта.": "Maps, routes, permanent rewards and run statistics in one overlay. Russian and English guides, Discord Rich Presence and shareable run cards. Reads game logs without injection.",
   "Подготовка к кампании 1.0": "Preparing for the 1.0 campaign",
   "Гайды и карты актов 1–4 доступны. Для актов 5–6 подготовлена структура; полноценные маршруты появятся после проверки игровых данных.": "Acts 1–4 guides and maps are available. The framework for Acts 5–6 is ready; full routes will follow once game data is verified.",
   "Поиск по доступным гайдам: зоны, задания, боссы и постоянные награды на русском и английском языках.": "Search available guides for areas, quests, bosses and permanent rewards in Russian and English.",
@@ -71,8 +77,8 @@ const TEXT_TRANSLATIONS_EN = {
   "Схемы маршрутов актов 1–4 с текущей зоной, следующими переходами и индикаторами постоянных бонусов.": "Acts 1–4 progression diagrams with the current area, upcoming transitions and permanent reward indicators.",
   "Отдельный сегмент “До Т15” сохраняется после кампании. Условие завершения требует проверки на реальных логах версии 1.0.": "The separate To T15 segment is retained after the campaign. Its completion condition still needs verification against actual 1.0 logs.",
   "Подробные итоги, история, время актов и зон, сравнение с личным рекордом и состояние постоянных наград.": "Detailed recaps, run history, act and area timings, personal-best comparisons and permanent reward status.",
-  "Новая кампания. Больше возможностей.": "A new campaign. More possibilities.",
-  "Крупное обновление компаньона: от подготовки к PoE 2 1.0 до новых способов анализировать забеги и делиться результатами.": "A major companion update, from preparing for PoE 2 1.0 to new ways to analyze and share your runs.",
+  "Точная локализация. Удобнее играть.": "Refined localization. Smoother gameplay.",
+  "В 0.9.1 исправлены гайды, переводы и управление окнами. Ниже — изменения этого релиза и основные возможности компаньона, сохранённые из 0.9.0.": "Version 0.9.1 fixes guides, translations and window management. Below are the changes in this release and the companion features retained from 0.9.0.",
   "Новая структура кампании": "Updated campaign structure",
   "70 карточек актов 1–4, обновлённые подсказки и постоянные бонусы. Старые Интерлюдии удалены; акты 5–6 пока без полных маршрутов.": "70 location cards across Acts 1–4, updated guidance and permanent rewards. Legacy Interludes have been removed; full Acts 5–6 routes are pending.",
   "Достижения": "Achievements",
@@ -89,7 +95,7 @@ const TEXT_TRANSLATIONS_EN = {
   "Надёжность и обновления": "Reliability and updates",
   "Улучшены парсер логов, сохранения, миграция, восстановление забегов и ручное скачивание при сбое автообновления.": "Improved log parsing, saves, migration, run recovery and manual download fallback when automatic updates fail.",
   "Перед обновлением": "Before updating",
-  "0.9.0 — подготовительный релиз. Полные карты и гайды актов 5–6, автоматическое распознавание новых наград и актуальные награды лиги будут уточняться по подтверждённым данным. Шесть предварительных постоянных бонусов доступны только для ручной отметки.": "0.9.0 is a preparation release. Complete Acts 5–6 maps and guides, automatic tracking of new rewards and current league rewards will be refined using verified data. Six provisional permanent rewards are manual-only.",
+  "0.9.1 — подготовительное обновление. Полные карты и гайды актов 5–6, автоматическое распознавание новых наград и актуальные награды лиги будут уточняться по подтверждённым данным. Шесть предварительных постоянных бонусов доступны только для ручной отметки.": "0.9.1 is a preparation update. Complete Acts 5–6 maps and guides, automatic tracking of new rewards and current league rewards will be refined using verified data. Six provisional permanent rewards are manual-only.",
   "При миграции устаревшие и несовместимые забеги раннего доступа удаляются из активной истории. Настройки сохраняются, исходная конфигурация резервируется.": "Migration removes obsolete and incompatible Early Access runs from active history. Settings are retained and the original configuration is backed up.",
   "Полный список изменений на GitHub": "Full release notes on GitHub",
   "Архивная видео-демонстрация: основной оверлей, таймер, компактный режим и подробная панель. Ролик записан до 0.9.0 и показывает предыдущий интерфейс.": "Earlier video demonstration of the main overlay, timer, compact mode and Companion panel. Recorded before 0.9.0, it shows the previous interface.",
@@ -334,7 +340,7 @@ const ATTRIBUTE_TRANSLATIONS_EN = {
   "Компактный режим: текущая зона, задачи, время и следующий переход": "Compact mode: current area, objectives, time, and next transition",
   "Упрощённая панель с текущей зоной, основными задачами, временем и следующим переходом.": "A simplified panel with the current area, essential objectives, time, and next transition.",
   "Спасибо за вашу поддержку проекта": "Thank you for supporting the project",
-  "POE2 Act Companion Overlay 0.9.0: подготовка к кампании 1.0, гайды и карты актов 1–4, постоянные бонусы, таймер, Discord Rich Presence и Share Your Run.": "POE2 Act Companion Overlay 0.9.0: preparation for the 1.0 campaign, Acts 1–4 guides and maps, permanent bonuses, run timer, Discord Rich Presence and Share Your Run.",
+  "POE2 Act Companion Overlay 0.9.1: подготовка к кампании 1.0, обновлённая локализация RU/EN, гайды и карты актов 1–4, бонусы, таймер и Share Your Run.": "POE2 Act Companion Overlay 0.9.1: preparation for the 1.0 campaign, updated RU/EN localization, Acts 1–4 guides and maps, bonuses, timer and Share Your Run.",
   "POE2 Act Companion Overlay: подготовка к PoE 2 1.0, интерактивные карты, таймер, Discord Rich Presence и карточки результатов.": "POE2 Act Companion Overlay: PoE 2 1.0 preparation, interactive maps, run timer, Discord Rich Presence and shareable run cards.",
   'Безопасный оверлей для Path of Exile 2: адаптирован под русский и английский клиент, читает логи игры, показывает текущую зону, маршрут, таймер, время актов, подсказки и автообновления через GitHub Releases.': 'Safe Path of Exile 2 campaign overlay: supports Russian and English clients, reads game logs, shows the current zone, route, timer, act splits, tips, and auto-updates through GitHub Releases.',
   'Безопасный русский оверлей для кампании Path of Exile 2: подсказки по зонам, таймер, время актов и автообновления.': 'Safe campaign overlay for Path of Exile 2: zone tips, timer, act splits, and auto-updates.',
@@ -343,7 +349,7 @@ const ATTRIBUTE_TRANSLATIONS_EN = {
   'Статистика скачиваний и актуального релиза': 'Download stats and current release',
   'Ключевые особенности': 'Key features',
   'Реальный скриншот оверлея': 'Real overlay screenshot',
-  'Реальный скриншот POE2 Act Companion Overlay в игре': 'Real POE2 Act Companion Overlay screenshot in-game',
+  'Реальный скриншот POE2 Act Companion Overlay': 'Real POE2 Act Companion Overlay screenshot',
   'Быстрые действия': 'Quick actions',
   'POE2 Act Companion Overlay — демонстрация': 'POE2 Act Companion Overlay — demo',
   'Открыть исходный код POE2 Act Companion Overlay на GitHub': 'Open POE2 Act Companion Overlay source code on GitHub',
@@ -407,8 +413,7 @@ const UI_MESSAGES = {
     downloadVersionAria: (version) => `Скачать установщик версии ${version}`,
     downloadManualAria: 'Открыть GitHub Releases для ручного скачивания',
     releaseEmpty: 'Описание последнего релиза пока не заполнено.',
-    releaseFallbackOne: 'Не удалось подтянуть данные последнего релиза.',
-    releaseFallbackTwo: 'Скачайте актуальную сборку вручную через GitHub Releases.',
+    releaseFallbackOne: 'Описание релиза доступно на GitHub.',
     languageToggleLabel: 'Переключить язык сайта',
     languageToggleTitle: 'Переключить язык сайта',
     themeToggleLabel: 'Переключить тему сайта',
@@ -422,8 +427,7 @@ const UI_MESSAGES = {
     downloadVersionAria: (version) => `Download installer version ${version}`,
     downloadManualAria: 'Open GitHub Releases for manual download',
     releaseEmpty: 'The latest release description is not filled in yet.',
-    releaseFallbackOne: 'Could not load latest release data.',
-    releaseFallbackTwo: 'Download the current build manually from GitHub Releases.',
+    releaseFallbackOne: 'Release notes are available on GitHub.',
     languageToggleLabel: 'Switch site language',
     languageToggleTitle: 'Switch site language',
     themeToggleLabel: 'Switch site theme',
@@ -1316,8 +1320,7 @@ function renderReleaseFallback(stats) {
   }
 
   renderReleaseNotes(latestReleaseNotesEls, [
-    getUiMessage('releaseFallbackOne'),
-    getUiMessage('releaseFallbackTwo')
+    getUiMessage('releaseFallbackOne')
   ]);
 
   latestReleaseLinkEls.forEach((link) => {
