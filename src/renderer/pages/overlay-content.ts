@@ -1,3 +1,5 @@
+import { getCompactReminderItem } from '../reminder-copy';
+import { buildOverlayContentPlan } from '../overlay-display-intent';
 import type { GameNamesLanguage } from '../../shared/types';
 import {
   getNearestPowerSpike,
@@ -75,6 +77,7 @@ interface OverlayUpcomingReminder {
   title: string;
   items: string[];
   source: 'vendor' | 'power';
+  powerSpikeId?: string;
 }
 
 export function getOverlayUpcomingReminders(
@@ -93,7 +96,7 @@ export function getOverlayUpcomingReminders(
       id: `vendor-${entry.id}`,
       level: entry.level,
       title: getLevelReminderView(entry, language, snapshot.config.gameNamesLanguage)?.displayTitle ?? entry.title,
-      items: getLevelReminderView(entry, language, snapshot.config.gameNamesLanguage)?.displayItems ?? entry.items,
+      items: entry.items.map((item) => getCompactReminderItem(item, language, snapshot.config.gameNamesLanguage)),
       source: 'vendor'
     })
   );
@@ -103,13 +106,23 @@ export function getOverlayUpcomingReminders(
       id: `power-${entry.id}`,
       level: entry.level,
       title: getPowerSpikeView(entry, language, snapshot.config.gameNamesLanguage)?.displayTitle ?? entry.title,
-      items: getPowerSpikeView(entry, language, snapshot.config.gameNamesLanguage)?.displayItems ?? entry.items,
-      source: 'power' as const
+      items: entry.items.map((item) => getCompactReminderItem(item, language, snapshot.config.gameNamesLanguage)),
+      source: 'power' as const,
+      powerSpikeId: entry.id
     }));
 
+  // These two level-28 records describe the same equipment check. Keep the
+  // vendor identity for feedback, combine unique advice, and leave the full
+  // records available in the detailed reminders dashboard.
+  const gearVendor = vendorReminders.find((entry) => entry.id === 'vendor-vendor_28' && entry.level === 28);
+  const gearPower = powerSpikes.find((entry) => entry.powerSpikeId === 'gear_28' && entry.level === 28);
+  if (gearVendor && gearPower) {
+    gearVendor.items = [...new Set([...gearVendor.items, ...gearPower.items])];
+    gearVendor.powerSpikeId = gearPower.powerSpikeId;
+  }
   const seen = new Set<string>();
 
-  return [...vendorReminders, ...powerSpikes]
+  return [...vendorReminders, ...powerSpikes.filter((entry) => !gearVendor || entry !== gearPower)]
     .filter((entry) => entry.level >= currentLevel && entry.level <= currentLevel + maxDelta)
     .sort((left, right) => {
       if (left.level !== right.level) {
@@ -167,7 +180,11 @@ export function getImportantOverlayLines(
     lines.push(xpStatus.longLabel);
   }
 
-  if (snapshot.config.mainOverlaySettings.showOverlayPowerSpike && nearestPowerSpike) {
+  const nearbyVisible = snapshot.config.overlayDensity !== 'compact' &&
+    buildOverlayContentPlan({ config: snapshot.config, runtimeOverlayMode: snapshot.runtime.overlayMode }).visibleSections.nearby;
+  const powerAlreadyShown = nearbyVisible && nearestPowerSpike &&
+    getOverlayUpcomingReminders(snapshot, language).some((entry) => entry.powerSpikeId === nearestPowerSpike.id);
+  if (snapshot.config.mainOverlaySettings.showOverlayPowerSpike && nearestPowerSpike && !powerAlreadyShown) {
     lines.push(
       translate(language, 'overlay.powerSpike', {
         level: nearestPowerSpike.level,

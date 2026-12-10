@@ -317,6 +317,7 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any, explic
         const previousActHint = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
         const sceneChanged = this.currentZone.rawZoneName !== rawZoneName ||
             this.currentZone.sceneKind !== 'town';
+        const previousGuideId = this.currentZone.guide?.id;
         const candidate = resolveContextualGuide(
             this,
             matchedGuide ?? (rawZoneName ? this.guideService.findByZoneName(rawZoneName) : null)
@@ -346,6 +347,14 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any, explic
         this.syncRuntimeZoneFields(rawZoneName, this.currentZone.guide);
         this.runtime.lastZoneSource = source;
         this.updateZoneProgress(this.currentZone.guide);
+        // A confirmed campaign hub counts as a visited route area, not as a
+        // completed quest or a timed gameplay zone. Never count the retained
+        // gameplay guide when a town has no matching guide of its own.
+        if (source === 'log' && matchedTownGuide &&
+            (sceneChanged || previousGuideId !== matchedTownGuide.id ||
+                !this.config.visitedZones.some((entry: AppConfig['visitedZones'][number]) => entry.zoneId === matchedTownGuide.id))) {
+            this.recordVisitedZone(matchedTownGuide, now);
+        }
         this.config = this.configStore.update({
             lastZoneName: rawZoneName
         });

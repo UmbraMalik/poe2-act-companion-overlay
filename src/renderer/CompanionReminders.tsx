@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { AppLanguage, AppSnapshot, ZoneAct } from '../shared/types';
 import { translateDataText } from '../i18n/data';
 import { translate } from '../i18n/translations';
+import { getCompactReminderItem } from './reminder-copy';
 import { buildReminderRoadmap, filterReminderRoadmap, getRoadmapLevels, nearestReminders, parseFlaskBase, reminderLevelState, type ReminderCategory, type ReminderFilter, type RoadmapReminder } from './companion-reminders-model';
 import { UiIcon, type UiIconName } from './UiIcon';
 import { useOverlayEventFeedback } from './use-overlay-event-feedback';
@@ -46,7 +47,7 @@ export function CompanionReminders({ snapshot, language, nowAct }: Props) {
       return base ? <div className="cr-flask-block" key={index}><span>{tr('Без свойств', 'Base, without modifiers')}</span><div className="cr-flask-grid">
         <div data-tone="life"><span><UiIcon name="heart" />{tr('Здоровье', 'Life')}</span><strong>{formatNumber(base.life)}</strong><small>{tr('За', 'Over')} {formatNumber(base.lifeSeconds)} {tr('с', 's')}</small></div>
         <div data-tone="flasks"><span><UiIcon name="droplet" />{tr('Мана', 'Mana')}</span><strong>{formatNumber(base.mana)}</strong><small>{tr('За', 'Over')} {formatNumber(base.manaSeconds)} {tr('с', 's')}</small></div>
-      </div></div> : <p key={index}><UiIcon name="circle" />{text(item)}</p>;
+      </div></div> : <p key={index} title={text(item)}><UiIcon name="circle" />{getCompactReminderItem(item, language, config.gameNamesLanguage)}</p>;
     })}</div>;
   }
   function card(row: RoadmapReminder, prominent = false) {
