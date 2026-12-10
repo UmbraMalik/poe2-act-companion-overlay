@@ -40,3 +40,16 @@ export function matchesBonusFilter(row: ReturnType<typeof buildCompanionBonusMod
     (filter === 'attention' && (row.needsReview || row.choicePending)) ||
     (filter === 'review' && row.needsReview) || (filter === 'choice' && row.choicePending);
 }
+
+// Recap uses the same saved bonus marks and choice validation as the Bonuses tab.
+// A missing mark is not evidence that a reward was skipped.
+export function buildRunRecapBonusModel(
+  definitions: readonly CampaignBonusDefinition[], progress: Record<string, CampaignBonusProgress>,
+  profile: CampaignProfile
+) {
+  const { rows } = buildCompanionBonusModel(definitions, progress, profile, new Set<string>(), null);
+  return {
+    marked: rows.filter((row) => row.done && !row.choicePending),
+    review: rows.filter((row) => !row.done || row.choicePending)
+  };
+}

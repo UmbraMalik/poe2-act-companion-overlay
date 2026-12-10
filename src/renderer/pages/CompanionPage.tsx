@@ -3,7 +3,6 @@ import { RunAchievement } from '../RunAchievement';
 import { CompanionLaunchSplash } from '../CompanionLaunchSplash';
 import { getConfirmedActSplits, isComparableFinishedRun, isComparableSavedRun } from '../../shared/run-completion';
 import type { GameNamesLanguage } from '../../shared/types';
-import { resolveGameNamesLanguage } from '../../shared/game-names-language';
 import { useEntranceMotion } from '../use-entrance-motion';
 import {
   useCallback,
@@ -13,9 +12,6 @@ import {
   useState,
   type ReactNode
 } from 'react';
-import {
-  buildChecklistDefinition
-} from '../../shared/checklist';
 import {
   useAppSnapshot,
   useLiveRunTimer
@@ -42,8 +38,7 @@ import {
 import {
   getDisplayZoneName,
   getGuideView,
-  getGuideZoneName,
-  translateDataText
+  getCampaignBonusView
 } from '../../i18n/data';
 import {
   translate
@@ -102,7 +97,8 @@ import {
 import type {
   AppLanguage,
   CampaignProfile,
-  GuideEntry,
+  CampaignBonusDefinition,
+  CampaignBonusProgress,
   RunSummary,
   RunTimerStatus,
   SavedRunHistoryEntry,
@@ -121,7 +117,8 @@ import { CompanionFeedback } from '../CompanionFeedback';
 import { getNewRecordedSplits } from '../companion-polish-model';
 import { getCompletedActDuration } from '../overlay-event-feedback';
 import { buildReminderRoadmap } from '../companion-reminders-model';
-import { isCampaignBonusInProfile } from '../../shared/campaign-profile';
+import { isCampaignBonusInProfile, isProvisionalCampaignBonus } from '../../shared/campaign-profile';
+import { buildRunRecapBonusModel } from '../companion-bonus-model';
 import type { RunTimerState } from '../../shared/types';
 
 const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] };
@@ -402,7 +399,7 @@ function renderLiveSummary(
   );
 }
 
-function renderFinishedResults(timer: RunTimerState, summary: RunSummary | null, bestRun: SavedRunHistoryEntry | null, language: AppLanguage, guides: GuideEntry[], profile: CampaignProfile, names?: GameNamesLanguage) {
+function renderFinishedResults(timer: RunTimerState, summary: RunSummary | null, bestRun: SavedRunHistoryEntry | null, language: AppLanguage, bonuses: CampaignBonusDefinition[], bonusProgress: Record<string, CampaignBonusProgress>, profile: CampaignProfile, onOpenBonuses: () => void, names?: GameNamesLanguage) {
   if (!summary) {
     return <p className="helper-text">{translate(language, 'companion.summaryEmpty')}</p>;
   }
@@ -412,13 +409,21 @@ function renderFinishedResults(timer: RunTimerState, summary: RunSummary | null,
   const slowestAct = getSlowestActRow(actTimeRows.filter((row) => row.status === 'finished' && row.timestamp !== null && isCampaignAct(row.act, profile)));
   const bestRows = bestRun ? getSavedRunActRows(bestRun) : [];
   const totalDelta = bestRun ? summary.totalElapsedMs - bestRun.totalElapsedMs : null;
-  const displayEvidence = (value: string): string => {
-    const [zoneId, itemId] = value.split('::');
-    const guide = guides.find((entry) => entry.id === zoneId);
-    const item = guide ? buildChecklistDefinition(guide).find((entry) => entry.id === itemId) : null;
-    if (!guide || !item) return translateDataText(value, language, names); // Legacy summaries.
-    return `${getGuideZoneName(guide, resolveGameNamesLanguage(language, names))}: ${translateDataText(item.text, language, names)}`;
-  };
+  const tr = (ru: string, en: string) => language === 'ru' ? ru : en;
+  const { marked, review } = buildRunRecapBonusModel(bonuses, bonusProgress, profile);
+  const renderBonusList = (rows: typeof marked) => (
+    <ul>{rows.map(({ bonus, selected, choicePending }) => {
+      const view = getCampaignBonusView(bonus, language, names);
+      const title = view?.displayTitle ?? bonus.title;
+      const zone = view?.displayZoneName ?? bonus.zone_ru;
+      return <li key={bonus.id}>
+        {zone}: {title}
+        {selected && !choicePending && ` · ${language === 'ru' ? selected.ru : selected.en}`}
+        {choicePending && ` · ${tr('Уточнить выбор', 'Confirm choice')}`}
+        {isProvisionalCampaignBonus(bonus, profile) && ` · ${tr('Предварительно', 'Provisional')}`}
+      </li>;
+    })}</ul>
+  );
 
   return (
     <div className="summary-results-dashboard">
@@ -445,18 +450,26 @@ function renderFinishedResults(timer: RunTimerState, summary: RunSummary | null,
       </section>
 
       <section className="companion-block run-recap-verification">
-        <h3><UiIcon name="shield" />{language === 'ru' ? 'Проверка наград и заданий' : 'Rewards and quest verification'}</h3>
-        <p className="helper-text">{language === 'ru'
-          ? 'По отмеченным локациям. Отсутствие отметки не доказывает пропуск: игровые логи неполные. Время в городах не отслеживается.'
-          : 'Based on visited zones. No checkmark does not prove an item was missed: game logs are incomplete. Town time is not tracked.'}</p>
-        <div className="run-recap-verification-grid">
-          <div className="recap-verification-group" data-attention={summary.missedRequiredRewards.length > 0}><strong><UiIcon name={summary.missedRequiredRewards.length ? 'alert-triangle' : 'check'} />{language === 'ru' ? 'Помечено пропущенным' : 'Marked as missed'} <b>{summary.missedRequiredRewards.length}</b></strong>
-            {summary.missedRequiredRewards.length ? <ul>{summary.missedRequiredRewards.map((value, index) => <li key={`${index}-${value}`}>{displayEvidence(value)}</li>)}</ul> : <p className="helper-text">{language === 'ru' ? 'Не зафиксированы' : 'None recorded'}</p>}
-          </div>
-          <div className="recap-verification-group" data-attention={summary.unfinishedChecklistItems.length > 0}><strong><UiIcon name={summary.unfinishedChecklistItems.length ? 'circle' : 'check'} />{language === 'ru' ? 'Не подтверждено получение' : 'Completion not confirmed'} <b>{summary.unfinishedChecklistItems.length}</b></strong>
-            {summary.unfinishedChecklistItems.length ? <ul>{summary.unfinishedChecklistItems.map((value, index) => <li key={`${index}-${value}`}>{displayEvidence(value)}</li>)}</ul> : <p className="helper-text">{language === 'ru' ? 'Нет записей' : 'No entries'}</p>}
-          </div>
+        <div className="summary-section-heading">
+          <h3><UiIcon name="gift" />{tr('Постоянные бонусы кампании', 'Permanent campaign bonuses')}</h3>
+          <button type="button" className="button-secondary" onClick={onOpenBonuses}>{tr('Открыть бонусы', 'Open bonuses')}</button>
         </div>
+        <p className="helper-text">{tr(
+          'Текущие отметки всех бонусов профиля. Нет отметки — не значит пропущен.',
+          'Current marks for all bonuses in this profile. An unmarked reward is not necessarily missed.'
+        )}</p>
+        {marked.length + review.length === 0 ? <p className="helper-text">{tr('Нет данных о бонусах', 'No bonus data')}</p> : (
+          <div className="run-recap-verification-grid">
+            <div className="recap-verification-group" data-attention={false}>
+              <strong><UiIcon name="check" />{tr('Отмечено', 'Marked')} <b>{marked.length}</b></strong>
+              {marked.length ? renderBonusList(marked) : <p className="helper-text">{tr('Нет отметок', 'No marks')}</p>}
+            </div>
+            <div className="recap-verification-group" data-attention={review.length > 0}>
+              <strong><UiIcon name={review.length ? 'circle' : 'check'} />{tr('Не отмечено / уточнить выбор', 'Unmarked / confirm choice')} <b>{review.length}</b></strong>
+              {review.length ? renderBonusList(review) : <p className="helper-text">{tr('Все бонусы отмечены, выбор уточнён', 'All bonuses marked and choices confirmed')}</p>}
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="summary-breakdown-grid">
@@ -1277,7 +1290,7 @@ export function CompanionPage() {
   ) : null;
 
   const summaryContent = activeTab === 'summary' && activeDisplayRunTimer.status === 'finished' ? (
-    renderFinishedResults(config.runTimer, config.lastRunSummary, isComparableFinishedRun(config.runTimer, campaignProfile) ? bestSavedRun : null, language, snapshot.guideEntries, campaignProfile, names)
+    renderFinishedResults(config.runTimer, config.lastRunSummary, isComparableFinishedRun(config.runTimer, campaignProfile) ? bestSavedRun : null, language, snapshot.campaignBonuses, config.campaignBonusProgress, campaignProfile, () => selectTab('bonuses'), names)
   ) : activeTab === 'summary' ? (
     <div className="summary-results-dashboard">
       {renderLiveSummary(
