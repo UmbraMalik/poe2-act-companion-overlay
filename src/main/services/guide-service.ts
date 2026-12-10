@@ -11,6 +11,8 @@ import { isGuideInCampaign, RELEASE_CAMPAIGN_PROFILE } from '../../shared/campai
 import { extractGeneratedAreaId, extractNamedZoneFromLine } from './log-parser';
 import { resolveRuntimePath } from './runtime-paths';
 import { diagnosticInfo, diagnosticWarn } from '../diagnostic-logger';
+import { inferActHintFromInternalAreaId } from '../scene-classifier';
+import { localizeKnownGameName } from '../../i18n/game-names';
 
 export type ZoneEventSource = 'internal-area-id' | 'entered-zone-name';
 
@@ -601,6 +603,24 @@ export class GuideService {
             textMatch.guide &&
             entryAcceptsAreaId(textMatch.guide, extractedInternalAreaId)
           ) {
+            return textMatch;
+          }
+
+          // A new/variant area ID must not hide an existing card when the
+          // explicit full scene name and the campaign act agree. Do not
+          // register the unverified ID or use fuzzy/substring matching.
+          const candidate = textMatch.guide;
+          if (candidate && extractedZoneName &&
+              textMatch.matcherReason !== 'internal_area' &&
+              inferActHintFromInternalAreaId(extractedInternalAreaId, this.campaignProfile) === candidate.act &&
+              !this.knownTownAreaIds.has(normalizeInternalAreaId(extractedInternalAreaId)) &&
+              [candidate.zone_ru, candidate.zone_en,
+                localizeKnownGameName(candidate.zone_ru, 'ru'),
+                localizeKnownGameName(candidate.zone_ru, 'en')
+              ].some(name => name && normalizeText(name) === textMatch.normalizedZoneName)) {
+            diagnosticInfo('GuideService', 'Exact scene-name recovery for unmapped area ID', {
+              extractedInternalAreaId, extractedZoneName, guideId: candidate.id
+            });
             return textMatch;
           }
 

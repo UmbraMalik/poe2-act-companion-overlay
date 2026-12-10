@@ -43,7 +43,8 @@ export class ZoneMatchExtractor {
         extractedZoneName
       });
 
-      const areaLevel = zoneMatch?.guide && zoneMatch.extractedInternalAreaId
+      // Unmapped IDs recovered by exact scene name do not establish area level.
+      const areaLevel = zoneMatch?.guide && zoneMatch.matcherReason === 'internal_area' && zoneMatch.extractedInternalAreaId
         ? this.pendingAreaLevel
         : null;
       if (!shouldKeepPendingZoneAreaId(extractedZoneName)) {

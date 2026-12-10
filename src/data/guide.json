@@ -5,7 +5,9 @@
       "act": 1,
       "zone_en": "Riverbank",
       "zone_ru": "Берег реки",
-      "aliases": [],
+      "aliases": [
+        "The Riverbank"
+      ],
       "recommended_level": 1,
       "recommended_level_label": "старт",
       "is_good_xp_zone": false,
@@ -411,7 +413,9 @@
       "act": 1,
       "zone_en": "Grelwood",
       "zone_ru": "Грельвуд",
-      "aliases": [],
+      "aliases": [
+        "The Grelwood"
+      ],
       "recommended_level": 2,
       "recommended_level_label": "2+",
       "is_good_xp_zone": false,
@@ -637,7 +641,9 @@
       "act": 1,
       "zone_en": "Grim Tangle",
       "zone_ru": "Мрачные заросли",
-      "aliases": [],
+      "aliases": [
+        "The Grim Tangle"
+      ],
       "recommended_level": 4,
       "recommended_level_label": "4+ / выйти 5+",
       "is_good_xp_zone": false,
@@ -1421,7 +1427,9 @@
       "act": 1,
       "zone_en": "Manor Ramparts",
       "zone_ru": "Стены замка",
-      "aliases": [],
+      "aliases": [
+        "The Manor Ramparts"
+      ],
       "recommended_level": 11,
       "recommended_level_label": "11+ / перед замком 13",
       "is_good_xp_zone": true,
@@ -2092,7 +2100,9 @@
       "act": 2,
       "zone_en": "Halani Gates",
       "zone_ru": "Ворота Халани",
-      "aliases": [],
+      "aliases": [
+        "The Halani Gates"
+      ],
       "recommended_level": 17.5,
       "recommended_level_label": "17.5+ / перед Джамандрой 18",
       "is_good_xp_zone": false,
@@ -2456,7 +2466,9 @@
       "act": 2,
       "zone_en": "Bone Pits",
       "zone_ru": "Костяные ямы",
-      "aliases": [],
+      "aliases": [
+        "The Bone Pits"
+      ],
       "recommended_level": 19,
       "recommended_level_label": "19+",
       "is_good_xp_zone": false,
@@ -2642,7 +2654,9 @@
       "act": 2,
       "zone_en": "Lost City",
       "zone_ru": "Затерянный город",
-      "aliases": [],
+      "aliases": [
+        "The Lost City"
+      ],
       "recommended_level": 20.5,
       "recommended_level_label": "20.5+",
       "is_good_xp_zone": false,
@@ -2908,7 +2922,9 @@
       "act": 2,
       "zone_en": "Titan Grotto",
       "zone_ru": "Грот Титанов",
-      "aliases": [],
+      "aliases": [
+        "The Titan Grotto"
+      ],
       "recommended_level": 23.5,
       "recommended_level_label": "23.5+",
       "is_good_xp_zone": false,
@@ -2985,7 +3001,12 @@
       "act": 2,
       "zone_en": "Deshar",
       "zone_ru": "Дешар",
-      "aliases": [],
+      "aliases": [
+        "Дешаре",
+        "Дешара",
+        "Дешару",
+        "Дешаром"
+      ],
       "recommended_level": 24,
       "recommended_level_label": "24+ / выйти 24.5",
       "is_good_xp_zone": true,
@@ -3159,7 +3180,9 @@
       "act": 2,
       "zone_en": "Spires of Deshar",
       "zone_ru": "Шпили Дешара",
-      "aliases": [],
+      "aliases": [
+        "The Spires of Deshar"
+      ],
       "recommended_level": 26,
       "recommended_level_label": "26+ / перед боссом",
       "is_good_xp_zone": true,
@@ -3677,7 +3700,9 @@
       "act": 3,
       "zone_en": "Venom Crypts",
       "zone_ru": "Ядовитые крипты",
-      "aliases": [],
+      "aliases": [
+        "The Venom Crypts"
+      ],
       "recommended_level": 30,
       "recommended_level_label": "30",
       "is_good_xp_zone": false,
@@ -4303,7 +4328,14 @@
       "act": 3,
       "zone_en": "Matlan Waterways",
       "zone_ru": "Водные пути Матлана",
-      "aliases": [],
+      "aliases": [
+        "Водотоки Матлан",
+        "The Matlan Waterways",
+        "Водотоках Матлан",
+        "Водотоков Матлан",
+        "Водотокам Матлан",
+        "Водотоками Матлан"
+      ],
       "recommended_level": 36,
       "recommended_level_label": "36+",
       "is_good_xp_zone": false,
@@ -4415,7 +4447,9 @@
       "act": 3,
       "zone_en": "Azak Bog",
       "zone_ru": "Болото Азак",
-      "aliases": [],
+      "aliases": [
+        "The Azak Bog"
+      ],
       "recommended_level": 32,
       "recommended_level_label": "31.5-32+",
       "is_good_xp_zone": true,
@@ -4523,7 +4557,9 @@
       "act": 3,
       "zone_en": "Drowned City",
       "zone_ru": "Затопленный город",
-      "aliases": [],
+      "aliases": [
+        "The Drowned City"
+      ],
       "recommended_level": 37,
       "recommended_level_label": "37+",
       "is_good_xp_zone": false,
@@ -4607,7 +4643,9 @@
       "act": 3,
       "zone_en": "Molten Vault",
       "zone_ru": "Расплавленные залы",
-      "aliases": [],
+      "aliases": [
+        "The Molten Vault"
+      ],
       "recommended_level": 38,
       "recommended_level_label": "38+",
       "is_good_xp_zone": false,
@@ -4691,7 +4729,9 @@
       "act": 3,
       "zone_en": "Apex of Filth",
       "zone_ru": "Осквернённая вершина",
-      "aliases": [],
+      "aliases": [
+        "Вершина мерзости"
+      ],
       "recommended_level": 39,
       "recommended_level_label": "39+",
       "is_good_xp_zone": false,
@@ -5003,7 +5043,10 @@
       "act": 3,
       "zone_en": "Black Chambers",
       "zone_ru": "Чёрные палаты",
-      "aliases": [],
+      "aliases": [
+        "Чёрные залы",
+        "The Black Chambers"
+      ],
       "recommended_level": 41,
       "recommended_level_label": "около 41",
       "is_good_xp_zone": false,
@@ -5992,7 +6035,8 @@
       "zone_en": "Solitary Chambers",
       "zone_ru": "Одиночные камеры",
       "aliases": [
-        "Одиночные камеры"
+        "Одиночные камеры",
+        "Solitary Confinement"
       ],
       "recommended_level": 44,
       "recommended_level_label": "44",
@@ -6089,7 +6133,9 @@
       "aliases": [
         "Остров Шрайка",
         "Остров криков",
-        "Остров крика"
+        "Остров крика",
+        "Остров сорокопутов",
+        "Shrike Island"
       ],
       "recommended_level": 43,
       "recommended_level_label": "43-44",
@@ -6573,7 +6619,9 @@
       "act": 4,
       "zone_en": "Excavation",
       "zone_ru": "Раскопки",
-      "aliases": [],
+      "aliases": [
+        "The Excavation"
+      ],
       "recommended_level": 50,
       "recommended_level_label": "50-51",
       "is_good_xp_zone": true,
