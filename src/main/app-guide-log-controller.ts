@@ -15,7 +15,7 @@ import {
   normalizeSceneText
 } from './scene-classifier';
 import { diagnosticInfo } from './diagnostic-logger';
-import type { AppConfig, GuideEntry } from '../shared/types';
+import type { AppConfig, GuideEntry, ZoneTimeEntry } from '../shared/types';
 import { buildChecklistDefinition } from '../shared/checklist';
 type ZoneMatchExtractionContext = {
     zoneMatchExtractor: ZoneMatchExtractor;
@@ -411,7 +411,7 @@ export function runHandleRunTimerAfterTownEntered(this: any, _now: any) {
         // We keep only the global run timer and act splits in the UI.
     }
 
-export function runRecordZoneTimeEntry(this: any, guide: any, now: any) {
+export function runRecordZoneTimeEntry(this: any, guide: any, now: any, persist = true): ZoneTimeEntry[] | undefined {
         const runTimer = this.config.runTimer;
         if (runTimer.status !== 'running' && runTimer.status !== 'paused') return;
         const enteredAt = runTimer.currentZoneStartedAt ?? runTimer.lastZoneEnteredAt ??
@@ -441,9 +441,11 @@ export function runRecordZoneTimeEntry(this: any, guide: any, now: any) {
             previousEntry.enteredAt === nextEntry.enteredAt) {
             return;
         }
-        this.config = this.configStore.update({
-            zoneTimeHistory: [...this.config.zoneTimeHistory, nextEntry]
-        });
+        const zoneTimeHistory = [...this.config.zoneTimeHistory, nextEntry];
+        if (persist) {
+            this.config = this.configStore.update({ zoneTimeHistory });
+        }
+        return zoneTimeHistory;
     }
 
 export function runCollectVisitedGuides(this: any) {
@@ -453,8 +455,8 @@ export function runCollectVisitedGuides(this: any) {
             .filter((guide: any) => isGuideInCampaign(guide, this.config.campaignProfile) && (guide.id === this.currentZone.guide?.id || visitedIds.has(guide.id)));
     }
 
-export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any, finishedAt: any) {
-        const longestZones = [...this.config.zoneTimeHistory]
+export function runBuildRunSummary(this: any, runTimer: any, totalElapsedMs: any, finishedAt: any, zoneTimeHistory: ZoneTimeEntry[] = this.config.zoneTimeHistory) {
+        const longestZones = [...zoneTimeHistory]
             .sort((left: any, right: any) => right.elapsedMs - left.elapsedMs)
             .slice(0, 5);
         const previousPb = this.config.bestRunsByProfile[this.config.campaignProfile] ?? null;

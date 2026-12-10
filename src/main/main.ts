@@ -39,6 +39,7 @@ import type {
   OverlayScale,
   SavedRunHistoryEntry,
   RunTimerState,
+  ZoneTimeEntry,
   NewRunConfirmationDetails,
   UpdateCheckResult,
   UpdateInfo,
@@ -975,13 +976,13 @@ export class PoeOverlayApp {
     handleRunTimerAfterTownEntered(_now: any) {
         return runHandleRunTimerAfterTownEnteredMethod.apply(this, arguments as any);
     }
-    recordZoneTimeEntry(guide: any, now: any) {
+    recordZoneTimeEntry(guide: any, now: any, persist = true) {
         return runRecordZoneTimeEntryMethod.apply(this, arguments as any);
     }
     collectVisitedGuides() {
         return runCollectVisitedGuidesMethod.apply(this, arguments as any);
     }
-    buildRunSummary(runTimer: any, totalElapsedMs: any, finishedAt: any) {
+    buildRunSummary(runTimer: any, totalElapsedMs: any, finishedAt: any, zoneTimeHistory?: ZoneTimeEntry[]) {
         return runBuildRunSummaryMethod.apply(this, arguments as any);
     }
     getActiveLevelReminder() {
@@ -1056,10 +1057,25 @@ export class PoeOverlayApp {
     resetRunTimer() {
         return runResetRunTimerMethod.apply(this, arguments as any);
     }
-    private buildSavedRunHistoryEntry(label: string | null = null, now = Date.now(), includeProgress = false): SavedRunHistoryEntry | null {
-        const runTimer = this.config.runTimer;
-        const totalElapsedMs = this.getRunTimerDisplayElapsedMs(now);
-        const hasAnyRunData = totalElapsedMs > 0 || runTimer.actSplits.length > 0 || this.config.zoneTimeHistory.length > 0;
+    private buildSavedRunHistoryEntry(label: string | null = null, now = Date.now(), includeProgress = false,
+        runTimer: RunTimerState = this.config.runTimer, zoneTimeHistory: ZoneTimeEntry[] = this.config.zoneTimeHistory): SavedRunHistoryEntry | null {
+        const safeLabel = typeof label === 'string' && label.trim().length > 0
+            ? label.trim().slice(0, 80)
+            : null;
+        // Reuse the immutable finished checkpoint when Save, Restore or New Run
+        // encounters the same completed session. Do not archive it twice.
+        if (runTimer.status === 'finished' && runTimer.finishedAt !== null) {
+            const existing = this.config.runHistory.find(item =>
+                item.campaignProfile === this.config.campaignProfile &&
+                item.status === 'finished' && item.runTimer.status === 'finished' &&
+                item.runTimer.startedAt === runTimer.startedAt &&
+                item.runTimer.finishedAt === runTimer.finishedAt &&
+                item.runTimer.finishReason === runTimer.finishReason &&
+                item.totalElapsedMs === runTimer.elapsedMs);
+            if (existing) return safeLabel ? { ...existing, label: safeLabel } : existing;
+        }
+        const totalElapsedMs = runTimer.status === 'finished' ? runTimer.elapsedMs : this.getRunTimerDisplayElapsedMs(now);
+        const hasAnyRunData = totalElapsedMs > 0 || runTimer.actSplits.length > 0 || zoneTimeHistory.length > 0;
         const hasLocalProgress = includeProgress && ((this.config.currentLevel ?? 0) > 1 ||
             this.config.visitedZones.some(zone => zone.zoneId !== 'a0_riverbank_miller') ||
             Object.keys(this.config.campaignBonusProgress).length > 0 ||
@@ -1069,12 +1085,9 @@ export class PoeOverlayApp {
         }
 
         const currentAct = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
-        const longestZones = [...this.config.zoneTimeHistory]
+        const longestZones = [...zoneTimeHistory]
             .sort((left: any, right: any) => right.elapsedMs - left.elapsedMs)
             .slice(0, 5);
-        const safeLabel = typeof label === 'string' && label.trim().length > 0
-            ? label.trim().slice(0, 80)
-            : null;
         const runLabelLocale = this.config.appLanguage === 'en' ? 'en-US' : 'ru-RU';
         const defaultRunLabel = `${this.t('companion.savedRunFallback')} · ${new Date(now).toLocaleString(runLabelLocale)}`;
         const entry: SavedRunHistoryEntry = {
@@ -1087,7 +1100,7 @@ export class PoeOverlayApp {
             status: runTimer.status,
             actSplits: [...runTimer.actSplits],
             longestZones,
-            zoneTimeHistory: [...this.config.zoneTimeHistory],
+            zoneTimeHistory: [...zoneTimeHistory],
             ...(includeProgress ? { progress: {
                 // Do not restore an old known guide when the last scene was an
                 // uncharted area. Preserve its raw name and the saved act hint.
@@ -1105,8 +1118,8 @@ export class PoeOverlayApp {
                 status: runTimer.status === 'running' ? 'paused' : runTimer.status,
                 elapsedMs: totalElapsedMs,
                 resumedAt: null,
-                pausedAt: now,
-                currentZoneElapsedMs: this.getCurrentZoneElapsedMs(now),
+                pausedAt: runTimer.status === 'finished' ? runTimer.pausedAt : now,
+                currentZoneElapsedMs: runTimer.status === 'finished' ? runTimer.currentZoneElapsedMs : this.getCurrentZoneElapsedMs(now),
                 lastZoneEnteredAt: null,
                 pauseReason: runTimer.status === 'running' ? 'manual' : runTimer.pauseReason
             }

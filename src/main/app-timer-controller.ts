@@ -297,7 +297,7 @@ export function runCompleteEndgameT15Run(this: any, line: any) {
         const totalElapsedMs = this.config.runTimer.elapsedMs;
         const savedLabelLocale = this.config.appLanguage === 'en' ? 'en-US' : 'ru-RU';
         const savedLabel = `${this.t('route.endgameToT15')} · ${new Date(finishedAt).toLocaleString(savedLabelLocale)}`;
-        this.saveCurrentRunToHistory(savedLabel);
+        // Finish already persisted the history entry in the same transaction.
         this.runtime.endgameT15CompletionNotice = {
             completedAt: new Date(finishedAt).toISOString(),
             totalElapsedMs,
@@ -653,7 +653,9 @@ export function runFinishRunTimer(this: any, finishReason: NonNullable<RunTimerS
         if (this.config.townTimer.isInTown) {
             this.closeTownVisit(now);
         }
-        this.recordZoneTimeEntry(this.currentZone.guide, now);
+        // Prepare the final zone without writing it separately. A failed Finish
+        // must not freeze a partial zone record or lose the active timer.
+        const zoneTimeHistory = this.recordZoneTimeEntry(this.currentZone.guide, now, false) ?? this.config.zoneTimeHistory;
         const elapsedMs = this.getRunTimerDisplayElapsedMs(now);
         const finalizedActSplits = this.finalizeCurrentActSplit(runTimer, now);
         const nextRunTimer: RunTimerState = {
@@ -680,13 +682,24 @@ export function runFinishRunTimer(this: any, finishReason: NonNullable<RunTimerS
                 actSplits: [...nextRunTimer.actSplits]
             }
             : previousPb;
+        const savedLabelLocale = this.config.appLanguage === 'en' ? 'en-US' : 'ru-RU';
+        const savedLabel = finishReason === 'endgame_t15'
+            ? `${this.t('route.endgameToT15')} · ${new Date(now).toLocaleString(savedLabelLocale)}`
+            : null;
+        const archivedRun: SavedRunHistoryEntry | null = this.buildSavedRunHistoryEntry(savedLabel, now, true, nextRunTimer, zoneTimeHistory);
+        // Commit final timer, final zone, summary and archive together. Never
+        // expose a successful Finish with a missing history entry.
         this.config = this.configStore.update({
             runTimer: nextRunTimer,
+            zoneTimeHistory,
+            ...(archivedRun ? {
+                runHistory: [archivedRun, ...this.config.runHistory.filter((item: SavedRunHistoryEntry) => item.id !== archivedRun.id)]
+            } : {}),
             ...(isNewPb ? {
                 bestRunsByProfile: { ...this.config.bestRunsByProfile, [profile]: nextBestRun }
             } : {}),
             lastRunSummary: {
-                ...this.buildRunSummary(nextRunTimer, elapsedMs, now),
+                ...this.buildRunSummary(nextRunTimer, elapsedMs, now, zoneTimeHistory),
                 isNewPb
             }
         });
