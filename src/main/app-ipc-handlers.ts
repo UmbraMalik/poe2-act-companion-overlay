@@ -573,8 +573,14 @@ export function runRegisterIpc(this: any) {
             this.resumeRunTimer();
             return this.getSnapshot();
         });
-        ipcMain.handle('app:reset-run-timer', async () => {
-            this.resetRunTimer();
+        ipcMain.handle('app:reset-run-timer', async (_event, request: unknown) => {
+            this.resetNewRunDetection();
+            const timer = this.config.runTimer;
+            if (!isRecord(request) || (request.mode !== 'save' && request.mode !== 'discard') ||
+                request.startedAt !== timer.startedAt || request.runId !== timer.runId || request.status !== timer.status) {
+                throw new Error('The active run changed. Reopen the reset confirmation.');
+            }
+            this.resetRunTimer(request.mode === 'save');
             return this.getSnapshot();
         });
         ipcMain.handle('app:save-current-run', async (_event: any, label: any) => {

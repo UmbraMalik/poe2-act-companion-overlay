@@ -42,7 +42,8 @@ export function getRunHistoryActRows(entry: SavedRunHistoryEntry | null): ActTim
     {
       currentAct: typeof entry.currentAct === 'number' && (entry.runTimer?.mixedCampaignProfiles || isCampaignStage(entry.currentAct, entry.campaignProfile)) ? entry.currentAct : null,
       includeCurrentAct: entry.status !== 'finished' || entry.runTimer?.finishReason === 'manual',
-      currentStatus: entry.runTimer?.finishReason === 'manual' ? 'paused' : entry.status
+      currentStatus: entry.runTimer?.finishReason === 'manual' ? 'paused' : entry.status,
+      startedAct: entry.runTimer?.startedAct
     }
   );
 }

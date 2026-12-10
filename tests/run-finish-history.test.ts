@@ -69,7 +69,7 @@ test('repeated Finish and manual Save reuse the same immutable finished entry', 
   assert.deepEqual(app.config.runHistory, [saved]);
   enter(app, 'The Red Vale', 6000);
   withMockedNow(7000, () => app.saveCurrentRunToHistory('Practice run'));
-  assert.deepEqual(app.config.runHistory, [{ ...saved, label: 'Practice run' }]);
+  assert.deepEqual(app.config.runHistory, [{ ...saved, label: 'Practice run', recoveryProgress: { ...saved.progress, lastZoneName: app.config.lastZoneName, visitedZones: app.config.visitedZones, zoneProgress: app.config.zoneProgress } }]);
   withMockedNow(8000, () => app.restoreSavedRun(saved.id));
   assert.equal(app.config.runHistory.length, 1);
   assert.equal(app.config.runTimer.status, 'paused');
@@ -101,7 +101,7 @@ test('a manually finished practice run is available as a checkpoint reference on
   const pace = getRunPaceSnapshot({
     runHistory: app.config.runHistory, campaignProfile: 'release-1.0',
     currentRunStartedAt: app.config.runTimer.startedAt, zoneId,
-    currentRunElapsedMs: 2500, currentAct: 1, currentActElapsedMs: 2500,
+    currentZoneEntryElapsedMs: 2500, currentRunElapsedMs: 2500, currentAct: 1, currentActElapsedMs: 2500,
     targetRunTimeMs: null, timerStatus: 'running'
   });
   assert.equal(pace.referenceRun?.id, app.config.runHistory[0].id);

@@ -391,7 +391,8 @@ test('level 79 map area auto-finishes and saves the To T15 run', () => {
   });
 
   withMockedNow(5_000, () => {
-    applyAppLogLine(app as never, '2026/05/24 17:47:33 123 [DEBUG Client] Generating level 79 area "MapWorldsT15_Test" with seed 1');
+    applyAppLogLine(app as never, '2026/05/24 17:47:33 123 [DEBUG Client] Generating level 79 area "MapBluff" with seed 1');
+    applyAppLogLine(app as never, '[SCENE] Set Source [Bluff]');
   });
 
   const runTimer = (app as any).config.runTimer;

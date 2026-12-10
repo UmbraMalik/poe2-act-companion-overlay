@@ -306,6 +306,14 @@ export type RunTimerPauseReason =
   | 'manual';
 
 export interface RunTimerState {
+  runId?: string;
+  startedAct?: number;
+  recoveryUncertain?: true;
+  activityCheckpoint?: { at: number; elapsedMs: number; zoneElapsedMs: number };
+  zoneEnteredElapsedMs?: number;
+  zoneHistoryIncomplete?: true;
+  timedZone?: { zoneId: string; zone_ru: string; act: ZoneAct };
+
   /** Absent in legacy saves; manual finish is never a full-run record. */
   finishReason?: 'manual' | 'endgame_t15';
   /** A profile switch occurred after starting; retained for diagnostics, not PB comparisons. */
@@ -385,6 +393,7 @@ export interface HotkeySettings {
 }
 
 export interface ZoneTimeEntry {
+  runElapsedAtEntryMs?: number;
   zoneId: string;
   zone_ru: string;
   act: ZoneAct;
@@ -426,8 +435,12 @@ export interface SavedRunHistoryEntry {
   zoneTimeHistory: ZoneTimeEntry[];
   runTimer: RunTimerState;
   /** Optional full campaign state for runs archived before starting a new character. */
-  progress?: Pick<AppConfig, 'lastZoneName' | 'currentLevel' | 'zoneProgress' | 'visitedZones' | 'campaignBonusProgress' | 'levelRemindersState'>;
+  progress?: RunProgressSnapshot;
+  recoveryProgress?: RunProgressSnapshot;
+  zoneHistoryIncomplete?: true;
 }
+
+export type RunProgressSnapshot = Pick<AppConfig, 'lastZoneName' | 'currentLevel' | 'zoneProgress' | 'visitedZones' | 'campaignBonusProgress' | 'levelRemindersState'>;
 
 export interface AppConfig {
   configSchemaVersion: number;
@@ -483,6 +496,7 @@ export type ZoneMatcherReason = 'zone_ru' | 'zone_en' | 'alias' | 'internal_area
 export type SceneKind = 'gameplay' | 'town' | 'login' | 'inactive' | 'unknown';
 
 export interface CurrentZoneState {
+  areaId?: string;
   /** Area level from the matched generation log; absent when not observed. */
   areaLevel?: number | null;
   rawZoneName: string | null;
@@ -768,7 +782,7 @@ export interface ElectronApi {
   startRunTimer: () => Promise<AppSnapshot>;
   pauseRunTimer: () => Promise<AppSnapshot>;
   resumeRunTimer: () => Promise<AppSnapshot>;
-  resetRunTimer: () => Promise<AppSnapshot>;
+  resetRunTimer: (request: { mode: 'save' | 'discard'; startedAt: number | null; runId?: string; status: RunTimerStatus }) => Promise<AppSnapshot>;
   saveCurrentRunToHistory: (label?: string) => Promise<AppSnapshot>;
   restoreSavedRun: (runId: string) => Promise<AppSnapshot>;
   deleteSavedRun: (runId: string) => Promise<AppSnapshot>;

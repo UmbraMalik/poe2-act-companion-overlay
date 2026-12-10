@@ -78,7 +78,7 @@ export function runSetLogStatus(this: any, status: any, message: any) {
 // Archived progress is used only by main-process restoreSavedRun. Neither
 // renderer needs checklist snapshots of every historical character.
 function getRendererRunHistory(config: AppConfig): AppConfig['runHistory'] {
-    return config.runHistory.map(({ progress: _archivedProgress, ...entry }) => entry);
+    return config.runHistory.map(({ progress: _archivedProgress, recoveryProgress: _recoveryProgress, ...entry }) => entry);
 }
 
 export function runGetSnapshot(this: any) {

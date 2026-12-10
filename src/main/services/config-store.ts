@@ -3,7 +3,7 @@ import { normalizeGameNamesLanguage } from '../../shared/game-names-language';
 import { isCampaignBonusChoice } from '../../shared/campaign-bonus-choice';
 import { isComparableBestRun } from '../../shared/run-completion';
 import { RELEASE_CAMPAIGN_PROFILE } from '../../shared/campaign-profile';
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { TextDecoder } from 'node:util';
 import { diagnosticWarn } from '../diagnostic-logger';
@@ -410,6 +410,20 @@ function normalizeRunTimer(value: unknown): RunTimerState {
   const source = isRecord(value) ? value : {};
   return {
     ...DEFAULT_RUN_TIMER,
+    ...(typeof source.startedAct === 'number' && Number.isInteger(source.startedAct) ? { startedAct: source.startedAct } : {}),
+    ...(typeof source.runId === 'string' ? { runId: source.runId } : {}),
+    ...(source.zoneHistoryIncomplete === true ? { zoneHistoryIncomplete: true as const } : {}),
+    ...(source.recoveryUncertain === true ? { recoveryUncertain: true as const } : {}),
+    ...(isRecord(source.activityCheckpoint) && finiteTimestamp(source.activityCheckpoint.at) !== null ? {
+      activityCheckpoint: { at: finiteTimestamp(source.activityCheckpoint.at)!,
+        elapsedMs: nonNegativeMs(source.activityCheckpoint.elapsedMs),
+        zoneElapsedMs: nonNegativeMs(source.activityCheckpoint.zoneElapsedMs) }
+    } : {}),
+    ...(finiteNumber(source.zoneEnteredElapsedMs) !== null ? { zoneEnteredElapsedMs: nonNegativeMs(source.zoneEnteredElapsedMs) } : {}),
+    ...(isRecord(source.timedZone) && typeof source.timedZone.zoneId === 'string' &&
+      typeof source.timedZone.zone_ru === 'string' && (typeof source.timedZone.act === 'number' || source.timedZone.act === 'interlude') ? {
+        timedZone: { zoneId: source.timedZone.zoneId, zone_ru: source.timedZone.zone_ru, act: source.timedZone.act }
+      } : {}),
     ...(source.mixedCampaignProfiles === true ? { mixedCampaignProfiles: true as const } : {}),
     ...(source.finishReason === 'manual' || source.finishReason === 'endgame_t15' ? { finishReason: source.finishReason } : {}),
     status: normalizeEnum(source.status, RUN_TIMER_STATUSES, DEFAULT_RUN_TIMER.status),
@@ -531,14 +545,11 @@ function normalizeZoneTimeHistory(value: unknown): ZoneTimeEntry[] {
       zone_ru: entry.zone_ru,
       act,
       elapsedMs: nonNegativeMs(entry.elapsedMs),
+      ...(finiteNumber(entry.runElapsedAtEntryMs) !== null ? { runElapsedAtEntryMs: nonNegativeMs(entry.runElapsedAtEntryMs) } : {}),
       enteredAt,
       leftAt
     }];
   });
-}
-
-function normalizeSavedRunZoneTimeHistory(value: unknown): ZoneTimeEntry[] {
-  return normalizeZoneTimeHistory(value).slice(-MAX_SAVED_RUN_ZONE_TIME_HISTORY_ROWS);
 }
 
 function normalizeZoneProgress(value: unknown): AppConfig['zoneProgress'] {
@@ -558,6 +569,17 @@ function normalizeZoneProgress(value: unknown): AppConfig['zoneProgress'] {
       ]];
     })
   );
+}
+
+function normalizeRunProgress(progress: Record<string, unknown>) {
+  return {
+    lastZoneName: safeString(progress.lastZoneName, null),
+    currentLevel: normalizeCurrentLevel(progress.currentLevel),
+    zoneProgress: normalizeZoneProgress(progress.zoneProgress),
+    visitedZones: normalizeVisitedZones(progress.visitedZones),
+    campaignBonusProgress: normalizeCampaignBonusProgress(progress.campaignBonusProgress),
+    levelRemindersState: normalizeLevelRemindersState(progress.levelRemindersState)
+  };
 }
 
 export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEntry | null {
@@ -590,15 +612,13 @@ export function normalizeSavedRunHistoryEntry(value: unknown): SavedRunHistoryEn
       ? value.actSplits.map(normalizeRunTimerActSplit).filter((split): split is RunTimerActSplit => split !== null)
       : [...runTimer.actSplits],
     longestZones: normalizeZoneTimeHistory(value.longestZones),
-    zoneTimeHistory: normalizeSavedRunZoneTimeHistory(value.zoneTimeHistory),
-    ...(isRecord(value.progress) ? { progress: {
-      lastZoneName: safeString(value.progress.lastZoneName, null),
-      currentLevel: normalizeCurrentLevel(value.progress.currentLevel),
-      zoneProgress: normalizeZoneProgress(value.progress.zoneProgress),
-      visitedZones: normalizeVisitedZones(value.progress.visitedZones),
-      campaignBonusProgress: normalizeCampaignBonusProgress(value.progress.campaignBonusProgress),
-      levelRemindersState: normalizeLevelRemindersState(value.progress.levelRemindersState)
-    } } : {}),
+    zoneTimeHistory: normalizeZoneTimeHistory(value.zoneTimeHistory),
+    ...(value.zoneHistoryIncomplete === true || (Array.isArray(value.zoneTimeHistory) &&
+      value.zoneTimeHistory.length === MAX_SAVED_RUN_ZONE_TIME_HISTORY_ROWS &&
+      value.zoneTimeHistory.some(row => !isRecord(row) || row.runElapsedAtEntryMs === undefined))
+      ? { zoneHistoryIncomplete: true as const } : {}),
+    ...(isRecord(value.progress) ? { progress: normalizeRunProgress(value.progress) } : {}),
+    ...(isRecord(value.recoveryProgress) ? { recoveryProgress: normalizeRunProgress(value.recoveryProgress) } : {}),
     runTimer: {
       ...runTimer,
       elapsedMs: runTimer.elapsedMs > 0 ? runTimer.elapsedMs : totalElapsedMs
@@ -742,14 +762,39 @@ type ConfigCandidate =
 // Only actual missing files and invalid contents are recoverable. Access errors,
 // sharing violations and other I/O failures must never be interpreted as an
 // empty profile and written back over the user's data.
-function readConfigCandidate(path: string): ConfigCandidate {
-  let raw: Buffer;
-  try {
-    raw = readFileSync(path);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { kind: 'missing' };
+function hasValidRunData(config: Record<string, unknown>): boolean {
+  const hasValidSplits = (value: unknown) => Array.isArray(value) && value.every(split =>
+    isRecord(split) && Number.isInteger(split.act) && finiteTimestamp(split.timestamp) !== null &&
+    typeof split.elapsedMs === 'number' && Number.isFinite(split.elapsedMs) && split.elapsedMs >= 0);
+  const hasValidTimer = (timer: unknown) => isRecord(timer) &&
+    (timer.status === undefined || RUN_TIMER_STATUSES.includes(timer.status as RunTimerStatus)) &&
+    (timer.actSplits === undefined || hasValidSplits(timer.actSplits)) &&
+    (timer.elapsedMs === undefined || (typeof timer.elapsedMs === 'number' && Number.isFinite(timer.elapsedMs) && timer.elapsedMs >= 0));
+  const hasValidZones = (value: unknown) => Array.isArray(value) && value.every(zone =>
+    isRecord(zone) && typeof zone.zoneId === 'string' && typeof zone.zone_ru === 'string' &&
+    finiteTimestamp(zone.enteredAt) !== null && finiteTimestamp(zone.leftAt) !== null &&
+    typeof zone.elapsedMs === 'number' && Number.isFinite(zone.elapsedMs) && zone.elapsedMs >= 0);
+  if (config.runTimer !== undefined && !hasValidTimer(config.runTimer)) return false;
+  if (config.zoneTimeHistory !== undefined && !hasValidZones(config.zoneTimeHistory)) return false;
+  if (config.runHistory === undefined) return true;
+  return Array.isArray(config.runHistory) && config.runHistory.every(entry =>
+    isRecord(entry) && (config.configSchemaVersion !== CURRENT_CONFIG_SCHEMA_VERSION ||
+      (typeof entry.id === 'string' && finiteTimestamp(entry.savedAt) !== null && hasValidTimer(entry.runTimer))) &&
+    (entry.actSplits === undefined || hasValidSplits(entry.actSplits)) &&
+    (entry.zoneTimeHistory === undefined || hasValidZones(entry.zoneTimeHistory)));
+}
+
+function readPrimaryBytes(path: string): Buffer | null {
+  try { return readFileSync(path); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
+}
+
+function readConfigCandidate(path: string): ConfigCandidate {
+  const raw = readPrimaryBytes(path);
+  if (raw === null) return { kind: 'missing' };
   let text: string;
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
@@ -770,10 +815,11 @@ function readConfigCandidate(path: string): ConfigCandidate {
   if (typeof parsed.configSchemaVersion === 'number' && parsed.configSchemaVersion > CURRENT_CONFIG_SCHEMA_VERSION) {
     throw new Error('Config was written by a newer application version. Refusing to overwrite it.');
   }
+  if (!hasValidRunData(parsed)) return { kind: 'corrupt', raw };
   return { kind: 'valid', raw, parsed: parsed as Partial<AppConfig> };
 }
 
-// Flush contents before atomic replacement. A fixed temp file is never read as
+// Flush contents before atomic replacement. Temporary files are never read as
 // committed state; an interrupted write cannot become a valid saved run.
 function writeSyncedFile(path: string, raw: string | Buffer, flags: 'w' | 'wx'): void {
   const fd = openSync(path, flags, 0o600);
@@ -806,9 +852,9 @@ function retryConfigWrite(operation: () => void): void {
 }
 
 function atomicWriteConfig(path: string, raw: string | Buffer): void {
-  const tempPath = `${path}.tmp`;
+  const tempPath = path + '.' + randomUUID() + '.tmp';
   try {
-    retryConfigWrite(() => writeSyncedFile(tempPath, raw, 'w'));
+    retryConfigWrite(() => writeSyncedFile(tempPath, raw, 'wx'));
     retryConfigWrite(() => renameSync(tempPath, path));
   } catch (error) {
     try { rmSync(tempPath, { force: true }); } catch { /* Preserve the original failure. */ }
@@ -836,6 +882,7 @@ export class ConfigStore {
   // The exact bytes of the last committed, validated config. Never rotate a
   // corrupt primary or a partially written candidate into the recovery file.
   private lastCommittedJson: string | Buffer | null = null;
+  private expectedPrimary: Buffer | null = null;
   private recoveryStatus: 'restored' | 'defaults' | null = null;
 
   constructor(configPath: string) {
@@ -848,11 +895,16 @@ export class ConfigStore {
   }
 
   load(): AppConfig {
+    return this.withWriteOwnership(() => this.loadOwned());
+  }
+
+  private loadOwned(): AppConfig {
     this.recoveryStatus = null;
     this.needsPersist = false;
     this.lastCommittedJson = null;
     this.pendingMigrationSource = null;
     const primary = readConfigCandidate(this.configPath);
+    this.expectedPrimary = primary.kind === 'missing' ? null : primary.raw;
     if (primary.kind === 'valid') {
       this.config = normalizeAppConfig(primary.parsed);
       this.lastCommittedJson = primary.raw;
@@ -900,6 +952,34 @@ export class ConfigStore {
     return JSON.parse(JSON.stringify(this.config)) as AppConfig;
   }
 
+  private staging = false;
+
+  /** A log line can change the timer, visit history and rewards together. */
+  transaction(action: () => void): void {
+    if (this.staging) { action(); return; }
+    const before = this.config;
+    this.staging = true;
+    try {
+      action();
+      if (this.config !== before) this.commit(this.config);
+    } catch (error) {
+      this.config = before;
+      throw error;
+    } finally {
+      this.staging = false;
+    }
+  }
+
+  private commit(config: AppConfig): void {
+    this.withWriteOwnership(() => {
+      const current = readPrimaryBytes(this.configPath);
+      if (current === null ? this.expectedPrimary !== null : !this.expectedPrimary?.equals(current)) {
+        throw new Error('Config changed on disk. Reload the profile before writing.');
+      }
+      this.save(config);
+    });
+  }
+
   update(patch: Partial<AppConfig>): AppConfig {
     const reuseHistory = !Object.prototype.hasOwnProperty.call(patch, 'runHistory');
     const nextConfig = normalizeAppConfigInternal({
@@ -915,7 +995,7 @@ export class ConfigStore {
     if (unchanged) {
       return this.get();
     }
-    this.save(nextConfig);
+    if (!this.staging) this.commit(nextConfig);
     this.config = nextConfig;
     return this.get();
   }
@@ -1084,6 +1164,35 @@ export class ConfigStore {
     });
   }
 
+  // Every contender creates its own marker before looking for other owners.
+  // Concurrent attempts may both decline, but cannot both enter the write.
+  // Markers left by a dead process are ignored, including after a hard crash.
+  private withWriteOwnership<T>(action: () => T): T {
+    const directory = dirname(this.configPath);
+    mkdirSync(directory, { recursive: true });
+    const prefix = basename(this.configPath) + '.writer-';
+    const owner = prefix + process.pid + '-' + randomUUID();
+    const marker = join(directory, owner);
+    closeSync(openSync(marker, 'wx', 0o600));
+    try {
+      for (const name of readdirSync(directory)) {
+        if (name === owner || !name.startsWith(prefix)) continue;
+        const pid = Number(name.slice(prefix.length).split('-')[0]);
+        if (!Number.isSafeInteger(pid) || pid <= 0) continue;
+        try { process.kill(pid, 0); }
+        catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ESRCH') continue;
+          throw error;
+        }
+        throw new Error('Another writer owns this configuration.');
+      }
+      return action();
+    } finally {
+      try { rmSync(marker, { force: true }); }
+      catch (error) { diagnosticWarn('config-store', 'Could not remove write marker', { code: (error as NodeJS.ErrnoException).code }); }
+    }
+  }
+
   private save(config: AppConfig = this.config): void {
     mkdirSync(dirname(this.configPath), { recursive: true });
     // Keep the pre-migration source even after ordinary .bak rotation. A
@@ -1109,6 +1218,7 @@ export class ConfigStore {
     }
     atomicWriteConfig(this.configPath, raw);
     this.lastCommittedJson = raw;
+    this.expectedPrimary = Buffer.from(raw);
     this.needsPersist = false;
     // Only after the first successful primary commit can its contents seed a
     // backup. A seed failure cannot undo a successful primary rename.

@@ -17,6 +17,7 @@ import { localizeKnownGameName } from '../../i18n/game-names';
 export type ZoneEventSource = 'internal-area-id' | 'entered-zone-name';
 
 export interface ExtractedZoneMatch {
+  confirmedGeneratedLevel?: number;
   areaLevel?: number | null;
   rawLine: string;
   rawZoneName: string;

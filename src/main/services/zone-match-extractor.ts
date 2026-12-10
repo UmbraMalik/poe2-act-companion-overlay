@@ -47,11 +47,14 @@ export class ZoneMatchExtractor {
       const areaLevel = zoneMatch?.guide && zoneMatch.matcherReason === 'internal_area' && zoneMatch.extractedInternalAreaId
         ? this.pendingAreaLevel
         : null;
+      const confirmedGeneratedLevel = !shouldKeepPendingZoneAreaId(extractedZoneName) &&
+        zoneMatch?.extractedInternalAreaId && this.pendingAreaLevel !== null
+        ? this.pendingAreaLevel : undefined;
       if (!shouldKeepPendingZoneAreaId(extractedZoneName)) {
         this.reset();
       }
 
-      return zoneMatch ? { ...zoneMatch, areaLevel } : null;
+      return zoneMatch ? { ...zoneMatch, areaLevel, confirmedGeneratedLevel } : null;
     }
 
     return this.guideService.extractZoneMatchFromLine(trimmedLine);

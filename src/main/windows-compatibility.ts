@@ -46,6 +46,11 @@ export function bindWindowsCompatibility(owner: any): () => void {
   screen.on('display-added', schedule);
   screen.on('display-removed', schedule);
   screen.on('display-metrics-changed', schedule);
+  const onSuspend = () => {
+    try { owner.pauseRunTimerForQuit?.(); }
+    catch (error) { diagnosticWarn('timer', 'Could not save pause before suspension', error); }
+  };
+  powerMonitor.on('suspend', onSuspend);
   powerMonitor.on('resume', onResume);
   return () => {
     if (disposed) return;
@@ -55,6 +60,7 @@ export function bindWindowsCompatibility(owner: any): () => void {
     screen.removeListener('display-added', schedule);
     screen.removeListener('display-removed', schedule);
     screen.removeListener('display-metrics-changed', schedule);
+    powerMonitor.removeListener('suspend', onSuspend);
     powerMonitor.removeListener('resume', onResume);
   };
 }

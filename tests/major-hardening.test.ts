@@ -1,3 +1,4 @@
+import { blockConfigRename } from './helpers/config-failure';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile, appendFile, readFile, utimes, rename } from 'node:fs/promises';
@@ -34,11 +35,11 @@ test('failed config write leaves memory and disk consistent and same update can 
   const path = join(dir, 'config.json');
   const store = new ConfigStore(path);
   const previous = store.load().overlayOpacity;
-  await mkdir(`${path}.tmp`);
+  const unblock = blockConfigRename(path);
   assert.throws(() => store.update({ overlayOpacity: 0.5 }));
   assert.equal(store.get().overlayOpacity, previous);
   assert.equal(JSON.parse(await readFile(path, 'utf8')).overlayOpacity, previous);
-  await rm(`${path}.tmp`, { recursive: true, force: true });
+  unblock();
   assert.equal(store.update({ overlayOpacity: 0.5 }).overlayOpacity, 0.5);
   assert.equal(JSON.parse(await readFile(path, 'utf8')).overlayOpacity, 0.5);
 }));

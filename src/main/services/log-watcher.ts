@@ -11,7 +11,7 @@ import type {
 } from '../../shared/types';
 
 interface LogWatcherCallbacks {
-  onLine: (line: string, source: 'bootstrap' | 'append', zoneMatch: ExtractedZoneMatch | null) => void;
+  onLine: (line: string, source: 'bootstrap' | 'append', zoneMatch: ExtractedZoneMatch | null, observedAt: number) => void;
   onAppendLine: (line: string) => void;
   onZoneDetected: (zoneMatch: ExtractedZoneMatch) => void;
   onStatusChange: (status: LogWatcherStatus, message: string) => void;
@@ -38,6 +38,8 @@ export class LogWatcher {
   private scheduledRead: NodeJS.Timeout | null = null;
   private filePosition = 0;
   private remainder = '';
+  private pendingLines: { line: string; live: boolean; observedAt: number; match?: ExtractedZoneMatch | null }[] = [];
+  private pendingIndex = 0;
   private readonly zoneExtractor: ZoneMatchExtractor;
   private decoder = new StringDecoder('utf8');
   private generation = 0;
@@ -76,6 +78,8 @@ export class LogWatcher {
 
   private resetTextState(): void {
     this.remainder = '';
+    this.pendingLines = [];
+    this.pendingIndex = 0;
     this.historicalRemainder = false;
     this.discardUntilNewline = false;
     this.zoneExtractor.reset();
@@ -396,6 +400,7 @@ export class LogWatcher {
     const current = () => generation === this.generation;
     const readAt = new Date().toISOString();
     try {
+      this.drainPendingLines();
       if (!this.directoryWatcher) this.bindDirectoryWatcher(filePath);
       await this.tryBindFileWatcher(generation);
       if (!current()) return;
@@ -470,7 +475,9 @@ export class LogWatcher {
       this.emitStatus('ready', translate('en', 'system.logWatcher.ready'));
     } catch (error) {
       if (!current()) return;
-      this.updateRuntimeState({ fileExists: false, lastFileSize: null, lastActivityAt: null, lastLiveZoneAt: null });
+      if (this.pendingIndex >= this.pendingLines.length) {
+        this.updateRuntimeState({ fileExists: false, lastFileSize: null, lastActivityAt: null, lastLiveZoneAt: null });
+      }
       this.emitStatus('error', error instanceof Error ? error.message : translate('en', 'system.logWatcher.readError'));
     }
   }
@@ -493,17 +500,24 @@ export class LogWatcher {
     let historical = this.historicalRemainder;
     if (lines.length) this.historicalRemainder = false;
 
-    const diagnosticPatch: Partial<LogWatcherRuntimeState> = {};
+    const observedAt = Date.now();
     for (const line of lines) {
       const live = isLiveAppend && !historical;
       historical = false;
-      const cleanedLine = stripNulCharacters(line);
-      if (cleanedLine.length > MAX_LINE_CHARS || !cleanedLine.trim()) {
-        continue;
-      }
+      if (line.length <= MAX_LINE_CHARS && line.trim()) this.pendingLines.push({ line, live, observedAt });
+    }
+    this.drainPendingLines();
+  }
 
-      const zoneMatch = this.extractZoneMatch(cleanedLine);
-      this.callbacks.onLine(cleanedLine, live ? 'append' : 'bootstrap', zoneMatch);
+  private drainPendingLines(): void {
+    const diagnosticPatch: Partial<LogWatcherRuntimeState> = {};
+    while (this.pendingIndex < this.pendingLines.length) {
+      const item = this.pendingLines[this.pendingIndex];
+      const { line: cleanedLine, live, observedAt } = item;
+      if (item.match === undefined) item.match = this.extractZoneMatch(cleanedLine);
+      const zoneMatch = item.match;
+      this.callbacks.onLine(cleanedLine, live ? 'append' : 'bootstrap', zoneMatch, observedAt);
+      this.pendingIndex++;
       if (live) {
         diagnosticPatch.lastAppendedLine = cleanedLine;
         diagnosticPatch.currentOffset = this.filePosition;
@@ -520,6 +534,8 @@ export class LogWatcher {
 
       if (live) this.callbacks.onAppendLine(cleanedLine);
     }
+    this.pendingLines = [];
+    this.pendingIndex = 0;
     // Gameplay callbacks stay ordered and lossless; publish diagnostics once per chunk.
     if (Object.keys(diagnosticPatch).length) {
       if (diagnosticPatch.lastAppendedLine !== undefined) diagnosticPatch.lastReadAt = new Date().toISOString();

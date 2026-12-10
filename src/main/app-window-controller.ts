@@ -119,6 +119,12 @@ export function runCreateOverlayWindow(this: any) {
         this.overlayWindow.setFocusable(true);
         // Reassert after changing focusability, which can reset this flag on Windows.
         this.overlayWindow.setSkipTaskbar(true);
+        if (process.platform === 'win32') {
+            this.overlayWindow.on('session-end', () => {
+                try { this.pauseRunTimerForQuit(); }
+                catch (error) { console.error('[Timer] Could not save pause before Windows session end.', error); }
+            });
+        }
         this.overlayWindow.on('close', (event: any) => {
             this.persistOverlayBoundsImmediately();
             if (this.isClosingOverlayWindow) {

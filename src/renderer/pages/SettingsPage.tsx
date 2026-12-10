@@ -504,7 +504,7 @@ export function SettingsPage() {
             disabled={busy !== null}
             onClick={() =>
               runTask('reset-run-timer', async () => {
-                await window.poe2Overlay.resetRunTimer();
+                await window.poe2Overlay.requestRunResetConfirmation();
               })
             }
           >
@@ -547,7 +547,7 @@ export function SettingsPage() {
             disabled={busy !== null}
             onClick={() =>
               runTask('reset-run-timer', async () => {
-                await window.poe2Overlay.resetRunTimer();
+                await window.poe2Overlay.requestRunResetConfirmation();
               })
             }
           >
@@ -578,7 +578,7 @@ export function SettingsPage() {
             disabled={busy !== null}
             onClick={() =>
               runTask('reset-run-timer', async () => {
-                await window.poe2Overlay.resetRunTimer();
+                await window.poe2Overlay.requestRunResetConfirmation();
               })
             }
           >
@@ -595,7 +595,7 @@ export function SettingsPage() {
         disabled={busy !== null}
         onClick={() =>
           runTask('reset-run-timer', async () => {
-            await window.poe2Overlay.resetRunTimer();
+            await window.poe2Overlay.requestRunResetConfirmation();
           })
         }
       >

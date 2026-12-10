@@ -4,6 +4,7 @@ import { discoverGameLog } from './services/log-discovery';
 import { app } from 'electron';
 import { getEndgameT15Act, isGuideInCampaign } from '../shared/campaign-profile';
 import type { ZoneMatchExtractor } from './services/zone-match-extractor';
+import type { ExtractedZoneMatch } from './services/guide-service';
 import {
   inferActHintFromInternalAreaId as inferActHintFromInternalAreaIdFromScene,
   resolveTownActContext,
@@ -28,6 +29,7 @@ type ContextualGuideApp = {
 type SetCurrentZoneOptions = Readonly<{
     preserveExplicitGuide?: boolean;
     areaLevel?: number | null;
+    areaId?: string | null;
 }>;
 
 export function resolveContextualGuide(
@@ -222,10 +224,10 @@ export function runSetCurrentZone(
             guide = resolveContextualGuide(this, guide);
         }
         if (!guide) {
-            this.setSceneWithoutGuide(rawZoneName, source, 'gameplay', actHint);
+            this.setSceneWithoutGuide(rawZoneName, source, 'gameplay', actHint, options.areaId, true);
             return;
         }
-        const now = Date.now();
+        const now = this.logEventTime ?? Date.now();
         const previousGuide = this.currentZone.guide;
         const previousActHint = this.currentZone.actHint ?? this.runtime.lastGameplayAct;
         const previousGuideId = previousGuide?.id ?? null;
@@ -241,6 +243,7 @@ export function runSetCurrentZone(
         this.currentZone = {
             rawZoneName,
             guide,
+            ...(options.areaId ? { areaId: options.areaId } : {}),
             areaLevel: source === 'log' ? options.areaLevel ?? null : null,
             sceneKind: 'gameplay',
             actHint: guide.act
@@ -269,13 +272,19 @@ export function runHandleZoneLeave(this: any, _previousGuide: any) {
         this.clearMissedWarning();
     }
 
-export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any, sceneKind: any, actHint: any = null) {
-        const now = Date.now();
+export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any, sceneKind: any, actHint: any = null, areaId?: string | null, confirmedTraversal = false) {
+        const now = this.logEventTime ?? Date.now();
         const previousActHint = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
         const nextActHint = this.getFallbackActHintForScene(sceneKind, actHint);
         const previousRawZoneName = this.currentZone.rawZoneName;
+        const previousGuide = this.currentZone.guide;
+        const areaChanged = rawZoneName !== previousRawZoneName || this.currentZone.areaId !== (areaId ?? undefined);
+        const unknownArea = areaId && rawZoneName && typeof nextActHint === 'number'
+            ? { id: 'area:' + areaId.toLowerCase(), zone_ru: rawZoneName, act: nextActHint }
+            : null;
         this.currentZone = {
             rawZoneName,
+            ...(areaId ? { areaId } : {}),
             guide: sceneKind === 'gameplay' || sceneKind === 'unknown' ? null : this.currentZone.guide,
             sceneKind,
             actHint: nextActHint
@@ -288,6 +297,10 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
             this.runtime.lastGameplayAct = nextActHint;
             this.runtime.lastValidGameplayZoneAt = new Date(now).toISOString();
             this.recordActTransitionByHint(previousActHint, nextActHint, now);
+        }
+        if (confirmedTraversal && areaChanged && (sceneKind === 'gameplay' || sceneKind === 'unknown')) {
+            this.handleRunTimerAfterZoneEntered(previousGuide, unknownArea, now);
+            if (unknownArea) this.recordVisitedZone(unknownArea, now);
         }
         this.syncRuntimeZoneFields(rawZoneName, this.currentZone.guide);
         this.runtime.lastZoneSource = source;
@@ -313,7 +326,7 @@ export function runSetSceneWithoutGuide(this: any, rawZoneName: any, source: any
     }
 
 export function runSetTownScene(this: any, rawZoneName: any, source: any, explicitActHint: number | null = null, matchedGuide?: GuideEntry | null) {
-        const now = Date.now();
+        const now = this.logEventTime ?? Date.now();
         const previousActHint = this.currentZone.guide?.act ?? this.currentZone.actHint ?? this.runtime.lastGameplayAct ?? null;
         const sceneChanged = this.currentZone.rawZoneName !== rawZoneName ||
             this.currentZone.sceneKind !== 'town';
@@ -343,6 +356,9 @@ export function runSetTownScene(this: any, rawZoneName: any, source: any, explic
             if (previousActHint !== townActHint) this.runtime.lastGameplayGuideId = null;
             this.runtime.lastGameplayAct = townActHint;
             this.recordActTransitionByHint(previousActHint, townActHint, now);
+            if (sceneChanged && previousActHint !== townActHint) {
+                this.handleRunTimerAfterZoneEntered(null, null, now);
+            }
         }
         this.syncRuntimeZoneFields(rawZoneName, this.currentZone.guide);
         this.runtime.lastZoneSource = source;
@@ -418,7 +434,8 @@ export function runRecordZoneTimeEntry(this: any, guide: any, now: any, persist 
             (runTimer.pausedAt !== null
                 ? Math.max(0, runTimer.pausedAt - runTimer.currentZoneElapsedMs)
                 : null);
-        if (!guide || enteredAt === null) {
+        const zone = runTimer.timedZone ?? (guide && { zoneId: guide.id, zone_ru: guide.zone_ru, act: guide.act });
+        if (!zone || enteredAt === null) {
             return;
         }
         const elapsedMs = runTimer.status === 'running'
@@ -428,9 +445,8 @@ export function runRecordZoneTimeEntry(this: any, guide: any, now: any, persist 
             return;
         }
         const nextEntry = {
-            zoneId: guide.id,
-            zone_ru: guide.zone_ru,
-            act: guide.act,
+            ...zone,
+            ...(runTimer.zoneEnteredElapsedMs !== undefined ? { runElapsedAtEntryMs: runTimer.zoneEnteredElapsedMs } : {}),
             elapsedMs,
             enteredAt,
             leftAt: now
@@ -582,4 +598,27 @@ export function runLogZoneEventDecision(this: any, zoneMatch: any, action: any, 
 
 export function runExtractZoneMatchFromLogLine(this: ZoneMatchExtractionContext, line: unknown) {
         return this.zoneMatchExtractor.extractFromLogLine(line);
+    }
+
+export function runApplyIncomingLogLine(this: any, line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null, observedAt: number) {
+        const previous = { config: this.config, currentZone: this.currentZone, runtime: { ...this.runtime } };
+        this.logEventTime = observedAt;
+        try {
+            this.configStore.transaction(() => {
+                this.processRunTimerActivityFromLogLine(line, source, match);
+                this.processLevelUpFromLogLine(line, source);
+                this.applyCampaignBonusMatchesFromLogLine(line, source);
+            });
+        } catch (error) {
+            this.config = previous.config;
+            this.currentZone = previous.currentZone;
+            this.runtime = previous.runtime;
+            this.processedCampaignRewardLogLineKeys.clear();
+            this.processedCampaignRewardLogLineOrder.length = 0;
+            this.emitRunTimerState();
+            this.broadcastState();
+            throw error;
+        } finally {
+            this.logEventTime = null;
+        }
     }

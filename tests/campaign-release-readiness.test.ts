@@ -83,14 +83,14 @@ test('new reward choices and shared effects use their definition and never count
 const makeRun = (id:string, profile:typeof release|typeof legacy, mixed=false):SavedRunHistoryEntry => {
   const count = profile === release ? 7 : 6;
   const actSplits = Array.from({length:count},(_,i)=>({act:i+1,elapsedMs:(i+1)*1000,timestamp:(i+1)*1000}));
-  return {id,campaignProfile:profile,label:id,savedAt:100,totalElapsedMs:count*1000,currentAct:count,status:'finished',actSplits,longestZones:[],zoneTimeHistory:[{zoneId:'same',zone_ru:'same',act:1,elapsedMs:1000,enteredAt:1,leftAt:1001}],runTimer:{...DEFAULT_RUN_TIMER,status:'finished',elapsedMs:count*1000,actSplits,finishedAt:count*1000,finishReason:'endgame_t15',...(mixed?{mixedCampaignProfiles:true as const}:{})}};
+  return {id,campaignProfile:profile,label:id,savedAt:100,totalElapsedMs:count*1000,currentAct:count,status:'finished',actSplits,longestZones:[],zoneTimeHistory:[{zoneId:'same',zone_ru:'same',act:1,elapsedMs:1000,runElapsedAtEntryMs:0,enteredAt:1,leftAt:1001}],runTimer:{...DEFAULT_RUN_TIMER,status:'finished',elapsedMs:count*1000,actSplits,finishedAt:count*1000,finishReason:'endgame_t15',...(mixed?{mixedCampaignProfiles:true as const}:{})}};
 };
 test('history and live pace isolate the profile and exclude mixed runs', () => {
   const old=makeRun('old',legacy); const fresh=makeRun('fresh',release); const mixed=makeRun('mixed',release,true);
   assert.equal(getRunHistoryActRows(old).slice(-1)[0]?.act,6); assert.equal(getRunHistoryActRows(fresh).slice(-1)[0]?.act,7);
   assert.equal(buildRunHistoryDetailModel([old,fresh,mixed],'fresh').bestRun?.id,'fresh');
   assert.equal(buildRunHistoryDetailModel([old,fresh,mixed],'mixed').bestRun,null);
-  const opts={runHistory:[old,fresh,mixed],campaignProfile:release,zoneId:'same',currentRunElapsedMs:2000,currentAct:1,currentActElapsedMs:2000,targetRunTimeMs:null,timerStatus:'running' as const};
+  const opts={runHistory:[old,fresh,mixed],campaignProfile:release,zoneId:'same',currentZoneEntryElapsedMs:2000,currentRunElapsedMs:2000,currentAct:1,currentActElapsedMs:2000,targetRunTimeMs:null,timerStatus:'running' as const};
   assert.equal(getRunPaceSnapshot(opts).referenceRun?.id,'fresh');
   assert.equal(getRunPaceSnapshot({...opts,mixedCampaignProfiles:true}).referenceRun,null);
   assert.equal(normalizeSavedRunHistoryEntry(mixed),null);

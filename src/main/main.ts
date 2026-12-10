@@ -125,6 +125,7 @@ import {
   runGetStartupOverlayMode as runGetStartupOverlayModeMethod
 } from './app-window-controller';
 import {
+  runApplyIncomingLogLine,
   runLoadGuide as runLoadGuideMethod,
   runRestoreLastZoneFromConfig as runRestoreLastZoneFromConfigMethod,
   runRebindCurrentZoneAfterGuideReload as runRebindCurrentZoneAfterGuideReloadMethod,
@@ -190,6 +191,7 @@ import {
   runTryRecordActSplit as runTryRecordActSplitMethod,
   runHandleRunTimerAfterZoneEntered as runHandleRunTimerAfterZoneEnteredMethod,
   runProcessLevelUpFromLogLine as runProcessLevelUpFromLogLineMethod,
+  runRecoverInterruptedTimer, runCheckpointRunActivity,
   runStartTimerVisualHeartbeat as runStartTimerVisualHeartbeatMethod,
   runStopTimerVisualHeartbeat as runStopTimerVisualHeartbeatMethod,
   runEmitRunTimerState as runEmitRunTimerStateMethod
@@ -246,10 +248,12 @@ export class PoeOverlayApp {
     private campaignBonuses: CampaignBonusDefinition[];
     private logWatcher: LogWatcher;
     private readonly newRunDetector = new NewRunDetector();
+    private timerClockSample: { wall: number; monotonic: number } | null = null;
+    private logEventTime: number | null = null;
     private pendingNewRun: {
         abort: AbortController;
         timer: ReturnType<typeof setTimeout>;
-        lines: Array<{ line: string; source: 'append' | 'bootstrap'; match: ExtractedZoneMatch | null }>;
+        lines: Array<{ line: string; source: 'append' | 'bootstrap'; match: ExtractedZoneMatch | null; observedAt: number }>;
         chars: number;
     } | null = null;
     private overlayWindow: BrowserWindow | null;
@@ -309,11 +313,11 @@ export class PoeOverlayApp {
         this.zoneMatchExtractor = new ZoneMatchExtractor(this.guideService);
         this.campaignBonuses = campaignBonusesData.bonuses as CampaignBonusDefinition[];
         this.logWatcher = new LogWatcher(this.guideService, {
-            onLine: (line, source, zoneMatch) => {
+            onLine: (line, source, zoneMatch, observedAt) => {
                 this.runtime.lastLogLineAt = new Date().toISOString();
                 this.runtime.lastLogLine = line;
                 const measurement = performanceMonitor.beginLog();
-                try { this.handleIncomingLogLine(line, source, zoneMatch); }
+                try { this.handleIncomingLogLine(line, source, zoneMatch, observedAt); }
                 finally { performanceMonitor.endLog(measurement); }
             },
             onAppendLine: (line: any) => {
@@ -370,6 +374,7 @@ export class PoeOverlayApp {
         this.autoUpdateService.onStateChanged((state: any) => this.broadcastAutoUpdateState(state));
         this.timerDiagnosticsLog = new TimerDiagnosticsLog();
         this.config = this.configStore.load();
+        runRecoverInterruptedTimer.call(this);
         this.overlayMode = 'full';
         this.currentZone = {
             rawZoneName: null,
@@ -556,10 +561,8 @@ export class PoeOverlayApp {
         this.globalHotkeysRegistered = false;
         this.logWatcher.stop();
     }
-    private applyIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null) {
-        this.processRunTimerActivityFromLogLine(line, source, match);
-        this.processLevelUpFromLogLine(line, source);
-        this.applyCampaignBonusMatchesFromLogLine(line, source);
+    private applyIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null, observedAt: number) {
+        runApplyIncomingLogLine.call(this, line, source, match, observedAt);
     }
     cancelPendingNewRun(): void {
         const pending = this.pendingNewRun;
@@ -567,7 +570,7 @@ export class PoeOverlayApp {
         this.pendingNewRun = null;
         clearTimeout(pending.timer);
         pending.abort.abort();
-        for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+        for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match, item.observedAt);
     }
     showNewRunConfirmation(details: NewRunConfirmationDetails, signal: AbortSignal) {
         return showNewRunConfirmationWindow.call(this, details, signal);
@@ -576,26 +579,26 @@ export class PoeOverlayApp {
         this.cancelPendingNewRun();
         this.newRunDetector.reset();
     }
-    handleIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null): void {
+    handleIncomingLogLine(line: string, source: 'append' | 'bootstrap', match: ExtractedZoneMatch | null, observedAt = Date.now()): void {
         if (this.pendingNewRun) {
             const pending = this.pendingNewRun;
-            pending.lines.push({ line, source, match });
+            pending.lines.push({ line, source, match, observedAt });
             pending.chars += line.length;
             // Fail closed (keep the current run) rather than dropping log events.
             if (source !== 'append' || pending.lines.length >= 2048 || pending.chars >= 1_000_000) this.cancelPendingNewRun();
             return;
         }
-        const now = Date.now();
+        const now = observedAt;
         const candidate = this.newRunDetector.observe(line, source, match, now);
         const archive = candidate ? this.buildSavedRunHistoryEntry(null, now, true) : null;
         if (!archive || this.isQuitting) {
-            this.applyIncomingLogLine(line, source, match);
+            this.applyIncomingLogLine(line, source, match, observedAt);
             return;
         }
         const abort = new AbortController();
         const pending = {
             abort, timer: setTimeout(() => this.cancelPendingNewRun(), 60_000),
-            lines: [{ line, source, match }], chars: line.length
+            lines: [{ line, source, match, observedAt }], chars: line.length
         };
         this.pendingNewRun = pending;
         const oldTimerState = JSON.stringify(this.config.runTimer);
@@ -617,15 +620,15 @@ export class PoeOverlayApp {
                 this.config = this.configStore.resetProgress(this.buildSavedRunHistoryEntry(null, now, true) ?? archive);
             } catch (error) {
                 diagnosticWarn('new-run', 'Could not archive and reset run', { error: String(error) });
-                for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+                for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match, item.observedAt);
                 void this.showMessageBoxSafe({ type: 'error', message: ru ? 'Не удалось сохранить забег. Прогресс не сброшен.' : 'Could not save the run. Progress was not reset.' }).catch(() => {});
                 return;
             }
             this.resetLocalProgressRuntime();
             const first = pending.lines.shift();
-            if (first) this.applyIncomingLogLine(first.line, first.source, first.match);
+            if (first) this.applyIncomingLogLine(first.line, first.source, first.match, first.observedAt);
             this.startRunTimerFromAnchor(now, 'main.new-run-confirmed');
-            for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match);
+            for (const item of pending.lines) this.applyIncomingLogLine(item.line, item.source, item.match, item.observedAt);
         }).catch((error: unknown) => {
             diagnosticWarn('new-run', 'New run dialog failed', { error: String(error) });
             if (this.pendingNewRun === pending) this.cancelPendingNewRun();
@@ -952,7 +955,7 @@ export class PoeOverlayApp {
     logTimerDiagnostics(event: any, payload: any = {}) {
         return runLogTimerDiagnosticsMethod.apply(this, arguments as any);
     }
-    setSceneWithoutGuide(rawZoneName: any, source: any, sceneKind: any, actHint: any = null) {
+    setSceneWithoutGuide(rawZoneName: any, source: any, sceneKind: any, actHint: any = null, areaId?: string | null, confirmedTraversal = false) {
         return runSetSceneWithoutGuideMethod.apply(this, arguments as any);
     }
     isEndgameT15CompletionLogLine(line: any) {
@@ -1054,26 +1057,14 @@ export class PoeOverlayApp {
     resumeRunTimer() {
         return runResumeRunTimerMethod.apply(this, arguments as any);
     }
-    resetRunTimer() {
-        return runResetRunTimerMethod.apply(this, arguments as any);
+    resetRunTimer(save = false) {
+        return runResetRunTimerMethod.call(this, save);
     }
     private buildSavedRunHistoryEntry(label: string | null = null, now = Date.now(), includeProgress = false,
         runTimer: RunTimerState = this.config.runTimer, zoneTimeHistory: ZoneTimeEntry[] = this.config.zoneTimeHistory): SavedRunHistoryEntry | null {
         const safeLabel = typeof label === 'string' && label.trim().length > 0
             ? label.trim().slice(0, 80)
             : null;
-        // Reuse the immutable finished checkpoint when Save, Restore or New Run
-        // encounters the same completed session. Do not archive it twice.
-        if (runTimer.status === 'finished' && runTimer.finishedAt !== null) {
-            const existing = this.config.runHistory.find(item =>
-                item.campaignProfile === this.config.campaignProfile &&
-                item.status === 'finished' && item.runTimer.status === 'finished' &&
-                item.runTimer.startedAt === runTimer.startedAt &&
-                item.runTimer.finishedAt === runTimer.finishedAt &&
-                item.runTimer.finishReason === runTimer.finishReason &&
-                item.totalElapsedMs === runTimer.elapsedMs);
-            if (existing) return safeLabel ? { ...existing, label: safeLabel } : existing;
-        }
         const totalElapsedMs = runTimer.status === 'finished' ? runTimer.elapsedMs : this.getRunTimerDisplayElapsedMs(now);
         const hasAnyRunData = totalElapsedMs > 0 || runTimer.actSplits.length > 0 || zoneTimeHistory.length > 0;
         const hasLocalProgress = includeProgress && ((this.config.currentLevel ?? 0) > 1 ||
@@ -1101,6 +1092,7 @@ export class PoeOverlayApp {
             actSplits: [...runTimer.actSplits],
             longestZones,
             zoneTimeHistory: [...zoneTimeHistory],
+            ...(runTimer.zoneHistoryIncomplete ? { zoneHistoryIncomplete: true as const } : {}),
             ...(includeProgress ? { progress: {
                 // Do not restore an old known guide when the last scene was an
                 // uncharted area. Preserve its raw name and the saved act hint.
@@ -1125,6 +1117,29 @@ export class PoeOverlayApp {
             }
         };
 
+        const sameSession = (item: SavedRunHistoryEntry) =>
+            item.campaignProfile === entry.campaignProfile &&
+            item.runTimer.startedAt === runTimer.startedAt &&
+            (!item.runTimer.runId || !runTimer.runId || item.runTimer.runId === runTimer.runId);
+        if (runTimer.status === 'finished' && runTimer.finishedAt !== null) {
+            const finished = this.config.runHistory.find(item => sameSession(item) &&
+                item.runTimer.status === 'finished' && item.runTimer.finishedAt === runTimer.finishedAt &&
+                item.runTimer.finishReason === runTimer.finishReason && item.totalElapsedMs === totalElapsedMs);
+            if (finished) {
+                const previousProgress = finished.recoveryProgress ?? finished.progress;
+                const progressed = entry.progress && JSON.stringify(entry.progress) !== JSON.stringify(previousProgress);
+                if (!progressed && !safeLabel) return finished;
+                return { ...finished, ...(safeLabel ? { label: safeLabel } : {}),
+                    ...(progressed ? { recoveryProgress: entry.progress } : {}) };
+            }
+        } else {
+            const matching = this.config.runHistory.find(item => sameSession(item) && item.status === entry.status &&
+                item.totalElapsedMs === totalElapsedMs && item.runTimer.pauseCount === runTimer.pauseCount &&
+                item.runTimer.currentZoneElapsedMs === entry.runTimer.currentZoneElapsedMs &&
+                JSON.stringify([item.currentAct, item.actSplits, item.zoneTimeHistory, item.progress]) ===
+                JSON.stringify([entry.currentAct, entry.actSplits, entry.zoneTimeHistory, entry.progress]));
+            if (matching) return safeLabel ? { ...matching, label: safeLabel } : matching;
+        }
         return entry;
     }
     saveCurrentRunToHistory(label: string | null = null) {
@@ -1144,8 +1159,8 @@ export class PoeOverlayApp {
         });
         this.broadcastState();
     }
-    finishRunTimer(reason?: RunTimerState['finishReason']) {
-        return runFinishRunTimerMethod.call(this, reason);
+    finishRunTimer(reason?: RunTimerState['finishReason'], at?: number) {
+        return runFinishRunTimerMethod.call(this, reason, at);
     }
     finalizeCurrentActSplit(runTimer: any, now: any) {
         return runFinalizeCurrentActSplitMethod.apply(this, arguments as any);
@@ -1227,6 +1242,9 @@ export class PoeOverlayApp {
     }
     setLogStatus(status: any, message: any) {
         return runSetLogStatusMethod.apply(this, arguments as any);
+    }
+    checkpointRunActivity(wall = Date.now(), monotonic = performance.now()): void {
+        runCheckpointRunActivity.call(this, wall, monotonic);
     }
     startTimerVisualHeartbeat() {
         return runStartTimerVisualHeartbeatMethod.apply(this, arguments as any);

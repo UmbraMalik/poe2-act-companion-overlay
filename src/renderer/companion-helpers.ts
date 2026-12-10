@@ -79,7 +79,8 @@ export function getCurrentActElapsedMsForAct(
   const currentRow = getActTimeRowsFromSplits(runTimer.actSplits, getRunElapsedMs(runTimer, now), {
     currentAct,
     includeCurrentAct: runTimer.status === 'running' || runTimer.status === 'paused',
-    currentStatus: runTimer.status
+    currentStatus: runTimer.status,
+    startedAct: runTimer.startedAct
   })
     .reverse()
     .find((row) => row.act === currentAct);
@@ -117,15 +118,17 @@ export function getActTimeRowsFromSplits(
     currentAct?: number | null;
     includeCurrentAct?: boolean;
     currentStatus?: RunTimerStatus;
+    startedAct?: number;
   } = {}
 ): ActTimeRow[] {
   const sortedSplits = getSortedActSplits(actSplits);
   const rows: ActTimeRow[] = [];
   let previousTotalElapsedMs = 0;
+  let previousAct = (options.startedAct ?? 1) - 1;
 
   for (const split of sortedSplits) {
     const safeTotalElapsedMs = Math.max(previousTotalElapsedMs, split.elapsedMs);
-    rows.push({
+    if (split.act === previousAct + 1 && split.elapsedMs >= previousTotalElapsedMs) rows.push({
       act: split.act,
       elapsedMs: Math.max(0, safeTotalElapsedMs - previousTotalElapsedMs),
       totalElapsedMs: safeTotalElapsedMs,
@@ -133,6 +136,7 @@ export function getActTimeRowsFromSplits(
       status: 'finished'
     });
     previousTotalElapsedMs = safeTotalElapsedMs;
+    previousAct = split.act;
   }
 
   const currentAct = options.currentAct ?? null;
@@ -142,7 +146,7 @@ export function getActTimeRowsFromSplits(
   if (
     includeCurrentAct &&
     currentAct !== null &&
-    currentAct > highestRecordedAct &&
+    currentAct === (highestRecordedAct ? highestRecordedAct + 1 : (options.startedAct ?? 1)) &&
     !sortedSplits.some((split) => split.act === currentAct)
   ) {
     const safeTotalElapsedMs = Math.max(previousTotalElapsedMs, totalElapsedMs);

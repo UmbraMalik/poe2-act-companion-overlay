@@ -212,7 +212,7 @@ test('normalizeAppConfig hardens corrupted user config values', () => {
 });
 
 
-test('normalizeAppConfig trims saved run zone history payloads', () => {
+test('normalizeAppConfig preserves full saved run zone history', () => {
   const zoneTimeHistory = Array.from({ length: 300 }, (_, index) => ({
     zoneId: `zone-${index}`,
     zone_ru: `Зона ${index}`,
@@ -239,8 +239,8 @@ test('normalizeAppConfig trims saved run zone history payloads', () => {
     }]
   } as never);
 
-  assert.equal(normalized.runHistory[0]?.zoneTimeHistory.length, 240);
-  assert.equal(normalized.runHistory[0]?.zoneTimeHistory[0]?.zoneId, 'zone-60');
+  assert.equal(normalized.runHistory[0]?.zoneTimeHistory.length, 300);
+  assert.equal(normalized.runHistory[0]?.zoneTimeHistory[0]?.zoneId, 'zone-0');
   assert.equal(normalized.runHistory[0]?.longestZones[0]?.zoneId, 'zone-0');
 });
 

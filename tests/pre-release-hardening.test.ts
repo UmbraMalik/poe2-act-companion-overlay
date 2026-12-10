@@ -11,7 +11,7 @@ import type { SavedRunHistoryEntry } from '../src/shared/types';
 
 const splits = Array.from({length:6}, (_,i)=>({act:i+1,elapsedMs:(i+1)*1000,timestamp:(i+2)*1000}));
 function saved(id:string, reason:'manual'|'endgame_t15', startedAt=1000):SavedRunHistoryEntry {
-  return {id,label:id,campaignProfile:'legacy-0.5',savedAt:7000,totalElapsedMs:6000,currentAct:6,status:'finished',actSplits:splits,longestZones:[],zoneTimeHistory:[{zoneId:'a',zone_ru:'a',act:1,elapsedMs:1000,enteredAt:1000,leftAt:2000},{zoneId:'b',zone_ru:'b',act:2,elapsedMs:1000,enteredAt:2000,leftAt:3000}],runTimer:makeRunTimer({status:'finished',elapsedMs:6000,startedAt,finishedAt:7000,actSplits:splits,finishReason:reason})};
+  return {id,label:id,campaignProfile:'legacy-0.5',savedAt:7000,totalElapsedMs:6000,currentAct:6,status:'finished',actSplits:splits,longestZones:[],zoneTimeHistory:[{zoneId:'a',zone_ru:'a',act:1,elapsedMs:1000,enteredAt:1000,leftAt:2000},{zoneId:'b',zone_ru:'b',act:2,elapsedMs:1000,runElapsedAtEntryMs:1000,enteredAt:2000,leftAt:3000}],runTimer:makeRunTimer({status:'finished',elapsedMs:6000,startedAt,finishedAt:7000,actSplits:splits,finishReason:reason})};
 }
 test('only full monotonically ordered comparable distance can set a full-run record',()=>{
   assert.equal(hasFullRunSplits(splits,6000,'legacy-0.5'),true);
@@ -49,13 +49,13 @@ test('actual endgame completion with all splits can set a record',()=>{
 test('partial references allow checkpoint comparisons but no projection; exclude same run and capped tail',()=>{
   const partial=saved('partial','manual');
   const full=saved('full','endgame_t15',2000);
-  const options={campaignProfile:'legacy-0.5' as const,runHistory:[partial],zoneId:'b',currentAct:2,currentActElapsedMs:1000,currentRunElapsedMs:1500,targetRunTimeMs:6000,timerStatus:'running' as const};
+  const options={campaignProfile:'legacy-0.5' as const,runHistory:[partial],zoneId:'b',currentAct:2,currentActElapsedMs:1000,currentRunElapsedMs:1500,currentZoneEntryElapsedMs:1500,targetRunTimeMs:6000,timerStatus:'running' as const};
   const pace=getRunPaceSnapshot(options);
   assert.equal(pace.checkpointDeltaMs,500);
   assert.equal(pace.projectedFinishMs,null); assert.equal(pace.targetDeltaMs,null);
   assert.equal(getRunPaceSnapshot({...options,runHistory:[partial,full]}).referenceRun?.id,'full');
   assert.equal(getRunPaceSnapshot({...options,currentRunStartedAt:1000}).referenceRun,null);
-  assert.equal(getRunPaceSnapshot({...options,runHistory:[{...full,zoneTimeHistory:Array(240).fill(full.zoneTimeHistory[1])}]}).referenceRun,null);
+  assert.equal(getRunPaceSnapshot({...options,runHistory:[{...full,zoneTimeHistory:Array(240).fill({ ...full.zoneTimeHistory[1], runElapsedAtEntryMs: undefined })}]}).referenceRun,null);
   assert.equal(buildRunHistoryDetailModel([partial,full],'partial').bestRun?.id,'full');
   assert.equal(buildRunHistoryDetailModel([partial],'partial').actRows.find(row=>row.act===6)?.status,'current');
 });

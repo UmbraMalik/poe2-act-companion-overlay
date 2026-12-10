@@ -993,6 +993,11 @@ export function OverlayPage() {
     campaignProfile: config.campaignProfile,
     mixedCampaignProfiles: displayRunTimer.mixedCampaignProfiles,
     currentRunStartedAt: displayRunTimer.startedAt,
+    currentZoneEntryElapsedMs: guide?.id === displayRunTimer.timedZone?.zoneId
+      ? displayRunTimer.zoneEnteredElapsedMs : undefined,
+    currentActStartElapsedMs: currentActTimerAct === 1 ? 0 : displayRunTimer.actSplits.find(split =>
+      currentActTimerAct !== null && split.act === currentActTimerAct - 1)?.elapsedMs,
+    recoveryUncertain: displayRunTimer.recoveryUncertain,
     zoneId: guide?.id ?? null,
     currentRunElapsedMs: getRunElapsedMs(displayRunTimer, runtime.timerNowMs),
     currentAct: currentActTimerAct,

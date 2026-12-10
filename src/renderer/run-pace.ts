@@ -1,4 +1,4 @@
-import { isComparableSavedRun } from '../shared/run-completion';
+import { getConfirmedActSplits, isComparableSavedRun } from '../shared/run-completion';
 import { RELEASE_CAMPAIGN_PROFILE } from '../shared/campaign-profile';
 import type {
   CampaignProfile,
@@ -29,18 +29,10 @@ interface ComparableRun {
 }
 
 function getZoneEntryCheckpoint(entry: SavedRunHistoryEntry, zoneId: string): number | null {
-  const history = Array.isArray(entry.zoneTimeHistory) ? entry.zoneTimeHistory : [];
-  // The saved history is a tail capped at 240 rows. Its origin is unknown at the cap.
-  if (history.length >= 240) return null;
-  const currentZoneIndex = history.findIndex((zone) => zone.zoneId === zoneId);
-
-  if (currentZoneIndex < 0) {
-    return null;
-  }
-
-  return history
-    .slice(0, currentZoneIndex)
-    .reduce((total, zone) => total + Math.max(0, zone.elapsedMs), 0);
+  if (entry.runTimer.recoveryUncertain || entry.zoneHistoryIncomplete) return null;
+  const visits = entry.zoneTimeHistory?.filter(zone => zone.zoneId === zoneId);
+  const checkpoint = visits?.length === 1 ? visits[0].runElapsedAtEntryMs : undefined;
+  return typeof checkpoint === 'number' && Number.isFinite(checkpoint) && checkpoint >= 0 ? checkpoint : null;
 }
 
 function getReferenceRun(
@@ -73,17 +65,10 @@ function getActCheckpointMs(
   zoneId: string,
   act: number
 ): number | null {
-  const history = Array.isArray(entry.zoneTimeHistory) ? entry.zoneTimeHistory : [];
-  const currentZoneIndex = history.findIndex((zone) => zone.zoneId === zoneId);
-
-  if (currentZoneIndex < 0) {
-    return null;
-  }
-
-  return history
-    .slice(0, currentZoneIndex)
-    .filter((zone) => zone.act === act)
-    .reduce((total, zone) => total + Math.max(0, zone.elapsedMs), 0);
+  const atZone = getZoneEntryCheckpoint(entry, zoneId);
+  const prior = act === 1 ? 0 : getConfirmedActSplits(entry.runTimer, entry.actSplits)
+    .find(split => split.act === act - 1)?.elapsedMs;
+  return atZone !== null && prior !== undefined && atZone >= prior ? atZone - prior : null;
 }
 
 function getPaceTone(deltaMs: number | null): RunPaceTone {
@@ -105,6 +90,9 @@ export function getRunPaceSnapshot(options: {
   currentRunStartedAt?: number | null;
   zoneId: string | null;
   currentRunElapsedMs: number;
+  currentZoneEntryElapsedMs?: number;
+  currentActStartElapsedMs?: number;
+  recoveryUncertain?: true;
   currentAct: ZoneAct | null;
   currentActElapsedMs: number | null;
   targetRunTimeMs: number | null;
@@ -134,7 +122,7 @@ export function getRunPaceSnapshot(options: {
   };
 
   if (
-    options.mixedCampaignProfiles ||
+    options.mixedCampaignProfiles || options.recoveryUncertain || options.currentZoneEntryElapsedMs === undefined ||
     !zoneId ||
     timerStatus === 'not_started' ||
     timerStatus === 'armed' ||
@@ -149,7 +137,7 @@ export function getRunPaceSnapshot(options: {
     return empty;
   }
 
-  const currentCheckpointMs = Math.max(0, currentRunElapsedMs);
+  const currentCheckpointMs = options.currentZoneEntryElapsedMs;
   const checkpointDeltaMs = currentCheckpointMs - reference.checkpointMs;
   const projectedFinishMs = isComparableSavedRun(reference.run) ? Math.max(
     currentRunElapsedMs,
@@ -158,9 +146,8 @@ export function getRunPaceSnapshot(options: {
   const bestActElapsedMs = typeof currentAct === 'number'
     ? getActCheckpointMs(reference.run, zoneId, currentAct)
     : null;
-  const currentActCheckpointMs = currentActElapsedMs === null
-    ? null
-    : Math.max(0, currentActElapsedMs);
+  const currentActCheckpointMs = options.currentActStartElapsedMs === undefined ? null
+    : Math.max(0, currentCheckpointMs - options.currentActStartElapsedMs);
   const actDeltaMs = currentActCheckpointMs !== null && bestActElapsedMs !== null
     ? currentActCheckpointMs - bestActElapsedMs
     : null;

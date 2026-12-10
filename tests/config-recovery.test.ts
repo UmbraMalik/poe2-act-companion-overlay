@@ -1,3 +1,4 @@
+import { blockConfigRename } from './helpers/config-failure';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
@@ -94,11 +95,11 @@ test('newer schema is never silently downgraded or restored over', () => temp(pa
 test('backup write failure aborts reset without changing memory or primary; retry succeeds', () => temp(path => {
   const store = new ConfigStore(path); store.load();
   const before = store.update({ currentLevel: 25, runHistory: [entry(1)] });
-  mkdirSync(`${path}.bak.tmp`);
+  const unblock = blockConfigRename(path + '.bak');
   assert.throws(() => store.resetProgress(entry(2), false));
   assert.deepEqual(store.get(), before);
   assert.deepEqual(read(path), before);
-  rmSync(`${path}.bak.tmp`, { recursive: true });
+  unblock();
   assert.equal(store.resetProgress(entry(2), false).runHistory.length, 2);
   assert.deepEqual(read(`${path}.bak`), before);
 }));
@@ -106,23 +107,23 @@ test('backup write failure aborts reset without changing memory or primary; retr
 test('failed primary replacement after backup rotation retains previous committed state and can retry', () => temp(path => {
   const store = new ConfigStore(path); store.load();
   const before = store.update({ currentLevel: 25, runHistory: [entry(1)] });
-  mkdirSync(`${path}.tmp`);
+  const unblock = blockConfigRename(path);
   assert.throws(() => store.update({ currentLevel: 26 }));
   assert.deepEqual(store.get(), before);
   assert.deepEqual(read(path), before);
   assert.deepEqual(read(`${path}.bak`), before);
-  rmSync(`${path}.tmp`, { recursive: true });
+  unblock();
   assert.equal(store.update({ currentLevel: 26 }).currentLevel, 26);
 }));
 
 test('failed repair of primary preserves valid backup and corrupt bytes for retry', () => temp((path, dir) => {
   const store = new ConfigStore(path); const original = store.load();
-  writeFileSync(path, 'bad'); mkdirSync(`${path}.tmp`);
+  writeFileSync(path, 'bad'); const unblock = blockConfigRename(path);
   assert.throws(() => new ConfigStore(path).load());
   assert.deepEqual(read(`${path}.bak`), original);
   assert.equal(readFileSync(path, 'utf8'), 'bad');
   assert.ok(readdirSync(dir).some(name => name.startsWith('config.corrupt-')));
-  rmSync(`${path}.tmp`, { recursive: true });
+  unblock();
   assert.deepEqual(new ConfigStore(path).load(), original);
 }));
 
@@ -185,13 +186,12 @@ test('manual reset with a failing disk write does not clear the runtime or curre
   app.config = app.configStore.update({ currentLevel: 30,
     runTimer: makeRunTimer({ status: 'running', startedAt: 1000, resumedAt: 1000 }) });
   const before = app.config, zone = app.currentZone;
-  const blocked = `${app.configStore.configPath}.tmp`;
-  mkdirSync(blocked);
+  const unblock = blockConfigRename(app.configStore.configPath);
   try {
     assert.throws(() => withMockedNow(5000, () => app.resetLocalProgress()));
     assert.equal(app.config, before); assert.equal(app.currentZone, zone);
     assert.equal(read(app.configStore.configPath).currentLevel, 30);
-  } finally { rmSync(blocked, { recursive: true }); }
+  } finally { unblock(); }
 });
 
 test('migration preserves original legacy data in the backup before replacing the primary', () => temp(path => {
@@ -208,11 +208,11 @@ test('migration preserves original legacy data in the backup before replacing th
 test('primary rename failure leaves the validated prior commit recoverable', () => temp(path => {
   const store = new ConfigStore(path); store.load();
   const previous = store.update({ currentLevel: 30 });
-  rmSync(path); mkdirSync(path);
-  assert.throws(() => store.update({ currentLevel: 31 }));
+  const unblock = blockConfigRename(path);
+  try { assert.throws(() => store.update({ currentLevel: 31 })); } finally { unblock(); }
+  rmSync(path);
   assert.deepEqual(store.get(), previous);
   assert.deepEqual(read(`${path}.bak`), previous);
-  rmSync(path, { recursive: true });
   assert.deepEqual(new ConfigStore(path).load(), previous);
 }));
 
@@ -236,7 +236,11 @@ test('transient backup and primary rename locks retry without rewriting synced d
   });
   const open = test.mock.method(fs, 'openSync', (...args: Parameters<typeof fs.openSync>) => {
     const key = String(args[0]);
-    if (key === `${path}.tmp` || key === `${path}.bak.tmp`) writes.set(key, (writes.get(key) ?? 0) + 1);
+    for (const target of [path + '.bak', path]) {
+      if (key.startsWith(target + '.') && /^[0-9a-f-]{36}\.tmp$/i.test(key.slice(target.length + 1))) {
+        writes.set(target, (writes.get(target) ?? 0) + 1);
+      }
+    }
     return realOpen(...args);
   });
   try {
@@ -245,8 +249,8 @@ test('transient backup and primary rename locks retry without rewriting synced d
     assert.equal(read(path).currentLevel, 26);
     for (const target of [path, `${path}.bak`]) {
       assert.equal(renames.get(target), 3);
-      assert.equal(writes.get(`${target}.tmp`), 1);
-      assert.equal(existsSync(`${target}.tmp`), false);
+      assert.equal(writes.get(target), 1);
+      assert.equal(readdirSync(join(path, '..')).some(name => name.endsWith('.tmp')), false);
     }
   } finally { open.mock.restore(); rename.mock.restore(); }
 }));

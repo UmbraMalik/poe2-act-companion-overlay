@@ -125,7 +125,7 @@ const ROUTE_FEEDBACK_INPUT = { xpGapStatus: null, upcomingOverlayReminders: [] }
 
 type CompanionTab = CompanionNavigationTab;
 type RunConfirmDialog =
-  | { type: 'reset' }
+  | { type: 'reset'; timer: Pick<RunTimerState, 'startedAt' | 'status' | 'runId'> }
   | { type: 'restore'; runId: string }
   | { type: 'delete'; runId: string }
   | null;
@@ -674,7 +674,8 @@ export function CompanionPage() {
       ? getActTimeRowsFromSplits(getConfirmedActSplits(displayRunTimer), currentRunElapsed, {
         currentAct: currentNumericAct,
         includeCurrentAct: displayRunTimer.status === 'running' || displayRunTimer.status === 'paused',
-        currentStatus: displayRunTimer.status
+        currentStatus: displayRunTimer.status,
+        startedAct: displayRunTimer.startedAct
       })
       : [],
     [displayRunTimer, currentRunElapsed, currentNumericAct, needsActTimeRows]
@@ -737,11 +738,14 @@ export function CompanionPage() {
 
     const unsubscribe = api.onRunResetConfirmationRequested(() => {
       selectTab('timer');
-      setRunConfirmDialog({ type: 'reset' });
+      const timer = snapshot?.config.runTimer;
+      if (!timer) return;
+      const { startedAt, status, runId } = timer;
+      setRunConfirmDialog({ type: 'reset', timer: { startedAt, status, runId } });
     });
 
     return unsubscribe;
-  }, [selectTab]);
+  }, [selectTab, snapshot?.config.runTimer]);
 
   useEffect(() => () => {
     if (focusedRouteZoneTimeoutRef.current !== null) {
@@ -869,29 +873,20 @@ export function CompanionPage() {
     if (success) showRunSaveNotice('companion.runSavedNotice');
   };
 
-  const resetRunWithoutSaving = async () => {
+  const confirmRunReset = async (mode: 'save' | 'discard') => {
+    if (runConfirmDialog?.type !== 'reset') return;
+    const timer = runConfirmDialog.timer;
+    setRunConfirmDialog(null);
     const success = await runTask('reset-run', async () => {
-      await window.poe2Overlay.resetRunTimer();
+      await window.poe2Overlay.resetRunTimer({ ...timer, mode });
     });
-    if (success) showRunSaveNotice('companion.runResetNotice');
+    if (success && mode === 'save') showRunSaveNotice('companion.runSavedAndResetNotice');
+    if (success && mode === 'discard') showRunSaveNotice('companion.runResetNotice');
   };
 
-  const saveAndResetRun = async () => {
-    const defaultLabel = createDefaultRunLabel();
-    const success = await runTask('save-and-reset-run', async () => {
-      await window.poe2Overlay.saveCurrentRunToHistory(defaultLabel);
-      await window.poe2Overlay.resetRunTimer();
-    });
-    if (success) showRunSaveNotice('companion.runSavedAndResetNotice');
-  };
-
-  const resetRunWithOptionalSave = async () => {
-    if (!hasRunDataToSave) {
-      await resetRunWithoutSaving();
-      return;
-    }
-
-    setRunConfirmDialog({ type: 'reset' });
+  const resetRunWithOptionalSave = () => {
+    const { startedAt, status, runId } = config.runTimer;
+    setRunConfirmDialog({ type: 'reset', timer: { startedAt, status, runId } });
   };
 
   const closeRunConfirmDialog = () => setRunConfirmDialog(null);
@@ -1183,6 +1178,10 @@ export function CompanionPage() {
 
   const activeZoneLabel = guideView?.zoneName ?? sceneName;
   const timerTab = activeTab === 'timer' ? (
+    <>
+    {activeDisplayRunTimer.recoveryUncertain && <p role="status">{language === 'ru'
+      ? 'Таймер восстановлен по последней сохранённой отметке. Точное время остановки неизвестно.'
+      : 'Timer restored from the last saved checkpoint. The exact stop time is unknown.'}</p>}
     <CompanionTimer language={language} profile={campaignProfile} timer={activeDisplayRunTimer}
       elapsedMs={currentRunElapsed} countdownMs={countdownMs} nowAct={nowAct}
       actElapsedMs={currentActElapsed} zoneLabel={activeZoneLabel} sceneLabel={zoneRecognition.sceneLabel}
@@ -1252,6 +1251,7 @@ export function CompanionPage() {
           </button>
         </div>
       )} />
+    </>
   ) : null;
 
   const actTimesTab = activeTab === 'actTimes' ? (
@@ -1374,8 +1374,7 @@ export function CompanionPage() {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => {
-                  closeRunConfirmDialog();
-                  void saveAndResetRun();
+                  void confirmRunReset('save');
                 }}
               >
                 {t('companion.saveAndResetRun')}
@@ -1385,8 +1384,7 @@ export function CompanionPage() {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => {
-                  closeRunConfirmDialog();
-                  void resetRunWithoutSaving();
+                  void confirmRunReset('discard');
                 }}
               >
                 {t('companion.resetWithoutSaving')}

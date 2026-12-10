@@ -83,17 +83,17 @@ test('spirit rewards stay act-specific and do not chain into the next similar bo
   assert.equal(getDoneBonusIds(app).includes('act3_azak_bog_ignagduk_spirit'), false);
 });
 
-test('unknown interlude zones stay no-guide while preserving act timers', () => {
+test('unknown Act 5 zones stay no-guide while preserving act timers', () => {
   const app = createTestAppInstance();
 
   withMockedNow(1_000, () => {
-    applyAppLogLine(app as never, '2026/05/16 22:20:10 123 [DEBUG Client] Generating level 64 area "P2_1" with seed 1');
+    applyAppLogLine(app as never, '2026/05/16 22:20:10 123 [DEBUG Client] Generating level 64 area "G5_fixture" with seed 1');
     applyAppLogLine(app as never, '[SCENE] Set Source [The Khari Crossing]');
     (app as any).startRunTimerFromAnchor(1_000);
   });
 
   withMockedNow(2_000, () => {
-    applyAppLogLine(app as never, '2026/05/16 22:21:10 123 [DEBUG Client] Generating level 65 area "P2_unknown_test" with seed 1');
+    applyAppLogLine(app as never, '2026/05/16 22:21:10 123 [DEBUG Client] Generating level 65 area "G5_unknown_test" with seed 1');
     applyAppLogLine(app as never, '[SCENE] Set Source [Silent Summit]');
   });
 
@@ -102,7 +102,7 @@ test('unknown interlude zones stay no-guide while preserving act timers', () => 
   assert.equal(getCurrentActElapsedMsForAct((app as any).config.runTimer, 5, 2_000), 1_000);
 
   withMockedNow(3_000, () => {
-    applyAppLogLine(app as never, '2026/05/16 22:22:10 123 [DEBUG Client] Generating level 66 area "P2_unknown_test" with seed 1');
+    applyAppLogLine(app as never, '2026/05/16 22:22:10 123 [DEBUG Client] Generating level 66 area "G5_unknown_test" with seed 1');
     applyAppLogLine(app as never, '[SCENE] Set Source [Uncharted Vault]');
   });
 

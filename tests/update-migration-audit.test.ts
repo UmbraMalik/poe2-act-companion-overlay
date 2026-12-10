@@ -1,3 +1,4 @@
+import { blockConfigRename } from './helpers/config-failure';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -197,11 +198,11 @@ test('schema-4 upgrade clears old active progress without deleting independently
 test('migration archive write failure cannot overwrite original, even on a subsequent settings save', () => withConfig((file) => {
   const raw = JSON.stringify(legacyFixture()); writeFileSync(file, raw);
   const digest = createHash('sha256').update(raw).digest('hex');
-  const blocked = `${file}.pre-migration-${digest}.json.tmp`; mkdirSync(blocked);
+  const unblock = blockConfigRename(`${file}.pre-migration-${digest}.json`);
   const store = new ConfigStore(file); store.load();
   assert.equal(readFileSync(file, 'utf8'), raw);
   assert.throws(() => store.update({ currentLevel: 31 })); assert.equal(readFileSync(file, 'utf8'), raw);
-  rmSync(blocked, { recursive: true }); store.update({ currentLevel: 31 });
+  unblock(); store.update({ currentLevel: 31 });
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).currentLevel, 31);
   assert.equal(readFileSync(`${file}.pre-migration-${digest}.json`, 'utf8'), raw);
 }));

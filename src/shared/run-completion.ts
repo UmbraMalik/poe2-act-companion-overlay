@@ -20,7 +20,7 @@ export function hasFullRunSplits(splits: readonly RunTimerActSplit[], elapsedMs:
 }
 
 export function isComparableFinishedRun(timer: RunTimerState, profile: CampaignProfile, elapsedMs = timer?.elapsedMs, splits = timer?.actSplits ?? []): boolean {
-  return timer?.status === 'finished' && timer.finishReason !== 'manual' && !timer.mixedCampaignProfiles &&
+  return timer?.status === 'finished' && timer.finishReason !== 'manual' && !timer.mixedCampaignProfiles && !timer.recoveryUncertain &&
     hasFullRunSplits(splits, elapsedMs, profile);
 }
 

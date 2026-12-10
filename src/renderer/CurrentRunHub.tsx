@@ -399,6 +399,10 @@ export function CurrentRunHub({
       campaignProfile: snapshot.config.campaignProfile,
       mixedCampaignProfiles: snapshot.config.runTimer.mixedCampaignProfiles,
       currentRunStartedAt: snapshot.config.runTimer.startedAt,
+      currentZoneEntryElapsedMs: guide?.id === snapshot.config.runTimer.timedZone?.zoneId
+        ? snapshot.config.runTimer.zoneEnteredElapsedMs : undefined,
+      currentActStartElapsedMs: nowAct === 1 ? 0 : snapshot.config.runTimer.actSplits.find(split => typeof nowAct === 'number' && split.act === nowAct - 1)?.elapsedMs,
+      recoveryUncertain: snapshot.config.runTimer.recoveryUncertain,
       zoneId: guide?.id ?? null,
       currentRunElapsedMs: currentRunElapsed,
       currentAct: nowAct,
@@ -413,8 +417,7 @@ export function CurrentRunHub({
       nowAct,
       runHistory,
       snapshot.config.campaignProfile,
-      snapshot.config.runTimer.mixedCampaignProfiles,
-      snapshot.config.runTimer.startedAt,
+      snapshot.config.runTimer,
       snapshot.config.runTimerSettings.targetRunTimeMs,
       timerStatus
     ]
