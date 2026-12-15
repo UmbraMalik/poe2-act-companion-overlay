@@ -47,3 +47,43 @@ test('all four Act 5 permanent reward cards have explicit reward text and remain
   assert.match(byId.get('a5_estate_of_high_templar')!.checklist!.map(t => t.text).join(' '), /4 бюста/);
   assert.match(byId.get('a5_square_of_the_saviour')!.boss_tips!.join(' '), /второй фазе/);
 });
+
+test('Act 5 polish keeps optional loot out of permanent bonuses and records the useful extra rewards', () => {
+  const card = (id: string) => byId.get(`a5_${id}`)!;
+  assert.match(card('oriath_harbour').skip.join(' '), /Адмирал.*ключ/);
+  assert.match(card('blighted_crypt').rewards.join(' '), /камень умения 14 уровня/);
+  assert.match(card('den_of_pleasure').rewards.join(' '), /5 разбойничьих жетонов/);
+  assert.match(card('cradle_of_the_nine').rewards.join(' '), /Сумеречную доктрину/);
+  assert.match(card('undercroft').skip.join(' '), /Разговор с Рэйфом можно пропустить/);
+  assert.match(card('noble_terraces').skip.join(' '), /Колокола/);
+  assert.match(card('procession_hall').boss_tips!.join(' '), /сопротивление молнии/);
+});
+
+test('Act 5 progression hints include NPC summons and the post-ceremony interaction', () => {
+  const route = (id: string) => byId.get(`a5_${id}`)!.checklist!.map(t => t.text).join(' ');
+  assert.match(route('hideaway'), /колодце/);
+  assert.match(route('plaza_of_patrons'), /Призови Седруса.*Веронике/);
+  assert.match(route('eternal_pantheon'), /призови Седруса и Скрытого/);
+  assert.match(route('blighted_crypt'), /Призови Эльвиниен/);
+  assert.match(route('cradle_of_the_nine'), /Эсси.*саркофаг.*Невинностью/);
+});
+
+test('optional statue hint solves any 8-statue configuration under the documented neighbour-toggle rule', () => {
+  const card = byId.get('a5_eternal_pantheon')!;
+  assert.match(card.skip.join(' '), /Сундук в круге статуй не нужен/);
+  assert.ok(card.details && !Array.isArray(card.details));
+  const navigation = card.details.navigation;
+  assert.ok(Array.isArray(navigation));
+  const hint = navigation.find((line: unknown): line is string => typeof line === 'string' && line.includes('нажми статуи'));
+  assert.ok(hint);
+  const sequence = hint.match(/\d+/g)!.map(Number);
+  assert.deepEqual(sequence, [1, 3, 4, 6, 7]);
+  const toggle = (mask: number, i: number) => mask ^ (1 << i) ^ (1 << ((i + 1) % 8)) ^ (1 << ((i + 7) % 8));
+  for (let startingMask = 0; startingMask < 256; startingMask++) {
+    let mask = startingMask; // A set bit represents a lowered staff.
+    for (let i = 0; i < 8; i++) {
+      if (mask & (1 << i)) for (const step of sequence) mask = toggle(mask, (i + step - 1) % 8);
+    }
+    assert.equal(mask, 0, `initial mask ${startingMask}`);
+  }
+});
