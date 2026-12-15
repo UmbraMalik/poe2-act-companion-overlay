@@ -858,106 +858,225 @@
       ]
     },
     {
-      "id": "int1_wolvenholt_olswin_weapon_points",
-      "act": 5,
-      "releaseActs56Preview": true,
-      "zone_ru": "Акты 5–6",
-      "title": "+2 пассивных очка набора оружия",
-      "category": "weapon_set_passive",
-      "source": "Предварительная награда №1",
-      "details": [
-        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
-      ],
-      "reward": {
-        "type": "weapon_set_passive_points",
-        "value": 2
-      },
-      "eventRules": []
-    },
-    {
       "id": "int2_khari_crossing_life_percent",
       "act": 5,
-      "releaseActs56Preview": true,
-      "zone_ru": "Акты 5–6",
+      "zone_ru": "Водохранилища",
       "title": "+5% максимум здоровья",
       "category": "life",
-      "source": "Источник уточняется",
+      "source": "Возобновление снабжения",
       "details": [
-        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
+        "Уничтожь гнёзда тараканов на водяном колесе в Водохранилищах.",
+        "Вернись к Эльвиниен в Укрытие, получи и испей из Загадочного флакона.",
+        "Отметь вручную после получения постоянного бонуса."
       ],
       "reward": {
         "type": "increased_life",
         "value": 5
       },
-      "eventRules": []
+      "eventRules": [],
+      "campaignProfiles": [
+        "release-1.0"
+      ],
+      "zoneId": "a5_cisterns"
     },
     {
-      "id": "int2_khari_crossing_aktu_anundr_weapon_points",
+      "id": "int1_wolvenholt_olswin_weapon_points",
       "act": 5,
-      "releaseActs56Preview": true,
-      "zone_ru": "Акты 5–6",
+      "zone_ru": "Великая арена",
       "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Предварительная награда №2",
+      "source": "Тракс, Циклоп Тератны",
       "details": [
-        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
+        "Победи Тракса на Великой арене, забери Веронику и вернись в Укрытие.",
+        "Получи и используй книгу специализации."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": []
+      "eventRules": [
+        {
+          "all": [
+            "Вы получили 2 очка пассивных умений для набора оружия"
+          ],
+          "sceneNames": [
+            "Укрытие",
+            "The Hideaway"
+          ],
+          "zoneIds": [
+            "a5_grand_arena"
+          ]
+        },
+        {
+          "all": [
+            "You have received 2 Weapon Set Passive Skill Points"
+          ],
+          "sceneNames": [
+            "Укрытие",
+            "The Hideaway"
+          ],
+          "zoneIds": [
+            "a5_grand_arena"
+          ]
+        }
+      ],
+      "campaignProfiles": [
+        "release-1.0"
+      ],
+      "zoneId": "a5_grand_arena"
     },
     {
       "id": "int3_mount_cryer_lythara_spirit",
       "act": 5,
-      "releaseActs56Preview": true,
-      "zone_ru": "Акты 5–6",
+      "zone_ru": "Заражённая крипта",
       "title": "+40 духа",
       "category": "spirit",
-      "source": "Источник уточняется",
+      "source": "Источник скверны",
       "details": [
-        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
+        "Исследуй Заражённую крипту, победи источник скверны и подбери череп, дающий +40 духа.",
+        "Используй череп и отметь бонус вручную."
       ],
       "reward": {
         "type": "spirit",
         "value": 40
       },
-      "eventRules": []
+      "eventRules": [],
+      "campaignProfiles": [
+        "release-1.0"
+      ],
+      "zoneId": "a5_blighted_crypt"
+    },
+    {
+      "id": "int2_khari_crossing_aktu_anundr_weapon_points",
+      "act": 5,
+      "zone_ru": "Притон удовольствий",
+      "title": "+2 пассивных очка набора оружия",
+      "category": "weapon_set_passive",
+      "source": "Армандо, хозяин балагана",
+      "details": [
+        "Победи Армандо в Притоне удовольствий. Подбери и используй книгу специализации."
+      ],
+      "reward": {
+        "type": "weapon_set_passive_points",
+        "value": 2
+      },
+      "eventRules": [
+        {
+          "all": [
+            "Вы получили 2 очка пассивных умений для набора оружия"
+          ],
+          "sceneNames": [
+            "Притон удовольствий",
+            "Den of Pleasure"
+          ],
+          "zoneIds": [
+            "a5_den_of_pleasure"
+          ]
+        },
+        {
+          "all": [
+            "You have received 2 Weapon Set Passive Skill Points"
+          ],
+          "sceneNames": [
+            "Притон удовольствий",
+            "Den of Pleasure"
+          ],
+          "zoneIds": [
+            "a5_den_of_pleasure"
+          ]
+        }
+      ],
+      "campaignProfiles": [
+        "release-1.0"
+      ],
+      "zoneId": "a5_den_of_pleasure"
     },
     {
       "id": "int3_howling_caves_yeti_weapon_points",
-      "act": 5,
-      "releaseActs56Preview": true,
-      "zone_ru": "Акты 5–6",
+      "act": 6,
+      "zone_ru": "Сон Орианы",
       "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Предварительная награда №3",
+      "source": "Ориана, разбитая",
       "details": [
-        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
+        "Победи Ориану в её сне, подбери и используй книгу специализации."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": []
+      "eventRules": [
+        {
+          "all": [
+            "Вы получили 2 очка пассивных умений для набора оружия"
+          ],
+          "sceneNames": [
+            "Сон Орианы",
+            "Oriana's Dream"
+          ],
+          "zoneIds": [
+            "a6_orianas_dream"
+          ]
+        },
+        {
+          "all": [
+            "You have received 2 Weapon Set Passive Skill Points"
+          ],
+          "sceneNames": [
+            "Сон Орианы",
+            "Oriana's Dream"
+          ],
+          "zoneIds": [
+            "a6_orianas_dream"
+          ]
+        }
+      ],
+      "campaignProfiles": [
+        "release-1.0"
+      ],
+      "zoneId": "a6_orianas_dream"
     },
     {
       "id": "int3_final_zolin_zelina_weapon_points",
-      "act": 5,
-      "releaseActs56Preview": true,
-      "zone_ru": "Акты 5–6",
+      "act": 6,
+      "zone_ru": "Средоточие кошмара",
       "title": "+2 пассивных очка набора оружия",
       "category": "weapon_set_passive",
-      "source": "Предварительная награда №4",
+      "source": "Дориани после финала",
       "details": [
-        "Источник и условия получения в 1.0 пока не подтверждены. Отмечай вручную только после получения награды."
+        "Заверши сюжетную битву со Зверем и перейди в Убежище в зиккурате.",
+        "Поговори с Дориани, получи и используй книгу специализации."
       ],
       "reward": {
         "type": "weapon_set_passive_points",
         "value": 2
       },
-      "eventRules": []
+      "eventRules": [
+        {
+          "all": [
+            "Вы получили 2 очка пассивных умений для набора оружия"
+          ],
+          "sceneNames": [
+            "Убежище в зиккурате",
+            "Ziggurat Refuge",
+            "The Ziggurat Refuge"
+          ]
+        },
+        {
+          "all": [
+            "You have received 2 Weapon Set Passive Skill Points"
+          ],
+          "sceneNames": [
+            "Убежище в зиккурате",
+            "Ziggurat Refuge",
+            "The Ziggurat Refuge"
+          ]
+        }
+      ],
+      "campaignProfiles": [
+        "release-1.0"
+      ],
+      "zoneId": "a6_nexus_of_nightmare"
     }
   ]
 }

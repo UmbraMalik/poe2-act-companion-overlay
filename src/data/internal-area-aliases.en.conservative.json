@@ -144,7 +144,33 @@
     "c_g2_town": "a2_ardura_caravan",
     "g2_town": "a2_ardura_caravan",
     "c_g3_town": "a3_ziggurat_encampment",
-    "g3_town": "a3_ziggurat_encampment"
+    "g3_town": "a3_ziggurat_encampment",
+    "G5_1": "a5_oriath_harbour",
+    "G5_TOWN": "a5_hideaway",
+    "G5_2": "a5_slums_of_theopolis",
+    "G5_3_1": "a5_cisterns",
+    "G5_5": "a5_plaza_of_patrons",
+    "G5_6": "a5_grand_arena",
+    "G5_7": "a5_eternal_pantheon",
+    "G5_8_1": "a5_hallowed_tombs",
+    "G5_8_2": "a5_blighted_crypt",
+    "G5_9": "a5_gardens_of_cecilia",
+    "G5_10": "a5_fallen_estates",
+    "G5_4": "a5_den_of_pleasure",
+    "G5_11": "a5_estate_of_high_templar",
+    "G5_12": "a5_undercroft",
+    "G5_13": "a5_cradle_of_the_nine",
+    "G5_14": "a5_procession_hall",
+    "G5_15": "a5_noble_terraces",
+    "G5_16": "a5_square_of_the_saviour",
+    "G6_TOWN": "a6_all_that_remains",
+    "G6_1": "a6_corrupted_expanse",
+    "G6_2": "a6_asalas_dream",
+    "G6_4": "a6_tavakais_dream",
+    "G6_3": "a6_doryanis_dream",
+    "G6_5": "a6_orianas_dream",
+    "G6_6_1": "a6_domain_of_the_beast",
+    "G6_6_2": "a6_nexus_of_nightmare"
   },
   "knownTownAreaIds": [
     "G1_TOWN",
@@ -162,6 +188,8 @@
     "g2_town",
     "c_g2_town",
     "g3_town",
-    "c_g3_town"
+    "c_g3_town",
+    "g5_town",
+    "g6_town"
   ]
 }

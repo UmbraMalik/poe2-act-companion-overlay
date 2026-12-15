@@ -30,6 +30,7 @@ test('repeated reward families exist across acts and remain context-sensitive', 
 
   for (const group of repeatedGroups) {
     for (const bonus of group) {
+      if (typeof bonus.act === 'number' && bonus.act >= 5 && bonus.eventRules.length === 0) continue;
       if (bonus.releaseActs56Preview) {
         assert.deepEqual(bonus.eventRules, []);
         assert.equal(bonus.zoneId, undefined);
@@ -47,10 +48,10 @@ test('repeated reward families exist across acts and remain context-sensitive', 
   }
 });
 
-test('campaign bonus data covers every act from Act 1 through Act 5', () => {
+test('campaign bonus data covers every act from Act 1 through Act 6', () => {
   const bonusesByAct = getBonusesByAct();
 
-  for (const act of ['1', '2', '3', '4', '5']) {
+  for (const act of ['1', '2', '3', '4', '5', '6']) {
     assert.ok((bonusesByAct.get(act) ?? []).length > 0, `Act ${act} must have campaign bonuses`);
   }
 });
@@ -263,7 +264,7 @@ test('manual campaign bonus marking ignores unknown bonus ids', () => {
 });
 
 
-test('release preview rewards are manually markable but never inferred from old scene rules', () => {
+test('Act 5 life reward is manually markable but never inferred from retired scenes', () => {
   const app = createTestAppInstance() as any;
   app.config = app.configStore.update({ campaignProfile: 'release-1.0' });
   app.loadGuide();
@@ -285,22 +286,21 @@ test('release preview rewards are manually markable but never inferred from old 
   assert.equal(getBonusProgress(app, id), null);
 });
 
-test('each of the six provisional rewards is manual-only; retired Qimah cannot be marked', () => {
+test('late-act consumable rewards without observed system messages are manual-only', () => {
   const app = createTestAppInstance();
-  const provisional = getCampaignBonuses().filter(b => b.releaseActs56Preview);
-  assert.equal(provisional.length, 6);
-  for (const bonus of provisional) {
+  const manual = getCampaignBonuses().filter(b => Number(b.act) >= 5 && !b.eventRules.length);
+  assert.equal(manual.length, 2);
+  for (const bonus of manual) {
     assert.equal(app.setCampaignBonusDone(bonus.id, 'log', 'historical reward'), false);
     assert.equal(app.setCampaignBonusDone(bonus.id, 'context'), false);
     assert.equal(app.setCampaignBonusDone(bonus.id, 'manual'), true);
     assert.equal(getBonusProgress(app, bonus.id)?.detectedBy, 'manual');
   }
-  assert.equal(getDoneBonusIds(app).length, 6);
+  assert.equal(getDoneBonusIds(app).length, 2);
   assert.equal(app.setCampaignBonusDone('int2_kima_pillar_choice', 'manual'), false);
-  for (const bonus of provisional) assert.equal(app.setCampaignBonusDone(bonus.id, null), true);
+  for (const bonus of manual) assert.equal(app.setCampaignBonusDone(bonus.id, null), true);
   assert.deepEqual(getDoneBonusIds(app), []);
 });
-
 
 test('unknown act 5/6 areas cannot complete an old reward from the preceding guide (RU/EN)', () => {
   for (const [prefix, line] of [

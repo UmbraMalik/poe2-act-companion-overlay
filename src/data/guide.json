@@ -6952,7 +6952,7 @@
         "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи."
       ],
       "after": [
-        "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется."
+        "После сдачи наград в Кингсмарше отправляйся в Гавань Ориата."
       ],
       "boss_tips": [
         "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
@@ -6960,7 +6960,7 @@
       ],
       "xp_notes": [],
       "crafting_tips": [],
-      "next_zone_ru": "Акт 5 — маршрут уточняется",
+      "next_zone_ru": "Гавань Ориата",
       "details": {
         "route": [
           "Найти арену и победить Тавакаи, вождя племени.",
@@ -6973,7 +6973,7 @@
           "Если Акулий плавник ещё в инвентаре, сдай его Каймане на корабле каруи."
         ],
         "after": [
-          "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется."
+          "После сдачи наград в Кингсмарше отправляйся в Гавань Ориата."
         ],
         "boss_tips": [
           "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
@@ -6996,6 +6996,1618 @@
       "area_ids": [
         "C_G4_11_2",
         "G4_11_2"
+      ]
+    },
+    {
+      "id": "a5_oriath_harbour",
+      "act": 5,
+      "zone_en": "Oriath Harbour",
+      "zone_ru": "Гавань Ориата",
+      "aliases": [],
+      "recommended_level": 54,
+      "recommended_level_label": "54",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_oriath_harbour_task_1",
+          "text": "Продолжить сюжет в области «Гавань Ориата».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Укрытие."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Укрытие",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Гавань Ориата»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Укрытие."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_1"
+      ],
+      "routeMapPosition": [
+        13,
+        16
+      ]
+    },
+    {
+      "id": "a5_hideaway",
+      "act": 5,
+      "zone_en": "The Hideaway",
+      "zone_ru": "Укрытие",
+      "aliases": [],
+      "recommended_level": 60,
+      "recommended_level_label": "60",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_hideaway_task_1",
+          "text": "Продолжить сюжет в области «Укрытие».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Трущобы Теополиса."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Трущобы Теополиса",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Укрытие»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Трущобы Теополиса."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_town"
+      ],
+      "routeMapPosition": [
+        32,
+        16
+      ]
+    },
+    {
+      "id": "a5_slums_of_theopolis",
+      "act": 5,
+      "zone_en": "Slums of Theopolis",
+      "zone_ru": "Трущобы Теополиса",
+      "aliases": [],
+      "recommended_level": 54,
+      "recommended_level_label": "54",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_slums_of_theopolis_task_1",
+          "text": "Продолжить сюжет в области «Трущобы Теополиса».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Водохранилища."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Водохранилища",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Трущобы Теополиса»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Водохранилища."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_2"
+      ],
+      "routeMapPosition": [
+        51,
+        16
+      ]
+    },
+    {
+      "id": "a5_cisterns",
+      "act": 5,
+      "zone_en": "The Cisterns",
+      "zone_ru": "Водохранилища",
+      "aliases": [],
+      "recommended_level": 55,
+      "recommended_level_label": "55",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_cisterns_task_1",
+          "text": "Продолжить сюжет в области «Водохранилища».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Площадь покровителей."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Площадь покровителей",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Водохранилища»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Площадь покровителей."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_3_1"
+      ],
+      "routeMapPosition": [
+        70,
+        16
+      ]
+    },
+    {
+      "id": "a5_plaza_of_patrons",
+      "act": 5,
+      "zone_en": "Plaza of Patrons",
+      "zone_ru": "Площадь покровителей",
+      "aliases": [],
+      "recommended_level": 55,
+      "recommended_level_label": "55",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_plaza_of_patrons_task_1",
+          "text": "Посетить Великую арену и вернуться на Площадь покровителей перед продолжением сюжета.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Вечный Пантеон."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Вечный Пантеон",
+      "details": {
+        "route": [
+          "Посетить Великую арену и вернуться на Площадь покровителей перед продолжением сюжета."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Вечный Пантеон."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_5"
+      ],
+      "routeMapPosition": [
+        88,
+        16
+      ]
+    },
+    {
+      "id": "a5_grand_arena",
+      "act": 5,
+      "zone_en": "The Grand Arena",
+      "zone_ru": "Великая арена",
+      "aliases": [],
+      "recommended_level": 56,
+      "recommended_level_label": "56",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_grand_arena_task_1",
+          "text": "Победить Тракса и проверить награду в Укрытии.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Площадь покровителей."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Площадь покровителей",
+      "details": {
+        "route": [
+          "Победить Тракса и проверить награду в Укрытии."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Площадь покровителей."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_6"
+      ],
+      "routeMapPosition": [
+        94,
+        32
+      ]
+    },
+    {
+      "id": "a5_eternal_pantheon",
+      "act": 5,
+      "zone_en": "Eternal Pantheon",
+      "zone_ru": "Вечный Пантеон",
+      "aliases": [],
+      "recommended_level": 56,
+      "recommended_level_label": "56",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_eternal_pantheon_task_1",
+          "text": "Продолжить сюжет в области «Вечный Пантеон».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Освящённый погост."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Освящённый погост",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Вечный Пантеон»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Освящённый погост."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_7"
+      ],
+      "routeMapPosition": [
+        77,
+        36
+      ]
+    },
+    {
+      "id": "a5_hallowed_tombs",
+      "act": 5,
+      "zone_en": "The Hallowed Tombs",
+      "zone_ru": "Освящённый погост",
+      "aliases": [],
+      "recommended_level": 56,
+      "recommended_level_label": "56",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_hallowed_tombs_task_1",
+          "text": "Проверить боковую область Заражённая крипта и вернуться на Освящённый погост.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Сады Сесилии."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Сады Сесилии",
+      "details": {
+        "route": [
+          "Проверить боковую область Заражённая крипта и вернуться на Освящённый погост."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Сады Сесилии."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_8_1"
+      ],
+      "routeMapPosition": [
+        57,
+        36
+      ]
+    },
+    {
+      "id": "a5_blighted_crypt",
+      "act": 5,
+      "zone_en": "Blighted Crypt",
+      "zone_ru": "Заражённая крипта",
+      "aliases": [],
+      "recommended_level": 58,
+      "recommended_level_label": "58",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_blighted_crypt_task_1",
+          "text": "Исследовать крипту и проверить постоянную награду; вернуться на Освящённый погост.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Освящённый погост."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Освящённый погост",
+      "details": {
+        "route": [
+          "Исследовать крипту и проверить постоянную награду; вернуться на Освящённый погост."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Освящённый погост."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_8_2"
+      ],
+      "routeMapPosition": [
+        57,
+        52
+      ]
+    },
+    {
+      "id": "a5_gardens_of_cecilia",
+      "act": 5,
+      "zone_en": "Gardens of Cecilia",
+      "zone_ru": "Сады Сесилии",
+      "aliases": [],
+      "recommended_level": 57,
+      "recommended_level_label": "57",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_gardens_of_cecilia_task_1",
+          "text": "Продолжить сюжет в области «Сады Сесилии».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Павшие усадьбы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Павшие усадьбы",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Сады Сесилии»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Павшие усадьбы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_9"
+      ],
+      "routeMapPosition": [
+        34,
+        36
+      ]
+    },
+    {
+      "id": "a5_fallen_estates",
+      "act": 5,
+      "zone_en": "Fallen Estates",
+      "zone_ru": "Павшие усадьбы",
+      "aliases": [],
+      "recommended_level": 57,
+      "recommended_level_label": "57",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_fallen_estates_task_1",
+          "text": "Проверить боковую область Притон удовольствий перед продолжением сюжета.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Особняк Верховного жреца."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Особняк Верховного жреца",
+      "details": {
+        "route": [
+          "Проверить боковую область Притон удовольствий перед продолжением сюжета."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Особняк Верховного жреца."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_10"
+      ],
+      "routeMapPosition": [
+        13,
+        36
+      ]
+    },
+    {
+      "id": "a5_den_of_pleasure",
+      "act": 5,
+      "zone_en": "Den of Pleasure",
+      "zone_ru": "Притон удовольствий",
+      "aliases": [],
+      "recommended_level": 59,
+      "recommended_level_label": "59",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_den_of_pleasure_task_1",
+          "text": "Проверить награду за прохождение Притона удовольствий; вернуться на основной маршрут.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Павшие усадьбы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Павшие усадьбы",
+      "details": {
+        "route": [
+          "Проверить награду за прохождение Притона удовольствий; вернуться на основной маршрут."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Павшие усадьбы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_4"
+      ],
+      "routeMapPosition": [
+        13,
+        53
+      ]
+    },
+    {
+      "id": "a5_estate_of_high_templar",
+      "act": 5,
+      "zone_en": "Estate of the High Templar",
+      "zone_ru": "Особняк Верховного жреца",
+      "aliases": [],
+      "recommended_level": 58,
+      "recommended_level_label": "58",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_estate_of_high_templar_task_1",
+          "text": "Продолжить сюжет в области «Особняк Верховного жреца».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Подполье."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Подполье",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Особняк Верховного жреца»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Подполье."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_11"
+      ],
+      "routeMapPosition": [
+        13,
+        70
+      ]
+    },
+    {
+      "id": "a5_undercroft",
+      "act": 5,
+      "zone_en": "The Undercroft",
+      "zone_ru": "Подполье",
+      "aliases": [],
+      "recommended_level": 58,
+      "recommended_level_label": "58",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_undercroft_task_1",
+          "text": "Продолжить сюжет в области «Подполье».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Колыбель Девяти."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Колыбель Девяти",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Подполье»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Колыбель Девяти."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_12"
+      ],
+      "routeMapPosition": [
+        33,
+        70
+      ]
+    },
+    {
+      "id": "a5_cradle_of_the_nine",
+      "act": 5,
+      "zone_en": "Cradle of the Nine",
+      "zone_ru": "Колыбель Девяти",
+      "aliases": [],
+      "recommended_level": 59,
+      "recommended_level_label": "59",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_cradle_of_the_nine_task_1",
+          "text": "Продолжить сюжет в области «Колыбель Девяти».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Шественная зала."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Шественная зала",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Колыбель Девяти»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Шественная зала."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_13"
+      ],
+      "routeMapPosition": [
+        53,
+        70
+      ]
+    },
+    {
+      "id": "a5_procession_hall",
+      "act": 5,
+      "zone_en": "The Procession Hall",
+      "zone_ru": "Шественная зала",
+      "aliases": [],
+      "recommended_level": 59,
+      "recommended_level_label": "59",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_procession_hall_task_1",
+          "text": "Продолжить сюжет в области «Шественная зала».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Террасы знати."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Террасы знати",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Шественная зала»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Террасы знати."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_14"
+      ],
+      "routeMapPosition": [
+        74,
+        70
+      ]
+    },
+    {
+      "id": "a5_noble_terraces",
+      "act": 5,
+      "zone_en": "Noble Terraces",
+      "zone_ru": "Террасы знати",
+      "aliases": [],
+      "recommended_level": 60,
+      "recommended_level_label": "60",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_noble_terraces_task_1",
+          "text": "Продолжить сюжет в области «Террасы знати».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Сквер Спасителя."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Сквер Спасителя",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Террасы знати»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Сквер Спасителя."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_15"
+      ],
+      "routeMapPosition": [
+        89,
+        87
+      ]
+    },
+    {
+      "id": "a5_square_of_the_saviour",
+      "act": 5,
+      "zone_en": "Square of the Saviour",
+      "zone_ru": "Сквер Спасителя",
+      "aliases": [],
+      "recommended_level": 60,
+      "recommended_level_label": "60",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a5_square_of_the_saviour_task_1",
+          "text": "Победить Люмерия, Спасителя, и продолжить сюжет шестого акта.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Уцелевшее."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Уцелевшее",
+      "details": {
+        "route": [
+          "Победить Люмерия, Спасителя, и продолжить сюжет шестого акта."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Уцелевшее."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G5_16"
+      ],
+      "routeMapPosition": [
+        64,
+        88
+      ]
+    },
+    {
+      "id": "a6_all_that_remains",
+      "act": 6,
+      "zone_en": "All That Remains",
+      "zone_ru": "Уцелевшее",
+      "aliases": [],
+      "recommended_level": 64,
+      "recommended_level_label": "64",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_all_that_remains_task_1",
+          "text": "Продолжить сюжет в области «Уцелевшее».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Осквернённые просторы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Осквернённые просторы",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Уцелевшее»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Осквернённые просторы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_town"
+      ],
+      "routeMapPosition": [
+        13,
+        48
+      ]
+    },
+    {
+      "id": "a6_corrupted_expanse",
+      "act": 6,
+      "zone_en": "Corrupted Expanse",
+      "zone_ru": "Осквернённые просторы",
+      "aliases": [],
+      "recommended_level": 61,
+      "recommended_level_label": "61",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_corrupted_expanse_task_1",
+          "text": "Пройти сны Асалы, Тавакаи и Дориани, возвращаясь в Осквернённые просторы; затем продолжить к Сну Орианы.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Сон Орианы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Сон Орианы",
+      "details": {
+        "route": [
+          "Пройти сны Асалы, Тавакаи и Дориани, возвращаясь в Осквернённые просторы; затем продолжить к Сну Орианы."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Сон Орианы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_1"
+      ],
+      "routeMapPosition": [
+        36,
+        48
+      ]
+    },
+    {
+      "id": "a6_asalas_dream",
+      "act": 6,
+      "zone_en": "Asala's Dream",
+      "zone_ru": "Сон Асалы",
+      "aliases": [],
+      "recommended_level": 61,
+      "recommended_level_label": "61",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_asalas_dream_task_1",
+          "text": "Пройти Сон Асалы и вернуться в Осквернённые просторы.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Осквернённые просторы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Осквернённые просторы",
+      "details": {
+        "route": [
+          "Пройти Сон Асалы и вернуться в Осквернённые просторы."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Осквернённые просторы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_2"
+      ],
+      "routeMapPosition": [
+        36,
+        15
+      ]
+    },
+    {
+      "id": "a6_tavakais_dream",
+      "act": 6,
+      "zone_en": "Tavakai's Dream",
+      "zone_ru": "Сон Тавакаи",
+      "aliases": [],
+      "recommended_level": 62,
+      "recommended_level_label": "62",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_tavakais_dream_task_1",
+          "text": "Пройти Сон Тавакаи и вернуться в Осквернённые просторы.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Осквернённые просторы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Осквернённые просторы",
+      "details": {
+        "route": [
+          "Пройти Сон Тавакаи и вернуться в Осквернённые просторы."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Осквернённые просторы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_4"
+      ],
+      "routeMapPosition": [
+        13,
+        84
+      ]
+    },
+    {
+      "id": "a6_doryanis_dream",
+      "act": 6,
+      "zone_en": "Doryani's Dream",
+      "zone_ru": "Сон Дориани",
+      "aliases": [],
+      "recommended_level": 63,
+      "recommended_level_label": "63",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_doryanis_dream_task_1",
+          "text": "Пройти Сон Дориани и вернуться в Осквернённые просторы.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Осквернённые просторы."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Осквернённые просторы",
+      "details": {
+        "route": [
+          "Пройти Сон Дориани и вернуться в Осквернённые просторы."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Осквернённые просторы."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_3"
+      ],
+      "routeMapPosition": [
+        39,
+        84
+      ]
+    },
+    {
+      "id": "a6_orianas_dream",
+      "act": 6,
+      "zone_en": "Oriana's Dream",
+      "zone_ru": "Сон Орианы",
+      "aliases": [],
+      "recommended_level": 63,
+      "recommended_level_label": "63",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_orianas_dream_task_1",
+          "text": "Пройти Сон Орианы и проверить получение постоянной награды.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Территория Зверя."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Территория Зверя",
+      "details": {
+        "route": [
+          "Пройти Сон Орианы и проверить получение постоянной награды."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Территория Зверя."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_5"
+      ],
+      "routeMapPosition": [
+        59,
+        48
+      ]
+    },
+    {
+      "id": "a6_domain_of_the_beast",
+      "act": 6,
+      "zone_en": "Domain of the Beast",
+      "zone_ru": "Территория Зверя",
+      "aliases": [],
+      "recommended_level": 64,
+      "recommended_level_label": "64",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_domain_of_the_beast_task_1",
+          "text": "Продолжить сюжет в области «Территория Зверя».",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Средоточие кошмара."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Средоточие кошмара",
+      "details": {
+        "route": [
+          "Продолжить сюжет в области «Территория Зверя»."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Средоточие кошмара."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_6_1"
+      ],
+      "routeMapPosition": [
+        80,
+        48
+      ]
+    },
+    {
+      "id": "a6_nexus_of_nightmare",
+      "act": 6,
+      "zone_en": "Nexus of Nightmare",
+      "zone_ru": "Средоточие кошмара",
+      "aliases": [],
+      "recommended_level": 64,
+      "recommended_level_label": "64",
+      "is_good_xp_zone": false,
+      "checklist": [
+        {
+          "id": "a6_nexus_of_nightmare_task_1",
+          "text": "Завершить сюжетную битву со Зверем и перейти в Убежище в зиккурате.",
+          "type": "route_task",
+          "required": false,
+          "autoCompleteKeywords": [],
+          "autoCompleteMode": "manual"
+        }
+      ],
+      "rewards": [],
+      "skip": [],
+      "important": [
+        "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+      ],
+      "after": [
+        "Следующая область маршрута: Убежище в зиккурате."
+      ],
+      "boss_tips": [],
+      "xp_notes": [],
+      "crafting_tips": [],
+      "next_zone_ru": "Убежище в зиккурате",
+      "details": {
+        "route": [
+          "Завершить сюжетную битву со Зверем и перейти в Убежище в зиккурате."
+        ],
+        "rewards": [],
+        "skip": [],
+        "important": [
+          "Предварительная карточка: точные ориентиры, условия наград и оптимизация маршрута уточняются."
+        ],
+        "after": [
+          "Следующая область маршрута: Убежище в зиккурате."
+        ],
+        "boss_tips": [],
+        "xp_notes": [],
+        "crafting_tips": [],
+        "navigation": [],
+        "town_plan": [],
+        "overlay_speedrun": []
+      },
+      "display": {
+        "wideModeRecommended": true,
+        "showAllChecklist": true
+      },
+      "area_ids": [
+        "G6_6_2"
+      ],
+      "routeMapPosition": [
+        86,
+        80
       ]
     }
   ],

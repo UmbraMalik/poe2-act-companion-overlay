@@ -63,7 +63,7 @@ test('every guide areaId infers the expected act across guide-covered prefixes',
   for (const zone of getGuideZones()) {
     for (const areaId of getZoneAreaIds(zone)) {
       const normalized = normalizeAreaId(areaId);
-      const prefixMatch = normalized.match(/^(g[1-5]|p[1-3])(?:_|$)/);
+      const prefixMatch = normalized.match(/^(g[1-6]|p[1-3])(?:_|$)/);
       if (!prefixMatch) {
         continue;
       }
@@ -79,12 +79,12 @@ test('every guide areaId infers the expected act across guide-covered prefixes',
 
   assert.deepEqual(
     [...seenPrefixes].sort(),
-    ['g1', 'g2', 'g3', 'g4'],
-    'expected guide data to cover all shipped gameplay prefixes; G5 is covered by explicit act-hint cases and no-guide fixtures'
+    ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'],
+    'expected guide data to cover all six shipped gameplay prefixes'
   );
 });
 
-test('inferActHintFromInternalAreaId covers active G1-G5 prefixes and rejects retired P1-P3', () => {
+test('inferActHintFromInternalAreaId covers active G1-G6 prefixes and rejects retired P1-P3', () => {
   const { inferActHintFromInternalAreaId } = loadMainModule();
 
   const cases = [

@@ -58,10 +58,17 @@ const TOWN_ACT_HINTS = new Map<string, number>([
   ['kingsmarch', 4],
   ['кингсмарк', 4],
   ['кингсмарш', 4],
+  ['укрытие', 5],
+  ['the hideaway', 5],
+  ['g5_town', 5],
+  ['уцелевшее', 6],
+  ['all that remains', 6],
+  ['g6_town', 6],
   // Explicitly endgame (not Act 6) in either campaign profile.
   ['g_endgame_town', -1],
   ['убежище в зиккурате', -1],
   ['ziggurat refuge', -1],
+  ['the ziggurat refuge', -1],
   ['endgame town', -1]
 ]);
 

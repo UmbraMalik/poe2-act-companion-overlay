@@ -23,24 +23,20 @@ test('legacy split 5 is displayed as Interludes in both languages without changi
   }
 });
 
-test('legacy reward groups retain Interludes and explicitly restored rewards appear under Acts 5–6', () => {
-  const legacyBonuses = bonuses.filter(b => b.act === 5 || b.act === 'interlude');
-  assert.ok(legacyBonuses.length > 0);
-  for (const bonus of legacyBonuses) {
-    assert.equal(getCampaignBonusGroupKey(bonus.act, 'legacy-0.5'), 'interlude');
+test('release-only late rewards use separate Act 5 and Act 6 labels', () => {
+  const late = bonuses.filter(b => Number(b.act) >= 5);
+  assert.equal(late.length, 6);
+  for (const bonus of late) {
     assert.equal(isCampaignBonusInProfile(bonus, 'release-1.0'), true);
-    assert.equal(isCampaignBonusAutoTrackable(bonus, 'release-1.0'), false);
-    assert.equal(isCampaignBonusAutoTrackable(bonus, 'legacy-0.5'), true);
+    assert.equal(isCampaignBonusInProfile(bonus, 'legacy-0.5'), false);
+    assert.equal(isCampaignBonusAutoTrackable(bonus, 'release-1.0'), bonus.eventRules.length > 0);
   }
-  assert.equal(legacyBonuses.length, 6);
-  assert.equal(getCampaignBonusGroupKey(5, 'release-1.0'), '5-6');
-  assert.equal(getCampaignBonusGroupKey(6, 'release-1.0'), '5-6');
   for (const act of [5, 6] as const) {
-    assert.equal(formatCampaignBonusGroupLabel(act, 'ru', 'release-1.0'), 'Акты 5–6');
-    assert.equal(formatCampaignBonusGroupLabel(act, 'en', 'release-1.0'), 'Acts 5–6');
+    assert.equal(getCampaignBonusGroupKey(act, 'release-1.0'), String(act));
+    assert.equal(formatCampaignBonusGroupLabel(act, 'ru', 'release-1.0'), `Акт ${act}`);
+    assert.equal(formatCampaignBonusGroupLabel(act, 'en', 'release-1.0'), `Act ${act}`);
   }
   assert.equal(getCampaignBonusGroupKey(4, 'legacy-0.5'), '4');
-  assert.equal(isCampaignBonusInProfile({ act: 5, campaignProfiles: ['release-1.0'] }, 'release-1.0'), true);
 });
 
 test('manual zone selection labels future Act 5 and 6 in both languages', () => {

@@ -20,7 +20,7 @@ test('recap lists only active profile bonus definitions, exactly once', () => {
   assert.equal(model.marked.length, 0);
   assert.deepEqual(model.review.map(r => r.bonus.id), expected.map(b => b.id));
   assert.equal(new Set(model.review.map(r => r.bonus.id)).size, expected.length);
-  assert.equal(model.review.filter(r => isProvisionalCampaignBonus(r.bonus, profile)).length, 6);
+  assert.equal(model.review.filter(r => isProvisionalCampaignBonus(r.bonus, profile)).length, 0);
 });
 
 test('recap respects saved log/manual marks and ignores unrelated checklist keys', () => {
@@ -44,14 +44,14 @@ test('a marked choice stays in review until a valid option is recorded', () => {
   assert.ok(!model.review.some(r => r.bonus.id === vows));
 });
 
-test('recap keeps provisional and out-of-profile rewards distinct and handles missing data', () => {
-  const provisional = bonuses.find(b => isProvisionalCampaignBonus(b, profile))!;
-  assert.ok(provisional);
+test('recap keeps new Act 6 and out-of-profile rewards distinct and handles missing data', () => {
+  const late = bonuses.find(b => b.act === 6)!;
+  assert.ok(late);
   const unrelated = { ...bonuses[0], id: 'legacy-only-test', act: 'interlude' as const };
   const model = buildRunRecapBonusModel([...bonuses, unrelated], {
-    [provisional.id]: mark('manual'), [unrelated.id]: mark('manual')
+    [late.id]: mark('manual'), [unrelated.id]: mark('manual')
   }, profile);
-  assert.ok(model.marked.some(r => r.bonus.id === provisional.id));
+  assert.ok(model.marked.some(r => r.bonus.id === late.id));
   assert.ok(![...model.marked, ...model.review].some(r => r.bonus.id === unrelated.id));
   assert.deepEqual(buildRunRecapBonusModel([], {}, profile), { marked: [], review: [] });
 });

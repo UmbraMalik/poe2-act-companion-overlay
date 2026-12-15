@@ -190,7 +190,10 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
             zone.entry.guide.id === 'a3_temple_of_chaos' ||
             to.entry.guide.id === 'a3_temple_of_chaos'
           );
-          edges.push({ from: zone.entry.guide.id, to: to.entry.guide.id, kind: isActTwoSide || isActThreeSide ? 'side' : 'route' });
+          const isActFiveSide = act === 5 && [
+            'a5_grand_arena', 'a5_blighted_crypt', 'a5_den_of_pleasure'
+          ].includes(zone.entry.guide.id);
+          edges.push({ from: zone.entry.guide.id, to: to.entry.guide.id, kind: isActTwoSide || isActThreeSide || isActFiveSide ? 'side' : 'route' });
           uniqueEdges.add(key);
         }
       }

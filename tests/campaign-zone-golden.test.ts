@@ -717,6 +717,240 @@ const LOCKED_CAMPAIGN_ZONES: LockedCampaignZone[] = [
       "C_G4_11_2",
       "G4_11_2"
     ]
+  },
+  {
+    "id": "a5_oriath_harbour",
+    "act": 5,
+    "zoneRu": "Гавань Ориата",
+    "zoneEn": "Oriath Harbour",
+    "areaIds": [
+      "G5_1"
+    ]
+  },
+  {
+    "id": "a5_hideaway",
+    "act": 5,
+    "zoneRu": "Укрытие",
+    "zoneEn": "The Hideaway",
+    "areaIds": [
+      "G5_town"
+    ]
+  },
+  {
+    "id": "a5_slums_of_theopolis",
+    "act": 5,
+    "zoneRu": "Трущобы Теополиса",
+    "zoneEn": "Slums of Theopolis",
+    "areaIds": [
+      "G5_2"
+    ]
+  },
+  {
+    "id": "a5_cisterns",
+    "act": 5,
+    "zoneRu": "Водохранилища",
+    "zoneEn": "The Cisterns",
+    "areaIds": [
+      "G5_3_1"
+    ]
+  },
+  {
+    "id": "a5_plaza_of_patrons",
+    "act": 5,
+    "zoneRu": "Площадь покровителей",
+    "zoneEn": "Plaza of Patrons",
+    "areaIds": [
+      "G5_5"
+    ]
+  },
+  {
+    "id": "a5_grand_arena",
+    "act": 5,
+    "zoneRu": "Великая арена",
+    "zoneEn": "The Grand Arena",
+    "areaIds": [
+      "G5_6"
+    ]
+  },
+  {
+    "id": "a5_eternal_pantheon",
+    "act": 5,
+    "zoneRu": "Вечный Пантеон",
+    "zoneEn": "Eternal Pantheon",
+    "areaIds": [
+      "G5_7"
+    ]
+  },
+  {
+    "id": "a5_hallowed_tombs",
+    "act": 5,
+    "zoneRu": "Освящённый погост",
+    "zoneEn": "The Hallowed Tombs",
+    "areaIds": [
+      "G5_8_1"
+    ]
+  },
+  {
+    "id": "a5_blighted_crypt",
+    "act": 5,
+    "zoneRu": "Заражённая крипта",
+    "zoneEn": "Blighted Crypt",
+    "areaIds": [
+      "G5_8_2"
+    ]
+  },
+  {
+    "id": "a5_gardens_of_cecilia",
+    "act": 5,
+    "zoneRu": "Сады Сесилии",
+    "zoneEn": "Gardens of Cecilia",
+    "areaIds": [
+      "G5_9"
+    ]
+  },
+  {
+    "id": "a5_fallen_estates",
+    "act": 5,
+    "zoneRu": "Павшие усадьбы",
+    "zoneEn": "Fallen Estates",
+    "areaIds": [
+      "G5_10"
+    ]
+  },
+  {
+    "id": "a5_den_of_pleasure",
+    "act": 5,
+    "zoneRu": "Притон удовольствий",
+    "zoneEn": "Den of Pleasure",
+    "areaIds": [
+      "G5_4"
+    ]
+  },
+  {
+    "id": "a5_estate_of_high_templar",
+    "act": 5,
+    "zoneRu": "Особняк Верховного жреца",
+    "zoneEn": "Estate of the High Templar",
+    "areaIds": [
+      "G5_11"
+    ]
+  },
+  {
+    "id": "a5_undercroft",
+    "act": 5,
+    "zoneRu": "Подполье",
+    "zoneEn": "The Undercroft",
+    "areaIds": [
+      "G5_12"
+    ]
+  },
+  {
+    "id": "a5_cradle_of_the_nine",
+    "act": 5,
+    "zoneRu": "Колыбель Девяти",
+    "zoneEn": "Cradle of the Nine",
+    "areaIds": [
+      "G5_13"
+    ]
+  },
+  {
+    "id": "a5_procession_hall",
+    "act": 5,
+    "zoneRu": "Шественная зала",
+    "zoneEn": "The Procession Hall",
+    "areaIds": [
+      "G5_14"
+    ]
+  },
+  {
+    "id": "a5_noble_terraces",
+    "act": 5,
+    "zoneRu": "Террасы знати",
+    "zoneEn": "Noble Terraces",
+    "areaIds": [
+      "G5_15"
+    ]
+  },
+  {
+    "id": "a5_square_of_the_saviour",
+    "act": 5,
+    "zoneRu": "Сквер Спасителя",
+    "zoneEn": "Square of the Saviour",
+    "areaIds": [
+      "G5_16"
+    ]
+  },
+  {
+    "id": "a6_all_that_remains",
+    "act": 6,
+    "zoneRu": "Уцелевшее",
+    "zoneEn": "All That Remains",
+    "areaIds": [
+      "G6_town"
+    ]
+  },
+  {
+    "id": "a6_corrupted_expanse",
+    "act": 6,
+    "zoneRu": "Осквернённые просторы",
+    "zoneEn": "Corrupted Expanse",
+    "areaIds": [
+      "G6_1"
+    ]
+  },
+  {
+    "id": "a6_asalas_dream",
+    "act": 6,
+    "zoneRu": "Сон Асалы",
+    "zoneEn": "Asala's Dream",
+    "areaIds": [
+      "G6_2"
+    ]
+  },
+  {
+    "id": "a6_tavakais_dream",
+    "act": 6,
+    "zoneRu": "Сон Тавакаи",
+    "zoneEn": "Tavakai's Dream",
+    "areaIds": [
+      "G6_4"
+    ]
+  },
+  {
+    "id": "a6_doryanis_dream",
+    "act": 6,
+    "zoneRu": "Сон Дориани",
+    "zoneEn": "Doryani's Dream",
+    "areaIds": [
+      "G6_3"
+    ]
+  },
+  {
+    "id": "a6_orianas_dream",
+    "act": 6,
+    "zoneRu": "Сон Орианы",
+    "zoneEn": "Oriana's Dream",
+    "areaIds": [
+      "G6_5"
+    ]
+  },
+  {
+    "id": "a6_domain_of_the_beast",
+    "act": 6,
+    "zoneRu": "Территория Зверя",
+    "zoneEn": "Domain of the Beast",
+    "areaIds": [
+      "G6_6_1"
+    ]
+  },
+  {
+    "id": "a6_nexus_of_nightmare",
+    "act": 6,
+    "zoneRu": "Средоточие кошмара",
+    "zoneEn": "Nexus of Nightmare",
+    "areaIds": [
+      "G6_6_2"
+    ]
   }
 ];
 

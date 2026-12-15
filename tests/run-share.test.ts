@@ -83,7 +83,7 @@ test('share date and individual times derive from recorded history, not current 
 
 test('release share cards count all 31 listed rewards using the real dataset', () => {
   const actual = getCampaignBonuses();
-  const previewId = actual.find(b => b.releaseActs56Preview)!.id;
+  const previewId = actual.find(b => b.act === 6)!.id;
   const data = buildRunShareData({ ...config, campaignProfile: 'release-1.0', campaignBonusProgress: { [previewId]: progress.one } }, actual, null)!;
   assert.deepEqual(data.bonuses, { done: 1, total: 31 });
 });
