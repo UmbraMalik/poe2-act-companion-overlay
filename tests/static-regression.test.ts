@@ -673,7 +673,8 @@ test('settings control uses the shared compact-friendly solid gear in both windo
   assert.match(icon, /case 'settings':[\s\S]*?<path[^>]+fill="currentColor" fillRule="evenodd" stroke="none"/);
   assert.match(header, /companion-header-icon is-settings[\s\S]*?<UiIcon name="settings"/);
   assert.match(overlay, /overlay-settings-icon-button[\s\S]*?<UiIcon name="settings" className="overlay-icon-glyph overlay-icon-glyph-settings"/);
-  assert.match(styles, /\.companion-header-icon\.is-settings > \.ui-icon \{\s*width: 21px;\s*height: 21px;/);
+  assert.match(styles, /\.companion-page \.settings-header button\.companion-header-icon\.is-settings \{\s*position: relative;\s*padding: 0;/);
+  assert.match(styles, /\.companion-page \.settings-header button\.companion-header-icon\.is-settings > \.ui-icon \{\s*position: absolute;\s*inset: 0;\s*margin: auto;\s*width: 22px;\s*height: 22px;\s*transform: none;/);
   assert.match(styles, /svg\.overlay-icon-glyph-settings\.ui-icon \{\s*width: 18px !important;\s*height: 18px !important;/);
 });
 

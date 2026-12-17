@@ -33,9 +33,19 @@ summary:focus-visible > .ui-icon {
   padding: 0;
 }
 
-.companion-header-icon.is-settings > .ui-icon {
-  width: 21px;
-  height: 21px;
+/* Anchor the gear to the button itself, independent of flex or feedback layout.
+   An even 22px icon also aligns to whole CSS pixels inside the 38px control. */
+.companion-page .settings-header button.companion-header-icon.is-settings {
+  position: relative;
+  padding: 0;
+}
+
+.companion-page .settings-header button.companion-header-icon.is-settings > .ui-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
   transform: none;
 }
 
