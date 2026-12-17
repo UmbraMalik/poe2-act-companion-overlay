@@ -59,3 +59,33 @@ export function buildReleaseActPositions(guides: readonly Pick<GuideEntry, 'id' 
     return [guide.id, [cols === 1 ? 50 : 13 + 74 * column / (cols - 1), rows === 1 ? 50 : 13 + 74 * row / (rows - 1)] as Point];
   }));
 }
+
+export type ReleaseRouteEdge = { from: string; to: string; kind: 'route' | 'side' | 'branch' };
+const ACT_FIVE_SIDE_ZONES = new Set(['a5_grand_arena', 'a5_blighted_crypt', 'a5_den_of_pleasure']);
+const ACT_SIX_DREAMS = new Set(['a6_asalas_dream', 'a6_tavakais_dream', 'a6_doryanis_dream']);
+
+/** Links represent guide progression, not geographical adjacency.
+ * The first three dreams are mandatory branches with no fixed order. */
+export function buildReleaseActConnections(act: 5 | 6, guides: readonly Pick<GuideEntry, 'id' | 'zone_ru' | 'next_zone_ru'>[]): ReleaseRouteEdge[] {
+  const byName = new Map(guides.map(guide => [normalizedName(guide.zone_ru), guide.id]));
+  const ids = new Set(guides.map(guide => guide.id));
+  const seen = new Set<string>();
+  const edges: ReleaseRouteEdge[] = [];
+  function add(from: string, to: string, kind: ReleaseRouteEdge['kind']) {
+    if (from === to || !ids.has(from) || !ids.has(to)) return;
+    const key = [from, to].sort().join(':');
+    if (seen.has(key)) return;
+    seen.add(key);
+    edges.push({ from, to, kind });
+  }
+  for (const guide of guides) {
+    const target = byName.get(normalizedName(guide.next_zone_ru));
+    if (!target) continue;
+    const isSide = act === 5 && (ACT_FIVE_SIDE_ZONES.has(guide.id) || ACT_FIVE_SIDE_ZONES.has(target));
+    const isBranch = act === 6 && (ACT_SIX_DREAMS.has(guide.id) || ACT_SIX_DREAMS.has(target));
+    add(guide.id, target, isSide ? 'side' : isBranch ? 'branch' : 'route');
+  }
+  // guide.json documents access to the Den from both Fallen Estates and Undercroft.
+  if (act === 5) add('a5_undercroft', 'a5_den_of_pleasure', 'side');
+  return edges;
+}

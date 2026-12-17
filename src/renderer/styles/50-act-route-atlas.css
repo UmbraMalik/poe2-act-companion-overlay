@@ -610,3 +610,76 @@
   background-image: radial-gradient(ellipse at center, rgba(105, 115, 140, .18), transparent 78%),
     linear-gradient(135deg, #171c25, #10151c);
 }
+
+/* Acts 5–6: original illustrated route diagrams. The SVG backgrounds do not
+   contain the interactive nodes or progression links. */
+.companion-page .act-atlas.is-act-five .act-atlas-scroll {
+  --atlas-line: rgba(197, 165, 113, .48);
+  background: #252b2b;
+}
+.companion-page .act-atlas.is-act-five .act-atlas-canvas {
+  background-image:
+    linear-gradient(0deg, rgba(8, 10, 13, .21), transparent 55%, rgba(9, 10, 13, .13)),
+    url('../assets/act5-campaign-schematic.svg');
+}
+.companion-page .act-atlas.is-act-five .act-atlas-edge {
+  stroke: rgba(242, 211, 154, .76);
+}
+.companion-page .act-atlas.is-act-five .act-atlas-edge.is-side {
+  stroke: rgba(168, 199, 211, .8);
+  stroke-dasharray: 2 10;
+}
+.companion-page .act-atlas.is-act-six .act-atlas-scroll {
+  --atlas-line: rgba(172, 114, 155, .52);
+  background: #211925;
+}
+.companion-page .act-atlas.is-act-six .act-atlas-canvas {
+  background-image:
+    linear-gradient(0deg, rgba(7, 5, 13, .24), transparent 55%, rgba(12, 7, 17, .12)),
+    url('../assets/act6-campaign-schematic.svg');
+}
+.companion-page .act-atlas.is-act-six .act-atlas-edge {
+  stroke: rgba(227, 184, 183, .73);
+}
+.companion-page .act-atlas.is-act-six .act-atlas-edge.is-branch {
+  stroke: rgba(194, 168, 243, .9);
+  stroke-dasharray: 6 8;
+}
+.companion-page .act-atlas.is-act-release .act-atlas-edge.is-recommended {
+  stroke: #ffd083;
+}
+.companion-page .act-atlas-legend i.atlas-side-line,
+.companion-page .act-atlas-legend i.atlas-branch-line {
+  width: 17px;
+  height: 0;
+  border: 0;
+  border-top: 2px dashed #a8c7d3;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.companion-page .act-atlas-legend i.atlas-branch-line {
+  border-top-color: #c2a8f3;
+}
+/* Release-act captions sit above/below the node, not over the next marker. */
+.companion-page .act-atlas.is-act-release .act-atlas-node .act-atlas-node-caption {
+  top: calc(100% + 6px);
+  right: auto;
+  left: 50%;
+  bottom: auto;
+  transform: translateX(-50%);
+  max-width: 110px;
+  min-width: 0;
+  padding: 5px 7px;
+}
+.companion-page .act-atlas.is-act-release .act-atlas-node.edge-bottom .act-atlas-node-caption {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.companion-page .act-atlas.is-act-release .act-atlas-node.edge-left .act-atlas-node-caption {
+  transform: translateX(-37%);
+}
+.companion-page .act-atlas.is-act-release .act-atlas-node.edge-right .act-atlas-node-caption {
+  transform: translateX(-63%);
+}

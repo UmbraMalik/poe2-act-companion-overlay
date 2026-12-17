@@ -5,7 +5,7 @@ import type { AppLanguage, GuideEntry } from '../shared/types';
 import { RouteCardBonusPanel, type RouteCardBonusModel } from './RouteCardBonuses';
 import { UiIcon, type UiIconName } from './UiIcon';
 import { getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from './route-list-polish';
-import { buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from './act-route-direction';
+import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from './act-route-direction';
 
 type RouteMapStatus = 'current' | 'missed' | 'completed' | 'visited' | 'pending';
 
@@ -171,6 +171,7 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
   const directionTo = nextId ? mapPositions[nextId] : undefined;
 
   const connections = useMemo(() => {
+    if (act === 5 || act === 6) return buildReleaseActConnections(act, zones.map(zone => zone.entry.guide));
     const edges: { from: string; to: string; kind: 'route' | 'side' | 'voyage' }[] = [];
     const uniqueEdges = new Set<string>();
     for (const zone of zones) {
@@ -190,10 +191,7 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
             zone.entry.guide.id === 'a3_temple_of_chaos' ||
             to.entry.guide.id === 'a3_temple_of_chaos'
           );
-          const isActFiveSide = act === 5 && [
-            'a5_grand_arena', 'a5_blighted_crypt', 'a5_den_of_pleasure'
-          ].includes(zone.entry.guide.id);
-          edges.push({ from: zone.entry.guide.id, to: to.entry.guide.id, kind: isActTwoSide || isActThreeSide || isActFiveSide ? 'side' : 'route' });
+          edges.push({ from: zone.entry.guide.id, to: to.entry.guide.id, kind: isActTwoSide || isActThreeSide ? 'side' : 'route' });
           uniqueEdges.add(key);
         }
       }
@@ -255,7 +253,7 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
   ];
 
   return (
-    <section className={`companion-block act-atlas ${act >= 5 ? 'is-act-release' : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
+    <section className={`companion-block act-atlas ${act === 6 ? 'is-act-release is-act-six' : act === 5 ? 'is-act-release is-act-five' : act === 4 ? 'is-act-four' : act === 3 ? 'is-act-three' : act === 2 ? 'is-act-two' : 'is-act-one'}`} aria-label={mapLabel(language, `Схема маршрута Акта ${act}`, `Act ${act} route diagram`)}>
       <div className="act-atlas-header">
         <div>
           <strong>{mapLabel(language, `Карта маршрута · Акт ${act}`, `Route map · Act ${act}`)}</strong>
@@ -291,7 +289,7 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
                 const a = mapPositions[edge.from];
                 const b = mapPositions[edge.to];
                 if (!a || !b) return null;
-                return <path key={`${edge.from}:${edge.to}`} className={`act-atlas-edge ${edge.kind === 'side' ? ' is-side' : edge.kind === 'voyage' ? ' is-voyage' : ''}`} d={buildRoutePath(a, b)} />;
+                return <path key={`${edge.from}:${edge.to}`} className={`act-atlas-edge ${edge.kind === 'side' ? ' is-side' : edge.kind === 'voyage' ? ' is-voyage' : edge.kind === 'branch' ? ' is-branch' : ''}`} d={buildRoutePath(a, b)} />;
               })}
               {/* Draw last, with the arrow halfway between nodes rather than under the destination marker. */}
               {directionFrom && directionTo && (
@@ -403,6 +401,8 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
         <span><UiIcon name="diamond" />{mapLabel(language, 'Постоянный бонус', 'Permanent bonus')}</span>
         <span className="is-unclaimed"><UiIcon name="alert-triangle" />{mapLabel(language, 'Бонус не взят после посещения', 'Unclaimed after visit')}</span>
         <span className="is-collected"><UiIcon name="check" />{mapLabel(language, 'Бонусы получены', 'Bonuses claimed')}</span>
+        {act === 5 && <span><i className="atlas-side-line" />{mapLabel(language, 'Боковой маршрут', 'Side route')}</span>}
+        {act === 6 && <span><i className="atlas-branch-line" />{mapLabel(language, 'Три сна — в любом порядке', 'Three dreams — any order')}</span>}
         <span>{mapLabel(language, 'Клик по точке — подробности', 'Click a node for details')}</span>
       </div>
     </section>
