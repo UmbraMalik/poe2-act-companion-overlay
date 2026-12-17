@@ -322,7 +322,7 @@ export function CurrentRunHub({
   const progressCurrent = currentActRouteProgress.currentCount;
   const progressPercent = currentActRouteProgress.percent;
   const progressRemaining = Math.max(0, progressTotal - progressCurrent);
-  const nextZoneName = guideView?.nextZoneName
+  const nextZoneName = (guideView?.nextRouteLabel ?? guideView?.nextZoneName)
     ?? (currentActNextRouteZone ? getCampaignZoneTitle(currentActNextRouteZone.guide, language, names) : null);
   const pendingBonuses = useMemo(
     () => localizedCurrentZoneBonuses.filter(({ done }) => !done),

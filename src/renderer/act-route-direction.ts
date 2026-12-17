@@ -1,4 +1,4 @@
-import type { GuideEntry } from '../shared/types';
+import type { GuideEntry, GuideZoneProgress } from '../shared/types';
 
 type RouteGuide = Pick<GuideEntry, 'id' | 'next_zone_ru'>;
 type Point = readonly [number, number];
@@ -33,9 +33,11 @@ export function buildRoutePath(from: Point, to: Point, withMidpoint = false): st
   const a: Point = [start[0] * 10, start[1] * 7.4];
   const d: Point = [end[0] * 10, end[1] * 7.4];
   const bend = Math.max(14, Math.min(65, Math.abs(d[0] - a[0]) * .22));
-  const sign = d[1] >= a[1] ? 1 : -1;
-  const b: Point = [a[0] + bend, a[1] + sign * 12];
-  const c: Point = [d[0] - bend, d[1] - sign * 12];
+  // Reversing a transition must reuse the same curve (especially the dream branches).
+  const horizontal = Math.sign(d[0] - a[0]);
+  const vertical = Math.sign(d[1] - a[1]);
+  const b: Point = [a[0] + horizontal * bend, a[1] + vertical * 12];
+  const c: Point = [d[0] - horizontal * bend, d[1] - vertical * 12];
   if (!withMidpoint) return `M${a} C${b} ${c} ${d}`;
   // De Casteljau subdivision at t=.5 keeps the same curve and tangent,
   // while providing an SVG marker-mid vertex outside the endpoint nodes.
@@ -60,9 +62,51 @@ export function buildReleaseActPositions(guides: readonly Pick<GuideEntry, 'id' 
   }));
 }
 
-export type ReleaseRouteEdge = { from: string; to: string; kind: 'route' | 'side' | 'branch' };
+export type ReleaseRouteEdge = { from: string; to: string; kind: 'route' | 'side' | 'branch' | 'gate' };
 const ACT_FIVE_SIDE_ZONES = new Set(['a5_grand_arena', 'a5_blighted_crypt', 'a5_den_of_pleasure']);
-const ACT_SIX_DREAMS = new Set(['a6_asalas_dream', 'a6_tavakais_dream', 'a6_doryanis_dream']);
+const ACT_SIX_DREAM_IDS = ['a6_asalas_dream', 'a6_tavakais_dream', 'a6_doryanis_dream'] as const;
+const ACT_SIX_DREAMS = new Set<string>(ACT_SIX_DREAM_IDS);
+const ACT_SIX_HUB = 'a6_corrupted_expanse';
+const ACT_SIX_ORIANA = 'a6_orianas_dream';
+const ACT_SIX_AFTER_GATE = [ACT_SIX_ORIANA, 'a6_domain_of_the_beast', 'a6_nexus_of_nightmare'];
+
+// Visiting a dream or beating its boss is not confirmation of the rescue.
+// A confirmed final dialogue task, or reaching a zone beyond the gate, is evidence.
+export function resolveActSixDreamGate(
+  visitedIds: ReadonlySet<string>,
+  liveId: string | null,
+  progress?: Readonly<Record<string, GuideZoneProgress>>
+) {
+  const confirmedDreamIds = ACT_SIX_DREAM_IDS.filter(id => {
+    const rescue = progress?.[id]?.itemStates?.[`${id}_task_2`];
+    return rescue?.state === 'done' && (rescue.detectedBy === 'manual' || rescue.detectedBy === 'log');
+  });
+  const beyondGate = ACT_SIX_AFTER_GATE.some(id => id === liveId || visitedIds.has(id));
+  return {
+    gateConfirmed: beyondGate || confirmedDreamIds.length === ACT_SIX_DREAM_IDS.length,
+    allDreamsVisited: ACT_SIX_DREAM_IDS.every(id => id === liveId || visitedIds.has(id) || confirmedDreamIds.includes(id)),
+    remainingDreamIds: ACT_SIX_DREAM_IDS.filter(id => !confirmedDreamIds.includes(id))
+  };
+}
+
+/** Multiple legitimate next destinations must not become one arbitrary arrow. */
+export function resolveAtlasRouteChoices(
+  originId: string | null,
+  normalNextId: string | null,
+  availableIds: ReadonlySet<string>,
+  gate: ReturnType<typeof resolveActSixDreamGate>
+): { kind: 'dreams' | 'verify' | 'return' | 'single'; nextIds: string[] } {
+  if (originId === ACT_SIX_HUB && !gate.gateConfirmed) {
+    // Once all three locations were visited, preview the conditional next area
+    // without asserting the rescue dialogues or recommending a locked entrance.
+    if (gate.allDreamsVisited) return { kind: 'verify', nextIds: availableIds.has(ACT_SIX_ORIANA) ? [ACT_SIX_ORIANA] : [] };
+    return { kind: 'dreams' as const, nextIds: gate.remainingDreamIds.filter(id => availableIds.has(id)) };
+  }
+  if (originId === 'a5_den_of_pleasure') {
+    return { kind: 'return' as const, nextIds: ['a5_fallen_estates', 'a5_undercroft'].filter(id => availableIds.has(id)) };
+  }
+  return { kind: 'single' as const, nextIds: normalNextId && availableIds.has(normalNextId) ? [normalNextId] : [] };
+}
 
 /** Links represent guide progression, not geographical adjacency.
  * The first three dreams are mandatory branches with no fixed order. */
@@ -83,7 +127,8 @@ export function buildReleaseActConnections(act: 5 | 6, guides: readonly Pick<Gui
     if (!target) continue;
     const isSide = act === 5 && (ACT_FIVE_SIDE_ZONES.has(guide.id) || ACT_FIVE_SIDE_ZONES.has(target));
     const isBranch = act === 6 && (ACT_SIX_DREAMS.has(guide.id) || ACT_SIX_DREAMS.has(target));
-    add(guide.id, target, isSide ? 'side' : isBranch ? 'branch' : 'route');
+    const isGate = act === 6 && guide.id === ACT_SIX_HUB && target === ACT_SIX_ORIANA;
+    add(guide.id, target, isSide ? 'side' : isBranch ? 'branch' : isGate ? 'gate' : 'route');
   }
   // guide.json documents access to the Den from both Fallen Estates and Undercroft.
   if (act === 5) add('a5_undercroft', 'a5_den_of_pleasure', 'side');

@@ -183,7 +183,7 @@
   background-repeat: no-repeat;
 }
 .companion-page .act-atlas.is-act-two .act-atlas-edge {
-  stroke: rgba(240, 192, 127, .52);
+  stroke: rgba(240, 211, 158, .78);
 }
 .companion-page .act-atlas.is-act-two .act-atlas-edge.is-side {
   stroke: rgba(143, 163, 168, .63);
@@ -209,7 +209,7 @@
   background-repeat: no-repeat;
 }
 .companion-page .act-atlas.is-act-three .act-atlas-edge {
-  stroke: rgba(159, 207, 177, .53);
+  stroke: rgba(177, 225, 193, .78);
 }
 .companion-page .act-atlas.is-act-three .act-atlas-edge.is-side {
   stroke: rgba(191, 158, 105, .65);
@@ -235,7 +235,7 @@
   background-repeat: no-repeat;
 }
 .companion-page .act-atlas.is-act-four .act-atlas-edge {
-  stroke: rgba(167, 214, 205, .57);
+  stroke: rgba(177, 223, 218, .76);
 }
 .companion-page .act-atlas.is-act-four .act-atlas-edge.is-voyage {
   stroke: rgba(158, 209, 215, .72);
@@ -662,7 +662,7 @@
   border-top-color: #c2a8f3;
 }
 /* Release-act captions sit above/below the node, not over the next marker. */
-.companion-page .act-atlas.is-act-release .act-atlas-node .act-atlas-node-caption {
+.companion-page .act-atlas .act-atlas-node .act-atlas-node-caption {
   top: calc(100% + 6px);
   right: auto;
   left: 50%;
@@ -672,14 +672,51 @@
   min-width: 0;
   padding: 5px 7px;
 }
-.companion-page .act-atlas.is-act-release .act-atlas-node.edge-bottom .act-atlas-node-caption {
+.companion-page .act-atlas .act-atlas-node.edge-bottom .act-atlas-node-caption {
   top: auto;
   bottom: calc(100% + 6px);
 }
 
-.companion-page .act-atlas.is-act-release .act-atlas-node.edge-left .act-atlas-node-caption {
+.companion-page .act-atlas .act-atlas-node.edge-left .act-atlas-node-caption {
   transform: translateX(-37%);
 }
-.companion-page .act-atlas.is-act-release .act-atlas-node.edge-right .act-atlas-node-caption {
+.companion-page .act-atlas .act-atlas-node.edge-right .act-atlas-node-caption {
   transform: translateX(-63%);
 }
+
+/* Gate is a conditional route, never a recommended shortcut. */
+.companion-page .act-atlas.is-act-six .act-atlas-edge.is-gated {
+  stroke: #c99a9d;
+  stroke-dasharray: 2 14;
+  stroke-opacity: .66;
+}
+.companion-page .act-atlas .act-atlas-edge.is-choice {
+  stroke: #d3b7ef;
+  stroke-width: 3.2px;
+  stroke-dasharray: 6 7;
+}
+.companion-page .act-atlas-node.is-route-choice:not(.is-live) .act-atlas-node-ring {
+  border-color: #d3b7ef;
+  box-shadow: 0 0 0 3px #0b0c13, 0 0 0 5px rgba(211,183,239,.75);
+}
+.companion-page .act-atlas-legend i.atlas-gate-line {
+  width: 17px;
+  height: 0;
+  border: 0;
+  border-top: 2px dotted #c99a9d;
+  border-radius: 0;
+  background: none;
+}
+.companion-page .act-atlas-gate-note {
+  margin: 0;
+  color: #d5bdad;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.companion-page .act-atlas.is-act-one .act-atlas-edge {
+  stroke: rgba(219, 200, 151, .76);
+}
+.companion-page .act-atlas.is-act-one .act-atlas-edge.is-side {
+  stroke: rgba(167, 185, 177, .70);
+}
+.companion-page .act-atlas.is-act-one .act-atlas-edge.is-recommended { stroke: #f6bc60; }

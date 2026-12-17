@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection } from '../src/renderer/act-route-direction';
+import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection, resolveActSixDreamGate, resolveAtlasRouteChoices } from '../src/renderer/act-route-direction';
 import { getGuideZones, readText } from './test-utils';
 
 test('route direction previews Acts 1–4 independently of the live zone', () => {
@@ -90,7 +90,7 @@ test('Act 6 dreams are three distinct mandatory branches, with no order or endga
   assert.deepEqual(branches.map(edge => edge.from === hub ? edge.to : edge.from).sort(),
     ['a6_asalas_dream', 'a6_doryanis_dream', 'a6_tavakais_dream']);
   assert.ok(branches.every(edge => edge.from === hub || edge.to === hub));
-  assert.ok(edges.some(edge => edge.from === hub && edge.to === 'a6_orianas_dream' && edge.kind === 'route'));
+  assert.ok(edges.some(edge => edge.from === hub && edge.to === 'a6_orianas_dream' && edge.kind === 'gate'));
   const ids = new Set(zones.map((zone: any) => zone.id));
   assert.ok(edges.every(edge => ids.has(edge.from) && ids.has(edge.to)));
 });
@@ -106,4 +106,80 @@ test('Act 5 and Act 6 have separate local atlas artwork and use existing marker 
     assert.match(svg, /viewBox="0 0 1000 740"/);
     assert.doesNotMatch(svg, /<image\b|<script\b|<foreignObject\b|href=/i);
   }
+});
+
+test('Act 6 hub offers the dreams first and only previews Oriana conditionally after all three visits', () => {
+  const dreams = ['a6_asalas_dream', 'a6_tavakais_dream', 'a6_doryanis_dream'];
+  const ids = new Set([...dreams, 'a6_corrupted_expanse', 'a6_orianas_dream', 'a6_domain_of_the_beast', 'a6_nexus_of_nightmare']);
+  for (const visited of [new Set<string>(), new Set(dreams)]) {
+    const gate = resolveActSixDreamGate(visited, 'a6_corrupted_expanse');
+    assert.equal(gate.gateConfirmed, false);
+    assert.deepEqual(resolveAtlasRouteChoices('a6_corrupted_expanse', 'a6_orianas_dream', ids, gate),
+      visited.size === 3 ? { kind: 'verify', nextIds: ['a6_orianas_dream'] } : { kind: 'dreams', nextIds: dreams });
+  }
+  for (const id of dreams) {
+    assert.deepEqual(resolveAtlasRouteChoices(id, 'a6_corrupted_expanse', ids, resolveActSixDreamGate(new Set(), id)),
+      { kind: 'single', nextIds: ['a6_corrupted_expanse'] });
+  }
+  for (const pastGate of ['a6_orianas_dream', 'a6_domain_of_the_beast', 'a6_nexus_of_nightmare']) {
+    const gate = resolveActSixDreamGate(new Set([pastGate]), 'a6_corrupted_expanse');
+    assert.equal(gate.gateConfirmed, true);
+    assert.deepEqual(resolveAtlasRouteChoices('a6_corrupted_expanse', 'a6_orianas_dream', ids, gate),
+      { kind: 'single', nextIds: ['a6_orianas_dream'] });
+    assert.equal(resolveActSixDreamGate(new Set(), pastGate).gateConfirmed, true);
+  }
+});
+
+test('Act 6 only accepts explicit rescue dialogue confirmations, never boss or inferred zone-leave confirmations', () => {
+  const dreams = ['a6_asalas_dream', 'a6_tavakais_dream', 'a6_doryanis_dream'];
+  const progress = (state: 'done' | 'likely_done', detectedBy: 'manual' | 'log' | 'zone_leave', task: 1 | 2) =>
+    Object.fromEntries(dreams.map(id => [id, { itemStates: { [`${id}_task_${task}`]: { state, detectedBy, originalText: 'fixture', timestamp: '2026-12-17T00:00:00Z' } }, likelyDoneKeywords: [], lastVisitedAt: null }]));
+  assert.equal(resolveActSixDreamGate(new Set(dreams), null, progress('done', 'manual', 1)).gateConfirmed, false);
+  assert.equal(resolveActSixDreamGate(new Set(dreams), null, progress('likely_done', 'manual', 2)).gateConfirmed, false);
+  assert.equal(resolveActSixDreamGate(new Set(dreams), null, progress('done', 'zone_leave', 2)).gateConfirmed, false);
+  assert.equal(resolveActSixDreamGate(new Set(), null, progress('done', 'manual', 2)).gateConfirmed, true);
+  assert.equal(resolveActSixDreamGate(new Set(), null, progress('done', 'log', 2)).gateConfirmed, true);
+  const partial = progress('done', 'manual', 2);
+  delete partial[dreams[2]];
+  const gate = resolveActSixDreamGate(new Set(dreams), null, partial);
+  assert.equal(gate.gateConfirmed, false);
+  assert.deepEqual(gate.remainingDreamIds, [dreams[2]]);
+});
+
+test('Den of Pleasure offers both exits, the rest of Act 5 keeps its verified route', () => {
+  const ids = new Set(['a5_den_of_pleasure', 'a5_fallen_estates', 'a5_undercroft', 'a5_cradle_of_the_nine']);
+  const gate = resolveActSixDreamGate(new Set(), null);
+  assert.deepEqual(resolveAtlasRouteChoices('a5_den_of_pleasure', 'a5_fallen_estates', ids, gate),
+    { kind: 'return', nextIds: ['a5_fallen_estates', 'a5_undercroft'] });
+  assert.deepEqual(resolveAtlasRouteChoices('a5_undercroft', 'a5_cradle_of_the_nine', ids, gate),
+    { kind: 'single', nextIds: ['a5_cradle_of_the_nine'] });
+});
+
+test('updated Act 1–4 backgrounds are original local SVGs with no external asset requests', () => {
+  for (const act of [1, 2, 3, 4]) {
+    const svg = readText('src/renderer/assets/act' + act + '-campaign-schematic.svg');
+    assert.match(svg, /viewBox="0 0 1000 740"/);
+    assert.doesNotMatch(svg, /<image\b|<script\b|<foreignObject\b|href="(?!#)/i);
+  }
+});
+
+test('reverse routes and return arrows share exactly one geometric path', () => {
+  for (const [from, to] of [[[13, 77], [24, 67]], [[48, 84], [30, 81]], [[38, 15], [40, 54]], [[40, 15], [40, 54]], [[40, 54], [60, 54]]] as const) {
+    const parse = (d: string) => d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+    const forward = parse(buildRoutePath(from, to));
+    const reverse = parse(buildRoutePath(to, from));
+    assert.deepEqual(reverse, [...forward.slice(6, 8), ...forward.slice(4, 6), ...forward.slice(2, 4), ...forward.slice(0, 2)]);
+  }
+});
+
+test('Act 5 main atlas path follows the verified guide sequence from harbour to the final square', () => {
+  const edges = buildReleaseActConnections(5, getGuideZones().filter((zone: any) => zone.act === 5));
+  const main = [
+    'a5_oriath_harbour', 'a5_hideaway', 'a5_slums_of_theopolis', 'a5_cisterns',
+    'a5_plaza_of_patrons', 'a5_eternal_pantheon', 'a5_hallowed_tombs', 'a5_gardens_of_cecilia',
+    'a5_fallen_estates', 'a5_estate_of_high_templar', 'a5_undercroft', 'a5_cradle_of_the_nine',
+    'a5_procession_hall', 'a5_noble_terraces', 'a5_square_of_the_saviour'
+  ];
+  const route = edges.filter(edge => edge.kind === 'route');
+  assert.deepEqual(route.map(edge => [edge.from, edge.to]), main.slice(1).map((to, i) => [main[i], to]));
 });

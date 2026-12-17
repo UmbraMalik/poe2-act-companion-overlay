@@ -826,7 +826,7 @@ export function CompanionPage() {
   const currentRouteZone = currentRouteIndex >= 0 ? selectedActZones[currentRouteIndex] : null;
   const nextRouteIndex = getRouteListNextIndex(selectedRouteProgress);
   const nextRouteZone = nextRouteIndex >= 0 ? selectedActZones[nextRouteIndex] : null;
-  const nextRouteName = currentRouteZone ? guideView?.nextZoneName || (nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : null)
+  const nextRouteName = currentRouteZone ? (guideView?.nextRouteLabel ?? guideView?.nextZoneName) || (nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : null)
     : nextRouteZone ? formatRouteCardTitle(nextRouteZone.guide, language, names) : null;
   const routeProgressLeftLabel = currentRouteZone
     ? t('companion.routeProgressCurrent', { zone: formatRouteCardTitle(currentRouteZone.guide, language, names) })
@@ -1070,6 +1070,7 @@ export function CompanionPage() {
           onLocateCurrent={locateCurrentMapZone}
           onShowList={() => setRouteViewMode('list')}
           visitedIds={routeVisitedIds}
+          zoneProgress={snapshot.config.zoneProgress}
           bonusPulse={routeFeedback.bonus > 0 ? { token: routeFeedback.bonus, ids: routeFeedback.bonusIds } : undefined}
         />
       ) : (<>

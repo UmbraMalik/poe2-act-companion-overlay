@@ -68,3 +68,13 @@ test('Act 5 final polish identifies valuable optional loot and corrects the key 
   assert.match(estate.details.navigation!.join(' '), /4 бюста: по 2 на каждом из первых двух этажей/);
   assert.match(byId.get('a5_noble_terraces')!.rewards.join(' '), /Сфера удачи.*Сфера алхимии.*Большая сфера царей/);
 });
+
+test('route labels explain both Act 6 stages and both Den exits without changing canonical next zone names', () => {
+  const hub = byId.get('a6_corrupted_expanse')!;
+  const den = byId.get('a5_den_of_pleasure')!;
+  assert.equal(getGuideView(hub, 'ru')!.nextZoneName, 'Сон Орианы');
+  assert.match(getGuideView(hub, 'ru')!.nextRouteLabel!, /Три сна, затем Сон Орианы/);
+  assert.match(getGuideView(hub, 'en')!.nextRouteLabel!, /Three dreams, then Oriana's Dream/);
+  assert.match(getGuideView(den, 'ru')!.nextRouteLabel!, /Павшие усадьбы или Подполье/);
+  assert.match(getGuideView(den, 'en')!.nextRouteLabel!, /Fallen Estates or The Undercroft/);
+});

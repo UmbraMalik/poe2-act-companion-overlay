@@ -1502,7 +1502,7 @@ export function OverlayPage() {
             <div className="timer-only-meta overlay-status-meta">{overlayLevelStatus}</div>
             {visibleSections.next && (
               <p className="timer-only-next">
-                {t('overlay.nextLabel', { zone: guideView?.nextZoneName ?? t('common.notAvailable') })}
+                {t('overlay.nextLabel', { zone: (guideView?.nextRouteLabel ?? guideView?.nextZoneName) ?? t('common.notAvailable') })}
               </p>
             )}
           </div>
@@ -1643,7 +1643,7 @@ export function OverlayPage() {
             {hasNextSection && (
               <section className="hud-block hud-next-block overlay-secondary-card">
                 <h2><UiIcon name="arrow-right" className="overlay-section-heading-icon" />{t('overlay.next')}</h2>
-                <p className="hud-next-zone">{guideView?.nextZoneName || t('common.notAvailable')}</p>
+                <p className="hud-next-zone">{(guideView?.nextRouteLabel ?? guideView?.nextZoneName) || t('common.notAvailable')}</p>
               </section>
             )}
 
