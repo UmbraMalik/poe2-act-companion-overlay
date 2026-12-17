@@ -35,11 +35,11 @@ test('Act 4 handoff uses only the verified 1.0 instructions; retired profile can
   const service = loadGuideService() as unknown as import('../src/main/services/guide-service').GuideService;
   const guide = service.findById('a4_heart_of_the_tribe')!;
   assert.equal(guide.checklist?.length, 3);
-  assert.equal(getGuideView(guide, 'en')?.nextZoneName, 'Act 5 — route pending verification');
+  assert.equal(getGuideView(guide, 'en')?.nextZoneName, 'Oriath Harbour');
   assert.doesNotMatch(JSON.stringify(guide), /интерлюд/i);
   assert.equal(service.findById('interlude_the_glade'), null);
   service.setCampaignProfile(legacy);
-  assert.equal(service.findById('a4_heart_of_the_tribe')?.next_zone_ru, 'Акт 5 — маршрут уточняется');
+  assert.equal(service.findById('a4_heart_of_the_tribe')?.next_zone_ru, 'Гавань Ориата');
   assert.equal(service.findById('interlude_the_glade'), null);
 });
 

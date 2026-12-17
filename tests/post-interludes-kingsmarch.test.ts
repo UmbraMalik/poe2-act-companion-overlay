@@ -25,10 +25,10 @@ test('release snapshot and route omit all retired interlude cards', () => {
   const app = createTestAppInstance();
   const snapshot: AppSnapshot = app.getSnapshot();
   assert.equal(snapshot.config.campaignProfile, 'release-1.0');
-  assert.equal(snapshot.guideEntries.length, 70);
-  assert.ok(snapshot.guideEntries.every(guide => typeof guide.act === 'number' && guide.act <= 4));
-  assert.deepEqual(getRouteOverviewForAct(snapshot, 5), []);
-  assert.deepEqual(getRouteOverviewForAct(snapshot, 6), []);
+  assert.equal(snapshot.guideEntries.length, 96);
+  assert.ok(snapshot.guideEntries.every(guide => typeof guide.act === 'number' && guide.act <= 6));
+  assert.equal(getRouteOverviewForAct(snapshot, 5).length, 18);
+  assert.equal(getRouteOverviewForAct(snapshot, 6).length, 8);
 });
 
 test('retired finale cannot be selected in developer simulation; ordinary Kingsmarch still works', async () => {

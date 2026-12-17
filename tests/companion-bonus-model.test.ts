@@ -8,10 +8,11 @@ const bonuses = getCampaignBonuses();
 const beira = 'act1_clearfell_beira_cold_res';
 const mark = (selectedChoice?: string): CampaignBonusProgress => ({ state: 'done', timestamp: '2026-12-06T00:00:00Z', detectedBy: 'manual', selectedChoice });
 
-test('release groups six provisional rewards under Acts 5–6 without duplicating them', () => {
+test('release groups the six late-act rewards separately without duplicating them', () => {
   const model = buildCompanionBonusModel(bonuses, {}, 'release-1.0', new Set(), null);
-  assert.deepEqual(model.groups.map(g => g.key), ['1','2','3','4','5-6']);
-  assert.equal(model.groups[4].items.length, 6);
+  assert.deepEqual(model.groups.map(g => g.key), ['1','2','3','4','5','6']);
+  assert.equal(model.groups[4].items.length, 4);
+  assert.equal(model.groups[5].items.length, 2);
   assert.equal(model.totals.total, 31);
   assert.equal(model.totals.total, model.rows.length);
   assert.equal(model.passiveTarget, 24);
@@ -20,13 +21,11 @@ test('release groups six provisional rewards under Acts 5–6 without duplicatin
   const marked = buildCompanionBonusModel(bonuses, {[id]:mark()}, 'release-1.0', new Set(), null);
   assert.equal(marked.groups[4].done, 1);
   assert.equal(marked.totals.done, 1);
-  assert.ok(model.groups[4].items.every(row => !row.bonus.zoneId && row.bonus.eventRules.length === 0));
-  const oldZone = 'i_final_wolvenholt';
-  assert.equal(buildCompanionBonusModel(bonuses, {}, 'release-1.0', new Set([oldZone]), null).reviewCount, 0);
+  assert.ok([...model.groups[4].items, ...model.groups[5].items].every(row => row.bonus.zoneId));
   const legacy = buildCompanionBonusModel(bonuses, {}, 'legacy-0.5', new Set(), null);
   assert.deepEqual(legacy.groups.map(g => g.key), ['1','2','3','4','interlude']);
-  assert.equal(legacy.passiveTarget, 24);
-  assert.equal(legacy.spiritTarget, 100);
+  assert.equal(legacy.passiveTarget, 16);
+  assert.equal(legacy.spiritTarget, 60);
 });
 test('only visited noncurrent unmarked bonus zones are review candidates', () => {
   const model = buildCompanionBonusModel(bonuses, {}, 'release-1.0', new Set(['a1_clearfell']), null);

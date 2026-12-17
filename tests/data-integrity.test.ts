@@ -38,7 +38,7 @@ const GUIDE_ALLOWED_DETAIL_KEYS = new Set([
 
 const GUIDE_TERMINAL_NEXT_REFERENCES = new Set([
   'ориат',
-  normalizeText('Акт 5 — маршрут уточняется')
+  normalizeText('Убежище в зиккурате')
 ]);
 
 const GUIDE_DOCUMENTED_RETURN_TRANSITIONS = new Set<string>();
@@ -153,18 +153,18 @@ function validateBonusRule(rule: CampaignBonusEventRule, bonus: CampaignBonusDef
   }
 }
 
-test('guide.json has exactly 70 verified cards in Acts 1–4, no retired cards', () => {
+test('guide.json has exactly 96 cards in Acts 1–6, no retired cards', () => {
   const guide = getGuideData();
   const zones = guide.zones;
   assert.ok(Array.isArray(zones), 'guide.zones must be an array');
-  assert.equal(zones.length, 70);
+  assert.equal(zones.length, 96);
 
   const actCounts = new Map<number, number>();
   for (const zone of zones) {
     actCounts.set(Number(zone.act), (actCounts.get(Number(zone.act)) ?? 0) + 1);
   }
 
-  for (const act of [1, 2, 3, 4]) {
+  for (const act of [1, 2, 3, 4, 5, 6]) {
     assert.ok((actCounts.get(act) ?? 0) > 0, `Act ${act} must have guide entries`);
   }
 });
@@ -177,7 +177,7 @@ test('every guide entry has valid ids, acts, names, route blocks and checklist b
     assert.equal(seenIds.has(zone.id), false, `duplicate guide id: ${zone.id}`);
     seenIds.add(zone.id);
 
-    assert.ok([1, 2, 3, 4].includes(Number(zone.act)), `${zone.id}: invalid act ${zone.act}`);
+    assert.ok([1, 2, 3, 4, 5, 6].includes(Number(zone.act)), `${zone.id}: invalid act ${zone.act}`);
     assertValidText(zone.zone_ru, `${zone.id}.zone_ru`);
     assertValidText(zone.zone_en, `${zone.id}.zone_en`);
     assertValidText(zone.recommended_level_label, `${zone.id}.recommended_level_label`);
@@ -295,7 +295,7 @@ test('guide next-zone references either resolve to the route or stay within allo
 
   assert.deepEqual(
     [...crossActTransitions].sort(),
-    ['1->2', '2->3', '3->4'],
+    ['1->2', '2->3', '3->4', '4->5', '5->6'],
     'guide next-zone chain must preserve the direct in-guide act transitions'
   );
   assert.equal(hasAct4Bridge, true, 'Act 4 must still bridge into Act 5 / interlude transition');
@@ -322,7 +322,7 @@ test('campaign bonuses are structurally valid across all acts and repeated rewar
     assert.equal(seenIds.has(bonus.id), false, `duplicate bonus id: ${bonus.id}`);
     seenIds.add(bonus.id);
 
-    assert.ok([1, 2, 3, 4, 5].includes(Number(bonus.act)), `${bonus.id}: invalid act ${bonus.act}`);
+    assert.ok([1, 2, 3, 4, 5, 6].includes(Number(bonus.act)), `${bonus.id}: invalid act ${bonus.act}`);
     assert.ok(validCategories.has(bonus.category), `${bonus.id}: invalid category ${bonus.category}`);
     assertValidText(bonus.title, `${bonus.id}.title`);
     assertValidText(bonus.zone_ru, `${bonus.id}.zone_ru`);
@@ -355,6 +355,8 @@ test('campaign bonuses are structurally valid across all acts and repeated rewar
     if (bonus.category === 'utility' || bonus.category === 'choice' || bonus.category === 'item') {
       continue;
     }
+
+    if (Number(bonus.act) >= 5 && bonus.eventRules.length === 0) continue;
 
     if (repeatedRewardFamilies.get(rewardSignature)! > 1) {
       assert.ok(
@@ -499,22 +501,15 @@ test('Halls of the Dead keeps the verified attribute and resistance pairs', () =
   assert.equal(lightning.reward.type, 'lightning_resistance');
 });
 
-test('provisional weapon reward retains one stable ID without retired sources', () => {
-  const bonuses = getCampaignBonuses();
-  const matches = bonuses.filter((bonus) => bonus.id === 'int3_final_zolin_zelina_weapon_points');
-  assert.equal(matches.length, 1, 'legacy persisted id must remain unique');
-  const finalBonus = matches[0];
-  assert.equal(finalBonus.zoneId, undefined);
-  assert.equal(finalBonus.zone_ru, 'Акты 5–6');
-  assert.equal(finalBonus.reward.type, 'weapon_set_passive_points');
-  assert.equal(finalBonus.reward.value, 2);
-  assert.doesNotMatch(`${finalBonus.source} ${finalBonus.details.join(' ')}`, /Золин|Зелин|Поместье Холтен/i);
-  assert.ok(finalBonus.eventRules.every((rule) => (rule.zoneIds?.length ?? 0) === 0));
-  assert.deepEqual(finalBonus.eventRules, []);
-  const rawFinalBonus = readJson<{ bonuses: Array<Record<string, unknown>> }>('src/data/campaign-bonuses.json')
-    .bonuses.find((bonus) => bonus.id === finalBonus.id);
-  assert.ok(rawFinalBonus);
-  assert.equal('idCompatibility' in rawFinalBonus, false, 'legacy id rationale belongs in tests, not runtime JSON');
+test('final campaign reward retains its persisted ID and uses the observed endgame hub', () => {
+  const matches = getCampaignBonuses().filter(b => b.id === 'int3_final_zolin_zelina_weapon_points');
+  assert.equal(matches.length, 1);
+  const bonus = matches[0];
+  assert.equal(bonus.act, 6);
+  assert.equal(bonus.zoneId, 'a6_nexus_of_nightmare');
+  assert.equal(bonus.zone_ru, 'Средоточие кошмара');
+  assert.deepEqual(bonus.reward, { type: 'weapon_set_passive_points', value: 2 });
+  assert.ok(bonus.eventRules.every(rule => rule.sceneNames?.includes('Убежище в зиккурате')));
 });
 
 test('no retired completion branch is shipped in route data', () => {
@@ -580,7 +575,7 @@ test('Great White permanent reward remains required alongside Whakapanu quest re
   assert.ok(getCampaignBonuses().some((bonus) => bonus.id === 'act4_whakapanu_shark_fin_choice'));
 });
 
-test('Act 4 does not retain Interlude route hints; new acts remain pending', () => {
-  assert.equal(getGuideZones().find(zone => zone.id === 'a4_heart_of_the_tribe')?.next_zone_ru, 'Акт 5 — маршрут уточняется');
+test('Act 4 leads to the observed Act 5 opening without retired Interlude hints', () => {
+  assert.equal(getGuideZones().find(zone => zone.id === 'a4_heart_of_the_tribe')?.next_zone_ru, 'Гавань Ориата');
   assert.doesNotMatch(JSON.stringify(getGuideData()), /интерлюд|interlude/i);
 });

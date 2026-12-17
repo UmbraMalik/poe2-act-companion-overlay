@@ -54,19 +54,23 @@ for (const ui of ['ru', 'en'] as const) for (const names of ['auto', 'ru', 'en']
       check(`league.${reward.zoneId}`,reward.ru,actual?.text);
       assert.equal(actual?.isFallback,true);
     }
-    assert.equal(seen.size,336);
+    assert.equal(seen.size,341);
     assert.deepEqual([...seen].sort(),Object.keys(matrix).sort());
   });
 }
 
-test('Global data inventory and provisional bonus rules', () => {
+test('Global data inventory and late-act bonus rules', () => {
   assert.equal(bonuses.length,31);
   assert.equal(bonuses.filter(b => typeof b.act === 'number' && b.act >= 1 && b.act <= 4).length,25);
-  const preview = bonuses.filter(b => b.releaseActs56Preview);
-  assert.equal(preview.length,6);
-  for (const b of preview) {
-    assert.equal(b.eventRules.length,0,b.id);
-    assert.equal(isCampaignBonusAutoTrackable(b,'release-1.0'),false,b.id);
+  assert.equal(bonuses.filter(b => b.releaseActs56Preview).length,0);
+  const late = bonuses.filter(b => b.act === 5 || b.act === 6);
+  assert.equal(late.length,6);
+  assert.equal(late.filter(b => b.act === 5).length,4);
+  assert.equal(late.filter(b => b.act === 6).length,2);
+  for (const b of late) {
+    const automatic = b.reward.type === 'weapon_set_passive_points';
+    assert.equal(b.eventRules.length,automatic ? 2 : 0,b.id);
+    assert.equal(isCampaignBonusAutoTrackable(b,'release-1.0'),automatic,b.id);
   }
   assert.equal(reminders.length,23);
   assert.equal(spikes.length,4);

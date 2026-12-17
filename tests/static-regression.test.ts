@@ -665,6 +665,19 @@ test('companion theme toggle uses centered animated SVG icons at header-control 
   assert.match(cohesion, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.companion-page \.companion-theme-icon/);
 });
 
+test('settings control uses the shared compact-friendly solid gear in both windows', () => {
+  const icon = readText('src/renderer/UiIcon.tsx');
+  const styles = readText('src/renderer/styles/37-icon-system.css');
+  const header = readText('src/renderer/CompanionHeader.tsx');
+  const overlay = readText('src/renderer/pages/OverlayPage.tsx');
+  assert.match(icon, /case 'settings':[\s\S]*?<path[^>]+fill="currentColor" fillRule="evenodd" stroke="none"/);
+  assert.match(header, /companion-header-icon is-settings[\s\S]*?<UiIcon name="settings"/);
+  assert.match(overlay, /overlay-settings-icon-button[\s\S]*?<UiIcon name="settings" className="overlay-icon-glyph overlay-icon-glyph-settings"/);
+  assert.match(styles, /\.companion-page \.settings-header button\.companion-header-icon\.is-settings \{\s*position: relative;\s*padding: 0;/);
+  assert.match(styles, /\.companion-page \.settings-header button\.companion-header-icon\.is-settings > \.ui-icon \{\s*position: absolute;\s*inset: 0;\s*margin: auto;\s*width: 22px;\s*height: 22px;\s*transform: none;/);
+  assert.match(styles, /svg\.overlay-icon-glyph-settings\.ui-icon \{\s*width: 18px !important;\s*height: 18px !important;/);
+});
+
 test('interactive chrome uses the shared typed SVG icon system instead of font glyphs', () => {
   const icon = readText('src/renderer/UiIcon.tsx');
   const iconSystem = readText('src/renderer/styles/37-icon-system.css');

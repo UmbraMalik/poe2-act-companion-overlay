@@ -131,7 +131,7 @@ test('standalone Node regression app never enables real Discord IPC', () => {
 
 test('release Discord presence uses the restored 31-reward total', () => {
   const actual = getCampaignBonuses();
-  const previewId = actual.find(b => b.releaseActs56Preview)!.id;
+  const previewId = actual.find(b => b.act === 6)!.id;
   const activity = buildDiscordActivity({ ...config, campaignProfile: 'release-1.0', campaignBonusProgress: { [previewId]: config.campaignBonusProgress.one } }, zone, 'log', actual)!;
   assert.equal(activity.state, 'Level 34 · Bonuses 1/31');
 });

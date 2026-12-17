@@ -79,22 +79,17 @@ test('1.0 ordinary trial reward and Ward change do not add a permanent bonus', (
   assert.ok(!getCampaignBonuses().some(b => b.zoneId === 'a2_trial_of_the_sekhemas'));
 });
 
-test('all six provisional rewards have bilingual neutral labels and no retired source binding', () => {
-  const provisional = getCampaignBonuses().filter(b => b.releaseActs56Preview);
-  assert.equal(provisional.length, 6);
-  const weaponSources = new Set<string>();
-  for (const bonus of provisional) {
-    assert.equal(bonus.zoneId, undefined);
-    assert.deepEqual(bonus.eventRules, []);
+test('all six late-act rewards have bilingual labels and verified route bindings', () => {
+  const late = getCampaignBonuses().filter(b => Number(b.act) >= 5);
+  assert.equal(late.length, 6);
+  for (const bonus of late) {
+    assert.ok(bonus.zoneId);
+    assert.notEqual(bonus.releaseActs56Preview, true);
     for (const lang of ['ru', 'en'] as const) {
       const view = getCampaignBonusView(bonus, lang)!;
-      assert.equal(view.displayZoneName, lang === 'ru' ? 'Акты 5–6' : 'Acts 5–6');
-      const copy = [view.displayTitle, view.displaySource, ...view.displayDetails].join(' ');
+      const copy = [view.displayZoneName, view.displayTitle, view.displaySource, ...view.displayDetails].join(' ');
       assert.doesNotMatch(copy, /Кимах|Освин|Рису|Литар|Йети|Интерлюд|Qimah|Oswin|Risu|Lythara|Yeti|Interlude/i);
-      assert.match(copy, lang === 'ru' ? /вручную/ : /manually/);
       if (lang === 'en') assert.doesNotMatch(copy, /[А-Яа-яЁё]/);
     }
-    if (bonus.reward.type === 'weapon_set_passive_points') weaponSources.add(bonus.source);
   }
-  assert.equal(weaponSources.size, 4);
 });

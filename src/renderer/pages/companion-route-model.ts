@@ -1,3 +1,4 @@
+import { normalizedName, resolveActSixDreamGate, resolveAtlasRouteChoices } from '../act-route-direction';
 import type { GameNamesLanguage } from '../../shared/types';
 import {
   useAppSnapshot
@@ -102,7 +103,7 @@ function getRouteFallbackLabels(guide: GuideEntry, language: AppLanguage, names?
     ...craftPlan,
     ...timeSaves,
     ...(guideView?.rewards ?? []).map((item) => translate(language, 'companion.routeRewardPrefix', { text: item })),
-    guideView?.nextZoneName ? translate(language, 'companion.routeNextPrefix', { text: guideView.nextZoneName }) : ''
+    (guideView?.nextRouteLabel ?? guideView?.nextZoneName) ? translate(language, 'companion.routeNextPrefix', { text: guideView?.nextRouteLabel ?? guideView?.nextZoneName ?? '' }) : ''
   ];
 
   const seen = new Set<string>();
@@ -147,6 +148,14 @@ export function getRouteCardModels(
   language: AppLanguage
 ): RouteCardModel[] {
   const names = snapshot.config.gameNamesLanguage;
+  const current = routeZones.find(zone => zone.status === 'current')?.guide;
+  const currentAct = current?.act;
+  const releaseNext = current && (currentAct === 5 || currentAct === 6)
+    ? resolveAtlasRouteChoices(current.id,
+      routeZones.find(zone => normalizedName(zone.guide.zone_ru) === normalizedName(current.next_zone_ru))?.guide.id ?? null,
+      new Set(routeZones.map(zone => zone.guide.id)),
+      resolveActSixDreamGate(new Set(snapshot.config.visitedZones.map(zone => zone.zoneId)), current.id, snapshot.config.zoneProgress))
+    : null;
   return routeZones.map((entry, index) => {
     const rewardLabels = getRequiredRewardLabelsForZone(entry.guide, snapshot, language);
     const routeLabels = rewardLabels.length > 0
@@ -188,7 +197,9 @@ export function getRouteCardModels(
       routeCardTitle,
       recommendedLevelLabel,
       missedItemTexts,
-      isRouteNext: entry.status === 'pending' && routeZones[index - 1]?.status === 'current',
+      isRouteNext: entry.status === 'pending' && (releaseNext
+        ? releaseNext.kind !== 'verify' && releaseNext.nextIds.includes(entry.guide.id)
+        : routeZones[index - 1]?.status === 'current'),
       hasBonusRewards,
       bonusRewards,
       searchText

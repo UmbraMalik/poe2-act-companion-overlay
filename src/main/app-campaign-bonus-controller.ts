@@ -153,6 +153,9 @@ export function runCampaignBonusMatchesChecklistItem(this: any, bonus: any, item
     }
 
 export function runSyncCampaignBonusWithChecklist(this: any, bonus: any, detectedBy: any, line: any) {
+        // The Act 5/6 skeleton contains generic manual route tasks, not reward tasks.
+        // A permanent bonus must never complete those unrelated checklist entries.
+        if (this.config.campaignProfile === 'release-1.0' && typeof bonus.act === 'number' && bonus.act >= 5) return;
         if (!bonus.zoneId || isProvisionalCampaignBonus(bonus, this.config.campaignProfile)) {
             return;
         }
@@ -358,7 +361,8 @@ export function runFindCampaignBonusFromParsedReward(this: any, line: any, parse
             return null;
         }
         const candidates = this.campaignBonuses
-            .filter((bonus: CampaignBonusDefinition) => isCampaignBonusAutoTrackable(bonus, this.config.campaignProfile))
+            .filter((bonus: CampaignBonusDefinition) => isCampaignBonusAutoTrackable(bonus, this.config.campaignProfile) &&
+                !(this.config.campaignProfile === 'release-1.0' && typeof bonus.act === 'number' && bonus.act >= 5))
             .map((bonus: any, index: any) => ({ bonus, index, score: this.getCampaignBonusRewardFallbackScore(bonus) }))
             .filter(({ bonus }: any) => !this.config.campaignBonusProgress[bonus.id])
             .filter(({ bonus }: any) => this.campaignBonusRewardMatchesParsedReward(bonus, reward))
@@ -431,7 +435,15 @@ export function runApplyCampaignBonusMatchesFromLogLine(this: any, line: any, so
             const currentAct = this.currentZone.sceneKind === 'town'
                 ? this.currentZone.actHint
                 : this.currentZone.guide?.act;
-            if (bonus.act !== currentAct) return false;
+            // New release rewards must have an exact system reward line, not chat,
+            // boss dialogue, a generic passive reward or an act-only fallback.
+            if (this.config.campaignProfile === 'release-1.0' && typeof bonus.act === 'number' && bonus.act >= 5) {
+                if (!/(?:^|\[INFO Client(?: \d+)?\])\s*:\s*(?:Вы получили 2 очка пассивных умений для набора оружия|You have received 2 Weapon Set Passive Skill Points)\.?\s*$/i.test(line)) return false;
+                const finalTurnIn = bonus.act === 6 && bonus.zoneId === 'a6_nexus_of_nightmare' &&
+                    currentAct === 7 && this.currentZone.sceneKind === 'town' &&
+                    this.config.visitedZones.some((zone: any) => zone.zoneId === 'a6_nexus_of_nightmare');
+                if (bonus.act !== currentAct && !finalTurnIn) return false;
+            } else if (bonus.act !== currentAct) return false;
             return bonus.eventRules.some((rule: any) => this.campaignBonusRuleMatches(rule, line));
         });
         const matchedBonus = matchedByExplicitRule ?? this.findCampaignBonusFromParsedReward(line, parsedReward);

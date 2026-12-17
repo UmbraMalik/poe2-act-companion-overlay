@@ -383,6 +383,7 @@ function translateGuideDetails(
 export interface LocalizedGuideEntryView {
   zoneName: string;
   nextZoneName: string;
+  nextRouteLabel?: string;
   recommendedLevelLabel: string;
   checklist: Array<NonNullable<GuideEntry['checklist']>[number]>;
   rewards: string[];
@@ -421,6 +422,11 @@ export function getGuideView(
   return {
     zoneName: getGuideZoneName(guide, resolveGameNamesLanguage(language, names)),
     nextZoneName: getDisplayZoneName(guide.next_zone_ru, language, names),
+    nextRouteLabel: guide.id === 'a6_corrupted_expanse'
+      ? `${language === 'ru' ? 'Три сна, затем' : 'Three dreams, then'} ${getDisplayZoneName(guide.next_zone_ru, language, names)}`
+      : guide.id === 'a5_den_of_pleasure'
+        ? `${getDisplayZoneName(guide.next_zone_ru, language, names)} ${language === 'ru' ? 'или' : 'or'} ${getDisplayZoneName('Подполье', language, names)}`
+        : undefined,
     recommendedLevelLabel: translateDataText(guide.recommended_level_label, language, names),
     checklist: (guide.checklist ?? []).map((item) => ({
       ...item,

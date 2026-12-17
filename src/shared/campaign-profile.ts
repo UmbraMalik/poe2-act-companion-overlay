@@ -57,8 +57,9 @@ export function isCampaignBonusInProfile(
 
 /** Do not apply historical zone/reward rules to unverified release content. */
 export function isCampaignBonusAutoTrackable(
-  bonus: Pick<CampaignBonusDefinition, 'act' | 'campaignProfiles' | 'releaseActs56Preview'>,
+  bonus: Pick<CampaignBonusDefinition, 'act' | 'campaignProfiles' | 'releaseActs56Preview' | 'eventRules'>,
   profile: CampaignProfile
 ): boolean {
-  return isCampaignBonusInProfile(bonus, profile) && !isProvisionalCampaignBonus(bonus, profile);
+  return isCampaignBonusInProfile(bonus, profile) && !isProvisionalCampaignBonus(bonus, profile) &&
+    !(profile === RELEASE_CAMPAIGN_PROFILE && typeof bonus.act === 'number' && bonus.act >= 5 && bonus.eventRules.length === 0);
 }

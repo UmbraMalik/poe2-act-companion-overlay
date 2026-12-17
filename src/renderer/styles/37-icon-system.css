@@ -33,7 +33,19 @@ summary:focus-visible > .ui-icon {
   padding: 0;
 }
 
-.companion-header-icon.is-settings > .ui-icon {
+/* Anchor the gear to the button itself, independent of flex or feedback layout.
+   An even 22px icon also aligns to whole CSS pixels inside the 38px control. */
+.companion-page .settings-header button.companion-header-icon.is-settings {
+  position: relative;
+  padding: 0;
+}
+
+.companion-page .settings-header button.companion-header-icon.is-settings > .ui-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
   transform: none;
 }
 
@@ -61,6 +73,14 @@ summary:focus-visible > .ui-icon {
   width: 16px !important;
   height: 16px !important;
   flex-basis: 16px;
+}
+
+/* Keep the gear legible without resizing the corresponding button. */
+.overlay-page .overlay-settings-icon-button > svg.overlay-icon-glyph-settings.ui-icon,
+.overlay-page .overlay-quick-actions > button.overlay-settings-icon-button > svg.overlay-icon-glyph-settings.ui-icon {
+  width: 18px !important;
+  height: 18px !important;
+  flex-basis: 18px;
 }
 
 .overlay-page .overlay-quick-actions > button.overlay-icon-button > svg.overlay-icon-glyph-lock.ui-icon {

@@ -58,8 +58,8 @@ if (fs.existsSync(guidePath)) {
     {
       id: 'a4_heart_of_the_tribe',
       field: 'next_zone_ru',
-      expected: 'Акт 5 — маршрут уточняется',
-      reason: 'Act 4 must not invent an unverified Act 5 destination.',
+      expected: 'Гавань Ориата',
+      reason: 'Act 4 must lead to the observed Act 5 opening area.',
     },
   ];
 

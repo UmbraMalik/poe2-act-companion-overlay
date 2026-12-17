@@ -2863,11 +2863,11 @@
     "Сердце племени"
   ],
   "a4_heart_of_the_tribe.next_zone_ru": [
-    "Акт 5 — маршрут уточняется",
-    "Акт 5 — маршрут уточняется",
-    "Акт 5 — маршрут уточняется",
-    "Act 5 — route pending verification",
-    "Act 5 — route pending verification"
+    "Гавань Ориата",
+    "Гавань Ориата",
+    "Oriath Harbour",
+    "Oriath Harbour",
+    "Гавань Ориата"
   ],
   "a4_heart_of_the_tribe.recommended_level_label": [
     "52 / конец Акта 4",
@@ -2884,11 +2884,11 @@
     "If the Shark Fin is still in your inventory, turn it in to Каймана on the Karui ship."
   ],
   "a4_heart_of_the_tribe.after.0": [
-    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
-    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
-    "После сдачи наград в Kingsmarch продолжи сюжет 5-го акта; точный маршрут уточняется.",
-    "After turning in rewards in Kingsmarch, continue the Act 5 story; the exact route is pending verification.",
-    "After turning in rewards in Кингсмарш, continue the Act 5 story; the exact route is pending verification."
+    "После сдачи наград в Кингсмарше отправляйся в Гавань Ориата.",
+    "После сдачи наград в Кингсмарше отправляйся в Гавань Ориата.",
+    "После сдачи наград в Kingsmarch отправляйся в Oriath Harbour.",
+    "After turning in rewards in Kingsmarch, proceed to Oriath Harbour.",
+    "After turning in rewards in Кингсмарш, proceed to Гавань Ориата."
   ],
   "a4_heart_of_the_tribe.boss_tips.0": [
     "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
@@ -2933,11 +2933,11 @@
     "If the Shark Fin is still in your inventory, turn it in to Каймана on the Karui ship."
   ],
   "a4_heart_of_the_tribe.details.after.0": [
-    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
-    "После сдачи наград в Кингсмарше продолжи сюжет 5-го акта; точный маршрут уточняется.",
-    "После сдачи наград в Kingsmarch продолжи сюжет 5-го акта; точный маршрут уточняется.",
-    "After turning in rewards in Kingsmarch, continue the Act 5 story; the exact route is pending verification.",
-    "After turning in rewards in Кингсмарш, continue the Act 5 story; the exact route is pending verification."
+    "После сдачи наград в Кингсмарше отправляйся в Гавань Ориата.",
+    "После сдачи наград в Кингсмарше отправляйся в Гавань Ориата.",
+    "После сдачи наград в Kingsmarch отправляйся в Oriath Harbour.",
+    "After turning in rewards in Kingsmarch, proceed to Oriath Harbour.",
+    "After turning in rewards in Кингсмарш, proceed to Гавань Ориата."
   ],
   "a4_heart_of_the_tribe.details.boss_tips.0": [
     "У Тавакаи отходи от круговых ударов и отмеченных зон удара нефритом; не пытайся пережить их только перекатом.",
