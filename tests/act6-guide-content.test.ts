@@ -65,7 +65,9 @@ test('Act 5 final polish identifies valuable optional loot and corrects the key 
   assert.match(slums.skip.join(' '), /необязательна.*стоит убить/);
   const estate = byId.get('a5_estate_of_high_templar')!;
   assert.ok(estate.details && !Array.isArray(estate.details));
-  assert.match(estate.details.navigation!.join(' '), /4 бюста: по 2 на каждом из первых двух этажей/);
+  const navigation = estate.details.navigation;
+  assert.ok(Array.isArray(navigation));
+  assert.match(navigation.join(' '), /4 бюста: по 2 на каждом из первых двух этажей/);
   assert.match(byId.get('a5_noble_terraces')!.rewards.join(' '), /Сфера удачи.*Сфера алхимии.*Большая сфера царей/);
 });
 
