@@ -2,7 +2,7 @@ const LANGUAGE_STORAGE_KEY = 'poe2-act-companion-overlay-site-language';
 const SUPPORTED_LANGUAGES = ['ru', 'en'];
 const THEME_STORAGE_KEY = 'poe2-act-companion-overlay-site-theme';
 const SUPPORTED_THEMES = ['classic', 'dark-fantasy'];
-const SITE_ASSET_VERSION = '0.9.1-gallery-en-1';
+const SITE_ASSET_VERSION = '1.0.0';
 
 function withAssetVersion(path) {
   if (!path || /^(?:data:|blob:|https?:)/i.test(path) || /[?&]v=/.test(path)) return path;
@@ -11,6 +11,28 @@ function withAssetVersion(path) {
 }
 
 const TEXT_TRANSLATIONS_EN = {
+  "POE2 Act Companion Overlay 1.0.0: полная кампания из шести актов, 96 карточек локаций, интерактивные карты, награды, подсказки и таймер RU/EN.": "POE2 Act Companion Overlay 1.0.0: all six campaign acts, 96 area cards, interactive maps, rewards, tips and run timer in RU/EN.",
+  "POE2 Act Companion Overlay 1.0.0: гайды всех шести актов, интерактивные карты, таймер, Discord Rich Presence и карточки результатов.": "POE2 Act Companion Overlay 1.0.0: guides for all six acts, interactive maps, timer, Discord Rich Presence and shareable run cards.",
+  "v1.0.0 · Все 6 актов · RU/EN": "v1.0.0 · All 6 acts · RU/EN",
+  "Что нового в 1.0.0": "What’s new in 1.0.0",
+  "Главное в 1.0.0": "Highlights of 1.0.0",
+  "6 актов, 96 карточек локаций, 31 постоянный бонус и интерактивные карты всей кампании.": "6 acts, 96 area cards, 31 permanent reward entries and interactive maps for the entire campaign.",
+  "От Берега реки до финального Зверя: маршрут всех шести актов, награды, советы по боссам, секреты, спидран-подсказки и статистика забега. На русском и английском, по логам игры, без инжекта.": "From Riverbank to the final Beast: all six acts, rewards, boss tips, secrets, speedrun guidance and run statistics. In Russian and English, using game logs without injection.",
+  "Вся кампания. От первого шага до финала.": "The entire campaign. From first steps to the finale.",
+  "Версия 1.0.0 объединяет полноценные гайды всех шести актов, обновлённый атлас маршрутов и отслеживание постоянных наград.": "Version 1.0.0 brings together complete guides for all six acts, a refreshed route atlas and permanent reward tracking.",
+  "Гайды всех шести актов": "Guides for all six acts",
+  "96 карточек с задачами, наградами, переходами, советами по боссам и рекомендациями по опыту. Названия и подсказки на RU/EN.": "96 area cards with objectives, rewards, transitions, boss tips and XP guidance. Names and tips in RU/EN.",
+  "Интерактивный атлас": "Interactive atlas",
+  "Шесть тематических карт с развилками, направлением следующего перехода, посещёнными зонами и индикаторами бонусов.": "Six themed maps with branches, next-transition directions, visited areas and reward indicators.",
+  "Награды и секреты": "Rewards and secrets",
+  "31 запись постоянных бонусов, дополнительные тайники, необязательные боссы и подсказки о том, что можно пропустить.": "31 permanent reward entries, optional caches and bosses, and tips on what can be skipped.",
+  "Акты 5 и 6 полностью": "Complete Acts 5 and 6",
+  "26 карточек новых актов: Теополис, боковые области, три обязательных сна в свободном порядке, Сон Орианы и финальный Зверь.": "26 cards for the new acts: Theopolis, side areas, three mandatory dreams in any order, Oriana’s Dream and the final Beast.",
+  "Интерактивные схемы всех шести актов с текущей зоной, направлением переходов, развилками и индикаторами постоянных бонусов.": "Interactive maps for all six acts with the current area, transition directions, branches and permanent reward indicators.",
+  "Карты показывают схему прохождения, а не точный игровой атлас. Посещение зоны не подтверждает получение награды или выполнение задания; неподтверждённые бонусы можно отметить вручную.": "Maps show progression diagrams, not exact in-game geography. Visiting an area does not confirm a reward or objective; unconfirmed rewards can be marked manually.",
+  "Что делать, куда идти, какие награды забрать, что пропустить и как подготовиться к боссу — отдельная памятка для каждой локации.": "What to do, where to go, which rewards to collect, what to skip and how to prepare for bosses — a dedicated guide for each area.",
+  "Основной оверлей, подробная панель, режим «Только таймер» и компактный режим. Скриншоты предыдущей версии показывают основные возможности; карты в 1.0.0 обновлены.": "Main overlay, Companion panel, Timer Only and compact modes. Screenshots from the previous version illustrate core features; maps have been updated in 1.0.0.",
+
   "Локализация актов 1–4": "Acts 1–4 localization",
   "Проверены 70 карточек локаций, названия боссов, NPC и предметов. Исправлено переключение языка игровых названий.": "Reviewed 70 location cards and boss, NPC and item names. Fixed independent game-name language switching.",
   "Исправления окон": "Window fixes",
@@ -333,6 +355,28 @@ const TEXT_TRANSLATIONS_EN = {
 };
 
 const ATTRIBUTE_TRANSLATIONS_EN = {
+  "POE2 Act Companion Overlay 1.0.0: полная кампания из шести актов, 96 карточек локаций, интерактивные карты, награды, подсказки и таймер RU/EN.": "POE2 Act Companion Overlay 1.0.0: all six campaign acts, 96 area cards, interactive maps, rewards, tips and run timer in RU/EN.",
+  "POE2 Act Companion Overlay 1.0.0: гайды всех шести актов, интерактивные карты, таймер, Discord Rich Presence и карточки результатов.": "POE2 Act Companion Overlay 1.0.0: guides for all six acts, interactive maps, timer, Discord Rich Presence and shareable run cards.",
+  "v1.0.0 · Все 6 актов · RU/EN": "v1.0.0 · All 6 acts · RU/EN",
+  "Что нового в 1.0.0": "What’s new in 1.0.0",
+  "Главное в 1.0.0": "Highlights of 1.0.0",
+  "6 актов, 96 карточек локаций, 31 постоянный бонус и интерактивные карты всей кампании.": "6 acts, 96 area cards, 31 permanent reward entries and interactive maps for the entire campaign.",
+  "От Берега реки до финального Зверя: маршрут всех шести актов, награды, советы по боссам, секреты, спидран-подсказки и статистика забега. На русском и английском, по логам игры, без инжекта.": "From Riverbank to the final Beast: all six acts, rewards, boss tips, secrets, speedrun guidance and run statistics. In Russian and English, using game logs without injection.",
+  "Вся кампания. От первого шага до финала.": "The entire campaign. From first steps to the finale.",
+  "Версия 1.0.0 объединяет полноценные гайды всех шести актов, обновлённый атлас маршрутов и отслеживание постоянных наград.": "Version 1.0.0 brings together complete guides for all six acts, a refreshed route atlas and permanent reward tracking.",
+  "Гайды всех шести актов": "Guides for all six acts",
+  "96 карточек с задачами, наградами, переходами, советами по боссам и рекомендациями по опыту. Названия и подсказки на RU/EN.": "96 area cards with objectives, rewards, transitions, boss tips and XP guidance. Names and tips in RU/EN.",
+  "Интерактивный атлас": "Interactive atlas",
+  "Шесть тематических карт с развилками, направлением следующего перехода, посещёнными зонами и индикаторами бонусов.": "Six themed maps with branches, next-transition directions, visited areas and reward indicators.",
+  "Награды и секреты": "Rewards and secrets",
+  "31 запись постоянных бонусов, дополнительные тайники, необязательные боссы и подсказки о том, что можно пропустить.": "31 permanent reward entries, optional caches and bosses, and tips on what can be skipped.",
+  "Акты 5 и 6 полностью": "Complete Acts 5 and 6",
+  "26 карточек новых актов: Теополис, боковые области, три обязательных сна в свободном порядке, Сон Орианы и финальный Зверь.": "26 cards for the new acts: Theopolis, side areas, three mandatory dreams in any order, Oriana’s Dream and the final Beast.",
+  "Интерактивные схемы всех шести актов с текущей зоной, направлением переходов, развилками и индикаторами постоянных бонусов.": "Interactive maps for all six acts with the current area, transition directions, branches and permanent reward indicators.",
+  "Карты показывают схему прохождения, а не точный игровой атлас. Посещение зоны не подтверждает получение награды или выполнение задания; неподтверждённые бонусы можно отметить вручную.": "Maps show progression diagrams, not exact in-game geography. Visiting an area does not confirm a reward or objective; unconfirmed rewards can be marked manually.",
+  "Что делать, куда идти, какие награды забрать, что пропустить и как подготовиться к боссу — отдельная памятка для каждой локации.": "What to do, where to go, which rewards to collect, what to skip and how to prepare for bosses — a dedicated guide for each area.",
+  "Основной оверлей, подробная панель, режим «Только таймер» и компактный режим. Скриншоты предыдущей версии показывают основные возможности; карты в 1.0.0 обновлены.": "Main overlay, Companion panel, Timer Only and compact modes. Screenshots from the previous version illustrate core features; maps have been updated in 1.0.0.",
+
   "Основной оверлей": "Main overlay",
   "Основной оверлей: текущая зона, памятка, следующий переход, скипы, статус уровня и настраиваемые блоки": "Main overlay: current zone, checklist, next transition, skips, level status and configurable blocks",
   "Режим только таймер: общее время, текущий акт и уровень": "Timer Only mode: total time, current act, and level",
