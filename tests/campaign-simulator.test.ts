@@ -55,7 +55,8 @@ for (const language of ['ru', 'en']) {
       assert.equal(app.pendingNewRun, null);
       assert.equal(app.config.runTimer.status, 'running');
       assert.equal(app.config.runTimer.elapsedMs + now - app.config.runTimer.resumedAt, now - startedAt - 5000);
-      assert.deepEqual(app.config.runTimer.actSplits.map((s: any) => s.act), [1, 2, 3]);
+      assert.deepEqual(app.config.runTimer.actSplits.map((s: any) => s.act), [1, 2, 3, 4, 5]);
+      assert.equal(app.currentZone.guide?.act, 6);
       assert.equal(app.config.runHistory.length, 0);
       assert.ok(steps.every(step => !step.label.startsWith('interlude_')));
       const persisted = app.configStore.load();

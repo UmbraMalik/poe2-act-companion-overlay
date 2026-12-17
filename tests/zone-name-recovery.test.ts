@@ -50,10 +50,10 @@ for (const item of cases) {
   });
 }
 
-test('all 70 existing cards resolve by source, displayed and canonical RU/EN names', () => {
+test('all 96 existing cards resolve by source, displayed and canonical RU/EN names', () => {
   const service = loadGuideService();
   const zones = getGuideZones();
-  assert.equal(zones.length, 70);
+  assert.equal(zones.length, 96);
   for (const zone of zones) {
     for (const language of ['ru', 'en'] as const) {
       const source = language === 'ru' ? zone.zone_ru : zone.zone_en;
