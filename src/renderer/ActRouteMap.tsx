@@ -5,7 +5,7 @@ import type { AppLanguage, GuideEntry, GuideZoneProgress } from '../shared/types
 import { RouteCardBonusPanel, type RouteCardBonusModel } from './RouteCardBonuses';
 import { UiIcon, type UiIconName } from './UiIcon';
 import { getRouteListStatusLabel, getRouteListTaskIcon, hasUnclaimedVisitedBonus } from './route-list-polish';
-import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection, resolveActSixDreamGate, resolveAtlasRouteChoices } from './act-route-direction';
+import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, getRouteArrowAngle, insetMapPoint, normalizedName, resolveRouteDirection, resolveActSixDreamGate, resolveAtlasRouteChoices } from './act-route-direction';
 
 type RouteMapStatus = 'current' | 'missed' | 'completed' | 'visited' | 'pending';
 
@@ -319,6 +319,7 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
               const point = insetMapPoint(originalPoint);
               const isCurrent = id === liveId;
               const isNext = choices.nextIds.includes(id) && choices.kind === 'single';
+              const nextArrowAngle = isNext && !isCurrent ? getRouteArrowAngle(directionFrom, originalPoint) : null;
               const isChoice = (choices.kind === 'dreams' || choices.kind === 'return') && choices.nextIds.includes(id);
               const isSelected = selected?.entry.guide.id === id;
               const isMatch = matches.has(id);
@@ -354,7 +355,7 @@ export function ActRouteMap({ language, names, act, zones, currentGuideId, match
                   aria-label={`${zone.routeCardTitle}${isCurrent ? mapLabel(language, ', текущая зона', ', current zone') : ''}${isNext ? mapLabel(language, ', следующая по гайду', ', next in guide') : ''}${isChoice ? mapLabel(language, ', один из вариантов перехода', ', available route option') : ''} · ${getRouteListStatusLabel(zone.entry.status, language)}${bonusCount ? mapLabel(language, `, бонусы: ${collectedCount} из ${bonusCount}`, `, bonuses: ${collectedCount} of ${bonusCount}`) : ''}`}
                   onClick={() => { setSelectedId(id); setUserSelected(true); }}
                 >
-                  <span className="act-atlas-node-ring"><span className="act-atlas-node-core">{isCurrent ? <UiIcon name="compass" /> : isNext ? <UiIcon name="arrow-right" /> : zone.entry.status === 'completed' ? <UiIcon name="check" /> : zone.entry.status === 'visited' ? <UiIcon name="circle" /> : zone.entry.status === 'missed' ? <UiIcon name="alert-triangle" /> : '✦'}</span></span>
+                  <span className="act-atlas-node-ring"><span className="act-atlas-node-core">{isCurrent ? <UiIcon name="compass" /> : isNext ? (nextArrowAngle === null ? '✦' : <span className="act-atlas-node-direction" style={{ transform: `rotate(${nextArrowAngle}deg)` }}><UiIcon name="arrow-right" /></span>) : zone.entry.status === 'completed' ? <UiIcon name="check" /> : zone.entry.status === 'visited' ? <UiIcon name="circle" /> : zone.entry.status === 'missed' ? <UiIcon name="alert-triangle" /> : '✦'}</span></span>
                   {bonusCount > 0 && (
                     <span className={`act-atlas-bonus${bonusDone ? ' is-collected' : ''}`} aria-hidden="true">
                       <UiIcon name={bonusDone ? 'check' : hasUnclaimed ? 'alert-triangle' : 'diamond'} />{bonusCount > 1 ? `${collectedCount}/${bonusCount}` : ''}

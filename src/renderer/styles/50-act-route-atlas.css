@@ -339,6 +339,14 @@
 .companion-page .act-atlas-node:hover .act-atlas-node-ring,
 .companion-page .act-atlas-node:focus-visible .act-atlas-node-ring { filter: brightness(1.22); }
 .companion-page .act-atlas-node-core { font-size: 13px; line-height: 1; color: #c1e8ff; text-shadow: 0 0 5px #54c4ff; }
+.companion-page .act-atlas-node-direction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  pointer-events: none;
+}
+.companion-page .act-atlas-node-direction > .ui-icon { width: 15px; height: 15px; }
 .companion-page .act-atlas-node.status-visited .act-atlas-node-ring,
 .companion-page .act-atlas-node.status-completed .act-atlas-node-ring { filter: saturate(.55) brightness(.78); }
 .companion-page .act-atlas-node.is-next .act-atlas-node-ring {

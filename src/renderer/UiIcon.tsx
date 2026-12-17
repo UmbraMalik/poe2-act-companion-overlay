@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export type UiIconName =
   | 'snowflake'
@@ -122,12 +122,8 @@ function getIconShape(name: UiIconName): ReactNode {
     case 'play':
       return <path d="m8 5.4 11 6.6-11 6.6V5.4Z" fill="currentColor" stroke="none" />;
     case 'settings':
-      return (
-        <Fragment>
-          <circle cx="12" cy="12" r="3.25" />
-          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.2 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.4v-4h.1A1.7 1.7 0 0 0 4.2 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.66 3.8l.06.06A1.7 1.7 0 0 0 8.6 4.2a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1v-.1h4v.1A1.7 1.7 0 0 0 15 4.2a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.6a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.1v4h-.1a1.7 1.7 0 0 0-1.7 1Z" />
-        </Fragment>
-      );
+      // A solid eight-tooth silhouette remains recognisable at compact HUD sizes.
+      return <path d="M9.61,5.05 L9.78,1.53 L14.22,1.53 L14.39,5.05 L15.22,5.39 L17.83,3.03 L20.97,6.17 L18.61,8.78 L18.95,9.61 L22.47,9.78 L22.47,14.22 L18.95,14.39 L18.61,15.22 L20.97,17.83 L17.83,20.97 L15.22,18.61 L14.39,18.95 L14.22,22.47 L9.78,22.47 L9.61,18.95 L8.78,18.61 L6.17,20.97 L3.03,17.83 L5.39,15.22 L5.05,14.39 L1.53,14.22 L1.53,9.78 L5.05,9.61 L5.39,8.78 L3.03,6.17 L6.17,3.03 L8.78,5.39 Z M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 1 0 0-7.6Z" fill="currentColor" fillRule="evenodd" stroke="none" />;
     case 'sun':
       return <><circle cx="12" cy="12" r="3.6" /><path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5" /></>;
     default:

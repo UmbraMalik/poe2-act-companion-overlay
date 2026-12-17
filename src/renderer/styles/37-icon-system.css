@@ -34,6 +34,8 @@ summary:focus-visible > .ui-icon {
 }
 
 .companion-header-icon.is-settings > .ui-icon {
+  width: 21px;
+  height: 21px;
   transform: none;
 }
 
@@ -61,6 +63,14 @@ summary:focus-visible > .ui-icon {
   width: 16px !important;
   height: 16px !important;
   flex-basis: 16px;
+}
+
+/* Keep the gear legible without resizing the corresponding button. */
+.overlay-page .overlay-settings-icon-button > svg.overlay-icon-glyph-settings.ui-icon,
+.overlay-page .overlay-quick-actions > button.overlay-settings-icon-button > svg.overlay-icon-glyph-settings.ui-icon {
+  width: 18px !important;
+  height: 18px !important;
+  flex-basis: 18px;
 }
 
 .overlay-page .overlay-quick-actions > button.overlay-icon-button > svg.overlay-icon-glyph-lock.ui-icon {

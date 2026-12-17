@@ -23,15 +23,32 @@ export function insetMapPoint(point: Point): Point {
   return [13 + (point[0] - 13) * .9, 14 + (point[1] - 13) * .86];
 }
 
+// The SVG and marker positions share the 1000 × 740 atlas aspect ratio.
+function mapCanvasPoint(point: Point): Point {
+  const inset = insetMapPoint(point);
+  return [inset[0] * 10, inset[1] * 7.4];
+}
+
+/** Clockwise angle of the source-to-destination vector in the visual map.
+ * CSS rotation starts with a right-facing icon; SVG Y increases downward.
+ */
+export function getRouteArrowAngle(from: Point | undefined, to: Point | undefined): number | null {
+  if (!from || !to) return null;
+  const a = mapCanvasPoint(from);
+  const b = mapCanvasPoint(to);
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  if (!Number.isFinite(dx) || !Number.isFinite(dy) || (dx === 0 && dy === 0)) return null;
+  return Math.atan2(dy, dx) * 180 / Math.PI;
+}
+
 function midpoint(a: Point, b: Point): Point {
   return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 }
 
 export function buildRoutePath(from: Point, to: Point, withMidpoint = false): string {
-  const start = insetMapPoint(from);
-  const end = insetMapPoint(to);
-  const a: Point = [start[0] * 10, start[1] * 7.4];
-  const d: Point = [end[0] * 10, end[1] * 7.4];
+  const a = mapCanvasPoint(from);
+  const d = mapCanvasPoint(to);
   const bend = Math.max(14, Math.min(65, Math.abs(d[0] - a[0]) * .22));
   // Reversing a transition must reuse the same curve (especially the dream branches).
   const horizontal = Math.sign(d[0] - a[0]);

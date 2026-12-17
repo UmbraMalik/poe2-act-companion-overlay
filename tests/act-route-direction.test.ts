@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, insetMapPoint, normalizedName, resolveRouteDirection, resolveActSixDreamGate, resolveAtlasRouteChoices } from '../src/renderer/act-route-direction';
+import { buildReleaseActConnections, buildReleaseActPositions, buildRoutePath, getRouteArrowAngle, insetMapPoint, normalizedName, resolveRouteDirection, resolveActSixDreamGate, resolveAtlasRouteChoices } from '../src/renderer/act-route-direction';
 import { getGuideZones, readText } from './test-utils';
 
 test('route direction previews Acts 1–4 independently of the live zone', () => {
@@ -182,4 +182,37 @@ test('Act 5 main atlas path follows the verified guide sequence from harbour to 
   ];
   const route = edges.filter(edge => edge.kind === 'route');
   assert.deepEqual(route.map(edge => [edge.from, edge.to]), main.slice(1).map((to, i) => [main[i], to]));
+});
+
+test('next marker arrows point in all four screen directions and the four diagonal quadrants', () => {
+  const from = [50, 50] as const;
+  assert.equal(getRouteArrowAngle(from, [70, 50]), 0);
+  assert.equal(getRouteArrowAngle(from, [30, 50]), 180);
+  assert.equal(getRouteArrowAngle(from, [50, 30]), -90);
+  assert.equal(getRouteArrowAngle(from, [50, 70]), 90);
+  const angle = getRouteArrowAngle(from, [70, 70])!;
+  assert.ok(angle > 0 && angle < 90);
+  assert.ok(Math.abs(getRouteArrowAngle(from, [70, 30])! + angle) < 1e-9);
+  assert.ok(Math.abs(getRouteArrowAngle(from, [30, 70])! - (180 - angle)) < 1e-9);
+  assert.ok(Math.abs(getRouteArrowAngle(from, [30, 30])! - (angle - 180)) < 1e-9);
+  const start = insetMapPoint(from), end = insetMapPoint([70, 70]);
+  assert.ok(Math.abs(angle - Math.atan2((end[1] - start[1]) * 7.4, (end[0] - start[0]) * 10) * 180 / Math.PI) < 1e-9);
+});
+
+test('reversing a transition reverses the arrow; missing or coincident points never imply east', () => {
+  const from = [25, 70] as const, to = [65, 20] as const;
+  const forward = getRouteArrowAngle(from, to)!;
+  const reverse = getRouteArrowAngle(to, from)!;
+  assert.ok(Math.abs(Math.abs(forward - reverse) - 180) < 1e-9);
+  assert.equal(getRouteArrowAngle(from, from), null);
+  assert.equal(getRouteArrowAngle(undefined, to), null);
+  assert.equal(getRouteArrowAngle(from, undefined), null);
+  assert.equal(getRouteArrowAngle(from, [NaN, 20]), null);
+});
+
+test('the atlas rotates only the next icon using the selected route origin', () => {
+  const component = readText('src/renderer/ActRouteMap.tsx');
+  assert.match(component, /getRouteArrowAngle\(directionFrom, originalPoint\)/);
+  assert.match(component, /className="act-atlas-node-direction" style=\{\{ transform: `rotate\(\$\{nextArrowAngle\}deg\)` \}\}/);
+  assert.match(component, /isCurrent \? <UiIcon name="compass" \/>/);
 });
