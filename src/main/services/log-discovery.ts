@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { constants } from 'node:fs';
@@ -76,12 +77,17 @@ export async function findNewestReadableLog(candidates: string[]): Promise<strin
   )[0]?.path ?? null;
 }
 
-export async function discoverGameLog(documents: string, previousPath: string | null): Promise<string | null> {
+export async function discoverGameLog(documents: string, previousPath: string | null, linuxSteamRoots?: string[]): Promise<string | null> {
   const env = process.env;
   const programRoots = [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA].filter((p): p is string => Boolean(p));
   // Probe fixed locations only; never recursively scan disks.
   const [driveRoots, steamRoot] = await Promise.all([fixedDriveRoots(), registeredSteamRoot()]);
   const steamRoots = new Set([
+    ...(process.platform === 'linux' ? linuxSteamRoots ?? [
+      join(env.XDG_DATA_HOME || join(homedir(), '.local', 'share'), 'Steam'),
+      join(homedir(), '.steam', 'steam'),
+      join(homedir(), '.var', 'app', 'com.valvesoftware.Steam', 'data', 'Steam')
+    ] : []),
     ...(steamRoot ? [steamRoot] : []),
     ...programRoots.map((root) => join(root, 'Steam')),
     ...driveRoots.flatMap((root) => [join(root, 'Steam'), join(root, 'SteamLibrary'), join(root, 'Games', 'Steam')])

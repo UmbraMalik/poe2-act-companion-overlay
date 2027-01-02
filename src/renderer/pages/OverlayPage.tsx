@@ -1122,6 +1122,12 @@ export function OverlayPage() {
   );
   const overlayLevelStatus = (
     <div className="overlay-status-level-row">
+      {snapshot.runtime.lastCharacter && snapshot.runtime.lastCharacter.level === config.currentLevel && (
+        <span style={{flexBasis: '100%', color: '#e0c593', overflowWrap: 'anywhere'}}
+          title={(language === 'ru' ? 'Последнее повышение уровня в журнале — ' : 'Last level-up in the log — ') + snapshot.runtime.lastCharacter.time}>
+          {snapshot.runtime.lastCharacter.name} · {snapshot.runtime.lastCharacter.profession}
+        </span>
+      )}
       <span className={`overlay-status-level is-${levelState.state}`}>
         {t('common.level')} {config.currentLevel ?? '?'} · {t('common.recommended')}: {guideView?.recommendedLevelLabel ?? t('common.notAvailable')} · {levelState.label}
       </span>

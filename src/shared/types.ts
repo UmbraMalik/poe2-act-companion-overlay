@@ -551,6 +551,7 @@ export interface RuntimeState {
   lastLiveZoneAt: string | null;
   lastMatchedAt: string | null;
   lastMatcherReason: ZoneMatcherReason;
+  lastCharacter?: { name: string; profession: string; level: number; time: string } | null;
   lastLevelUpDetectedAt: string | null;
   lastLogLineAt: string | null;
   lastValidGameplayZoneAt: string | null;

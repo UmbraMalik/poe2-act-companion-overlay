@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { diagnosticWarn } from './diagnostic-logger';
 import { performanceMonitor } from './performance-monitor';
+import { characterEvent } from './services/character-history';
 import { parseLevelUp } from './services/log-parser';
 import { DEFAULT_CONFIG, DEFAULT_RUN_TIMER, DEFAULT_TOWN_TIMER } from '../shared/defaults';
 import { getCampaignActCount, getEndgameT15Act, isCampaignStage } from '../shared/campaign-profile';
@@ -627,6 +628,7 @@ export function runRestoreSavedRun(this: any, runId: string) {
         this.processedCampaignRewardLogLineOrder.length = 0;
         this.clearMissedWarning();
         this.runtime.endgameT15CompletionNotice = null;
+        this.runtime.lastCharacter = null;
         this.runtime.lastLevelUpDetectedAt = null;
         this.runtime.lastValidGameplayZoneAt = null;
         this.runtime.lastGameplayGuideId = null;
@@ -829,7 +831,9 @@ export function runProcessLevelUpFromLogLine(this: any, line: any, source: any) 
         }
         const level = parsedLevelUp.level;
         const previousLevel = this.config.currentLevel;
-        const changed = previousLevel !== level;
+        const character = process.platform === 'linux' ? characterEvent(line) : null;
+        const changed = previousLevel !== level || character?.name !== this.runtime.lastCharacter?.name;
+        this.runtime.lastCharacter = character;
         if (!changed) {
             return;
         }
