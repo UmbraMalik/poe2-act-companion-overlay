@@ -26,11 +26,28 @@ test('Production sibling wins over old configured log; directories and missing f
     await utimes(liveLog, new Date(2000), new Date(2000));
     assert.equal(await findNewestReadableLog([oldDir, oldLog, liveLog, join(root, 'missing')]), liveLog);
     // Isolated candidate ranking is deterministic even on a machine with POE installed.
-    if (process.platform !== 'win32') assert.equal(await discoverGameLog(root, oldLog), liveLog);
+    if (process.platform !== 'win32') assert.equal(await discoverGameLog(root, oldLog, []), liveLog);
     assert.equal(await findNewestReadableLog([oldDir, join(root, 'missing')]), null);
     const latest = join(productionDir, 'LatestClient.txt');
     await writeFile(latest, 'new');
     await utimes(latest, new Date(2000), new Date(2000));
     assert.equal(await findNewestReadableLog([liveLog, latest]), latest);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('Linux Steam discovers a separate library with spaces', { skip: process.platform !== 'linux' }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 'poe2-linux-'));
+  try {
+    const steam = join(root, 'Steam');
+    const library = join(root, 'Other Library');
+    const logs = join(library, 'steamapps', 'common', 'Path of Exile 2', 'logs');
+    await mkdir(join(steam, 'steamapps'), { recursive: true });
+    await mkdir(logs, { recursive: true });
+    await writeFile(join(steam, 'steamapps', 'libraryfolders.vdf'), `"1" { "path" "${library}" }`);
+    const file = join(logs, 'LatestClient.txt');
+    await writeFile(file, '[SCENE] Set Source [Hunting Grounds]');
+    assert.equal(await discoverGameLog(root, null, [steam]), file);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

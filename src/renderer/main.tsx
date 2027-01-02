@@ -1,3 +1,4 @@
+import { installOverlayHints } from './overlay-hints';
 import React, { type ComponentType } from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles.css';
@@ -189,6 +190,7 @@ async function bootstrapRenderer() {
   installScrollPerformance(document);
 
   const page = getRendererPage();
+  if (page === 'overlay' && navigator.platform.startsWith('Linux')) installOverlayHints();
   if (page !== 'overlay') installMiddleMouseAutoscroll(document);
   const Page = await pageLoaders[page]();
 

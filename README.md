@@ -20,6 +20,8 @@ Desktop-компаньон для прохождения кампании **Path
 
 ## Установка
 
+Для Linux доступна [сборка из исходников и настройка Hyprland](docs/LINUX.md).
+
 Готовые Windows x64-сборки публикуются в разделе GitHub Releases:
 
 https://github.com/UmbraMalik/poe2-act-companion-overlay/releases

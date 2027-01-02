@@ -82,6 +82,7 @@ export function runCreateOverlayWindow(this: any) {
         this.overlayWindow = new BrowserWindow({
             icon: createAppIcon(),
             ...bounds,
+            ...(process.platform === 'linux' ? { title: 'POE2 Act Companion Overlay' } : {}),
             frame: false,
             transparent: true,
             // Native resize is unstable with transparent frameless Electron windows on high-DPI

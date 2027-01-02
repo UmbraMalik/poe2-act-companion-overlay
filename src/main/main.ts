@@ -13,6 +13,7 @@ import {
 } from 'electron';
 
 import { ConfigStore } from './services/config-store';
+import { characterHistory } from './services/character-history';
 import { showConfigRecoveryNotice, startApplicationSafely } from './config-recovery-ui';
 import { GuideService } from './services/guide-service';
 import { ZoneMatchExtractor } from './services/zone-match-extractor';
@@ -308,6 +309,15 @@ export class PoeOverlayApp {
     private registeredGlobalHotkeys: Set<string>;
     private performancePriorityTimers: ReturnType<typeof setTimeout>[];
     constructor() {
+        if (process.platform === 'linux') {
+            app.on('second-instance', (_event, argv) => {
+                if (argv.includes('--toggle-overlay') && this.overlayWindow?.isVisible()) {
+                    this.overlayWindow.hide();
+                } else {
+                    this.showOverlay();
+                }
+            });
+        }
         this.configStore = new ConfigStore(join(app.getPath('userData'), 'config.json'));
         this.guideService = new GuideService();
         this.zoneMatchExtractor = new ZoneMatchExtractor(this.guideService);
@@ -453,6 +463,15 @@ export class PoeOverlayApp {
         this.restoreLastZoneFromConfig();
         this.reconcileRunTimerState();
         await this.ensureLogFile();
+        if (this.config.logFilePath && process.platform === 'linux') {
+            const last = await characterHistory(this.config.logFilePath);
+            if (last && (this.config.currentLevel === last.level || this.config.currentLevel === null)) {
+                this.runtime.lastCharacter = last;
+                if (this.config.currentLevel === null) {
+                    this.config = this.configStore.update({ currentLevel: last.level });
+                }
+            }
+        }
         this.registerGlobalHotkeys();
         this.registerIpc();
         this.logTimerDiagnostics('timer-diagnostics-enabled', {
@@ -655,6 +674,7 @@ export class PoeOverlayApp {
         this.runtime.lastGameplayAct = null;
         this.runtime.lastValidGameplayZoneAt = null;
         this.runtime.lastZoneSource = null;
+        this.runtime.lastCharacter = null;
         this.runtime.lastLevelUpDetectedAt = null;
         this.runtime.missedWarningZoneRu = null;
         this.runtime.missedWarningItems = [];
